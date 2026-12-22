@@ -1,0 +1,66 @@
+{
+  "version": "0.35.3",
+  "released": null,
+  "windows": {
+    "installer": {
+      "file": "notorious-0.35.3-windows-x64-setup.exe",
+      "size": 134902801,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-windows-x64-setup.exe"
+    },
+    "archive": {
+      "file": "notorious-0.35.3-windows-x64.zip",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-windows-x64.zip"
+    }
+  },
+  "macosArm64": {
+    "installer": {
+      "file": "notorious-0.35.3-macos-arm64.dmg",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-macos-arm64.dmg"
+    },
+    "archive": {
+      "file": "notorious-0.35.3-macos-arm64.zip",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-macos-arm64.zip"
+    }
+  },
+  "macosX64": {
+    "installer": {
+      "file": "notorious-0.35.3-macos-x64.dmg",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-macos-x64.dmg"
+    },
+    "archive": {
+      "file": "notorious-0.35.3-macos-x64.zip",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-macos-x64.zip"
+    }
+  },
+  "linux": {
+    "deb": {
+      "file": "notorious-0.35.3-linux-x64.deb",
+      "size": 138252628,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-linux-x64.deb"
+    },
+    "appImage": {
+      "file": "notorious-0.35.3-linux-x64.AppImage",
+      "size": 186358264,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-linux-x64.AppImage"
+    },
+    "archive": {
+      "file": "notorious-0.35.3-linux-x64.tar.gz",
+      "size": null,
+      "sha256": null,
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.3/notorious-0.35.3-linux-x64.tar.gz"
+    }
+  }
+}

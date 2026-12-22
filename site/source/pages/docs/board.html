@@ -1,0 +1,74 @@
+<!-- title: The Notorious board: blocks, connectors, frames, selecting, zoom and undo -->
+<!-- description: How to add blocks, join them with connectors, group them in frames, select and move them, zoom and pan, and undo on a Notorious board. -->
+<!-- nav: docs -->
+<!-- docs: board -->
+<h1>The board</h1>
+<p
+  class="lede muted">The board is an infinite canvas. Everything on it is a block, and you can move, join, group and undo them the same way whatever they are.</p>
+
+<figure class="figure">
+  <site-picture name="docs-board"
+    alt="A board in Notorious with sticky notes inside a frame, a note, a picture and three shapes joined by arrows, with the tool rail on the left."></site-picture>
+  <figcaption>The tool rail is on the left. The name of the board and its project are at the top left, and the zoom controls are at the bottom right.</figcaption>
+</figure>
+
+<h2>Add blocks</h2>
+<p>Pick a tool from the rail on the left, or press its key, then click or drag on the board. With the single-key shortcuts on, which is the default, the keys work whenever you are not typing.</p>
+<ul class="docs-list">
+  <li><span>Sticky note <kbd>N</kbd></span><span>A colored square you write on. Stickies stack and move easily.</span></li>
+  <li><span>Text <kbd>T</kbd></span><span>Words straight on the board.</span></li>
+  <li><span>Shapes and lines <kbd>S</kbd></span><span>Basic shapes for simple diagrams, and lines and arrows.</span></li>
+  <li><span>Draw <kbd>P</kbd></span><span>Freehand drawing with a pen or a highlighter.</span></li>
+  <li><span>Frame <kbd>F</kbd></span><span>A named area that holds other blocks.</span></li>
+  <li><span>Comment <kbd>C</kbd></span><span>A thread pinned to a place on the board.</span></li>
+</ul>
+<p>A note, a longer block of formatted text, is added with <kbd>D</kbd>. To add a picture, drop an image file on the board or paste one. To add a link, paste a web address, and a link card appears. A board link is a card that opens another board.</p>
+<p>Double-click a block, or select it and press <kbd>Enter</kbd>, to type in it. Press <kbd>Esc</kbd> to stop typing.</p>
+
+<h2>Join blocks with connectors</h2>
+<p>A connector is a line or arrow that stays attached to the blocks at its ends. When you move a block, its connectors follow.</p>
+<ol>
+  <li>Hover a block, or select it. Small dots appear beside the middle of each side.</li>
+  <li>Drag from a dot to another block and let go.</li>
+</ol>
+<p>You can also pick the line tool with <kbd>L</kbd> and draw from one block to another. Select a line to change how it runs (straight, elbowed or curved), its ends and its color. Double-click a line to put a label on it. Drag an end of a selected line to attach it somewhere else.</p>
+
+<h2>Group blocks in frames</h2>
+<p>Press <kbd>F</kbd> and drag a rectangle to make a frame. Blocks you drop into a frame belong to it and move with it. Double-click a frame's name to rename it. The Frames panel, which <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> shows and hides, lists every frame in order.</p>
+<p>To keep blocks together without a visible area, select them and press <kbd>Ctrl</kbd> <kbd>G</kbd> to group them. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>G</kbd> ungroups.</p>
+
+<h2>Select, move and arrange</h2>
+<ul>
+  <li>Click a block to select it. Hold <kbd>Shift</kbd> and click to add or remove blocks.</li>
+  <li>Drag on empty board to draw a box around the blocks you want.</li>
+  <li><kbd>Ctrl</kbd> <kbd>A</kbd> selects everything. <kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> step to the next and previous block.</li>
+  <li>Drag a selection to move it. The arrow keys nudge it. Drag a handle on its edge to resize it.</li>
+  <li><kbd>Ctrl</kbd> <kbd>D</kbd> duplicates, and <kbd>Delete</kbd> removes.</li>
+  <li>Align, spread out and tidy a selection from the bar that appears above it.</li>
+</ul>
+<p>Guides appear as you drag so blocks line up with their neighbors. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> locks a selection so it cannot be moved by accident, and unlocks it again.</p>
+
+<h2>Zoom and pan</h2>
+<ul>
+  <li>The scroll wheel, or two fingers on a touchpad, pans the board. Hold <kbd>Ctrl</kbd> and scroll to zoom. Settings, Keyboard, Scroll wheel swaps these.</li>
+  <li>Press <kbd>H</kbd> for the hand and drag the board to pan.</li>
+  <li><kbd>Shift</kbd> <kbd>1</kbd> zooms to fit everything. <kbd>Shift</kbd> <kbd>2</kbd> zooms to the selection.</li>
+  <li><kbd>Ctrl</kbd> <kbd>+</kbd> and <kbd>Ctrl</kbd> <kbd>-</kbd> zoom in and out. The buttons at the bottom right do the same and show the zoom level.</li>
+  <li><kbd>M</kbd> shows or hides the minimap, and <kbd>G</kbd> the grid.</li>
+</ul>
+<p>On a Mac, <kbd>Ctrl</kbd> in these shortcuts is <kbd>Cmd</kbd>.</p>
+
+<h2>Undo and redo</h2>
+<p><kbd>Ctrl</kbd> <kbd>Z</kbd> undoes your last change and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd> redoes it. The two arrows at the foot of the tool rail do the same. Undo takes back your own changes only. A whole turn of the built-in agent is undone in one step from the chat; see <a href="{{ root }}docs/agent.html">Working with the agent</a>.</p>
+
+<h2>Boards inside boards</h2>
+<p>A board link is a card that stands for another board. Double-click it, or press its Open arrow, to open that board. <kbd>Alt</kbd> <kbd>Up</kbd> goes back to the board you came from, where you left it. A linked board is an ordinary board of your vault, so deleting the card never deletes the board.</p>
+
+<h2>Find your way around</h2>
+<ul>
+  <li><kbd>Ctrl</kbd> <kbd>F</kbd> finds text on the board.</li>
+  <li><kbd>Ctrl</kbd> <kbd>O</kbd> goes to any board, project or vault.</li>
+  <li><kbd>Ctrl</kbd> <kbd>/</kbd> opens the command palette, which runs any action by name.</li>
+  <li><kbd>F1</kbd> shows the keyboard shortcuts.</li>
+</ul>
+<p>The full list is on the <a href="{{ root }}docs/shortcuts.html">Keyboard shortcuts</a> page.</p>

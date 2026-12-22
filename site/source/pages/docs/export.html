@@ -1,0 +1,52 @@
+<!-- title: Export your Notorious boards as pictures, PDF, Markdown, CSV and JSON Canvas -->
+<!-- description: Export a board as a picture, a PDF, Markdown, CSV or JSON Canvas, or back up a whole vault. Export is free, and never replaces files in the folder. -->
+<!-- nav: docs -->
+<!-- docs: export -->
+<h1>Export</h1>
+<p
+  class="lede muted">Anything you make leaves in an open format. Every block type exports, and export is never a paid feature.</p>
+
+<h2>Export a board</h2>
+<ol class="docs-steps">
+  <li>
+    <div>
+      <p>Open the board. Press the three dots beside the board's name at the top left, then choose Board, then Export as. Or press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd>.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Choose a format, and the options it offers.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Choose a folder and press Export. Nothing already in the folder is replaced.</p>
+    </div>
+  </li>
+</ol>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-export"
+    alt="The Export dialog for the board Launch plan, with the Format choice set to Markdown, a note saying it writes a file per note and sticky, and a checkbox to keep text and highlight colors."></site-picture>
+  <figcaption>The Export dialog. The Format choice lists every way a board can leave.</figcaption>
+</figure>
+
+<h2>The formats</h2>
+<ul class="docs-list">
+  <li><span>Picture</span><span>A PNG, a JPG or an SVG. Export the whole board, your selection, a frame, or an area you draw on the board. Choose a scale from 1x to 4x, or a width in pixels. The background is the board's color or transparent. A JPG has no transparency.</span></li>
+  <li><span>PDF</span><span>One PDF. A whole board gets a page for each frame. You can also export a selection, a frame or an area.</span></li>
+  <li><span>Markdown</span><span>A file per note and sticky, in a folder, with the result of each calculation.</span></li>
+  <li><span>CSV</span><span>Comma separated files that any spreadsheet opens.</span></li>
+  <li><span>JSON Canvas</span><span>One <code>.canvas</code> file, the open format for infinite canvases, that other tools can read.</span></li>
+  <li><span>Vault backup</span><span>The whole vault as JSON Canvas files in a folder.</span></li>
+</ul>
+<p>The dialog tells you how big a picture will be before anything is painted. An option that cannot apply says why next to its control.</p>
+
+<h2>Copy as an image</h2>
+<p>Select blocks and press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> to copy them to the clipboard as a picture, ready to paste into a document or a message.</p>
+
+<h2>Your files are already open</h2>
+<p>Boards are files in your vault folder, in Notorious's own format. Export is how you open a board in another program. It is not needed to keep your work. See <a href="{{ root }}docs/privacy-and-files.html">Privacy and your files</a>.</p>
+
+<h2>Export from an agent</h2>
+<p>An agent connected over MCP can hand back a picture, a PDF or an SVG of a board with the tools <code>board_export_image</code>, <code>board_export_pdf</code> and <code>board_export_svg</code>, within what you let it reach. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>.</p>

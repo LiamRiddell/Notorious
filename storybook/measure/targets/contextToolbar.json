@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "surface": "contextToolbar",
+  "description": "The context toolbar over a sticky against Miro's selection toolbar (fiveStars 03, chrome.md).",
+  "stories": [
+    {
+      "id": "board-contexttoolbar-lifecycle--sticky"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Toolbar height",
+      "selector": ".nui-context-toolbar__bar",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "source": "Miro audit §3.4 (48)"
+    },
+    {
+      "name": "Toolbar radius",
+      "selector": ".nui-context-toolbar__bar",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "fiveStars chrome.md (Miro 16)"
+    },
+    {
+      "name": "Toolbar padding across",
+      "selector": ".nui-context-toolbar__bar",
+      "property": "padding-left",
+      "expect": 4,
+      "token": "island-padding",
+      "source": "fiveStars chrome.md (padding 0 4)"
+    },
+    {
+      "name": "Toolbar padding down",
+      "selector": ".nui-context-toolbar__bar",
+      "property": "padding-top",
+      "expect": 0,
+      "source": "fiveStars chrome.md (padding 0 4)"
+    },
+    {
+      "name": "Toolbar gap",
+      "selector": ".nui-context-toolbar__bar",
+      "property": "gap",
+      "expect": 2,
+      "token": "space-0-5",
+      "source": "fiveStars chrome.md (gap 2)"
+    },
+    {
+      "name": "Toolbar button width",
+      "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron))",
+      "property": "width",
+      "expect": 40,
+      "token": "island-control",
+      "source": "fiveStars chrome.md (40 at 12)"
+    },
+    {
+      "name": "Toolbar button radius",
+      "selector": ".nui-context-toolbar__btn",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "fiveStars chrome.md (40 at 12)"
+    },
+    {
+      "name": "Toolbar rule height",
+      "selector": ".nui-context-toolbar__rule",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "source": "ADR-0461 and the design philosophy (the rules run the bar's full height, as Miro's do)"
+    },
+    {
+      "name": "Toolbar chevron size",
+      "selector": ".nui-context-toolbar__chevron",
+      "property": "width",
+      "expect": 16,
+      "token": "icon-sm",
+      "source": "Miro audit §8.6 (16 px chevrons)"
+    },
+    {
+      "name": "Toolbar glyph size",
+      "selector": ".nui-context-toolbar__btn .nui-icon",
+      "property": "width",
+      "expect": 24,
+      "token": "icon-xl",
+      "source": "fiveStars 01 and 03 (24 px glyphs in 40 px buttons, Miro 24)"
+    },
+    {
+      "name": "Toolbar glyph place in its button",
+      "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron)) .nui-icon",
+      "property": "left",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron))"
+      },
+      "source": "fiveStars 01 (8 from the edge of a 40 button, whole pixels)"
+    },
+    {
+      "name": "Toolbar glyph top in its button",
+      "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron)) .nui-icon",
+      "property": "top",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron))"
+      },
+      "source": "fiveStars 01 (centered, whole pixels)"
+    },
+    {
+      "name": "Toolbar chevron cell width",
+      "selector": ".nui-context-toolbar__dropdown",
+      "property": "width",
+      "expect": 44,
+      "source": "parity/contextToolbar.md (Miro's cells with a chevron are 44)"
+    },
+    {
+      "name": "Toolbar chevron cell glyph place",
+      "selector": ".nui-context-toolbar__dropdown .nui-icon",
+      "property": "left",
+      "expect": 2,
+      "from": {
+        "selector": ".nui-context-toolbar__dropdown"
+      },
+      "source": "parity/contextToolbar.md (a 24 glyph and a 16 chevron in Miro's 44, space-0-5 either side)",
+      "token": "space-0-5"
+    },
+    {
+      "name": "Toolbar glyph center across",
+      "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron)) .nui-icon",
+      "property": "center-x",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron))"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    },
+    {
+      "name": "Toolbar glyph center down",
+      "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron)) .nui-icon",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-context-toolbar__btn:not(:has(.nui-context-toolbar__chevron))"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

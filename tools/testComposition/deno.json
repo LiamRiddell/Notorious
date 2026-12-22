@@ -1,0 +1,14 @@
+{
+  "version": "0.35.3",
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "deno.unstable",
+      "esnext"
+    ],
+    "exactOptionalPropertyTypes": false
+  }
+}

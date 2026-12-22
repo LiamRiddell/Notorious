@@ -1,0 +1,127 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "x": -40,
+      "y": -40,
+      "width": 1400,
+      "height": 900,
+      "type": "group",
+      "label": "Week one"
+    },
+    {
+      "id": "s1",
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 220,
+      "type": "text",
+      "text": "Book the ryokan",
+      "color": "3"
+    },
+    {
+      "id": "n1",
+      "x": 300,
+      "y": 0,
+      "width": 320,
+      "height": 180,
+      "type": "text",
+      "text": "# Budget\n\nAbout 2,000 a week"
+    },
+    {
+      "id": "sh1",
+      "x": 700,
+      "y": 0,
+      "width": 200,
+      "height": 120,
+      "type": "text",
+      "text": "Flights",
+      "notorious": {
+        "kind": "shape",
+        "style": {}
+      }
+    },
+    {
+      "id": "i1",
+      "x": 0,
+      "y": 300,
+      "width": 200,
+      "height": 200,
+      "type": "file",
+      "file": "images/be21aef17f0baf04b1bf148f8a23bda4e879b346a64637fdd711bea012e646a8.png",
+      "notorious": {
+        "kind": "image",
+        "style": {},
+        "image": {
+          "asset": "be21aef17f0baf04b1bf148f8a23bda4e879b346a64637fdd711bea012e646a8.png",
+          "width": 2,
+          "height": 2
+        },
+        "caption": "Map"
+      }
+    },
+    {
+      "id": "t1",
+      "x": 300,
+      "y": 300,
+      "width": 500,
+      "height": 260,
+      "type": "text",
+      "text": "| Place | Nights | Files |\n| --- | --- | --- |\n| Kyoto | 3 | [booking.txt](files/cd1a83e9c61bface52f978cb04781d2d73a6280402a8ffeb85bcad3b42b957f2.txt) |\n| Osaka | 2 |  |",
+      "notorious": {
+        "kind": "table",
+        "style": {},
+        "title": "Stays",
+        "table": {
+          "columns": [
+            {
+              "id": "name",
+              "name": "Place",
+              "type": "text",
+              "order": "a0"
+            },
+            {
+              "id": "nights",
+              "name": "Nights",
+              "type": "number",
+              "order": "a1"
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "order": "a0",
+              "cells": {
+                "nights": "3",
+                "name": "Kyoto"
+              },
+              "files": [
+                {
+                  "asset": "cd1a83e9c61bface52f978cb04781d2d73a6280402a8ffeb85bcad3b42b957f2.txt",
+                  "name": "booking.txt",
+                  "bytes": 15
+                }
+              ]
+            },
+            {
+              "id": "r2",
+              "order": "a1",
+              "cells": {
+                "nights": "2",
+                "name": "Osaka"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "c1",
+      "fromNode": "s1",
+      "toNode": "n1",
+      "label": "costs"
+    }
+  ]
+}

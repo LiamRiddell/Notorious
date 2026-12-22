@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "surface": "islands",
+  "description": "The floating islands against Miro's (visual pass V34 to V39 and V63 to V66, #1799): the zoom card, the minimap and the people island at the chrome inset, one height, one radius and one material. The minimap's view is painted on a canvas, so its line (V64) is held by a canvas test, not here (#2065).",
+  "stories": [
+    {
+      "id": "board-chrome--at-rest"
+    },
+    {
+      "id": "board-chrome--people-bar-three"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Zoom card inset from the end",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "right",
+      "expect": 8,
+      "token": "chrome-inset",
+      "source": "visualPass V34 (ADR-0462: from the card's edge)",
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      }
+    },
+    {
+      "name": "Zoom card inset from the bottom",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "bottom",
+      "expect": 8,
+      "token": "chrome-inset",
+      "source": "visualPass V34 (ADR-0462: from the card's edge)",
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      }
+    },
+    {
+      "name": "Zoom card height",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "source": "visualPass V35, V63"
+    },
+    {
+      "name": "Zoom card width",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "width",
+      "expect": 238,
+      "token": "zoom-card-width",
+      "source": "docs/research/miro/app/board-top-bar.md (Miro's zoom card 238 by 48)"
+    },
+    {
+      "name": "Zoom card button",
+      "selector": ".nui-zoom-control .nui-toolbar-button",
+      "property": "width",
+      "expect": 40,
+      "token": "island-control",
+      "source": "visualPass V35"
+    },
+    {
+      "name": "Zoom card radius",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "visualPass V36, V63"
+    },
+    {
+      "name": "Zoom card button radius",
+      "selector": ".nui-zoom-control .nui-toolbar-button",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "visualPass V36"
+    },
+    {
+      "name": "Zoom card material",
+      "selector": ".nui-zoom-control .nui-toolbar",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "token": "material-float-blur",
+      "source": "visualPass V39, V65"
+    },
+    {
+      "name": "Minimap width",
+      "selector": ".nui-minimap",
+      "property": "width",
+      "expect": 238,
+      "token": "zoom-card-width",
+      "source": "parity/titleBar.md rule 4 (stacked islands share a width, material and radius)"
+    },
+    {
+      "name": "Minimap radius",
+      "selector": ".nui-minimap",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "visualPass V64"
+    },
+    {
+      "name": "Minimap padding",
+      "selector": ".nui-minimap",
+      "property": "padding-top",
+      "expect": 4,
+      "token": "island-padding",
+      "source": "visualPass V64 (#1959)"
+    },
+    {
+      "name": "Minimap material",
+      "selector": ".nui-minimap",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "source": "visualPass V39, V65"
+    },
+    {
+      "name": "People island inset from the end",
+      "selector": "[data-slot=\"people-bar\"]",
+      "property": "right",
+      "expect": 8,
+      "token": "chrome-inset",
+      "story": "board-chrome--people-bar-three",
+      "source": "visualPass V66 (ADR-0462: from the card's edge)",
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      }
+    },
+    {
+      "name": "People island inset from the top",
+      "selector": "[data-slot=\"people-bar\"]",
+      "property": "top",
+      "expect": 8,
+      "story": "board-chrome--people-bar-three",
+      "source": "visualPass V66 (ADR-0462: 8 from the card's top)",
+      "token": "chrome-inset",
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      }
+    },
+    {
+      "name": "People island height",
+      "selector": "[data-slot=\"people-bar\"]",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "story": "board-chrome--people-bar-three",
+      "source": "visualPass V66"
+    },
+    {
+      "name": "People island radius",
+      "selector": "[data-slot=\"people-bar\"]",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "story": "board-chrome--people-bar-three",
+      "source": "visualPass V36, V66"
+    },
+    {
+      "name": "People island material",
+      "selector": "[data-slot=\"people-bar\"]",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "story": "board-chrome--people-bar-three",
+      "source": "visualPass V39 (one material)"
+    },
+    {
+      "name": "Zoom card has no minimap button",
+      "selector": ".nui-zoom-control [data-part=\"minimap-toggle\"]",
+      "property": "count",
+      "expect": 0,
+      "source": "ADR-0462 (Miro's card holds five tools; the minimap is in the zoom menu and M)"
+    },
+    {
+      "name": "Zoom card button glyph center across",
+      "selector": ".nui-zoom-control .nui-toolbar-button .nui-icon",
+      "property": "center-x",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-zoom-control .nui-toolbar-button"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    },
+    {
+      "name": "Zoom card button glyph center down",
+      "selector": ".nui-zoom-control .nui-toolbar-button .nui-icon",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-zoom-control .nui-toolbar-button"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

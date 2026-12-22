@@ -1,0 +1,5 @@
+# Every text file is stored and checked out with LF line endings, so deno fmt agrees
+# on Windows and everywhere else.
+* text=auto eol=lf
+*.png binary
+*.ico binary

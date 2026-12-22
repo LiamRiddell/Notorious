@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "surface": "panels",
+  "description": "Docked panels, the command palette (visual pass V68, V69 and V72, #1799).",
+  "stories": [
+    {
+      "id": "board-docked-panels--one-place"
+    },
+    {
+      "id": "board-command-palette--kit-sizes"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Docked panel shell radius",
+      "selector": ".nui-docked-panel__shell",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "story": "board-docked-panels--one-place",
+      "source": "visualPass V68"
+    },
+    {
+      "name": "Docked panel material",
+      "selector": ".nui-docked-panel__shell",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "story": "board-docked-panels--one-place",
+      "source": "visualPass V68"
+    },
+    {
+      "name": "Docked panel header height",
+      "selector": ".nui-docked-panel__header",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "story": "board-docked-panels--one-place",
+      "source": "visualPass V69 (one header)"
+    },
+    {
+      "name": "Docked panel top, under the people bar",
+      "selector": ".nui-docked-panel",
+      "property": "top",
+      "expect": 64,
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      },
+      "token": "chrome-inset",
+      "story": "board-docked-panels--one-place",
+      "source": "design 2.1.5 (chrome-inset 8 + control-xl 48 + chrome-gap 8 under the people bar)"
+    },
+    {
+      "name": "Docked panel inset from the end",
+      "selector": ".nui-docked-panel",
+      "property": "right",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      },
+      "token": "chrome-inset",
+      "story": "board-docked-panels--one-place",
+      "source": "design 2.1.5 (chrome-inset from every board edge)"
+    },
+    {
+      "name": "Palette top",
+      "selector": ".nui-command-palette",
+      "property": "top",
+      "expect": 96,
+      "token": "overlay-top",
+      "story": "board-command-palette--kit-sizes",
+      "source": "visualPass V72"
+    },
+    {
+      "name": "Palette width",
+      "selector": ".nui-command-palette",
+      "property": "width",
+      "expect": 640,
+      "token": "palette-width",
+      "story": "board-command-palette--kit-sizes",
+      "source": "visualPass V72"
+    },
+    {
+      "name": "Palette scrim",
+      "selector": ".nui-overlay-backdrop",
+      "property": "backdrop-filter",
+      "expect": "blur(6px)",
+      "story": "board-command-palette--kit-sizes",
+      "source": "visualPass V72 (one scrim)"
+    }
+  ]
+}

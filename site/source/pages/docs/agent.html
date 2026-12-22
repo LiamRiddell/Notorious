@@ -1,0 +1,83 @@
+<!-- title: Working with the Notorious agent: connect a model, approve changes, undo a turn -->
+<!-- description: Connect a model, ask the built-in agent to change your board, approve or refuse each change, and undo a whole turn in one step. -->
+<!-- nav: docs -->
+<!-- docs: agent -->
+<h1>Working with the agent</h1>
+<p
+  class="lede muted">The built-in agent lives in a chat beside the board. It reads the board, proposes changes, waits for your answer, and takes a whole turn back when you ask.</p>
+
+<h2>Connect a model</h2>
+<p>The agent needs a model to think with. Notorious does not resell AI, so you bring your own: a hosted model with your own key, any service that follows the common chat interface, or a model running on your computer, such as one in Ollama or LM Studio. A local model needs no key, and nothing you ask it leaves your computer.</p>
+<ol class="docs-steps">
+  <li>
+    <div>
+      <p>Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> and choose Agents.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Under Models, press Add model. Choose a provider, paste your key if it needs one, and choose a model.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Press Test to check the connection, then Add model.</p>
+    </div>
+  </li>
+</ol>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-add-model"
+    alt="The Add a model form in Settings, with the provider set to A model on this computer, an address, an optional key, a Model choice, and the Test and Add model buttons."></site-picture>
+  <figcaption>The Add a model form for a model on your computer. It asks for an address and an optional key.</figcaption>
+</figure>
+
+<p>The first model you add becomes the default. The chat shows the model it is using at the foot of the message box, and a press there switches to another.</p>
+
+<h3>Where your keys are kept</h3>
+<p>A key is never kept in a vault, never synced and never shown again after you add it. It is read only when a request to your model is sent. It is kept by your operating system.</p>
+<ul class="docs-list">
+  <li><span>Windows</span><span>Windows Credential Manager.</span></li>
+  <li><span>macOS</span><span>The Keychain.</span></li>
+  <li><span>Linux</span><span>The Secret Service, which GNOME Keyring and KWallet provide. With no running keyring, the keys go in an encrypted file that stays shut until you give a passphrase.</span></li>
+</ul>
+<p>On Windows, if Credential Manager cannot be reached, keys fall back to a file in the app data folder that is not encrypted. Settings, Agents says so when that happens.</p>
+
+<h2>Ask for something</h2>
+<p>Press <kbd>Ctrl</kbd> <kbd>J</kbd>, press the Ask bar at the foot of a board, or choose Ask an agent on Home. Type what you want in your own words and press <kbd>Enter</kbd>. The chat can sit beside the board, float over it or fill the window.</p>
+<p>The chips above the message box name what the question is sent with: the board, its project and the vault. The agent can read these and search the vault. It cannot see Settings.</p>
+
+<h2>Approve each change</h2>
+<p>By default the agent asks before it changes anything. Before it edits, it shows a card listing what it wants to do. Nothing on the board moves until you answer.</p>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-chat-card"
+    alt="The agent chat with a request to group ideas, one step listed, and a card reading Board agent wants to change Roadmap ideas with the buttons Don't allow, Allow for this chat and Allow once."></site-picture>
+  <figcaption>The agent's card. The board stays as it is until you press a button.</figcaption>
+</figure>
+
+<ul class="docs-list">
+  <li><span>Allow once</span><span>Covers the rest of this turn. The next turn asks again.</span></li>
+  <li><span>Allow for this chat</span><span>Lets the agent change the board for the rest of this chat without asking.</span></li>
+  <li><span>Don't allow</span><span>The board stays as it is.</span></li>
+</ul>
+<p>The switch above the message box chooses the mode. Ask before edits is the default. Edit automatically is opt-in: the agent then changes the board without waiting. Either way, a whole turn undoes as one step.</p>
+<p>The agent works under its own name and cursor, so you can tell its changes from yours. The chat lists what it read and changed, in order, under its steps.</p>
+
+<h2>Undo a turn</h2>
+<p>When a turn ends, the chat shows a line saying what changed, with Show and Undo. Show points at the changed blocks on the board. Undo puts back everything the agent did in that turn, in one step. The same line then offers Redo, which gives the turn back.</p>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-chat-done"
+    alt="A finished agent turn in the chat, reading Allowed, then Changed 15 blocks on Roadmap ideas, with the buttons Show and Undo."></site-picture>
+  <figcaption>A finished turn. Undo takes back all of it.</figcaption>
+</figure>
+
+<p>The undo arrow in the tool rail is your own: it takes back your own changes, not a turn of the agent. To stop a turn that is still running, press the stop button in the message box.</p>
+
+<kit-notice tone="info" title="What the agent does not know">
+  The chat has only been tested with a scripted model so far, so results depend on the model you choose. If a turn goes wrong, Undo puts the board back.
+</kit-notice>
+
+<h2>Other agents</h2>
+<p>You are not limited to the built-in agent. A coding agent or a desktop assistant can work on the same board with its own key and its own limits. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>.</p>

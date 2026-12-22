@@ -1,0 +1,88 @@
+<!-- title: Install Notorious on Linux -->
+<!-- description: Install the Notorious .deb, run the AppImage or unpack the archive, then add it to your application menu and fix a missing library. -->
+<!-- nav: docs -->
+<!-- docs: install-linux -->
+<h1>Install on Linux</h1>
+<p
+  class="lede muted">Install the .deb, run the AppImage, or unpack the archive. The AppImage and the archive need no root and write nothing outside your home folder.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>A 64-bit Intel or AMD Linux. There is no Arm build yet.</li>
+  <li>WebKitGTK 4.1 and GTK 3, which draw the window. Most desktops have them.</li>
+  <li>About 500 MB of disk for the unpacked folder.</li>
+  <li>Optional: <code>secret-tool</code> and a keyring such as GNOME Keyring or KWallet, to keep the keys of the models you add in the keyring.</li>
+</ul>
+<p>If WebKitGTK and GTK are missing, install them:</p>
+<kit-copyfield value="sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0"
+  label="Install the libraries on Debian and Ubuntu"></kit-copyfield>
+<p
+  class="muted text-small">On Fedora use <code>sudo dnf install webkit2gtk4.1 gtk3</code>. On Arch use <code>sudo pacman -S webkit2gtk-4.1 gtk3</code>.</p>
+
+<h2>Install the .deb</h2>
+<p>Download <code>{{ linuxDebFile }}</code> from the <a href="{{ root }}download.html">download page</a>. On Debian, Ubuntu and others that use apt, run this in the folder holding it. It needs root.</p>
+<kit-copyfield value="sudo apt install ./{{linuxDebFile}}"
+  label="Terminal command that installs the .deb"></kit-copyfield>
+
+<h2>Or run the AppImage</h2>
+<p>Download <code>{{ linuxAppImageFile }}</code>, make it runnable and start it. It installs nothing.</p>
+<kit-copyfield value="chmod +x {{linuxAppImageFile}}; ./{{linuxAppImageFile}}"
+  label="Terminal command that starts the AppImage"></kit-copyfield>
+
+<h2>Or unpack the archive</h2>
+<p>These steps are for the archive, <code>{{ linuxArchiveFile }}</code>. Nothing needs root.</p>
+<ol class="docs-steps">
+  <li>
+    <div>
+      <h2 class="text-title">Unpack it into a folder you keep</h2>
+      <p>Run this in the folder holding the download.</p>
+      <kit-copyfield value="tar -xzf {{linuxArchiveFile}} -C ~/Applications"
+        label="Terminal command that unpacks the download"></kit-copyfield>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Start it</h2>
+      <p>The first start walks you through choosing a vault.</p>
+      <kit-copyfield value="~/Applications/notorious/notorious"
+        label="Terminal command that starts Notorious"></kit-copyfield>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Add it to your menu</h2>
+      <p>Run this once. It writes a menu entry and an icon under your home folder, and nothing else. If you move the folder, run it again from the new place.</p>
+      <kit-copyfield value="~/Applications/notorious/install.sh"
+        label="Terminal command that adds Notorious to the menu"></kit-copyfield>
+    </div>
+  </li>
+</ol>
+
+<h2>Check your download</h2>
+<p>Run this in the folder holding both the download and its <code>.sha256</code> file, with the file name of the one you downloaded. It prints OK when the file is whole.</p>
+<kit-copyfield value="sha256sum --check {{linuxDebFile}}.sha256"
+  label="Terminal command to check the download"></kit-copyfield>
+
+<h2>Where Notorious keeps things</h2>
+<ul>
+  <li><strong>Your vaults</strong> are the folders you choose. The first is offered under <code>~/Documents/Notorious</code>.</li>
+  <li><strong>App data</strong> is in <code>~/.local/share/notorious</code>, or under <code>$XDG_DATA_HOME</code> when you set it.</li>
+  <li><strong>The page cache</strong> is in <code>~/.cache/notorious</code>.</li>
+  <li><strong>The keys of the models you add</strong> are kept in the Secret Service (GNOME Keyring or KWallet). With no running keyring they go in an encrypted file that stays shut until you give a passphrase.</li>
+</ul>
+
+<h2>Update and uninstall</h2>
+<p>To update the .deb, install the new one the same way. To remove it, uninstall it with your package manager. For the AppImage, replace the file. For the archive, quit Notorious and unpack the new one over the old folder. Your vaults and app data are outside all of them. To remove an archive install, take the menu entry away, then delete the folder.</p>
+<kit-copyfield value="~/Applications/notorious/install.sh --remove"
+  label="Terminal command that removes the menu entry"></kit-copyfield>
+
+<kit-notice tone="warning" title="Not yet run on a Linux desktop">
+  The .deb and the AppImage were installed and started on Kali Linux under WSL, not yet on a Linux desktop computer. If it does not open, <a href="{{ githubUrl }}/issues">tell us what you see</a>.
+</kit-notice>
+
+<h2>If it does not start</h2>
+<ul>
+  <li><strong><code>error while loading shared libraries: libwebkit2gtk-4.1.so.0</code>.</strong> Install WebKitGTK 4.1, as above.</li>
+  <li><strong><code>Permission denied</code>.</strong> The archive was unpacked by a tool that dropped the file modes. Run <code>chmod +x ~/Applications/notorious/notorious</code>, or unpack again with <code>tar</code>.</li>
+  <li><strong>It waits about 25 seconds before the window opens.</strong> GTK is waiting for the accessibility bus, which happens when no desktop session bus is running, for example over SSH or in a container. Start it with <code>dbus-run-session -- ./notorious</code>.</li>
+</ul>

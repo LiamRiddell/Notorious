@@ -1,0 +1,106 @@
+/**
+ * @module
+ * The connection dots (#113): one 16 screen pixels outside each side's middle at every zoom,
+ * none on a block under 24 pixels on screen, a 14 pixel hit area, and rectangles, points and
+ * zooms that are no number showing and taking nothing.
+ */
+import { assertEquals } from "@std/assert";
+import { NUMERIC_EDGES } from "#test-kit";
+import { DOT_OFFSET, dotAt, dotsOf } from "../src/connectionDots.ts";
+
+const NOTE = { x: 0, y: 0, w: 200, h: 100 };
+
+Deno.test("connection dots: one outside each side's middle, the same on screen at every zoom", () => {
+  assertEquals(dotsOf(NOTE, 1), [
+    { side: "top", point: { x: 100, y: -DOT_OFFSET } },
+    { side: "right", point: { x: 200 + DOT_OFFSET, y: 50 } },
+    { side: "bottom", point: { x: 100, y: 100 + DOT_OFFSET } },
+    { side: "left", point: { x: -DOT_OFFSET, y: 50 } },
+  ]);
+  assertEquals(dotsOf(NOTE, 0.5)[1]?.point, { x: 200 + 2 * DOT_OFFSET, y: 50 });
+  // Under 24 pixels on screen in either direction: none.
+  assertEquals(dotsOf(NOTE, 0.23), []);
+  assertEquals(dotsOf({ ...NOTE, h: 20 }, 1), []);
+  assertEquals(dotsOf({ ...NOTE, w: 24, h: 24 }, 1).length, 4);
+});
+
+Deno.test("connection dots: a press within 7 pixels takes a dot", () => {
+  const right = 200 + DOT_OFFSET;
+  assertEquals(dotAt(NOTE, { x: right + 7, y: 50 }, 1), "right");
+  assertEquals(dotAt(NOTE, { x: right + 8, y: 50 }, 1), undefined);
+  assertEquals(dotAt(NOTE, { x: 100, y: -DOT_OFFSET }, 1), "top");
+  assertEquals(dotAt(NOTE, { x: 100, y: 50 }, 1), undefined, "the block's middle is no dot");
+});
+
+Deno.test("hostile: rectangles, points and zooms that are no number show and take nothing", () => {
+  for (const value of NUMERIC_EDGES.filter((number) => !Number.isFinite(number))) {
+    assertEquals(dotsOf({ ...NOTE, x: value }, 1), []);
+    assertEquals(dotsOf(NOTE, value), []);
+    assertEquals(dotAt(NOTE, { x: value, y: 50 }, 1), undefined);
+  }
+  assertEquals(dotsOf(NOTE, 0), []);
+  assertEquals(dotsOf(NOTE, -1), []);
+});
+
+Deno.test("dotAt: a finger reaches a dot 24 pixels away, a mouse 7", () => {
+  const rect = { x: 0, y: 0, w: 100, h: 100 };
+  const [right] = dotsOf(rect, 1).filter((dot) => dot.side === "right");
+  if (right === undefined) throw new Error("expected a right dot");
+  const near = { x: right.point.x + 20, y: right.point.y };
+  assertEquals(dotAt(rect, near, 1), undefined);
+  assertEquals(dotAt(rect, near, 1, 24), "right");
+  // A reach that is not a number, or under a mouse's, is a mouse's.
+  for (const pixels of [Number.NaN, Number.POSITIVE_INFINITY, -5, 0, 2]) {
+    assertEquals(dotAt(rect, near, 1, pixels), undefined, String(pixels));
+    assertEquals(dotAt(rect, right.point, 1, pixels), "right", String(pixels));
+  }
+});
+
+Deno.test("connection dots: a frame's top dot clears the band its name is drawn in", () => {
+  // A 24 pixel band: the top dot sits 16 pixels above it, the other three where they were.
+  const dots = dotsOf(NOTE, 1, 24);
+  assertEquals(dots[0]?.point, { x: 100, y: -(DOT_OFFSET + 24) });
+  assertEquals(dots.slice(1), dotsOf(NOTE, 1).slice(1));
+  assertEquals(dotsOf(NOTE, 2, 24)[0]?.point, { x: 100, y: -(DOT_OFFSET + 24) / 2 });
+  // A press on the name is no dot; a press on the lifted dot is.
+  assertEquals(dotAt(NOTE, { x: 100, y: -12 }, 1, 7, 24), undefined);
+  assertEquals(dotAt(NOTE, { x: 100, y: -16 }, 1, 7, 24), undefined);
+  assertEquals(dotAt(NOTE, { x: 100, y: -40 }, 1, 7, 24), "top");
+});
+
+Deno.test("hostile: a band that is no number or below 0 lifts nothing", () => {
+  for (const band of [...NUMERIC_EDGES.filter((number) => !Number.isFinite(number)), -24, 0]) {
+    assertEquals(dotsOf(NOTE, 1, band), dotsOf(NOTE, 1));
+  }
+});
+
+Deno.test("connection dots: an outset kind's dots stand past its selection line (ADR-0418)", () => {
+  const rect = { x: 0, y: 0, w: 100, h: 100 };
+  const line = 16;
+  const dots = dotsOf(rect, 1, 0, line);
+  assertEquals(dots.map((dot) => dot.point), [
+    { x: 50, y: -(DOT_OFFSET + line) },
+    { x: 100 + DOT_OFFSET + line, y: 50 },
+    { x: 50, y: 100 + DOT_OFFSET + line },
+    { x: -(DOT_OFFSET + line), y: 50 },
+  ]);
+  // A press there takes the dot; the old place, on the line, takes none.
+  assertEquals(dotAt(rect, { x: 100 + DOT_OFFSET + line, y: 50 }, 1, 6, 0, line), "right");
+  assertEquals(dotAt(rect, { x: 100 + DOT_OFFSET, y: 50 }, 1, 6, 0, line), undefined);
+  // At 400% the gap stays screen pixels.
+  assertEquals(dotsOf(rect, 4, 0, line)[1]?.point.x, 100 + (DOT_OFFSET + line) / 4);
+});
+
+Deno.test("connection dots: a hostile line offset is held to range, never thrown", () => {
+  const rect = { x: 0, y: 0, w: 100, h: 100 };
+  for (const line of NUMERIC_EDGES) {
+    for (const dot of dotsOf(rect, 1, 0, line)) {
+      assertEquals(
+        Number.isFinite(dot.point.x) && Number.isFinite(dot.point.y),
+        true,
+        String(line),
+      );
+      assertEquals(dot.point.x <= 100 + DOT_OFFSET + 64, true, String(line));
+    }
+  }
+});

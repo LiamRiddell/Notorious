@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "surface": "blockHeader",
+  "description": "The one block header against Miro's node header, constant on screen at every zoom (releases.md 0.26.0, product/blocks/table.md §1).",
+  "stories": [{ "id": "canvas-card-parts--chevron", "zooms": [25, 100, 400] }],
+  "rows": [
+    {
+      "name": "Header height",
+      "part": "block-header",
+      "property": "height",
+      "expect": 32,
+      "source": "docs/product/blocks/table.md §1 (32 tall)"
+    },
+    {
+      "name": "Header edge",
+      "part": "block-header",
+      "property": "border-width",
+      "expect": 1,
+      "source": "docs/product/blocks/table.md §1 (a 1 px edge)"
+    },
+    {
+      "name": "Header title type",
+      "part": "block-header-title",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "docs/product/blocks/table.md §1 (14 px title)"
+    },
+    {
+      "name": "Header button",
+      "part": "block-header-button",
+      "property": "width",
+      "expect": 24,
+      "source": "docs/product/blocks/table.md §1 (24 px buttons)"
+    }
+  ]
+}

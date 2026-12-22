@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "origin": {
+    "kind": "hand-built"
+  },
+  "roots": {
+    "meta": {
+      "kind": "thread",
+      "schema": 1,
+      "thread": "t-weekly"
+    },
+    "messages": {
+      "01JB8Q00000000000000000001": {
+        "kind": "request",
+        "authorKind": "person",
+        "authorName": "Sam",
+        "at": 1700000000000,
+        "text": "Lay out the weekly plan by day"
+      },
+      "01JB8Q00000000000000000002": {
+        "kind": "message",
+        "authorKind": "agent",
+        "authorName": "Planner",
+        "at": 1700000100000,
+        "text": "Starting with Monday"
+      }
+    }
+  },
+  "expected": {
+    "messages": {
+      "01JB8Q00000000000000000001": {
+        "at": 1700000000000,
+        "authorKind": "person",
+        "authorName": "Sam",
+        "kind": "request",
+        "text": "Lay out the weekly plan by day"
+      },
+      "01JB8Q00000000000000000002": {
+        "at": 1700000100000,
+        "authorKind": "agent",
+        "authorName": "Planner",
+        "kind": "message",
+        "text": "Starting with Monday"
+      }
+    },
+    "meta": {
+      "kind": "thread",
+      "schema": "$current",
+      "thread": "t-weekly"
+    }
+  }
+}

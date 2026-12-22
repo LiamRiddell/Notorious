@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Notorious
+GenericName=Infinite canvas
+Comment=A local-first infinite canvas where people and agents work on the same board
+Exec=notorious
+Icon=notorious
+Terminal=false
+Categories=Office;Graphics;
+StartupWMClass=com.deno.desktop.notorious

@@ -1,0 +1,2783 @@
+{
+  "parts": [
+    {
+      "module": "addTools.ts",
+      "part": "A click with an add tool places its kind, a plugin's kind once its model joined",
+      "stories": [
+        "packages/plugin-tables/stories/table.stories.tsx#AddedFromTheRail",
+        "packages/plugin-stamps/stories/stamp.stories.tsx#HeartsInARow"
+      ]
+    },
+    {
+      "module": "bendHandles.ts",
+      "part": "The bend handles of a selected line",
+      "stories": [
+        "packages/canvas/stories/bendConnector.stories.tsx#BendAndStraighten"
+      ]
+    },
+    {
+      "module": "bendSnap.ts",
+      "part": "A bent line lining up as its bend is dragged",
+      "stories": [
+        "packages/canvas/stories/bendConnector.stories.tsx#SnapElbowSegment"
+      ]
+    },
+    {
+      "module": "blockChip.ts",
+      "part": "The one chip height every chip on a block draws at",
+      "stories": [
+        "packages/app/stories/kindStates.stories.tsx#PairNote"
+      ]
+    },
+    {
+      "module": "blockFolds.ts",
+      "part": "What a folded block puts away",
+      "stories": [
+        "packages/app/stories/boardFold.stories.tsx#FoldAFlow"
+      ]
+    },
+    {
+      "module": "blockGlides.ts",
+      "part": "Blocks gliding to a place someone else gave them",
+      "stories": [
+        "packages/app/stories/boardGlide.stories.tsx#GlideIntoPlace"
+      ]
+    },
+    {
+      "module": "blockHeaders.ts",
+      "part": "The one block header above a note, at one size on screen at every zoom",
+      "stories": [
+        "packages/app/stories/note.stories.tsx#HeaderAtHundredPercent",
+        "packages/app/stories/note.stories.tsx#HeaderAtTwentyFivePercent",
+        "packages/app/stories/note.stories.tsx#HeaderAtFourHundredPercent",
+        "packages/app/stories/note.stories.tsx#RenameFromHeader"
+      ]
+    },
+    {
+      "module": "blockMarks.ts",
+      "part": "The padlock, link badge and reaction marks on blocks",
+      "stories": [
+        "packages/app/stories/locked.stories.tsx#StaysPut",
+        "packages/app/stories/reactions.stories.tsx#SeveralReactions",
+        "packages/app/stories/linkTo.stories.tsx#LinkAndFollow"
+      ]
+    },
+    {
+      "module": "blockSprite/blockSprite.ts",
+      "part": "A block drawn by the scene at the middle level of detail",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#ZoomedOut",
+        "packages/canvas/stories/styles.stories.tsx#AcrossTheCardZoom"
+      ]
+    },
+    {
+      "module": "blockSprite/lineLayout.ts",
+      "part": "A block drawn by the scene at the middle level of detail",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#ZoomedOut",
+        "packages/canvas/stories/styles.stories.tsx#AcrossTheCardZoom"
+      ]
+    },
+    {
+      "module": "blocks/boardLink.ts",
+      "part": "A board link card drawn by the scene",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#MiddleLevel",
+        "packages/canvas/stories/board.stories.tsx#LinkCardsBoard"
+      ]
+    },
+    {
+      "module": "blocks/borderDashes.ts",
+      "part": "Dashed and dotted borders",
+      "stories": [
+        "packages/app/stories/blockBorder.stories.tsx#CrispAtEveryZoom",
+        "packages/app/stories/blockBorder.stories.tsx#DottedRedBorder"
+      ]
+    },
+    {
+      "module": "blocks/linkCard.ts",
+      "part": "A link card drawn by the scene far out",
+      "stories": [
+        "packages/canvas/stories/cardParts.stories.tsx#LinkCardFarOut"
+      ]
+    },
+    {
+      "module": "blocks/note.ts",
+      "part": "A note",
+      "stories": [
+        "packages/app/stories/note.stories.tsx#Card",
+        "packages/canvas/stories/board.stories.tsx#ZoomedOut"
+      ]
+    },
+    {
+      "module": "blocks/styleLook.ts",
+      "part": "A block's style as the scene draws it",
+      "stories": [
+        "packages/canvas/stories/styles.stories.tsx#EveryStyle",
+        "packages/canvas/stories/styles.stories.tsx#AppliedThroughTheBoard"
+      ]
+    },
+    {
+      "module": "blocks/text.ts",
+      "part": "A text block",
+      "stories": [
+        "packages/app/stories/text.stories.tsx#AutoWidth",
+        "packages/app/stories/text.stories.tsx#FixedWidth"
+      ]
+    },
+    {
+      "module": "buriedStrokes.ts",
+      "part": "A line under a card stacked over it, far out",
+      "stories": [
+        "packages/app/stories/buriedLine.stories.tsx#BetweenTheSprites"
+      ]
+    },
+    {
+      "module": "canvasWords.ts",
+      "part": "The words the canvas draws itself, from the catalog",
+      "stories": [
+        "packages/app/stories/kindStates.stories.tsx#PairLinkCard"
+      ]
+    },
+    {
+      "module": "cardFolds.ts",
+      "part": "A card folding and unfolding over time",
+      "stories": [
+        "packages/app/stories/boardCollapseMotion.stories.tsx#CardFolds",
+        "packages/app/stories/boardCollapseMotion.stories.tsx#DrawnCardFolds"
+      ]
+    },
+    {
+      "module": "cardLayer.ts",
+      "part": "The kit's cards close up",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/drawOrder.stories.tsx#FramesUnder"
+      ]
+    },
+    {
+      "module": "collapseToggle.ts",
+      "part": "The chevron on a note's header",
+      "stories": [
+        "packages/canvas/stories/cardParts.stories.tsx#Chevron"
+      ]
+    },
+    {
+      "module": "connectionDots.ts",
+      "part": "The connection dots of a hovered or selected block",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ConnectFromADot",
+        "packages/canvas/stories/connectors.stories.tsx#QuickCreate",
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool"
+      ]
+    },
+    {
+      "module": "connectorClip.ts",
+      "part": "Lines cut at the edge of a frame that clips",
+      "stories": [
+        "packages/app/stories/clipLines.stories.tsx#CutAtTheEdge"
+      ]
+    },
+    {
+      "module": "connectorCrossings.ts",
+      "part": "The blocks a line being drawn crosses",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#HighlightCrossedBlocks"
+      ]
+    },
+    {
+      "module": "connectorDrawing.ts",
+      "part": "Connectors and their arrowheads",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#FarOut",
+        "packages/canvas/stories/connectors.stories.tsx#CloseUp",
+        "packages/canvas/stories/arrowheads.stories.tsx#EveryArrowhead"
+      ]
+    },
+    {
+      "module": "connectorFlow.ts",
+      "part": "The light that flows along an animated line",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#FlowingLines"
+      ]
+    },
+    {
+      "module": "connectorJumps.ts",
+      "part": "Line jumps over the lines below",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#LineJumps"
+      ]
+    },
+    {
+      "module": "connectorLabels.ts",
+      "part": "Labels on lines",
+      "stories": [
+        "packages/canvas/stories/connectorLabels.stories.tsx#Labels",
+        "packages/canvas/stories/connectorLabels.stories.tsx#TypedInPlace"
+      ]
+    },
+    {
+      "module": "connectorRoutes.ts",
+      "part": "Where every line runs, round the blocks",
+      "stories": [
+        "packages/canvas/stories/elbowedConnectors.stories.tsx#DragAround",
+        "packages/canvas/stories/lineStyles.stories.tsx#GoAroundBlocks"
+      ]
+    },
+    {
+      "module": "connectorSnap.ts",
+      "part": "Where a line's end attaches",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ConnectFromADot",
+        "packages/canvas/stories/connectors.stories.tsx#ReconnectAConnector"
+      ]
+    },
+    {
+      "module": "connectorStrokes.ts",
+      "part": "Lines drawn in tiles below the card level",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#FarOut",
+        "packages/canvas/stories/board.stories.tsx#LargestMixedBoard"
+      ]
+    },
+    {
+      "module": "contentGhosts.ts",
+      "part": "A frame's contents fading when it hides or shows them, never hit while they fade",
+      "stories": [
+        "packages/plugin-frames/stories/frameToolbar.stories.tsx#HiddenContentsAreNeverHit",
+        "packages/plugin-frames/stories/frameToolbar.stories.tsx#UndoDuringTheFade",
+        "packages/plugin-frames/stories/frameToolbar.stories.tsx#HideContentsReducedMotion"
+      ]
+    },
+    {
+      "module": "contrastTheme.ts",
+      "part": "The board in high contrast and more contrast",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#HighContrast",
+        "packages/app/stories/boardChrome.stories.tsx#MoreContrast"
+      ]
+    },
+    {
+      "module": "crossedHighlight.ts",
+      "part": "Crossed blocks highlighted while a line is drawn",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#HighlightCrossedBlocks"
+      ]
+    },
+    {
+      "module": "departedBlocks.ts",
+      "part": "A deleted block fading out, undone during the fade, and going at once under reduced motion",
+      "stories": [
+        "packages/canvas/stories/removedExit.stories.tsx#FadesOut",
+        "packages/canvas/stories/removedExit.stories.tsx#UndoDuringTheFade",
+        "packages/canvas/stories/removedExit.stories.tsx#ReducedMotion",
+        "packages/canvas/stories/removedExit.stories.tsx#FrameWithMembers",
+        "packages/canvas/stories/removedExit.stories.tsx#RemovedWhileFading",
+        "packages/canvas/stories/removedExit.stories.tsx#TypeSwitch",
+        "packages/canvas/stories/removedExit.stories.tsx#BoardSwitchMidFade",
+        "packages/canvas/stories/removedExit.stories.tsx#RemovedWhileEditing",
+        "packages/app/stories/removedExit.stories.tsx#NotReadOrHitWhileFading"
+      ]
+    },
+    {
+      "module": "draftPreview.ts",
+      "part": "The block being drawn by a drag with its add tool, with its size",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawAFrame",
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawASquareFrame"
+      ]
+    },
+    {
+      "module": "blockPickUps.ts",
+      "part": "The scene's side of picking paper up: which blocks a drag holds, and the scale and deeper shadow of each",
+      "stories": [
+        "packages/canvas/stories/pickUp.stories.tsx#ReducedMotion",
+        "packages/canvas/stories/pickUp.stories.tsx#RisesWhileHeld"
+      ]
+    },
+    {
+      "module": "drawingsNear.ts",
+      "part": "The drawings the eraser touches along its path",
+      "stories": [
+        "packages/plugin-drawings/stories/stroke.stories.tsx#Eraser"
+      ]
+    },
+    {
+      "module": "inkFade.ts",
+      "part": "The pen's line held when the pen lifts and faded out as its recognized shape enters",
+      "stories": [
+        "packages/plugin-drawings/stories/stroke.stories.tsx#LineFadesIntoItsShape",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#LineGoesAtOnceUnderReducedMotion",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#OtherLineGoesAtOnce"
+      ]
+    },
+    {
+      "module": "outlineRing.ts",
+      "part": "The line round a block that follows its true edge, pushed out or in by pixels",
+      "stories": [
+        "packages/plugin-shapes/stories/shape.stories.tsx#HoverFollowsTheOutline",
+        "packages/plugin-shapes/stories/shape.stories.tsx#SelectionFollowsTheOutline",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#SelectionFollowsTheInk"
+      ]
+    },
+    {
+      "module": "overlayRings.ts",
+      "part": "The hover line and the find rings on a block's true edge",
+      "stories": [
+        "packages/plugin-shapes/stories/shape.stories.tsx#HoverFollowsTheOutline",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#HoverFollowsTheInk"
+      ]
+    },
+    {
+      "module": "pickUps.ts",
+      "part": "The rise and settle of paper picked up and put down",
+      "stories": [
+        "packages/canvas/stories/pickUp.stories.tsx#ReducedMotion",
+        "packages/canvas/stories/pickUp.stories.tsx#RisesWhileHeld"
+      ]
+    },
+    {
+      "module": "agentChips.ts",
+      "part": "An agent's name chip over its hold or selection, pressed to open its thread",
+      "stories": [
+        "packages/app/stories/boardPeerSelections.stories.tsx#AgentChipOpensItsThread"
+      ]
+    },
+    {
+      "module": "drawnRect.ts",
+      "part": "The box an add tool draws",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawAFrame",
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawASquareFrame"
+      ]
+    },
+    {
+      "module": "eraseFades.ts",
+      "part": "The drawings under the eraser fade to the dim and back",
+      "stories": [
+        "packages/plugin-drawings/stories/stroke.stories.tsx#EraserDimsTheBoardDrawing",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#EraserDimsTheCard"
+      ]
+    },
+    {
+      "module": "farTiles.ts",
+      "part": "Far tiles: the board far out",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#LargestBoard",
+        "packages/canvas/stories/board.stories.tsx#LargestStyledBoard"
+      ]
+    },
+    {
+      "module": "foldBadges.ts",
+      "part": "The count a folded block shows",
+      "stories": [
+        "packages/app/stories/boardFold.stories.tsx#FoldAFlow"
+      ]
+    },
+    {
+      "module": "frameClip.ts",
+      "part": "Frames clipping what they hold",
+      "stories": [
+        "packages/app/stories/clipFrame.stories.tsx#ClippedPart",
+        "packages/app/stories/clipFrame.stories.tsx#ClipContent",
+        "packages/canvas/stories/board.stories.tsx#LargestClippedBoard"
+      ]
+    },
+    {
+      "module": "freehand.ts",
+      "part": "The outline of a pen line",
+      "stories": [
+        "packages/plugin-drawings/stories/stroke.stories.tsx#PenDraws",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#Highlighter"
+      ]
+    },
+    {
+      "module": "gridBackground.ts",
+      "part": "The grid",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#GridDots",
+        "packages/app/stories/boardChrome.stories.tsx#GridLines",
+        "packages/app/stories/boardChrome.stories.tsx#GridFollowsZoom"
+      ]
+    },
+    {
+      "module": "headerFades.ts",
+      "part": "The action pill fading in",
+      "stories": [
+        "packages/app/stories/headerMarks.stories.tsx#ActionPillFades",
+        "packages/app/stories/headerMarks.stories.tsx#ActionPillFadesStill"
+      ]
+    },
+    {
+      "module": "headerMarks.ts",
+      "part": "A header's lock, holder and find edge",
+      "stories": [
+        "packages/app/stories/headerMarks.stories.tsx#Locked",
+        "packages/app/stories/headerMarks.stories.tsx#Held",
+        "packages/app/stories/headerMarks.stories.tsx#Found"
+      ]
+    },
+    {
+      "module": "hostSize.ts",
+      "part": "The canvas follows its element's size, with no window resize",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#FollowsItsHost"
+      ]
+    },
+    {
+      "module": "hiddenContent.ts",
+      "part": "What a frame hiding its contents keeps off screen",
+      "stories": [
+        "packages/app/stories/hiddenFrame.stories.tsx#HideContents"
+      ]
+    },
+    {
+      "module": "iconPicture.ts",
+      "part": "A kit icon painted into a picture of the board",
+      "stories": [
+        "packages/canvas/stories/cardParts.stories.tsx#NoteAsPicture"
+      ]
+    },
+    {
+      "module": "inkPaint.ts",
+      "part": "The ink a pen line is painted in, while drawn and once let go",
+      "stories": [
+        "packages/plugin-drawings/stories/stroke.stories.tsx#PenDraws",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#Highlighter"
+      ]
+    },
+    {
+      "module": "levelOfDetail.ts",
+      "part": "Which form each block is drawn in",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#LargestMixedBoard",
+        "packages/canvas/stories/board.stories.tsx#ZoomedOut"
+      ]
+    },
+    {
+      "module": "noteRules.ts",
+      "part": "A note's quote and divider rules drawn on the card",
+      "stories": [
+        "packages/app/stories/note.stories.tsx#MarkdownAtRest",
+        "packages/app/stories/note.stories.tsx#Middle"
+      ]
+    },
+    {
+      "module": "textFarBars.ts",
+      "part": "A text block far out, one bar for each line of its text",
+      "stories": [
+        "packages/app/stories/text.stories.tsx#FarOut",
+        "packages/app/stories/text.stories.tsx#Middle"
+      ]
+    },
+    {
+      "module": "noteMarkdownView.ts",
+      "part": "A note's Markdown as the middle drawing reads it",
+      "stories": [
+        "packages/app/stories/note.stories.tsx#MarkdownAtRest",
+        "packages/app/stories/note.stories.tsx#Middle"
+      ]
+    },
+    {
+      "module": "lineBox.ts",
+      "part": "A sticky's and a shape's lines placed in their line height as their cards place them",
+      "stories": [
+        "packages/app/stories/pictureText.stories.tsx#LinesAsOnTheirCards"
+      ]
+    },
+    {
+      "module": "lineBurial.ts",
+      "part": "Lines a card stacked above covers",
+      "stories": [
+        "packages/app/stories/buriedLine.stories.tsx#BetweenTheCards"
+      ]
+    },
+    {
+      "module": "lineLooks.ts",
+      "part": "Each line's look",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#EveryStyle",
+        "packages/app/stories/connectorToolbar.stories.tsx#LineLook"
+      ]
+    },
+    {
+      "module": "lineMarks.ts",
+      "part": "A buried line drawn between the kit's cards",
+      "stories": [
+        "packages/app/stories/buriedLine.stories.tsx#BetweenTheCards"
+      ]
+    },
+    {
+      "module": "linkClick.ts",
+      "part": "A click on a block that links somewhere follows its link",
+      "stories": [
+        "packages/app/stories/followLink.stories.tsx#ClickWhileViewing",
+        "packages/app/stories/followLink.stories.tsx#CtrlClickWhileEditing"
+      ]
+    },
+    {
+      "module": "linkLook.ts",
+      "part": "What a board link card shows of its board",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#Card",
+        "packages/app/stories/boardLink.stories.tsx#ChangedWhileShown"
+      ]
+    },
+    {
+      "module": "loadOrder.ts",
+      "part": "What a board loads first",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#OpeningTenThousand"
+      ]
+    },
+    {
+      "module": "loadProgress.ts",
+      "part": "The load progress pill",
+      "stories": [
+        "packages/app/stories/loadingPill.stories.tsx#Loading",
+        "packages/app/stories/loadingPill.stories.tsx#Quick"
+      ]
+    },
+    {
+      "module": "lockedLines.ts",
+      "part": "The padlock of a locked line",
+      "stories": [
+        "packages/app/stories/lockedLines.stories.tsx#Padlock"
+      ]
+    },
+    {
+      "module": "minimap.ts",
+      "part": "The minimap",
+      "stories": [
+        "packages/app/stories/minimap.stories.tsx#Twelve",
+        "packages/app/stories/boardChrome.stories.tsx#MinimapShowsCollaboratorsViews"
+      ]
+    },
+    {
+      "module": "nameLabels.ts",
+      "part": "Frame names at one size on screen",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#NameAtThirtyPercent",
+        "packages/plugin-frames/stories/frame.stories.tsx#NameAtHundredPercent"
+      ]
+    },
+    {
+      "module": "namePills.ts",
+      "part": "The name chip on a person's or an agent's selection and hold",
+      "stories": [
+        "packages/app/stories/boardPeerSelections.stories.tsx#InTheirColors"
+      ]
+    },
+    {
+      "module": "namePin.ts",
+      "part": "A frame's name pinned to the visible edge",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#NameAtFourHundredPercent"
+      ]
+    },
+    {
+      "module": "noteLayout.ts",
+      "part": "A note's lines and results laid out",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#LongNote",
+        "packages/app/stories/note.stories.tsx#Card"
+      ]
+    },
+    {
+      "module": "notePicture.ts",
+      "part": "A note painted into a picture of the board",
+      "stories": [
+        "packages/canvas/stories/cardParts.stories.tsx#NoteAsPicture"
+      ]
+    },
+    {
+      "module": "overlay/sceneOverlay.ts",
+      "part": "The overlay: selection, hover, marquee and guides",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Single",
+        "packages/canvas/stories/selection.stories.tsx#Many",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "module": "overlay/overlaySelection.ts",
+      "part": "The overlay: selection, hover, marquee and guides",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Single",
+        "packages/canvas/stories/selection.stories.tsx#Many",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "module": "overlay/overlayShapes.ts",
+      "part": "The overlay: selection, hover, marquee and guides",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Single",
+        "packages/canvas/stories/selection.stories.tsx#Many",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "module": "overlayBadges.ts",
+      "part": "The padlock badge of a block locked in place and the link badge of a block that links",
+      "stories": [
+        "packages/app/stories/locked.stories.tsx#StaysPut",
+        "packages/app/stories/boardLink.stories.tsx#Locked"
+      ]
+    },
+    {
+      "module": "overlayMarks.ts",
+      "part": "The padlock, link and fold badges and the status chips the overlay draws on blocks",
+      "stories": [
+        "packages/app/stories/locked.stories.tsx#StaysPut",
+        "packages/plugin-images/stories/image.stories.tsx#AltChip"
+      ]
+    },
+    {
+      "module": "overlayConnectors.ts",
+      "part": "Selected and hovered lines",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#SelectAConnector"
+      ]
+    },
+    {
+      "module": "overlayFades.ts",
+      "part": "The overlay's fades: the hover line, the selection appearing, a handle growing and the guides",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#HandleGrows",
+        "packages/canvas/stories/selection.stories.tsx#HandleReducedMotion",
+        "packages/canvas/stories/selection.stories.tsx#HoverFades",
+        "packages/canvas/stories/selection.stories.tsx#HoverReducedMotion"
+      ]
+    },
+    {
+      "module": "overlayLines.ts",
+      "part": "The selection, box and hover lines round blocks, offset per kind",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#PerKindNote",
+        "packages/canvas/stories/selection.stories.tsx#PerKindSticky",
+        "packages/canvas/stories/selection.stories.tsx#PerKindFrame",
+        "packages/canvas/stories/selection.stories.tsx#HoverFades"
+      ]
+    },
+    {
+      "module": "overlayRegions.ts",
+      "part": "The blocks a dragged connector crosses, the group entered and the lasso",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "module": "overlaySpacing.ts",
+      "part": "Equal gaps marked on a pill",
+      "stories": [
+        "packages/canvas/stories/spacing.stories.tsx#EqualGaps"
+      ]
+    },
+    {
+      "module": "panInertia.ts",
+      "part": "The board carrying on after a drag pan is thrown",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#PanInertia",
+        "packages/canvas/stories/panAndZoom.stories.tsx#PanInertiaReducedMotion"
+      ]
+    },
+    {
+      "module": "paintLines.ts",
+      "part": "Connector paths drawn a group of one look at a time into a Pixi layer",
+      "stories": [
+        "packages/canvas/stories/arrowheads.stories.tsx#EveryArrowhead",
+        "packages/canvas/stories/connectors.stories.tsx#CloseUp",
+        "packages/canvas/stories/connectors.stories.tsx#FarOut"
+      ]
+    },
+    {
+      "module": "paperLift.ts",
+      "part": "A sticky's lift, cast from one shared texture under every sticky",
+      "stories": [
+        "packages/plugin-stickies/stories/stickyColor.stories.tsx#OnItsPaper",
+        "packages/canvas/stories/board.stories.tsx#LargestStickyBoard"
+      ]
+    },
+    {
+      "module": "peekIntent.ts",
+      "part": "A collapsed card's peek",
+      "stories": [
+        "packages/app/stories/boardCollapseMotion.stories.tsx#PeekOpens",
+        "packages/app/stories/boardCollapseMotion.stories.tsx#PeekCloses"
+      ]
+    },
+    {
+      "module": "peerCursors.ts",
+      "part": "Other people's and agents' cursors",
+      "stories": [
+        "packages/app/stories/boardCursors.stories.tsx#SameColorsAtEveryZoom",
+        "packages/canvas/stories/selection.stories.tsx#PeersOverEverySelected"
+      ]
+    },
+    {
+      "module": "peerLabels.ts",
+      "part": "The name pills on others' cursors",
+      "stories": [
+        "packages/app/stories/boardCursorColors.stories.tsx#EveryColor"
+      ]
+    },
+    {
+      "module": "peerMotion.ts",
+      "part": "Others' cursors gliding between updates",
+      "stories": [
+        "packages/app/stories/boardCursors.stories.tsx#Glides"
+      ]
+    },
+    {
+      "module": "peerSelections.ts",
+      "part": "Others' selections in their colors",
+      "stories": [
+        "packages/app/stories/boardPeerSelections.stories.tsx#InTheirColors"
+      ]
+    },
+    {
+      "module": "pictureFades.ts",
+      "part": "An image's picture fading in",
+      "stories": [
+        "packages/app/stories/pictureFade.stories.tsx#Arrives"
+      ]
+    },
+    {
+      "module": "pictureLook.ts",
+      "part": "What the page knows of an image's picture",
+      "stories": [
+        "packages/plugin-images/stories/image.stories.tsx#Pictures"
+      ]
+    },
+    {
+      "module": "playGlyph.ts",
+      "part": "The play glyph on an embed",
+      "stories": [
+        "packages/app/stories/linkEmbed.stories.tsx#PlayGlyph"
+      ]
+    },
+    {
+      "module": "previewTextures.ts",
+      "part": "Board link previews painted at the middle level",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#MiddleLevel"
+      ]
+    },
+    {
+      "module": "quickCreateMarks.ts",
+      "part": "The connection dots, the dot under the pointer growing with its plus, and the quick create ghost",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#QuickCreate",
+        "packages/canvas/stories/connectors.stories.tsx#DotGrowsGhostWaits",
+        "packages/canvas/stories/connectors.stories.tsx#DotUnderReducedMotion",
+        "packages/canvas/stories/connectors.stories.tsx#QuickCreateByKeyboard",
+        "packages/canvas/stories/connectors.stories.tsx#ConnectFromADot"
+      ]
+    },
+    {
+      "module": "reactionPills.ts",
+      "part": "Reaction pills",
+      "stories": [
+        "packages/app/stories/reactions.stories.tsx#SeveralReactions",
+        "packages/app/stories/reactions.stories.tsx#AddAndRemove"
+      ]
+    },
+    {
+      "module": "readingCamera.ts",
+      "part": "The zoom to read an edited block, kept clear of the tool rail",
+      "stories": [
+        "packages/plugin-diagrams/stories/diagram.stories.tsx#EditedAtTheRail"
+      ]
+    },
+    {
+      "module": "richLine.ts",
+      "part": "Rich text drawn by the scene",
+      "stories": [
+        "packages/app/stories/richText.stories.tsx#ZoomedOut",
+        "packages/app/stories/textColor.stories.tsx#ColorsZoomedOut"
+      ]
+    },
+    {
+      "module": "rotateHandle.ts",
+      "part": "The rotate handle",
+      "stories": [
+        "packages/canvas/stories/rotation.stories.tsx#Handle"
+      ]
+    },
+    {
+      "module": "scene/boardScene.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneCamera.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneConnectors.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneCulling.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneGroups.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneLoading.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneOverlayMarks.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneReads.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "scene/sceneState.ts",
+      "part": "The board scene",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#LargeBoard"
+      ]
+    },
+    {
+      "module": "sceneConnector.ts",
+      "part": "A connector as the scene draws it among the cards",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#FarOut",
+        "packages/canvas/stories/connectors.stories.tsx#CloseUp"
+      ]
+    },
+    {
+      "module": "sceneLayers.ts",
+      "part": "The board's layers",
+      "stories": [
+        "packages/plugin-layers/stories/layers.stories.tsx#StackHideAndLock"
+      ]
+    },
+    {
+      "module": "sceneTheme.ts",
+      "part": "The scene's colors from the theme",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#KitTokens",
+        "packages/app/stories/contrast.stories.tsx#ThemeSwitch"
+      ]
+    },
+    {
+      "module": "segmentHandles.ts",
+      "part": "The segment handles of an elbowed line",
+      "stories": [
+        "packages/canvas/stories/bendConnector.stories.tsx#MoveElbowSegment"
+      ]
+    },
+    {
+      "module": "selectionFrame.ts",
+      "part": "The selection's lines, box and handles in the overlay's frame",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Single",
+        "packages/canvas/stories/selection.stories.tsx#Many",
+        "packages/canvas/stories/selection.stories.tsx#HandleGrows"
+      ]
+    },
+    {
+      "module": "selectionImage.ts",
+      "part": "A picture of blocks for Copy as image and export",
+      "stories": [
+        "packages/app/stories/copyAsImage.stories.tsx#CopyAsImage",
+        "packages/canvas/stories/cardParts.stories.tsx#NoteAsPicture",
+        "packages/app/stories/pictureText.stories.tsx#LinesAsOnTheirCards"
+      ]
+    },
+    {
+      "module": "selectionLine.ts",
+      "part": "Where a block's selection line is drawn, on its edge or outside it",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#PerKindNote",
+        "packages/canvas/stories/selection.stories.tsx#PerKindSticky"
+      ]
+    },
+    {
+      "module": "selectionRotation.ts",
+      "part": "Several blocks turned together",
+      "stories": [
+        "packages/canvas/stories/rotation.stories.tsx#Group"
+      ]
+    },
+    {
+      "module": "sizeReadout.ts",
+      "part": "The size readout while resizing",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#SizeReadout"
+      ]
+    },
+    {
+      "module": "snapping.ts",
+      "part": "Alignment guides and snapping",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#WhileMoving",
+        "packages/canvas/stories/guides.stories.tsx#WhileResizing"
+      ]
+    },
+    {
+      "module": "sizeGuides.ts",
+      "part": "A resize taking a neighbor's width or height, with a size guide on every block of that size",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#SameSizeWhileResizing",
+        "packages/canvas/stories/guides.stories.tsx#SameSizeHeld"
+      ]
+    },
+    {
+      "module": "spacingGuides.ts",
+      "part": "Equal spacing guides",
+      "stories": [
+        "packages/canvas/stories/spacing.stories.tsx#EqualGaps"
+      ]
+    },
+    {
+      "module": "statusChips.ts",
+      "part": "The chip a selected block carries inside its bottom start corner",
+      "stories": [
+        "packages/plugin-images/stories/image.stories.tsx#AltChip"
+      ]
+    },
+    {
+      "module": "tagChips.ts",
+      "part": "Tag chips",
+      "stories": [
+        "packages/plugin-stickies/stories/stickyTags.stories.tsx#Chips"
+      ]
+    },
+    {
+      "module": "textFit.ts",
+      "part": "A sticky's text fitted to its box",
+      "stories": [
+        "packages/plugin-stickies/stories/stickyFit.stories.tsx#Words",
+        "packages/plugin-stickies/stories/stickyFit.stories.tsx#Typing"
+      ]
+    },
+    {
+      "module": "textLayout.ts",
+      "part": "A text block's lines and box",
+      "stories": [
+        "packages/app/stories/text.stories.tsx#GrowsAsTyped",
+        "packages/app/stories/text.stories.tsx#DrawnWidth"
+      ]
+    },
+    {
+      "module": "textRuns.ts",
+      "part": "Rich text cut into runs",
+      "stories": [
+        "packages/app/stories/richText.stories.tsx#ZoomedOut"
+      ]
+    },
+    {
+      "module": "unseenChanges.ts",
+      "part": "The activity dot on a folded note",
+      "stories": [
+        "packages/canvas/stories/cardParts.stories.tsx#ActivityDot"
+      ]
+    },
+    {
+      "module": "waitingTiles.ts",
+      "part": "Tiles for blocks waiting to load",
+      "stories": [
+        "packages/app/stories/waitingTiles.stories.tsx#AllWaiting",
+        "packages/app/stories/waitingTiles.stories.tsx#FarHalf"
+      ]
+    },
+    {
+      "module": "overlayDifference.ts",
+      "part": "The outlines of the blocks a Code Mode preview would add, change and remove, each kind its own line and mark",
+      "stories": [
+        "packages/canvas/stories/previewDifference.stories.tsx#ThreeKinds",
+        "packages/canvas/stories/previewDifference.stories.tsx#ZoomedOut"
+      ]
+    },
+    {
+      "module": "previewDifference.ts",
+      "part": "The preview's ids read safely, ids the board lacks drawing nothing, and the outlines going with the run",
+      "stories": [
+        "packages/canvas/stories/previewDifference.stories.tsx#IdsThatAreGone",
+        "packages/canvas/stories/previewDifference.stories.tsx#RunLeaves"
+      ]
+    },
+    {
+      "module": "chatSeams.ts",
+      "part": "The chat's highlight drawn by the overlay and the renderer's resizes counted",
+      "stories": [
+        "packages/canvas/stories/halo.stories.tsx#OneBlock",
+        "packages/canvas/stories/halo.stories.tsx#TenThousandBlocks"
+      ]
+    },
+    {
+      "module": "haloHighlight.ts",
+      "part": "A halo round each of up to 200 highlighted blocks, else one outline of their bounds",
+      "stories": [
+        "packages/canvas/stories/halo.stories.tsx#TwoHundredBlocks",
+        "packages/canvas/stories/halo.stories.tsx#ReducedMotion"
+      ]
+    },
+    {
+      "module": "endStrip.ts",
+      "part": "The end strip clipping the card and laying out once",
+      "stories": [
+        "packages/app/stories/endStrip.stories.tsx#OverTheBoard",
+        "packages/app/stories/endStrip.stories.tsx#Clipped"
+      ]
+    },
+    {
+      "module": "endStripRefit.ts",
+      "part": "The camera refit to the room the end strip leaves",
+      "stories": [
+        "packages/app/stories/endStrip.stories.tsx#OverTheBoard",
+        "packages/app/stories/endStrip.stories.tsx#Docked"
+      ]
+    }
+  ],
+  "unseen": [
+    {
+      "module": "fitPlan.ts",
+      "why": "Which blocks Fit height to content fits and how many it leaves alone for each reason, counts and reshapes only; the note menu row is played in the app stories and its unit test holds the plan."
+    },
+    {
+      "module": "fitLine.ts",
+      "why": "Where a line of words is cut to its box, characters and numbers only; the link card and image placeholder stories draw the cut line and its unit test holds the cut."
+    },
+    {
+      "module": "linkFlash.ts",
+      "why": "The timing of the ring round the block a link went to, moved out of the scene unchanged; the link stories play it and its unit test holds the timing."
+    },
+    {
+      "module": "addToolInput.ts",
+      "why": "The add tools' gestures from sceneInput.ts; what they draw is the draft and the ghost, which the audited interactions below play."
+    },
+    {
+      "module": "baselineSnapping.ts",
+      "why": "The text baseline snapping rule, numbers only; the text stories that drag a text block play it, and textBaselines.ts holds the baselines it snaps to."
+    },
+    {
+      "module": "bendInput.ts",
+      "why": "The rules of a bend handle's drag, numbers only; the bend it makes is drawn by bendHandles.ts."
+    },
+    {
+      "module": "blockEnters.ts",
+      "why": "The enter timing of a new block, a number and a fade; the stories of a block added play it, and the timing is held by its unit test."
+    },
+    {
+      "module": "blocks/drawing.ts",
+      "why": "The contract every kind's drawing meets; each kind's drawing is a part of its own."
+    },
+    {
+      "module": "blocks/registry.ts",
+      "why": "The table of the kinds' drawings, each a part of its own."
+    },
+    {
+      "module": "blocks/rules.ts",
+      "why": "How the gestures treat each kind, numbers only; the gestures are the interactions below."
+    },
+    {
+      "module": "camera.ts",
+      "why": "The camera's arithmetic; panning and zooming are the interactions below."
+    },
+    {
+      "module": "cameraMotion.ts",
+      "why": "The eased zoom's arithmetic; the glide is the zoom keys' interaction below."
+    },
+    {
+      "module": "canvasMotion.ts",
+      "why": "The motion tokens and the reduced motion source, numbers only; the fades and glides they run are drawn by overlayFades.ts and the scene."
+    },
+    {
+      "module": "connectorHits.ts",
+      "why": "What a press takes of the lines; overlayConnectors.ts draws what it takes."
+    },
+    {
+      "module": "connectorInput.ts",
+      "why": "The gestures that draw, reconnect and bend a line, from sceneInput.ts; the audited interactions below play them."
+    },
+    {
+      "module": "connectorLabelInput.ts",
+      "why": "Sliding a line's label, from sceneInput.ts; the audited interactions below play it."
+    },
+    {
+      "module": "contentLoads.ts",
+      "why": "The order and number of pointed blocks' content loads, numbers only and proved by contentLoads.test.ts; what a person sees while a block waits is the kit's skeleton."
+    },
+    {
+      "module": "doubleClickInput.ts",
+      "why": "Double clicks and the menu, from sceneInput.ts; the audited interactions below play them."
+    },
+    {
+      "module": "drawnLabels.ts",
+      "why": "The label a header's layer draws, worked out from a block; the header stories draw every field of it."
+    },
+    {
+      "module": "fileDrop.ts",
+      "why": "Where dropped files will land and the outline they draw as, numbers only; the drop stories play the drop itself."
+    },
+    {
+      "module": "fitFraming.ts",
+      "why": "The camera that frames blocks in the room the chrome leaves, numbers only; the stories of Fit and of Go to play it."
+    },
+    {
+      "module": "fittedLinePlacement.ts",
+      "why": "Where fitted lines go, split out of blockSprite.ts; the stickies' and shapes' text is what is drawn."
+    },
+    {
+      "module": "fontWidths.ts",
+      "why": "Measures characters for fitting text; textFit.ts is what is drawn."
+    },
+    {
+      "module": "frameDue.ts",
+      "why": "Which parts of the next frame are owed; nothing of its own is drawn."
+    },
+    {
+      "module": "frameSlice.ts",
+      "why": "How long a frame spends changing drawings; nothing of its own is drawn."
+    },
+    {
+      "module": "headerActions.ts",
+      "why": "The buttons of a block header's action pill, as data; the header states stories draw and press them."
+    },
+    {
+      "module": "headerBodies.ts",
+      "why": "Whether another block's body lies under a header, asked of the spatial index; the header states stories play the chip it makes."
+    },
+    {
+      "module": "headerCap.ts",
+      "why": "Which labels keep a header when more than the cap are on screen (#2682): an ordering over ids and a number, with nothing to draw; the headers it keeps are the block header stories' and the 10,000 block board's measure holds the cost."
+    },
+    {
+      "module": "headerHysteresis.ts",
+      "why": "The thresholds a header's form changes at, numbers only; the header states stories play the forms."
+    },
+    {
+      "module": "headerNeighbors.ts",
+      "why": "The rule that resolves colliding headers, pure; the header states stories play the result."
+    },
+    {
+      "module": "headerPillLook.ts",
+      "why": "What a header's name pill looks like in each state, as token names; the header states stories draw each state."
+    },
+    {
+      "module": "headerStyles.ts",
+      "why": "The styles a header's elements share, plain records; the header states stories draw them."
+    },
+    {
+      "module": "headerWidths.ts",
+      "why": "How wide a header's pill is in full, numbers only; the header states stories draw the pill."
+    },
+    {
+      "module": "heldNudge.ts",
+      "why": "Adds up a held arrow nudge, numbers only; the arrow keys' interaction below plays it."
+    },
+    {
+      "module": "hoverInput.ts",
+      "why": "The cursor and outlines a hover asks for, from sceneInput.ts; the overlay draws them."
+    },
+    {
+      "module": "inertiaInput.ts",
+      "why": "The gesture engine handed on to the listeners with pan inertia's interrupts and release, calls only; the throw is drawn by panInertia.ts."
+    },
+    {
+      "module": "inkInput.ts",
+      "why": "The pen's and the eraser's gestures, from sceneInput.ts; the audited interactions below play them."
+    },
+    {
+      "module": "inputContext.ts",
+      "why": "What the gesture modules share, state and questions only; nothing of its own is drawn."
+    },
+    {
+      "module": "inputDecorations.ts",
+      "why": "The shape of what a gesture asks the overlay to draw, types only; overlay.ts draws it."
+    },
+    {
+      "module": "inputGestures.ts",
+      "why": "The gestures as data, types only; nothing of its own is drawn."
+    },
+    {
+      "module": "inputHost.ts",
+      "why": "What the gestures need from the scene, types only; nothing of its own is drawn."
+    },
+    {
+      "module": "inputPointer.ts",
+      "why": "The pointer's kinds, modifiers and thresholds, values only; nothing of its own is drawn."
+    },
+    {
+      "module": "inputTools.ts",
+      "why": "The tool rail's tools as the gestures read them, values only; the rail is drawn by the app."
+    },
+    {
+      "module": "labeledBlocks.ts",
+      "why": "Keeps which blocks draw a name; nameLabels.ts draws them."
+    },
+    {
+      "module": "linkExportPictures.ts",
+      "why": "The pictures the link kinds paint into an export; the link card and board link stories show the same pictures on the board, and the export is held by its unit test."
+    },
+    {
+      "module": "linkTokens.ts",
+      "why": "The lengths, colors and sizes the link kinds draw with, read from the kit's tokens; the link card and board link stories draw them."
+    },
+    {
+      "module": "gridWriter.ts",
+      "why": "Writes the grid's three parts into the host's rule only when they changed; every story that draws a board plays it."
+    },
+    {
+      "module": "liveStyle.ts",
+      "why": "Writes the styles that change every frame; nothing of its own is drawn."
+    },
+    {
+      "module": "lockedGroupBadges.ts",
+      "why": "The padlock badge a locked group hangs from the box round its members (#2473), proved by lockedGroupBadges.test.ts; no story shows a locked group yet, so the group lane adds one."
+    },
+    {
+      "module": "longPress.ts",
+      "why": "The long press timer of the gestures; the audited interactions below play it."
+    },
+    {
+      "module": "marqueeInput.ts",
+      "why": "The marquee and the lasso, from sceneInput.ts; the overlay draws them and the audited interactions below play them."
+    },
+    {
+      "module": "mindMapNodes.ts",
+      "why": "Which blocks are a mind map's nodes, a walk over the lines; the mind map stories play the plus circles it enables."
+    },
+    {
+      "module": "moveInput.ts",
+      "why": "Moving blocks, from sceneInput.ts; the audited interactions below play it."
+    },
+    {
+      "module": "nameStyles.ts",
+      "why": "The styles of the names above blocks, pure records; the header states stories draw them."
+    },
+    {
+      "module": "nameTouch.ts",
+      "why": "How the pointer touches the names, a state machine; the header states stories press and hover the names."
+    },
+    {
+      "module": "onScreenMarks.ts",
+      "why": "Picks the marked blocks on screen; blockMarks.ts and reactionPills.ts draw the marks."
+    },
+    {
+      "module": "overlayGlyphs.ts",
+      "why": "The glyph paths the overlay paints, taken from the kit's one table; the stories of the padlock, the link badge and the quick create plus draw them."
+    },
+    {
+      "module": "overlayStyle.ts",
+      "why": "The overlay's colors and widths picked from the theme, values only; they are drawn by overlay.ts."
+    },
+    {
+      "module": "owedLines.ts",
+      "why": "Lines a zoom step left to work out; connectorDrawing.ts draws them."
+    },
+    {
+      "module": "pictureCrop.ts",
+      "why": "The rectangle of a picture a crop shows, numbers only; the image crop stories play the crop."
+    },
+    {
+      "module": "pinSlide.ts",
+      "why": "The timing of a name sliding to its block's edge, numbers only; the stories of a frame's name at an edge play it."
+    },
+    {
+      "module": "pointedBars.ts",
+      "why": "The skeleton bars a pointed block draws, from its stored size; the pointed table stories draw them."
+    },
+    {
+      "module": "pointedContent.ts",
+      "why": "Which pointed blocks' content the page wants by level of detail, numbers only and proved by pointedContent.test.ts; the loads go through contentLoads.ts."
+    },
+    {
+      "module": "pressInput.ts",
+      "why": "Presses and clicks, from sceneInput.ts; the audited interactions below play them."
+    },
+    {
+      "module": "previewTiles.ts",
+      "why": "How a board link's preview tiles are painted; the board link and board preview stories draw them."
+    },
+    {
+      "module": "rectGrid.ts",
+      "why": "A grid of rectangles for finding lines; nothing of its own is drawn."
+    },
+    {
+      "module": "renderedRect.ts",
+      "why": "The rectangle a block takes as drawn; the drawings and the overlay draw it."
+    },
+    {
+      "module": "resizeInput.ts",
+      "why": "Resizing, from sceneInput.ts; the audited interactions below play it."
+    },
+    {
+      "module": "resizeScaling.ts",
+      "why": "The arithmetic of scaling a box, a type size and a kept ratio in a resize, numbers only; the resize it makes is drawn by the overlay."
+    },
+    {
+      "module": "restingHeaders.ts",
+      "why": "When the names must be shown again, a set of ids; the header states stories play the reveal."
+    },
+    {
+      "module": "rotateInput.ts",
+      "why": "Turning blocks, from sceneInput.ts; the audited interactions below play it."
+    },
+    {
+      "module": "sceneEvents.ts",
+      "why": "The scene's event and place request interfaces, types only; what they carry is played by every story that draws on the scene."
+    },
+    {
+      "module": "sceneHelpers.ts",
+      "why": "Two small pure helpers the scene uses (whether two blocks share an area, and a connector's entry); every story that draws a board or a connector plays them."
+    },
+    {
+      "module": "sceneInput.ts",
+      "why": "The gestures; each audited interaction below names its stories."
+    },
+    {
+      "module": "sceneListeners.ts",
+      "why": "Feeds the browser's events to the gestures; the interactions below play them."
+    },
+    {
+      "module": "sceneParties.ts",
+      "why": "The lock and peer types the page hands the scene, types only; played by every story that draws a lock or a peer."
+    },
+    {
+      "module": "sceneThemeFallback.ts",
+      "why": "The light theme's colors used when a token cannot be read, values only; they are drawn by every part that reads the theme."
+    },
+    {
+      "module": "selectionGeometry.ts",
+      "why": "The selection box and handle arithmetic; overlay.ts draws them."
+    },
+    {
+      "module": "selectionPicture.ts",
+      "why": "The pictures an export makes beyond Copy as image (an area, a width, a JPEG and the board's own SVG), drawn through the painter that selectionImage.ts's stories play; its slicing, limits and cancel are numbers and promises, covered by its unit tests and by the dialog's stories."
+    },
+    {
+      "module": "selectionReport.ts",
+      "why": "Tells the app where the selection is for its toolbar; nothing of its own is drawn."
+    },
+    {
+      "module": "selectionSummary.ts",
+      "why": "What each frame asks about the selection, numbers only."
+    },
+    {
+      "module": "spatialIndex.ts",
+      "why": "Finds blocks by place; nothing of its own is drawn."
+    },
+    {
+      "module": "stagedBlocks.ts",
+      "why": "Keeps the blocks still to load; waitingTiles.ts draws their places."
+    },
+    {
+      "module": "styleInterning.ts",
+      "why": "Shares equal styles as one object; nothing of its own is drawn."
+    },
+    {
+      "module": "svgContext.ts",
+      "why": "The recording context the SVG export paints on: it writes the same strokes as text, so what it draws is what selectionImage.ts's stories play; its escaping and limits are covered by its unit tests."
+    },
+    {
+      "module": "svgPath.ts",
+      "why": "The path commands the SVG export writes for a stroke, numbers and text only; the shapes it draws are the ones the board's stories play, and its unit tests hold its output."
+    },
+    {
+      "module": "textBaselines.ts",
+      "why": "Where a text block's baselines sit, numbers only; the text stories that move a text block play the snap they feed."
+    },
+    {
+      "module": "viewInput.ts",
+      "why": "Panning and the edge's auto pan, from sceneInput.ts; the audited interactions below play them."
+    },
+    {
+      "module": "wheel.ts",
+      "why": "The wheel's rules; the Touchpad and mouse wheel rows below name its stories."
+    },
+    {
+      "module": "enteredMemo.ts",
+      "why": "The kept answer of which group a selection has entered, an array and a version compared by identity; what it answers is drawn by the group stories, and its unit test holds when it works the answer out again."
+    },
+    {
+      "module": "imageBackground.ts",
+      "why": "The background of an exported picture filled a band of rows at a time, a count of fills on a drawing context. No story renders that picture; its unit test (imageBackground.test.ts) holds the bands and the transparent case and is the coverage."
+    },
+    {
+      "module": "lineSteps.ts",
+      "why": "The connectors of an exported picture worked out and stroked in chunks, a schedule of paths. No story renders that picture; its unit test (lineSteps.test.ts) holds the chunking and the whole-group case of translucent lines and is the coverage."
+    },
+    {
+      "module": "blockSprite/spriteTypes.ts",
+      "why": "Types and constants only, no drawing; the scene stories play the code that uses them and the type checker holds them."
+    },
+    {
+      "module": "overlay/overlayTypes.ts",
+      "why": "Types and constants only, no drawing; the scene stories play the code that uses them and the type checker holds them."
+    },
+    {
+      "module": "scene/sceneConstants.ts",
+      "why": "Types and constants only, no drawing; the scene stories play the code that uses them and the type checker holds them."
+    },
+    {
+      "module": "scene/sceneFields.ts",
+      "why": "Types and constants only, no drawing; the scene stories play the code that uses them and the type checker holds them."
+    },
+    {
+      "module": "scene/sceneInputParts.ts",
+      "why": "Types only, no drawing; the scene stories play the code that uses them and the type checker holds them."
+    }
+  ],
+  "interactions": [
+    {
+      "section": "Pan",
+      "interaction": "Left drag on the empty board with the select tool",
+      "stories": [
+        "packages/canvas/stories/secondButton.stories.tsx#Marquee",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Right drag",
+      "stories": [
+        "packages/app/stories/contextMenu.stories.tsx#EmptyBoard"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Space held, then left drag",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#SpaceDrag"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Middle drag",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Hand tool, `H`",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#HandTool",
+        "packages/app/stories/toolRail.stories.tsx#SelectAndHand"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Arrow keys with nothing selected",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#ArrowsPan"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Two-finger scroll, wheel",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#TouchpadScroll",
+        "packages/canvas/stories/wheel.stories.tsx#MouseWheel"
+      ]
+    },
+    {
+      "section": "Pan",
+      "interaction": "Letting go of a drag pan while it moves",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#PanInertia"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Ctrl or Cmd and the wheel",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/wheel.stories.tsx#ZoomStep"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Pinch on a trackpad",
+      "stories": [
+        "packages/canvas/stories/touch.stories.tsx#TrackpadPinch"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Plain mouse wheel",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#MouseWheel"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Ctrl or Cmd and `+`, `-`",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#ZoomLadder",
+        "packages/app/stories/boardChrome.stories.tsx#ZoomStepCutShort"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Ctrl or Cmd and `0`",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#ZoomLadder",
+        "packages/canvas/stories/panAndZoom.stories.tsx#ZoomGlides"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Zoom to fit",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#FitKeys",
+        "packages/app/stories/shortcuts.stories.tsx#OtherLayouts"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Zoom range",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#ZoomLadder",
+        "packages/app/stories/canvasControls.stories.tsx#AtMinimum",
+        "packages/app/stories/canvasControls.stories.tsx#AtMaximum"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Hostile wheel values",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#HostileValues"
+      ]
+    },
+    {
+      "section": "Zoom",
+      "interaction": "Animated zoom for keys and fit",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#ZoomGlides"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Press a block and drag",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/board.stories.tsx#ZoomedOut"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Drag one block of a selection",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#DragOneOfMany"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Shift and drag an unselected block",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ShiftDrag"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Release",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/app/stories/frameCapture.stories.tsx#DragOneIn"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "A block moved by someone else mid-drag, with no lock",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MovedMidDrag"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Wheel, pinch or zoom key during a drag",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ZoomMidDrag"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Frame rate during a drag",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#LargestBoard",
+        "packages/canvas/stories/board.stories.tsx#LargestBoardWriters"
+      ]
+    },
+    {
+      "section": "Drag to move",
+      "interaction": "Alt and drag",
+      "stories": [
+        "packages/app/stories/altDrag.stories.tsx#DropsACopy",
+        "packages/app/stories/altDrag.stories.tsx#LetGoMidDrag"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Click a block",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ClickModifiers"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Shift and click",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ClickModifiers"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Ctrl or Cmd and click",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ClickModifiers",
+        "packages/plugin-groups/stories/group.stories.tsx#CtrlClick"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Click the empty board",
+      "stories": [
+        "packages/canvas/stories/board.stories.tsx#SmallBoard",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#ClickModifiers"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Select similar",
+      "stories": [
+        "packages/app/stories/selectSimilar.stories.tsx#AllStickies"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Ctrl or Cmd and `A`",
+      "stories": [
+        "packages/app/stories/selectAll.stories.tsx#InAFrame"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Ctrl or Cmd, Shift and `A`",
+      "stories": [
+        "packages/app/stories/selectAll.stories.tsx#Inverse"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "How a selection is shown",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Single",
+        "packages/canvas/stories/selection.stories.tsx#Many",
+        "packages/canvas/stories/selection.stories.tsx#Colors"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Alt and hover",
+      "stories": [
+        "packages/app/stories/measure.stories.tsx#AltHover"
+      ]
+    },
+    {
+      "section": "Multi-select",
+      "interaction": "Hover over a block",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Hover"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "Drag on the empty board with the select tool",
+      "stories": [
+        "packages/canvas/stories/secondButton.stories.tsx#Marquee",
+        "packages/canvas/stories/selection.stories.tsx#PreciseMarquee"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "What the marquee selects",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames",
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeAdds"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "Shift, Ctrl or Cmd and a marquee",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeAdds"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "Marquee past the screen's edge",
+      "stories": [
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#MarqueeAtEdge"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "Selection while the marquee grows",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#MarqueeGrows"
+      ]
+    },
+    {
+      "section": "Marquee selection",
+      "interaction": "A marquee too small to be a drag",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#TinyMarquee"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Click inside a frame on empty space",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames",
+        "packages/canvas/stories/selection.stories.tsx#FrameBorder"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Press inside an unselected frame on empty space and drag",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Press inside a selected frame on empty space and drag",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Press the frame's title and drag",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames",
+        "packages/plugin-frames/stories/frame.stories.tsx#NameAtTenPercent"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "How a frame moves",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Frames",
+        "packages/app/stories/nestFrame.stories.tsx#DropInside"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "A card joins a frame",
+      "stories": [
+        "packages/app/stories/frameCapture.stories.tsx#DragOneIn"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "A card leaves a frame",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#LeaveAFrame",
+        "packages/app/stories/nestFrame.stories.tsx#DragOut"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "A frame drawn or resized over existing cards",
+      "stories": [
+        "packages/app/stories/frameCapture.stories.tsx#DrawAroundTwo"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Showing the frame a drag will drop into",
+      "stories": [
+        "packages/app/stories/frameCapture.stories.tsx#DragOneIn",
+        "packages/app/stories/nestFrame.stories.tsx#DropInside"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Draw a frame by dragging with the frame tool",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawAFrame",
+        "packages/plugin-frames/stories/frame.stories.tsx#DrawASquareFrame"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Pick a frame preset from the frame tool",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#PresetFlyout"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Find, go to and rename frames from a list",
+      "stories": [
+        "packages/plugin-frames/stories/framesPanel.stories.tsx#GoToFrames",
+        "packages/plugin-frames/stories/framesPanel.stories.tsx#DragToReorder"
+      ]
+    },
+    {
+      "section": "Frames",
+      "interaction": "Present the frames as slides",
+      "stories": [
+        "packages/plugin-presentations/stories/present.stories.tsx#StepThroughFrames",
+        "packages/plugin-presentations/stories/present.stories.tsx#FrameRemovedMidway"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Handles",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#PerKindNote",
+        "packages/canvas/stories/selection.stories.tsx#PerKindSticky",
+        "packages/canvas/stories/selection.stories.tsx#PerKindFrame"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Shift while resizing",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#ShiftKeepsRatio"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Alt while resizing",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#AltFromTheMiddle"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Resize several blocks",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#Several"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Smallest size",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#Smallest"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Dragging a handle past the anchor",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#Smallest"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "A note's height when zoomed in",
+      "stories": [
+        "packages/app/stories/noteResize.stories.tsx#BottomHandle"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "A note's height when zoomed out",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#NoteFarOut"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Size while resizing",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#SizeReadout"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Scale to original size",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#OriginalSize"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Rotate",
+      "stories": [
+        "packages/canvas/stories/rotation.stories.tsx#Handle",
+        "packages/canvas/stories/rotation.stories.tsx#Group"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Flip",
+      "stories": [
+        "packages/app/stories/flip.stories.tsx#ByKey",
+        "packages/app/stories/flip.stories.tsx#FromTheMenu"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Board background color",
+      "stories": [
+        "packages/app/stories/boardBackground.stories.tsx#Swatches",
+        "packages/app/stories/boardBackground.stories.tsx#DarkGray"
+      ]
+    },
+    {
+      "section": "Resize",
+      "interaction": "Resize a collapsed card",
+      "stories": [
+        "packages/canvas/stories/resize.stories.tsx#Collapsed"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Guides while moving",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#WhileMoving"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Guides while resizing",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#WhileResizing"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Turn snapping off for one gesture",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#CtrlTurnsOff",
+        "packages/canvas/stories/guides.stories.tsx#WhileResizing"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Which blocks are candidates",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#OnlyOnScreen"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Equal spacing guides",
+      "stories": [
+        "packages/canvas/stories/spacing.stories.tsx#EqualGaps"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "Snap to the grid",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#SnapToGrid"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "A setting to turn guides off",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#AlignObjectsOff",
+        "packages/app/stories/boardChrome.stories.tsx#BoardMenuPreferences"
+      ]
+    },
+    {
+      "section": "Snapping and alignment guides",
+      "interaction": "How a guide appears",
+      "stories": [
+        "packages/canvas/stories/guides.stories.tsx#WhileMoving"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Select tool",
+      "stories": [
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Hand tool, Space held",
+      "stories": [
+        "packages/canvas/stories/cursors.stories.tsx#Tools",
+        "packages/canvas/stories/panAndZoom.stories.tsx#SpaceDrag",
+        "packages/canvas/stories/panAndZoom.stories.tsx#HandTool"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Over a resize handle",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#PerKindNote",
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Over a block",
+      "stories": [
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool",
+        "packages/canvas/stories/selection.stories.tsx#Hover"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Over a block someone else has locked",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Hover",
+        "packages/canvas/stories/robustness.stories.tsx#HeldByOthers"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Add tools and the connector tool",
+      "stories": [
+        "packages/canvas/stories/cursors.stories.tsx#Tools"
+      ]
+    },
+    {
+      "section": "Cursor feedback",
+      "interaction": "Where the cursor is set",
+      "stories": [
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool",
+        "packages/canvas/stories/cursors.stories.tsx#Tools"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Tool keys",
+      "stories": [
+        "packages/app/stories/shortcuts.stories.tsx#ToolLetters"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Arrow keys with a selection",
+      "stories": [
+        "packages/canvas/stories/gestureKeys.stories.tsx#Nudge",
+        "packages/canvas/stories/gestureKeys.stories.tsx#EscapeMidNudge"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Escape",
+      "stories": [
+        "packages/canvas/stories/gestureKeys.stories.tsx#EscapeMidDrag",
+        "packages/canvas/stories/gestureKeys.stories.tsx#EscapeMidNudge",
+        "packages/app/stories/shortcuts.stories.tsx#EscapeOrder"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Delete and Backspace",
+      "stories": [
+        "packages/canvas/stories/gestureKeys.stories.tsx#DeleteMidDrag"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Undo and redo during a drag",
+      "stories": [
+        "packages/canvas/stories/gestureKeys.stories.tsx#UndoMidDrag"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Space",
+      "stories": [
+        "packages/canvas/stories/panAndZoom.stories.tsx#SpaceDrag"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Zoom keys",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#ZoomLadder",
+        "packages/canvas/stories/panAndZoom.stories.tsx#ZoomGlides",
+        "packages/canvas/stories/panAndZoom.stories.tsx#FitKeys"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Enter",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#EnterOnSticky",
+        "packages/app/stories/inlineEditing.stories.tsx#EnterOnFrame"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Duplicate",
+      "stories": [
+        "packages/app/stories/duplicate.stories.tsx#RowOfFour",
+        "packages/app/stories/duplicate.stories.tsx#RepeatTheOffset"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Copy, cut and paste",
+      "stories": [
+        "packages/app/stories/clipboard.stories.tsx#PasteAtThePointer",
+        "packages/app/stories/clipboard.stories.tsx#CutAndUndo",
+        "packages/app/stories/pasteInPlace.stories.tsx#PasteInPlace"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Frame the selection",
+      "stories": [
+        "packages/app/stories/createFrame.stories.tsx#WithF",
+        "packages/app/stories/createFrame.stories.tsx#FromTheMenu"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Group the selection",
+      "stories": [
+        "packages/plugin-groups/stories/group.stories.tsx#WithTheKeys"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Align and distribute",
+      "stories": [
+        "packages/app/stories/contextToolbarAlign.stories.tsx#ByKeys"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Lock",
+      "stories": [
+        "packages/app/stories/locked.stories.tsx#KeyAndMenus"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Collapse",
+      "stories": [
+        "packages/app/stories/contextToolbarItems.stories.tsx#NoteToggle",
+        "packages/canvas/stories/cardParts.stories.tsx#Chevron"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Move focus through objects",
+      "stories": [
+        "packages/app/stories/boardChrome.stories.tsx#BlockSteps"
+      ]
+    },
+    {
+      "section": "Keyboard",
+      "interaction": "Keys while a toolbar button has focus",
+      "stories": [
+        "packages/canvas/stories/gestureKeys.stories.tsx#SpaceOnAButton",
+        "packages/app/stories/contextToolbarAdversity.stories.tsx#Keyboard"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Where text is edited",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#NoteEditing",
+        "packages/app/stories/inlineEditing.stories.tsx#StickyEditing",
+        "packages/app/stories/inlineEditing.stories.tsx#FrameRenaming",
+        "packages/plugin-stickies/stories/sticky.stories.tsx#EditingAmber"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Text a field cannot hold",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#HugePaste"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Starting",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#DoubleClickMidWord",
+        "packages/app/stories/inlineEditing.stories.tsx#ClickOnSelected",
+        "packages/app/stories/inlineEditing.stories.tsx#EnterOnSticky",
+        "packages/app/stories/inlineEditing.stories.tsx#TypingOverSticky"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Leaving",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#NoteEditing",
+        "packages/app/stories/inlineEditing.stories.tsx#PressUnderText"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Undo",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#UndoInEditThenBoard"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Others",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#SomeoneElseTypes"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Zoom and pan mid-edit",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#PanAndZoomMidEdit",
+        "packages/app/stories/inlineEditing.stories.tsx#MiddleDragOverEditor",
+        "packages/app/stories/inlineEditing.stories.tsx#BoardDragsMidEdit"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "A double click",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#DoubleClicksThatAreNotClicks"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "A frame's name",
+      "stories": [
+        "packages/plugin-frames/stories/frame.stories.tsx#NameAtThirtyPercent",
+        "packages/plugin-frames/stories/frame.stories.tsx#RenamingAtFourHundredPercent",
+        "packages/plugin-frames/stories/frame.stories.tsx#Editing"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "Leaving an edit still opening",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#EditStillOpening"
+      ]
+    },
+    {
+      "section": "Editing text",
+      "interaction": "The block removed mid-edit",
+      "stories": [
+        "packages/app/stories/inlineEditing.stories.tsx#SomeoneElseRemoves"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "A press on the card",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#Selected"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "The Open arrow",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#OpenEveryWay",
+        "packages/app/stories/boardLink.stories.tsx#Deleted"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "A double click, or Enter with the card selected",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#OpenEveryWay"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "The wheel or a middle drag over the Open arrow",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#WheelOverOpen"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "Making one",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#NewSubBoard",
+        "packages/app/stories/boardLink.stories.tsx#LinkABoard"
+      ]
+    },
+    {
+      "section": "Board link cards",
+      "interaction": "A board renamed, moved, deleted or restored elsewhere",
+      "stories": [
+        "packages/app/stories/boardLink.stories.tsx#ChangedWhileShown"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Two-finger scroll",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#TouchpadScroll"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Pinch",
+      "stories": [
+        "packages/canvas/stories/touch.stories.tsx#TrackpadPinch",
+        "packages/canvas/stories/wheel.stories.tsx#ZoomStep"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Mouse wheel",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#MouseWheel",
+        "packages/canvas/stories/wheel.stories.tsx#Modes"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Choosing the mode",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#Modes",
+        "packages/app/stories/boardChrome.stories.tsx#BoardMenuPreferences"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Shift and the wheel",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#MouseWheel"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Line and page deltas",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#LineAndPage"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Zoom speed",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#ZoomStep"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Touchscreen pinch and two-finger pan",
+      "stories": [
+        "packages/canvas/stories/touch.stories.tsx#Pinch"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "One finger on a touchscreen",
+      "stories": [
+        "packages/canvas/stories/touch.stories.tsx#Drag",
+        "packages/canvas/stories/touch.stories.tsx#LongPress"
+      ]
+    },
+    {
+      "section": "Touchpad and mouse wheel",
+      "interaction": "Pen",
+      "stories": [
+        "packages/canvas/stories/touch.stories.tsx#PenEraserEnd",
+        "packages/plugin-drawings/stories/stroke.stories.tsx#PenDraws"
+      ]
+    },
+    {
+      "section": "Z-order and layering",
+      "interaction": "Frames under cards",
+      "stories": [
+        "packages/canvas/stories/drawOrder.stories.tsx#FramesUnder"
+      ]
+    },
+    {
+      "section": "Z-order and layering",
+      "interaction": "Draw order among cards",
+      "stories": [
+        "packages/canvas/stories/drawOrder.stories.tsx#FramesUnder",
+        "packages/app/stories/arrange.stories.tsx#KeyAndMenu"
+      ]
+    },
+    {
+      "section": "Z-order and layering",
+      "interaction": "The dragged blocks during a drag",
+      "stories": [
+        "packages/canvas/stories/drawOrder.stories.tsx#DraggedOnTop"
+      ]
+    },
+    {
+      "section": "Z-order and layering",
+      "interaction": "Bring to front, send to back, forward, backward",
+      "stories": [
+        "packages/app/stories/arrange.stories.tsx#KeyAndMenu",
+        "packages/app/stories/arrange.stories.tsx#NothingAndAStep"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Connection dots",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ConnectFromADot",
+        "packages/canvas/stories/cursors.stories.tsx#SelectTool"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Connecting to a frame",
+      "stories": [
+        "packages/canvas/stories/connectFrame.stories.tsx#ConnectAFrameByItsBorder"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Quick create",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#QuickCreate"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Drawing from a dot",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ConnectFromADot",
+        "packages/canvas/stories/connectors.stories.tsx#ConnectToABlockBody"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "The line tool (L)",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#LineTool",
+        "packages/canvas/stories/connectors.stories.tsx#LinePresets"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Line types",
+      "stories": [
+        "packages/canvas/stories/elbowedConnectors.stories.tsx#EverySidePair",
+        "packages/canvas/stories/curvedConnectors.stories.tsx#EverySidePair",
+        "packages/canvas/stories/curvedConnectors.stories.tsx#SwitchFromTheToolbar"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Labels on a line",
+      "stories": [
+        "packages/canvas/stories/connectorLabels.stories.tsx#Labels",
+        "packages/canvas/stories/connectorLabels.stories.tsx#TypedInPlace",
+        "packages/canvas/stories/connectorLabels.stories.tsx#DraggedAlong"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Drawing at every zoom",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#FarOut",
+        "packages/canvas/stories/connectors.stories.tsx#CloseUp"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Style of the line being drawn",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#StyleTheLineBeingDrawn"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Blocks a connector drag crosses",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#HighlightCrossedBlocks"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Animated connectors",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#FlowingLines"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Line jumps",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#LineJumps"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Go around blocks",
+      "stories": [
+        "packages/canvas/stories/lineStyles.stories.tsx#GoAroundBlocks"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Swept borders (Turbo Flow)",
+      "stories": [
+        "packages/app/stories/sweptBorders.stories.tsx#DrawnOnTheCards"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Edge labels as HTML (Edge Label Renderer)",
+      "stories": [
+        "packages/canvas/stories/connectorLabels.stories.tsx#TypedInPlace",
+        "packages/canvas/stories/connectorLabels.stories.tsx#Labels"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Line looks",
+      "stories": [
+        "packages/app/stories/connectorToolbar.stories.tsx#LineLook",
+        "packages/canvas/stories/lineStyles.stories.tsx#EveryStyle"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Joining blocks brought close",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#JoinBroughtClose"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Selecting and deleting",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#SelectAConnector"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Reconnecting",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ReconnectAConnector"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Following the blocks",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#ConnectorsFollow",
+        "packages/canvas/stories/elbowedConnectors.stories.tsx#DragAround"
+      ]
+    },
+    {
+      "section": "Connectors",
+      "interaction": "Floating ends",
+      "stories": [
+        "packages/canvas/stories/connectors.stories.tsx#FloatEnds",
+        "packages/canvas/stories/connectors.stories.tsx#FreeAConnectorEnd"
+      ]
+    },
+    {
+      "section": "Edge auto-pan",
+      "interaction": "Drag a block near the window's edge",
+      "stories": [
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#DragAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#LassoAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#TextWidthAtEdge"
+      ]
+    },
+    {
+      "section": "Edge auto-pan",
+      "interaction": "Pointer resting at the edge",
+      "stories": [
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#DragAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#ResizeAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#BendAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#LabelAtEdge"
+      ]
+    },
+    {
+      "section": "Edge auto-pan",
+      "interaction": "The dragged blocks during auto-pan",
+      "stories": [
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#DragAtEdge"
+      ]
+    },
+    {
+      "section": "Edge auto-pan",
+      "interaction": "What a drag draws while the view moves under it",
+      "stories": [
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#PressAtEdge",
+        "packages/canvas/stories/edgeAutoPan.stories.tsx#TextWidthAtEdge"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "Pointer leaves the window mid-drag",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#LeaveTheWindow"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "Lost pointer capture, `pointercancel`",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#LostPointer"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "Window loses focus mid-drag",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#WindowBlur",
+        "packages/canvas/stories/gestureKeys.stories.tsx#BlurMidNudge"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A second pointer mid-gesture",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#SecondPointer",
+        "packages/canvas/stories/secondButton.stories.tsx#Drag"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A refused change",
+      "stories": [
+        "packages/app/stories/readOnly.stories.tsx#CoreStopped",
+        "packages/app/stories/readOnly.stories.tsx#FolderReadOnly"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A gesture on more than one change holds",
+      "stories": [
+        "packages/canvas/stories/dragAndSelect.stories.tsx#EveryBlock"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A block removed by someone else mid-drag",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#RemovedMidDrag"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A block someone else has locked",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#HeldByOthers",
+        "packages/app/stories/contextToolbarAdversity.stories.tsx#TakenBySomeoneElse"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "A core restart while a move is in flight",
+      "stories": [
+        "packages/canvas/stories/robustness.stories.tsx#ReloadMidDrag"
+      ]
+    },
+    {
+      "section": "Robustness",
+      "interaction": "Hostile wheel deltas",
+      "stories": [
+        "packages/canvas/stories/wheel.stories.tsx#HostileValues"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Fill, border and opacity",
+      "stories": [
+        "packages/app/stories/blockFill.stories.tsx#FrameLightBlueAtHalf",
+        "packages/app/stories/blockBorder.stories.tsx#DottedRedBorder",
+        "packages/canvas/stories/styles.stories.tsx#AppliedThroughTheBoard"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Sticky color",
+      "stories": [
+        "packages/plugin-stickies/stories/stickyColor.stories.tsx#ThreeTurnPink",
+        "packages/plugin-stickies/stories/stickyColor.stories.tsx#NextTakesTheLastColor"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Text color, size and font",
+      "stories": [
+        "packages/app/stories/textColor.stories.tsx#HighlightAWord",
+        "packages/app/stories/fontSize.stories.tsx#SizeKeys",
+        "packages/app/stories/fonts.stories.tsx#PickSerif"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Copy and paste a style",
+      "stories": [
+        "packages/app/stories/styleCopy.stories.tsx#CopyAndPaste",
+        "packages/app/stories/stylePresets.stories.tsx#SaveAndApply"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "The selection color",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#Colors",
+        "packages/canvas/stories/selection.stories.tsx#KitTokens"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Collaborators' cursors",
+      "stories": [
+        "packages/app/stories/boardCursors.stories.tsx#SameColorsAtEveryZoom",
+        "packages/app/stories/boardCursors.stories.tsx#Glides",
+        "packages/app/stories/boardCursors.stories.tsx#HiddenKeepsAgents"
+      ]
+    },
+    {
+      "section": "Beyond the audit",
+      "interaction": "Click a block that links somewhere, and Ctrl+click while editing",
+      "stories": [
+        "packages/app/stories/followLink.stories.tsx#ClickWhileViewing",
+        "packages/app/stories/followLink.stories.tsx#CtrlClickWhileEditing",
+        "packages/app/stories/followLink.stories.tsx#ClickWhilePresenting"
+      ]
+    }
+  ]
+}

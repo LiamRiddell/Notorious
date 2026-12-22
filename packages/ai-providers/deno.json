@@ -1,0 +1,10 @@
+{
+  "name": "@notorious/ai-providers",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./adapter": "./src/sdkAdapter.ts",
+    "./host": "./src/streamHost.ts",
+    "./discovery": "./src/discoveryHost.ts"
+  }
+}

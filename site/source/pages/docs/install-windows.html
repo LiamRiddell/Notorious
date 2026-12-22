@@ -1,0 +1,50 @@
+<!-- title: Install Notorious on Windows -->
+<!-- description: Run the Notorious setup, allow it once in Windows SmartScreen, open it, and check your download. Or unzip it into a folder instead. -->
+<!-- nav: docs -->
+<!-- docs: install-windows -->
+<h1>Install on Windows</h1>
+<p
+  class="lede muted">Run the setup. It installs for you alone and asks for no administrator right. Notorious works on Windows 10 and 11 on a 64-bit Intel or AMD computer.</p>
+
+<ol class="docs-steps">
+  <li>
+    <div>
+      <h2 class="text-title">Run the setup</h2>
+      <p>Download <code>{{ windowsInstallerFile }}</code> from the <a href="{{ root }}download.html">download page</a>, then open it and follow it.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Allow it in SmartScreen</h2>
+      <p>Windows may say it protected your PC, because the build is unsigned. Select More info, then Run anyway. You can check the file first.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Open Notorious</h2>
+      <p>The first start walks you through choosing a vault, the folder where your boards live. <a href="{{ root }}docs/getting-started.html">Getting started</a> covers it.</p>
+    </div>
+  </li>
+</ol>
+
+<h2>Or use the zip</h2>
+<p>Download <code>{{ windowsArchiveFile }}</code>, extract it to a folder you will keep, such as one in your Documents, and open notorious.exe in it. There is nothing to install.</p>
+<kit-copyfield value="Documents\Notorious" label="Folder"></kit-copyfield>
+
+<h2>Check your download</h2>
+<p>Run this in PowerShell from the folder holding the setup. Compare the result with the sum in the <code>.sha256</code> file beside the download on the release page. The zip has its own <code>.sha256</code> file.</p>
+<kit-copyfield value="Get-FileHash .\{{windowsInstallerFile}} -Algorithm SHA256"
+  label="PowerShell command to check the download"></kit-copyfield>
+
+<h2>Where Notorious keeps things</h2>
+<ul>
+  <li><strong>Your vaults</strong> are the folders you choose.</li>
+  <li><strong>App data</strong> holds your recent vaults, settings, the search index and the crash log. It is separate from your vaults.</li>
+  <li><strong>The keys of the models you add</strong> are kept in Windows Credential Manager.</li>
+</ul>
+
+<h2>Update and uninstall</h2>
+<p>To update, run the new setup. To remove Notorious, uninstall it in Windows Settings, under Apps. If you use the zip, extract the new one over the old folder to update, and delete the folder to remove it. Your vaults are never inside the install folder, so none of these steps touches them.</p>
+
+<h2>If it does not start</h2>
+<p>See <a href="{{ root }}docs/troubleshooting.html">Troubleshooting and known issues</a>.</p>

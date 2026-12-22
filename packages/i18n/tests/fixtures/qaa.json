@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "language": "qaa",
+  "messages": {
+    "titleBar.home": "Hoome",
+    "titleBar.boards": "{count, plural, one {# bóard} other {# bóards}}",
+    "titleBar.openNamed": "Ópen {name}"
+  }
+}

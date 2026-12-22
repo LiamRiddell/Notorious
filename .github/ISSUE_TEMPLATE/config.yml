@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/LiamRiddell/Notorious/blob/HEAD/docs/README.md
+    about: The plan, the architecture and the user docs. Check here before filing a question.
+  - name: Report a security vulnerability
+    url: https://github.com/LiamRiddell/Notorious/security/advisories/new
+    about: Report a vulnerability privately. Please do not open a public issue for one.

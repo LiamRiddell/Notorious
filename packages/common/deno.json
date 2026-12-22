@@ -1,0 +1,5 @@
+{
+  "name": "@notorious/common",
+  "version": "0.35.3",
+  "exports": "./module.ts"
+}

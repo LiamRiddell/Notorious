@@ -1,0 +1,17 @@
+{
+  "name": "@notorious/canvas",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./plugin": "./plugin.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ]
+  }
+}

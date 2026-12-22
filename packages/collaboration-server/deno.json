@@ -1,0 +1,11 @@
+{
+  "name": "@notorious/collaboration-server",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./testing": "./testing.ts",
+    "./worker": "./src/worker.ts",
+    "./contentWorker": "./src/contentWorker.ts",
+    "./replayWorker": "./src/replayWorker.ts"
+  }
+}

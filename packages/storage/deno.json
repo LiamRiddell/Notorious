@@ -1,0 +1,10 @@
+{
+  "name": "@notorious/storage",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./memory": "./memory.ts",
+    "./remote": "./remote.ts",
+    "./conformance": "./tests/conformance.ts"
+  }
+}

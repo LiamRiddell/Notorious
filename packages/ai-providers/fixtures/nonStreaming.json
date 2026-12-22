@@ -1,0 +1,14 @@
+{
+  "id": "chatcmpl-77",
+  "object": "chat.completion",
+  "created": 1764720000,
+  "model": "llama3.2:3b",
+  "choices": [
+    {
+      "index": 0,
+      "message": { "role": "assistant", "content": "A whole reply at once." },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 10, "completion_tokens": 6, "total_tokens": 16 }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@notorious/diagrams",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./mermaid": "./mermaid.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ]
+  }
+}

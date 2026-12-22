@@ -1,0 +1,164 @@
+<!-- title: Notorious: an infinite canvas for you and your agents -->
+<!-- body: page-home -->
+<!-- description: Notorious is a free, open source infinite canvas you share with AI agents. Drop in your messy ideas, ask any agent that speaks MCP to sort or research them, and decide what stays. Your boards are files on your own computer. -->
+<section class="opening">
+  <div class="wrap opening__words">
+    <h1 class="giant">An infinite canvas for you and your agents.</h1>
+    <p
+      class="lead">Start with the mess in your head. Ask an agent to sort it, research it or draw it. Then decide what stays.</p>
+    <div class="button-row button-row--center">
+      <kit-button variant="default" size="lg" icon="download"
+        href="{{root}}download.html">Download</kit-button>
+      <kit-button variant="secondary" size="lg" href="#film">Watch the film</kit-button>
+    </div>
+    <p
+      class="muted text-small">Free and open source. Public alpha for Windows, macOS and Linux.</p>
+  </div>
+  <div class="opening__stage" data-glass>
+    <img class="opening__board" src="{{root}}media/film/board.webp"
+      srcset="{{root}}media/film/board-small.webp 1280w, {{root}}media/film/board.webp 2560w"
+      sizes="(max-width: 60em) 100vw, 88vw" width="2560" height="1440" fetchpriority="high"
+      alt="A Notorious board: a talk's scattered notes sorted into six named frames, with a running order above them and the agent's work accepted in the panel beside it.">
+    <canvas class="opening__glass" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<section class="night film" id="film" data-theme="dark">
+  <div class="wrap film__wrap">
+    <h2 class="big">See it move.</h2>
+    <div class="film__frame" data-film>
+      <video class="film__video" width="1920" height="1080" preload="none" playsinline
+        poster="{{root}}media/film/trailer-poster.webp"
+        aria-label="The Notorious film, 38 seconds, with music">
+        <source src="{{root}}media/film/trailer.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="film__play" aria-label="Play the film, with sound">
+        <span class="film__pill"><kit-icon name="play" size="lg"></kit-icon> Play</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="how">
+  <div class="wrap scene__words">
+    <h2 class="giant ask" aria-label="Ask any agent">
+      <span class="ask__verb" aria-hidden="true">Ask</span>
+      <span class="ask__window" aria-hidden="true"
+        data-roll><span class="ask__names"><span>Claude</span><span>Gemini</span><span>Codex</span><span>Cursor</span><span>any agent</span></span></span>
+    </h2>
+    <p
+      class="lead">Everything you can do on a board, an agent can do too, in the open and under its own name. It connects over MCP, so you can bring the one you already use.</p>
+  </div>
+  <div class="bleed">
+    <video class="bleed__video" data-clip data-once
+      data-poster="{{root}}media/film/research-poster.webp"
+      width="1920" height="1080" muted playsinline preload="none"
+      aria-label="Claude builds a research board on why the deep sea glows: frames appear, then notes and sources, each with Claude's name on it. Sped up.">
+      <source src="{{root}}media/film/research.webm" type="video/webm">
+      <source src="{{root}}media/film/research.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="wrap connect">
+    <p
+      class="muted">This is a real session with Claude Code, sped up. We have connected Codex too, and any other agent that speaks MCP joins the same way: give it a key from Settings and this address.</p>
+    <kit-copyfield value="http://127.0.0.1:47321/mcp" label="MCP endpoint"></kit-copyfield>
+    <kit-button variant="link" href="{{root}}docs/mcp.html">How to connect an agent</kit-button>
+  </div>
+</section>
+
+<section class="scene scene--word" id="control">
+  <div class="wrap scene__words">
+    <h2 class="giant">You have the last word.</h2>
+    <p
+      class="lead">An agent's work waits for you. Keep it, throw it away, or take back everything it did in one step.</p>
+  </div>
+  <div class="wrap">
+    <div class="verdict" data-verdict data-state="waiting">
+      <div class="verdict__card">
+        <div class="verdict__top">
+          <span class="verdict__name">Claude</span>
+          <span class="verdict__tag" data-verdict-tag role="status">Waiting for you</span>
+        </div>
+        <p class="verdict__count">7 changes</p>
+        <div class="verdict__fold">
+          <div class="verdict__actions">
+            <button type="button" class="verdict__button"
+              data-verdict-choice="Discarded">Discard</button>
+            <button type="button" class="verdict__button verdict__button--yes"
+              data-verdict-choice="Accepted">Accept</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="verdict__again" data-verdict-again hidden>Ask me again</button>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="canvas">
+  <div class="bleed bleed--tall">
+    <h2 class="hidden-words">The canvas never ends.</h2>
+    <video class="bleed__video" data-clip data-once
+      data-poster="{{root}}media/film/canvas-poster.webp"
+      width="1920" height="1080" muted playsinline preload="none"
+      aria-label="The camera flies low along one board, past a code flow, research notes and sorted ideas, then rises to show boards in every direction around the words: The canvas never ends.">
+      <source src="{{root}}media/film/canvas.webm" type="video/webm">
+      <source src="{{root}}media/film/canvas.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="wrap scene__words scene__words--after">
+    <p
+      class="lead">Put the code beside the research beside the half thought. Stickies, text, shapes, frames, drawings, pictures and connectors all live in the same place, and there is always more room.</p>
+  </div>
+</section>
+
+<section class="night" id="yours" data-theme="dark">
+  <div class="wrap scene__words">
+    <h2 class="giant"><span class="dimmed">Your boards stay</span> on your computer.</h2>
+  </div>
+  <div class="wrap">
+    <ul class="truths">
+      <li>
+        <h3 class="text-card-title">Your own folder</h3>
+        <p>Boards are files in a folder you choose. Back them up, move them to another computer or sync them like anything else you own.</p>
+      </li>
+      <li>
+        <h3 class="text-card-title">No account</h3>
+        <p>Nothing to sign up for and no telemetry. What you share with an agent goes to the agent you picked, or nowhere at all with a model on your own computer.</p>
+      </li>
+      <li>
+        <h3 class="text-card-title">Free to leave</h3>
+        <p>Export to Markdown, CSV, JSON Canvas, images and PDF is free and always will be. The code is open under the AGPL-3.0.</p>
+      </li>
+    </ul>
+    <div class="button-row button-row--center">
+      <kit-button variant="secondary" size="lg" href="{{githubUrl}}">Read the code</kit-button>
+      <kit-button variant="link" href="{{root}}privacy.html">What leaves your computer</kit-button>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="faq">
+  <div class="wrap questions">
+    <h2 class="big">Questions people ask first.</h2>
+    <div class="faq">
+      <site-faq count="6"></site-faq>
+    </div>
+    <kit-button variant="link"
+      href="{{githubUrl}}/blob/main/docs/launch/faq.md">All the questions</kit-button>
+  </div>
+</section>
+
+<section class="closing" id="start">
+  <img class="closing__mark" src="{{root}}media/film/mark.webp" width="1920" height="1080"
+    loading="lazy" alt="">
+  <div class="wrap scene__words closing__words">
+    <h2 class="giant">Start messy.</h2>
+    <div class="button-row button-row--center">
+      <kit-button variant="default" size="lg" icon="download"
+        href="{{root}}download.html">Download</kit-button>
+      <kit-button variant="secondary" size="lg" href="{{githubUrl}}">View on GitHub</kit-button>
+    </div>
+  </div>
+</section>
+
+<script src="{{root}}assets/glass.js" defer></script>

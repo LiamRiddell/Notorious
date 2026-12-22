@@ -1,0 +1,302 @@
+{
+  "schema": 3,
+  "origin": {
+    "kind": "hand-built"
+  },
+  "roots": {
+    "settings": {
+      "retention": "30d",
+      "railLayout": {
+        "$value": {
+          "version": 1,
+          "pinned": [
+            "select",
+            "sticky",
+            "text"
+          ]
+        }
+      }
+    },
+    "meta": {
+      "schema": 3
+    },
+    "brandColors": {
+      "brand-ocean": {
+        "name": "Ocean",
+        "hex": "#1a73e8",
+        "z": "V1"
+      },
+      "brand-sand": {
+        "name": "Sand",
+        "hex": "#e8d5b0",
+        "z": "V2"
+      }
+    },
+    "templates": {
+      "tpl-weekly": {
+        "name": "Weekly plan",
+        "description": "A week in five columns",
+        "blocks": 6,
+        "fragment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
+        "preview": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+      }
+    },
+    "stylePresets": {
+      "preset-loud": {
+        "name": "Loud note",
+        "kind": "note",
+        "style": {
+          "$value": {
+            "fill": "#ffd966"
+          }
+        }
+      }
+    },
+    "recipes": {
+      "recipe-tidy": {
+        "name": "Tidy the stickies",
+        "description": "Lines the stickies up in a grid",
+        "author": {
+          "$value": {
+            "kind": "agent",
+            "name": "Planner"
+          }
+        },
+        "scope": {
+          "$value": {
+            "readOnly": false,
+            "boards": "all"
+          }
+        },
+        "script": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.json"
+      }
+    },
+    "tree": {
+      "$tree": [
+        {
+          "data": {
+            "kind": "project",
+            "name": "Trip planning",
+            "icon": "ms:flight",
+            "tone": "blue"
+          },
+          "children": [
+            {
+              "data": {
+                "kind": "board",
+                "name": "Itinerary",
+                "doc": "01JB8Q00000000000000000001",
+                "star": true
+              },
+              "children": []
+            },
+            {
+              "data": {
+                "kind": "board",
+                "name": "Packing list",
+                "doc": "01JB8Q00000000000000000002",
+                "icon": "checklist"
+              },
+              "children": []
+            },
+            {
+              "data": {
+                "kind": "project",
+                "name": "Bookings"
+              },
+              "children": [
+                {
+                  "data": {
+                    "kind": "board",
+                    "name": "Hotels – shortlist 🏨",
+                    "doc": "01JB8Q00000000000000000003"
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "data": {
+            "kind": "project",
+            "name": "Quarterly review",
+            "tone": "green"
+          },
+          "children": [
+            {
+              "data": {
+                "kind": "board",
+                "name": "Q3 retrospective",
+                "doc": "01JB8Q00000000000000000005",
+                "star": true,
+                "tone": "orange"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "data": {
+            "kind": "project",
+            "name": "Unfiled"
+          },
+          "children": [
+            {
+              "data": {
+                "kind": "board",
+                "name": "Scratch pad",
+                "doc": "01JB8Q00000000000000000004"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "brandColors": {
+      "brand-ocean": {
+        "hex": "#1a73e8",
+        "name": "Ocean",
+        "z": "V1"
+      },
+      "brand-sand": {
+        "hex": "#e8d5b0",
+        "name": "Sand",
+        "z": "V2"
+      }
+    },
+    "meta": {
+      "schema": "$current"
+    },
+    "recipes": {
+      "recipe-tidy": {
+        "author": {
+          "kind": "agent",
+          "name": "Planner"
+        },
+        "description": "Lines the stickies up in a grid",
+        "name": "Tidy the stickies",
+        "scope": {
+          "boards": "all",
+          "readOnly": false
+        },
+        "script": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.json"
+      }
+    },
+    "settings": {
+      "railLayout": {
+        "pinned": [
+          "select",
+          "sticky",
+          "text"
+        ],
+        "version": 1
+      },
+      "retention": "30d"
+    },
+    "stylePresets": {
+      "preset-loud": {
+        "kind": "note",
+        "name": "Loud note",
+        "style": {
+          "fill": "#ffd966"
+        }
+      }
+    },
+    "templates": {
+      "tpl-weekly": {
+        "blocks": 6,
+        "description": "A week in five columns",
+        "fragment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
+        "name": "Weekly plan",
+        "preview": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+      }
+    },
+    "tree": {
+      "$tree": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "doc": "01JB8Q00000000000000000001",
+                "kind": "board",
+                "name": "Itinerary",
+                "star": true
+              }
+            },
+            {
+              "children": [],
+              "data": {
+                "doc": "01JB8Q00000000000000000002",
+                "icon": "checklist",
+                "kind": "board",
+                "name": "Packing list"
+              }
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "doc": "01JB8Q00000000000000000003",
+                    "kind": "board",
+                    "name": "Hotels – shortlist 🏨"
+                  }
+                }
+              ],
+              "data": {
+                "kind": "project",
+                "name": "Bookings"
+              }
+            }
+          ],
+          "data": {
+            "icon": "ms:flight",
+            "kind": "project",
+            "name": "Trip planning",
+            "tone": "blue"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "doc": "01JB8Q00000000000000000005",
+                "kind": "board",
+                "name": "Q3 retrospective",
+                "star": true,
+                "tone": "orange"
+              }
+            }
+          ],
+          "data": {
+            "kind": "project",
+            "name": "Quarterly review",
+            "tone": "green"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "doc": "01JB8Q00000000000000000004",
+                "kind": "board",
+                "name": "Scratch pad"
+              }
+            }
+          ],
+          "data": {
+            "kind": "project",
+            "name": "Unfiled"
+          }
+        }
+      ]
+    }
+  }
+}

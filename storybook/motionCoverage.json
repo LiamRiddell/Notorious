@@ -1,0 +1,118 @@
+{
+  "errorFrom": "2026-12-19",
+  "covered": [
+    {
+      "kind": "menu.enter",
+      "story": "packages/ui/stories/motion.stories.tsx#MenuEnterReducedMotion"
+    },
+    {
+      "kind": "toolbar.glide",
+      "story": "packages/app/stories/contextToolbarGlide.stories.tsx#JumpsUnderReducedMotion"
+    },
+    {
+      "kind": "banner.enter",
+      "story": "packages/app/stories/connectionBanner.stories.tsx#ReducedMotion"
+    },
+    {
+      "kind": "cascade.item",
+      "story": "packages/app/stories/emptyStates.stories.tsx#ReducedMotion"
+    },
+    {
+      "kind": "content.swap",
+      "story": "packages/ui/stories/contentParts.stories.tsx#SwapArrivingReduced"
+    },
+    {
+      "kind": "peek.enter",
+      "story": "packages/app/stories/note.stories.tsx#PeekReducedMotion"
+    },
+    {
+      "kind": "outline.enter",
+      "story": "packages/plugin-shapes/stories/shape.stories.tsx#OutlineSwapReducedMotion"
+    },
+    {
+      "kind": "outline.exit",
+      "story": "packages/plugin-shapes/stories/shape.stories.tsx#OutlineSwapReducedMotion"
+    },
+    {
+      "kind": "menu.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#MenuExitReducedMotion"
+    },
+    {
+      "kind": "flyout.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#FlyoutEnterReducedMotion"
+    },
+    {
+      "kind": "toolbar.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#ToolbarEnterReducedMotion"
+    },
+    {
+      "kind": "toolbar.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#ToolbarExitReducedMotion"
+    },
+    {
+      "kind": "toast.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#ToastEnterReducedMotion"
+    },
+    {
+      "kind": "toast.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#ToastExitReducedMotion"
+    },
+    {
+      "kind": "dialog.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#DialogEnterReducedMotion"
+    },
+    {
+      "kind": "dialog.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#DialogExitReducedMotion"
+    },
+    {
+      "kind": "scrim.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#ScrimEnterReducedMotion"
+    },
+    {
+      "kind": "panel.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#PanelEnterReducedMotion"
+    },
+    {
+      "kind": "panel.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#PanelExitReducedMotion"
+    },
+    {
+      "kind": "indicator.move",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#IndicatorMoveReducedMotion"
+    },
+    {
+      "kind": "row.add",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#RowAddReducedMotion"
+    },
+    {
+      "kind": "row.remove",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#RowRemoveReducedMotion"
+    },
+    {
+      "kind": "row.move",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#RowMoveReducedMotion"
+    },
+    {
+      "kind": "header.form",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#HeaderFormReducedMotion"
+    },
+    {
+      "kind": "header.actions",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#HeaderActionsReducedMotion"
+    },
+    {
+      "kind": "island.enter",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#IslandEnterReducedMotion"
+    },
+    {
+      "kind": "island.exit",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#IslandExitReducedMotion"
+    },
+    {
+      "kind": "island.pulse",
+      "story": "packages/ui/stories/reducedMotionKinds.stories.tsx#IslandPulseReducedMotion"
+    }
+  ],
+  "pending": []
+}

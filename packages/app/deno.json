@@ -1,0 +1,25 @@
+{
+  "name": "@notorious/app",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./coreClient": "./coreClient.ts",
+    "./importFolder": "./importFolder.ts",
+    "./page": "./page.ts",
+    "./startGuard": "./startGuard.ts",
+    "./noteEditor": "./noteEditor.ts",
+    "./fieldEditor": "./fieldEditor.ts",
+    "./plugin": "./plugin.ts",
+    "./secondScript": "./secondScript.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ],
+    "exactOptionalPropertyTypes": false
+  }
+}

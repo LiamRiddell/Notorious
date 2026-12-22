@@ -1,0 +1,9 @@
+{
+  "name": "@notorious/search",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./index": "./index.ts",
+    "./worker": "./src/worker.ts"
+  }
+}

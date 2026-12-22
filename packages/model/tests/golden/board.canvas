@@ -1,0 +1,92 @@
+{
+  "nodes": [
+    {
+      "id": "frame-1",
+      "x": -10,
+      "y": -41,
+      "width": 900,
+      "height": 700,
+      "type": "group",
+      "label": "Week one"
+    },
+    {
+      "id": "frame-2",
+      "x": 1000,
+      "y": 0,
+      "width": 400,
+      "height": 400,
+      "type": "group",
+      "label": "Untitled frame"
+    },
+    {
+      "id": "note-1",
+      "x": 20,
+      "y": 40,
+      "width": 320,
+      "height": 200,
+      "type": "text",
+      "text": "# Trip budget\n\nflights = 2 * 640 GBP → £1,280.00\nA guess.\n\nTotal: flights → £1,280.00"
+    },
+    {
+      "id": "note-2",
+      "x": 401,
+      "y": 40,
+      "width": 320,
+      "height": 200,
+      "type": "text",
+      "text": "# Trip budget\n\nrent = 1450 / 3 → 483.33\nbad = 1 +",
+      "notoriousCollapsed": true
+    },
+    {
+      "id": "note-3",
+      "x": 0,
+      "y": 300,
+      "width": 320,
+      "height": 200,
+      "type": "text",
+      "text": "# a/b: c?\n\n# Heading\nplain line"
+    },
+    {
+      "id": "note-4",
+      "x": 0,
+      "y": 600,
+      "width": 320,
+      "height": 200,
+      "type": "text",
+      "text": ""
+    },
+    {
+      "id": "sticky-1",
+      "x": 0,
+      "y": 10,
+      "width": 220,
+      "height": 200,
+      "type": "text",
+      "text": "Ask about rail",
+      "color": "3"
+    },
+    {
+      "id": "sticky-2",
+      "x": 30,
+      "y": 10,
+      "width": 320,
+      "height": 200,
+      "type": "text",
+      "text": "# Pack\n\nAdapter",
+      "color": "3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "connector-1",
+      "fromNode": "note-1",
+      "toNode": "sticky-1"
+    },
+    {
+      "id": "connector-2",
+      "fromNode": "note-2",
+      "toNode": "frame-1",
+      "label": "then"
+    }
+  ]
+}

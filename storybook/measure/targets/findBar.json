@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "surface": "findBar",
+  "description": "The board's find bar against Miro's (visual pass V67, #1799).",
+  "stories": [
+    {
+      "id": "board-find--with-results"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Find bar width",
+      "part": "find-bar",
+      "property": "width",
+      "expect": 400,
+      "token": "find-bar-width",
+      "source": "visualPass V67 (find-bar-width kept)"
+    },
+    {
+      "name": "Find bar radius",
+      "part": "find-bar",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "visualPass V67 (a 48 island)"
+    },
+    {
+      "name": "Find bar padding",
+      "part": "find-bar",
+      "property": "padding-top",
+      "expect": 4,
+      "token": "island-padding",
+      "source": "visualPass V67"
+    },
+    {
+      "name": "Find bar material",
+      "part": "find-bar",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "source": "visualPass V39, V67"
+    },
+    {
+      "name": "Find field height",
+      "selector": "[data-measure=\"find-bar\"] .nui-find-bar__field",
+      "property": "height",
+      "expect": 40,
+      "token": "island-control",
+      "source": "visualPass V67 (the field island-control 40)"
+    },
+    {
+      "name": "Find field radius",
+      "selector": "[data-measure=\"find-bar\"] .nui-find-bar__field",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "visualPass V67 (nested in the island's padding)"
+    },
+    {
+      "name": "Find field place",
+      "selector": "[data-measure=\"find-bar\"] .nui-find-bar__field",
+      "property": "top",
+      "expect": 4,
+      "from": {
+        "part": "find-bar"
+      },
+      "token": "island-padding",
+      "source": "visualPass V67 (48 island: 4 + 40 + 4)"
+    },
+    {
+      "name": "Find bar edge",
+      "part": "find-bar",
+      "property": "border-width",
+      "expect": 0,
+      "source": "visualPass V67 (no edge of its own: shadow-float draws it inside)"
+    }
+  ]
+}

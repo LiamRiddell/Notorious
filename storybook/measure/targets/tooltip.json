@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "surface": "tooltip",
+  "description": "The one tooltip bubble against Miro's (visual pass V46 and V47, ADR-0430, #1799).",
+  "stories": [
+    {
+      "id": "board-toolrail--tooltip-shown"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Tooltip height",
+      "selector": ".nui-tooltip__bubble",
+      "property": "height",
+      "expect": 32,
+      "token": "control-sm",
+      "source": "visualPass V46, ADR-0430"
+    },
+    {
+      "name": "Tooltip padding down",
+      "selector": ".nui-tooltip__bubble",
+      "property": "padding-top",
+      "expect": 6,
+      "token": "space-1-5",
+      "source": "visualPass V46"
+    },
+    {
+      "name": "Tooltip padding across",
+      "selector": ".nui-tooltip__bubble",
+      "property": "padding-left",
+      "expect": 8,
+      "token": "space-2",
+      "source": "visualPass V46"
+    },
+    {
+      "name": "Tooltip radius",
+      "selector": ".nui-tooltip__bubble",
+      "property": "radius",
+      "expect": 8,
+      "token": "radius-md",
+      "source": "visualPass V46"
+    },
+    {
+      "name": "Tooltip type",
+      "selector": ".nui-tooltip__bubble",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "visualPass V46"
+    },
+    {
+      "name": "Tooltip fill",
+      "selector": ".nui-tooltip__bubble",
+      "property": "background-color",
+      "expect": "#0a0a0a",
+      "token": "tooltip",
+      "source": "visualPass V46 (the tooltip token, #2e2e33 in dark)",
+      "theme": "light"
+    },
+    {
+      "name": "Arrow width on the rail's tooltip",
+      "selector": ".nui-tooltip__arrow",
+      "property": "width",
+      "expect": 6,
+      "token": "space-1-5",
+      "source": "rail parity measurement: Miro's arrow is 6 out by 8 along the bubble"
+    },
+    {
+      "name": "Arrow height on the rail's tooltip",
+      "selector": ".nui-tooltip__arrow",
+      "property": "height",
+      "expect": 8,
+      "token": "space-2",
+      "source": "rail parity measurement: Miro's arrow is 6 out by 8 along the bubble"
+    },
+    {
+      "name": "Key cap radius",
+      "selector": ".nui-tooltip__kbd .nui-kbd__key",
+      "property": "radius",
+      "expect": 6,
+      "token": "radius-sm",
+      "source": "visualPass V47"
+    },
+    {
+      "name": "Key cap padding across",
+      "selector": ".nui-tooltip__kbd .nui-kbd__key",
+      "property": "padding-left",
+      "expect": 6,
+      "source": "visualPass V47 (2 by 6)"
+    },
+    {
+      "name": "Key cap padding down",
+      "selector": ".nui-tooltip__kbd .nui-kbd__key",
+      "property": "padding-top",
+      "expect": 2,
+      "source": "visualPass V47 (2 by 6)"
+    }
+  ]
+}

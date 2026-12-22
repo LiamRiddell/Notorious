@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "origin": {
+    "kind": "hand-built"
+  },
+  "roots": {
+    "meta": {
+      "kind": "threads",
+      "schema": 1
+    },
+    "threadIds": {
+      "t-weekly": true,
+      "t-budget": true
+    },
+    "thread:t-weekly": {
+      "startedAt@12633808952853688046": 1700000000000,
+      "acceptedAt@12633808952853688046": 1700000500000,
+      "author": "agent:Planner",
+      "board@01JB8Q0000000000000000000A": 1700000400000,
+      "lastAt@12633808952853688046": 1700000400000
+    },
+    "thread:t-budget": {
+      "startedAt@12633808952853688046": 1700001000000,
+      "lastAt@12633808952853688046": 1700001200000,
+      "author": "person:Sam",
+      "board@01JB8Q0000000000000000000A": 1700001200000,
+      "discardedAt@12633808952853688046": 1700001300000
+    }
+  },
+  "expected": {
+    "meta": {
+      "kind": "threads",
+      "schema": "$current"
+    },
+    "thread:t-budget": {
+      "author": "person:Sam",
+      "board@01JB8Q0000000000000000000A": 1700001200000,
+      "discardedAt@12633808952853688046": 1700001300000,
+      "lastAt@12633808952853688046": 1700001200000,
+      "startedAt@12633808952853688046": 1700001000000
+    },
+    "thread:t-weekly": {
+      "acceptedAt@12633808952853688046": 1700000500000,
+      "author": "agent:Planner",
+      "board@01JB8Q0000000000000000000A": 1700000400000,
+      "lastAt@12633808952853688046": 1700000400000,
+      "startedAt@12633808952853688046": 1700000000000
+    },
+    "threadIds": {
+      "t-budget": true,
+      "t-weekly": true
+    }
+  }
+}

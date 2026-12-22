@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "surface": "placement",
+  "description": "Where the floating parts that appear on demand sit, against the chrome-inset and chrome-gap rule (design 2.1.5, #1697): the board picker under the top islands and the toast at the window's foot.",
+  "stories": [
+    {
+      "id": "blocks-board-link--link-picker-open"
+    },
+    {
+      "id": "board-toast-layer--one-toast"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Link picker top, under the top islands",
+      "selector": "[data-link-picker]",
+      "property": "top",
+      "expect": 64,
+      "token": "chrome-inset",
+      "story": "blocks-board-link--link-picker-open",
+      "source": "design 2.1.5 (chrome-inset 8 + island 48 + chrome-gap 8)",
+      "from": {
+        "selector": "[data-harness-ready]"
+      }
+    },
+    {
+      "name": "Toast bottom, from the window",
+      "selector": "[data-toast-slot]",
+      "property": "bottom",
+      "expect": 8,
+      "token": "chrome-inset",
+      "story": "board-toast-layer--one-toast",
+      "source": "design 2.1.5 (chrome-inset from the window's foot)"
+    }
+  ]
+}

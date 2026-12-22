@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="A sketch of a Notorious board: loose notes grouped into frames by an AI agent, with an approval card.">
+  <style>
+    .bg{fill:#111113}
+    .dot{fill:#2b2b30}
+    .frame{fill:#18181b}
+    .card{fill:#151517}
+    .ink{fill:#f4f4f1}
+    .y{fill:#6b6420}
+    .p{fill:#7a3550}
+    .b{fill:#2e4a7a}
+    .g{fill:#4d6620}
+    .o{fill:#7a4f1c}
+    .blue{fill:#6b84ff}
+    .sig{fill:#ff6a47}
+    .soft{fill:#1c2346}
+    .btn2{fill:#1f1f22}
+    .on-blue{fill:#0a0a0b}
+    .frame,.card,.btn2{stroke:#3a3a40;stroke-width:2}
+    .bar{fill:#f4f4f1;opacity:.18}
+    .conn{fill:none;stroke:#45454c;stroke-width:3;stroke-linecap:round}
+    .sel{fill:none;stroke:#6b84ff;stroke-width:3}
+    text{font-family:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;font-weight:600}
+  </style>
+  <defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle class="dot" cx="2" cy="2" r="1.6"/></pattern></defs>
+  <rect class="bg" width="1280" height="720"/>
+  <rect fill="url(#dots)" width="1280" height="720"/>
+<g transform="rotate(-6 140 170)"><rect class="y" x="80" y="110" width="120" height="120" rx="6"/><rect class="bar" x="96.8" y="134" width="74.4" height="7.2" rx="3"/><rect class="bar" x="96.8" y="154.4" width="45.6" height="7.2" rx="3"/></g>
+<g transform="rotate(5 285 125)"><rect class="p" x="230" y="70" width="110" height="110" rx="6"/><rect class="bar" x="245.4" y="92" width="68.2" height="6.6" rx="3"/><rect class="bar" x="245.4" y="110.7" width="41.8" height="6.6" rx="3"/></g>
+<g transform="rotate(4 165 325)"><rect class="b" x="110" y="270" width="110" height="110" rx="6"/><rect class="bar" x="125.4" y="292" width="68.2" height="6.6" rx="3"/><rect class="bar" x="125.4" y="310.7" width="41.8" height="6.6" rx="3"/></g>
+<g transform="rotate(-5 340 290)"><rect class="g" x="280" y="230" width="120" height="120" rx="6"/><rect class="bar" x="296.8" y="254" width="74.4" height="7.2" rx="3"/><rect class="bar" x="296.8" y="274.4" width="45.6" height="7.2" rx="3"/></g>
+<g transform="rotate(6 125 485)"><rect class="o" x="70" y="430" width="110" height="110" rx="6"/><rect class="bar" x="85.4" y="452" width="68.2" height="6.6" rx="3"/><rect class="bar" x="85.4" y="470.7" width="41.8" height="6.6" rx="3"/></g>
+<g transform="rotate(-4 300 470)"><rect class="y" x="250" y="420" width="100" height="100" rx="6"/><rect class="bar" x="264" y="440" width="38" height="6" rx="3"/></g>
+<path class="conn" d="M410 300 C470 300 480 220 540 220" stroke-dasharray="2 10"/>
+<rect class="frame" x="560" y="70" width="320" height="260" rx="14"/>
+<rect class="bar" x="580" y="88" width="81" height="12" rx="6"/>
+<g transform="rotate(0 634 170)"><rect class="y" x="584" y="120" width="100" height="100" rx="6"/><rect class="bar" x="598" y="140" width="62" height="6" rx="3"/><rect class="bar" x="598" y="157" width="38" height="6" rx="3"/></g>
+<g transform="rotate(0 754 170)"><rect class="p" x="704" y="120" width="100" height="100" rx="6"/><rect class="bar" x="718" y="140" width="62" height="6" rx="3"/><rect class="bar" x="718" y="157" width="38" height="6" rx="3"/></g>
+<g transform="rotate(0 614 266)"><rect class="b" x="584" y="236" width="60" height="60" rx="6"/><rect class="bar" x="592.4" y="248" width="22.8" height="6" rx="3"/></g>
+<rect class="frame" x="910" y="70" width="310" height="260" rx="14"/>
+<rect class="bar" x="930" y="88" width="81" height="12" rx="6"/>
+<g transform="rotate(0 984 170)"><rect class="g" x="934" y="120" width="100" height="100" rx="6"/><rect class="bar" x="948" y="140" width="62" height="6" rx="3"/><rect class="bar" x="948" y="157" width="38" height="6" rx="3"/></g>
+<g transform="rotate(0 1104 170)"><rect class="o" x="1054" y="120" width="100" height="100" rx="6"/><rect class="bar" x="1068" y="140" width="62" height="6" rx="3"/><rect class="bar" x="1068" y="157" width="38" height="6" rx="3"/></g>
+<rect class="frame" x="560" y="360" width="320" height="200" rx="14"/>
+<rect class="bar" x="580" y="378" width="99" height="12" rx="6"/>
+<g transform="rotate(0 634 460)"><rect class="b" x="584" y="410" width="100" height="100" rx="6"/><rect class="bar" x="598" y="430" width="62" height="6" rx="3"/><rect class="bar" x="598" y="447" width="38" height="6" rx="3"/></g>
+<g transform="rotate(0 754 460)"><rect class="y" x="704" y="410" width="100" height="100" rx="6"/><rect class="bar" x="718" y="430" width="62" height="6" rx="3"/><rect class="bar" x="718" y="447" width="38" height="6" rx="3"/></g>
+<path class="conn" d="M880 200 L910 200"/><path class="conn" d="M720 330 L720 360"/>
+<g><rect class="card" x="910" y="400" width="310" height="190" rx="16"/><rect class="sig" x="934" y="424" width="12" height="12" rx="6"/><text class="ink" x="958" y="436" font-size="18">Move 6 notes into 3 frames?</text><rect class="bar" x="934" y="458" width="170.5" height="10" rx="5"/><rect class="blue" x="934" y="534" width="128" height="36" rx="12"/><text class="on-blue" x="998" y="558" font-size="16" text-anchor="middle">Allow once</text><rect class="btn2" x="1074" y="534" width="96" height="36" rx="12"/><text class="ink" x="1122" y="558" font-size="16" text-anchor="middle">Show</text></g>
+<rect class="sel" x="578" y="114" width="236" height="120" rx="8" stroke-dasharray="8 6"/>
+<g transform="translate(520 330)"><path class="blue" d="M0 0 L0 30 L8 23 L14 36 L20 33 L14 21 L25 21 Z"/><rect class="blue" x="22" y="30" width="58" height="26" rx="13"/><text class="on-blue" x="51" y="48" font-size="14" text-anchor="middle">You</text></g>
+<g transform="translate(840 300)"><path class="sig" d="M0 0 L0 30 L8 23 L14 36 L20 33 L14 21 L25 21 Z"/><rect class="sig" x="22" y="30" width="74" height="26" rx="13"/><text class="on-blue" x="59" y="48" font-size="14" text-anchor="middle">Agent</text></g>
+</svg>

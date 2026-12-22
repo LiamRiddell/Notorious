@@ -1,0 +1,477 @@
+[
+  {
+    "story": "blocks-mermaid-diagram--drawn",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--exported",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--bar-offered",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--starters-offered",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--edited-in-place",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--problems-by-line",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--editor-with-problem",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--editor-in-its-bounds",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--edited-far-out",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--edited-at-the-rail",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--hostile-directives",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--hostile-sizes",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--refused-kept",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--header-at-hundred-percent",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--header-at-thirty-four-percent",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--header-at-thirty-six-percent",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-titled-twenty-five",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-titled-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-titled-four-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-untitled-twenty-five",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-untitled-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-untitled-four-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-drawing-twenty-five",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-drawing-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-drawing-four-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-stale-twenty-five",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-stale-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-stale-four-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha. Held in this picture also because the stale banner and the error text are drawn at the block's zoom, huge and clipped at 400 percent, which breaks the rule that anything about a block holds its size on screen at every zoom; its baseline waits for that fix."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-failed-twenty-five",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-failed-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-mermaid-diagram--state-failed-four-hundred",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha. Held in this picture also because the stale banner and the error text are drawn at the block's zoom, huge and clipped at 400 percent, which breaks the rule that anything about a block holds its size on screen at every zoom; its baseline waits for that fix."
+  },
+  {
+    "story": "blocks-mermaid-diagram--header-at-three-zooms",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "board-layers--stack-hide-and-lock",
+    "plugin": "layers",
+    "reason": "The layers plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and its panel and menu rows are absent in the alpha."
+  },
+  {
+    "story": "board-layers--panel-by-hand",
+    "plugin": "layers",
+    "reason": "The layers plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and its panel and menu rows are absent in the alpha."
+  },
+  {
+    "story": "blocks-stamp--hearts-in-a-row",
+    "plugin": "stamps",
+    "reason": "The stamps plugin is held back until its own release (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no stamp is drawn in the alpha."
+  },
+  {
+    "story": "blocks-stamp--changed-from-the-bar",
+    "plugin": "stamps",
+    "reason": "The stamps plugin is held back until its own release (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no stamp is drawn in the alpha."
+  },
+  {
+    "story": "blocks-stamp--vote-counted",
+    "plugin": "stamps",
+    "reason": "The stamps plugin is held back until its own release (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no stamp is drawn in the alpha."
+  },
+  {
+    "story": "canvas-sticky-tags--chips",
+    "plugin": "tags",
+    "reason": "The tags plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and the sticky tags control is drawn only while it is on."
+  },
+  {
+    "story": "canvas-sticky-tags--popover-open",
+    "plugin": "tags",
+    "reason": "The tags plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and the sticky tags control is drawn only while it is on."
+  },
+  {
+    "story": "canvas-sticky-tags--tag-and-rename",
+    "plugin": "tags",
+    "reason": "The tags plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and the sticky tags control is drawn only while it is on."
+  },
+  {
+    "story": "canvas-sticky-tags--filter",
+    "plugin": "tags",
+    "reason": "The tags plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and the sticky tags control is drawn only while it is on."
+  },
+  {
+    "story": "canvas-sticky-tags--highlight",
+    "plugin": "tags",
+    "reason": "The tags plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and the sticky tags control is drawn only while it is on."
+  },
+  {
+    "story": "app-settings-storage--no-backends",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--every-status",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--no-credential-manager",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--refuses-lookalike-host",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--refuses-credentials-in-address",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--add-flow",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--remove-asks-on-cancel",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--sync-key",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "app-settings-storage--sidebar-row",
+    "plugin": "sync",
+    "reason": "The sync plugin is held back (ADR-0403); ALPHA_HOLDS in defaultBuild.test.ts lists it, and Settings, Storage shows only while a plugin gives it a view."
+  },
+  {
+    "story": "blocks-pointedtable--waiting",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-pointedtable--tall",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-pointedtable--rows",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-pointedtable--held-cell-outline",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-pointedtable--scrolled",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--added-from-the-rail",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--shown-as-its-view-says",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--cells-typed-with-the-keyboard",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--cell-refused-and-offered-back",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--cell-edited-far-out",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--cell-row-removed-mid-edit",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--shown-from-its-toolbar",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--toolbar-by-keyboard",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--column-and-row-menus",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--popovers-follow-others",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--locked-offers-unlock",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--files-attached-and-ordered",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--files-dropped-on-a-row",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--covers-at-every-zoom",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--row-held-from-its-card",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--row-edited-in-place",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-table--card-files-and-cover",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--folds-to-its-header",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--named-from-its-first-cell",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--dot-from-another-writer",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--peeks",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--folded-mid-edit",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--renamed",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-tablefold--drawn-far-out",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-locked",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-held",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-far",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-middle",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-under",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--diagram-over",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states--pair-diagram",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states-people-and-search--diagram-held-by-a-person",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-kind-states-people-and-search--diagram-found",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-keys-by-kind--diagram",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "blocks-selection-by-kind--diagram",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "app-export-runs--diagram-drawings-cannot-be-stopped",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "canvas-board--largest-diagram-board",
+    "plugin": "diagrams",
+    "reason": "The diagrams plugin is held back for quality (ADR-0403, ADR-0549); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no diagram is drawn in the alpha."
+  },
+  {
+    "story": "canvas-board--largest-stamp-board",
+    "plugin": "stamps",
+    "reason": "The stamps plugin is held back until its own release (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no stamp is drawn in the alpha."
+  },
+  {
+    "story": "kit-parts--table-block",
+    "plugin": "tables",
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+  }
+]

@@ -1,0 +1,50 @@
+<!-- title: Troubleshooting and known issues for the Notorious alpha -->
+<!-- description: What to do when Notorious will not start, an agent cannot connect, a model fails or the build asks for confirmation, and the known issues of the public alpha. -->
+<!-- nav: docs -->
+<!-- docs: troubleshooting -->
+<h1>Troubleshooting and known issues</h1>
+<p
+  class="lede muted">This is an early release. Your work is safe either way: every change is kept in your vault as you make it.</p>
+
+<h2>Known issues</h2>
+<ul>
+  <li>On Windows 11 the setup was installed and uninstalled by hand, and the build passed its everyday checks. The Linux .deb and AppImage were installed and started on Kali Linux under WSL, not yet on a Linux desktop computer. No person has used the macOS downloads on a Mac yet. An automated check has started the app on a hosted Mac, so reports from a Mac are welcome.</li>
+  <li>Every build is unsigned, so Windows SmartScreen and macOS Gatekeeper ask you to confirm the first start.</li>
+  <li>Notorious runs on one computer today. Move a vault by copying its folder.</li>
+  <li>Some kinds of block are held back until they meet the quality bar. Work you already made with them is kept.</li>
+  <li>The chat inside the app has only been tested with a scripted model so far, so which models drive it well is not known. Claude Code has built real boards over MCP.</li>
+  <li>Expect rough edges, and report what you find.</li>
+</ul>
+
+<h2>The app will not start or the build is blocked</h2>
+<ul>
+  <li><strong>Windows says it protected your PC.</strong> The build is unsigned. Select More info, then Run anyway. See <a href="{{ root }}docs/install-windows.html">Install on Windows</a>.</li>
+  <li><strong>macOS says the app is damaged, or the developer cannot be verified.</strong> Remove the quarantine mark, or use Open Anyway in System Settings. See <a href="{{ root }}docs/install-macos.html">Install on macOS</a>.</li>
+  <li><strong>Linux reports a missing library.</strong> Install WebKitGTK 4.1 and GTK 3. See <a href="{{ root }}docs/install-linux.html">Install on Linux</a>.</li>
+  <li><strong>The download does not match its checksum.</strong> Download it again. Each install page shows the command that checks it.</li>
+</ul>
+
+<h2>The agent will not answer</h2>
+<ul>
+  <li><strong>No model yet.</strong> The chat needs a model. Add one in Settings, Agents.</li>
+  <li><strong>The model fails the test.</strong> Press Test in the Add model form and read what it says. For a model on your computer, check that its server is running and that the address is right. For a hosted model, check the key.</li>
+  <li><strong>A change did not happen.</strong> The agent asks before every change in the default mode. Look for its card in the chat and answer it.</li>
+  <li><strong>The agent changed something you did not want.</strong> Press Undo on the turn's line in the chat.</li>
+</ul>
+
+<h2>Another agent cannot connect</h2>
+<ul>
+  <li>Notorious must be running. The address works on this computer only.</li>
+  <li>The agent needs a key from Settings, Agents, in the header <code>Authorization: Bearer &lt;key&gt;</code>. The address alone is refused.</li>
+  <li>Only one copy of Notorious can hold the address. If Settings shows a warning about the address, close the other copy or the other app using the port and restart Notorious.</li>
+  <li>The reasons an agent is refused, and what to do about each, are on <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>.</li>
+</ul>
+
+<h2>Keys</h2>
+<ul>
+  <li><strong>On Linux with no running keyring,</strong> the keys of your models go in an encrypted file that stays shut until you give a passphrase.</li>
+  <li><strong>On Windows,</strong> if Credential Manager cannot be reached, keys fall back to a file in the app data folder that is not encrypted. Settings, Agents says so when that happens.</li>
+</ul>
+
+<h2>When the app recovers from a problem</h2>
+<p>If part of the app fails, it tells you in plain words that your work is safe, and either carries on or shows one way forward. A crash log is written on your computer, and nothing is sent anywhere. To report a problem, <a href="{{ githubUrl }}/issues">open an issue on GitHub</a> and say what you were doing. To report a security problem privately, follow the steps in the <a href="{{ githubUrl }}/blob/main/SECURITY.md">security policy</a>.</p>

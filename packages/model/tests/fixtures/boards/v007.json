@@ -1,0 +1,1074 @@
+{
+  "schema": 7,
+  "origin": {
+    "kind": "hand-built"
+  },
+  "roots": {
+    "layers": {
+      "notes": {
+        "$value": {
+          "name": "Notes",
+          "z": "V1",
+          "hidden": false,
+          "locked": false
+        }
+      }
+    },
+    "meta": {
+      "background": "light_yellow",
+      "kind": "board",
+      "schema": 7,
+      "startView": {
+        "$value": {
+          "y": -40,
+          "w": 1600,
+          "h": 900,
+          "x": -40
+        }
+      }
+    },
+    "connectors": {
+      "c1": {
+        "from": "s1",
+        "label": "blocks",
+        "style.stroke": "dashed",
+        "style.width": 3,
+        "to": "s2",
+        "waypoints": {
+          "$value": [
+            {
+              "y": 330,
+              "x": 150
+            },
+            {
+              "y": 330,
+              "x": 330
+            }
+          ]
+        },
+        "z": "VE"
+      },
+      "c2": {
+        "from": "s2",
+        "label": "",
+        "style.color": "green",
+        "style.endCap": "none",
+        "style.shape": "elbowed",
+        "to": "n1",
+        "z": "VF"
+      },
+      "c3": {
+        "from": "n1",
+        "fromAnchor": "right",
+        "label": "then",
+        "locked": true,
+        "lockedBy": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person"
+          }
+        },
+        "to": {
+          "$value": {
+            "y": 400,
+            "x": 1200
+          }
+        },
+        "z": "VG"
+      }
+    },
+    "tags": {
+      "t1": {
+        "$value": {
+          "name": "Risk",
+          "color": "red"
+        }
+      },
+      "t2": {
+        "$value": {
+          "name": "Idea",
+          "color": "green"
+        }
+      }
+    },
+    "blocks": {
+      "bl1": {
+        "collapsed": false,
+        "kind": "boardLink",
+        "target": "01JB8Q00000000000000000BRD",
+        "text": {
+          "$text": ""
+        },
+        "title": "",
+        "z": "VA"
+      },
+      "f1": {
+        "clip": true,
+        "collapsed": false,
+        "frameOrder": "a",
+        "kind": "frame",
+        "preset": "a4",
+        "text": {
+          "$text": ""
+        },
+        "title": "Sprint plan",
+        "z": "V1"
+      },
+      "f2": {
+        "collapsed": false,
+        "kind": "frame",
+        "parent": "f1",
+        "text": {
+          "$text": ""
+        },
+        "title": "Backlog",
+        "z": "V2"
+      },
+      "g1": {
+        "collapsed": false,
+        "kind": "group",
+        "text": {
+          "$text": ""
+        },
+        "title": "",
+        "z": "V9"
+      },
+      "i1": {
+        "collapsed": false,
+        "image": {
+          "$value": {
+            "height": 3000,
+            "asset": "abababababababababababababababababababababababababababababababab.png",
+            "width": 4000
+          }
+        },
+        "kind": "image",
+        "text": {
+          "$text": "A temple gate at dusk"
+        },
+        "title": "Kyoto, 2024",
+        "z": "V8"
+      },
+      "lc1": {
+        "collapsed": false,
+        "href": "https://example.com/spec",
+        "kind": "linkCard",
+        "text": {
+          "$text": ""
+        },
+        "title": "Spec",
+        "z": "VB"
+      },
+      "md1": {
+        "collapsed": false,
+        "kind": "mermaid",
+        "text": {
+          "$text": "sequenceDiagram\n  Ana->>Scout: Plan the launch\n  Scout-->>Ana: Done"
+        },
+        "title": "",
+        "z": "VH"
+      },
+      "n1": {
+        "collapsed": false,
+        "href": "https://example.com/notes",
+        "kind": "note",
+        "locked": true,
+        "lockedBy": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person"
+          }
+        },
+        "parent": "f1",
+        "text": {
+          "$text": "Decisions\nShip on Friday\nOwners agreed"
+        },
+        "title": "Meeting notes",
+        "z": "V3"
+      },
+      "p1": {
+        "collapsed": false,
+        "kind": "stroke",
+        "points": {
+          "$value": [
+            0,
+            0,
+            0.4,
+            40,
+            30,
+            0.7,
+            80,
+            0,
+            0.5,
+            120,
+            30,
+            0.6
+          ]
+        },
+        "text": {
+          "$text": ""
+        },
+        "title": "",
+        "z": "V7",
+        "style.pen": "highlighter",
+        "style.strokeOpacity": 0.6
+      },
+      "s1": {
+        "collapsed": false,
+        "created": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person",
+            "at": 1760000000000
+          }
+        },
+        "edited": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person",
+            "at": 1760000000000
+          }
+        },
+        "folded": true,
+        "kind": "sticky",
+        "layer": "notes",
+        "parent": "g1",
+        "reaction.agent.👍.Scout": true,
+        "reaction.person.👍.Ana": true,
+        "style.fill": "yellow",
+        "tag.t1": true,
+        "text": {
+          "$text": "Write the spec"
+        },
+        "title": "Spec",
+        "z": "V1"
+      },
+      "s2": {
+        "collapsed": false,
+        "edited": {
+          "$value": {
+            "name": "Scout",
+            "kind": "agent",
+            "at": 1760000100000
+          }
+        },
+        "kind": "sticky",
+        "layer": "notes",
+        "parent": "f2",
+        "style.fill": "pink",
+        "tag.t2": true,
+        "text": {
+          "$text": "Review the spec today"
+        },
+        "title": "",
+        "votes": 3,
+        "z": "V2"
+      },
+      "s3": {
+        "collapsed": false,
+        "kind": "note",
+        "parent": "f1",
+        "text": {
+          "$text": "Spare"
+        },
+        "title": "",
+        "z": "V4"
+      },
+      "sh1": {
+        "collapsed": false,
+        "flipX": true,
+        "kind": "shape",
+        "style.borderStyle": "dashed",
+        "style.fill": "light_blue",
+        "style.shape": "circle",
+        "text": {
+          "$text": ""
+        },
+        "title": "",
+        "z": "V6"
+      },
+      "st1": {
+        "collapsed": false,
+        "created": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person",
+            "at": 1760000200000
+          }
+        },
+        "edited": {
+          "$value": {
+            "name": "Ana",
+            "kind": "person",
+            "at": 1760000200000
+          }
+        },
+        "kind": "stamp",
+        "style.stamp": "heart",
+        "text": {
+          "$text": ""
+        },
+        "title": "",
+        "z": "VC"
+      },
+      "t1": {
+        "collapsed": false,
+        "kind": "textBlock",
+        "richText": true,
+        "rotation": 12,
+        "text": {
+          "$text": "Roadmap 2026\nQ1\nQ2"
+        },
+        "title": "",
+        "z": "V5"
+      },
+      "tb1": {
+        "collapsed": false,
+        "kind": "table",
+        "table.c.due": {
+          "$value": {
+            "name": "Due",
+            "type": "date",
+            "order": "V3",
+            "width": 120
+          }
+        },
+        "table.c.name": {
+          "$value": {
+            "name": "Name",
+            "type": "text",
+            "order": "V1",
+            "width": 200
+          }
+        },
+        "table.c.status": {
+          "$value": {
+            "name": "Status",
+            "type": "choice",
+            "order": "V2",
+            "choices": [
+              {
+                "name": "To do",
+                "id": "todo",
+                "color": "gray"
+              },
+              {
+                "name": "Done",
+                "id": "done",
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "table.f.r1": {
+          "$value": [
+            {
+              "name": "plan.png",
+              "cover": true,
+              "height": 480,
+              "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+              "bytes": 2048,
+              "width": 640
+            }
+          ]
+        },
+        "table.r.r1": "V1",
+        "table.r.r2": "V2",
+        "table.v.r1.due": "2026-11-02",
+        "table.v.r1.name": "Write the plan",
+        "table.v.r1.status": "done",
+        "table.v.r2.name": "Ship it",
+        "table.v.r2.status": "todo",
+        "table.view": {
+          "$value": {
+            "sort": {
+              "direction": "ascending",
+              "column": "due"
+            },
+            "group": "status"
+          }
+        },
+        "text": {
+          "$text": ""
+        },
+        "title": "Launch",
+        "z": "VD"
+      }
+    },
+    "folds": {
+      "000000000001-00000000000000000001-0": {
+        "collapsed": true,
+        "ids": "s3,s1",
+        "stamp": {
+          "kind": "person",
+          "name": "Ana",
+          "at": 1700000000000
+        }
+      },
+      "000000000002-00000000000000000001-1": {
+        "collapsed": false,
+        "ids": "s1"
+      }
+    },
+    "boxes": {
+      "bl1": {
+        "$value": [
+          1000,
+          0
+        ]
+      },
+      "bl1.s": {
+        "$value": [
+          240,
+          160
+        ]
+      },
+      "f1": {
+        "$value": [
+          0,
+          0
+        ]
+      },
+      "f1.s": {
+        "$value": [
+          900,
+          620
+        ]
+      },
+      "f2": {
+        "$value": [
+          20,
+          60
+        ]
+      },
+      "f2.s": {
+        "$value": [
+          380,
+          260
+        ]
+      },
+      "g1": {
+        "$value": [
+          460,
+          900
+        ]
+      },
+      "g1.s": {
+        "$value": [
+          500,
+          260
+        ]
+      },
+      "i1": {
+        "$value": [
+          0,
+          900
+        ]
+      },
+      "i1.s": {
+        "$value": [
+          400,
+          300
+        ]
+      },
+      "lc1": {
+        "$value": [
+          1000,
+          200
+        ]
+      },
+      "lc1.s": {
+        "$value": [
+          320,
+          80
+        ]
+      },
+      "md1": {
+        "$value": [
+          1400,
+          300
+        ]
+      },
+      "md1.s": {
+        "$value": [
+          480,
+          320
+        ]
+      },
+      "n1": {
+        "$value": [
+          440,
+          60
+        ]
+      },
+      "n1.s": {
+        "$value": [
+          420,
+          300
+        ]
+      },
+      "p1": {
+        "$value": [
+          760,
+          700
+        ]
+      },
+      "p1.s": {
+        "$value": [
+          120,
+          30
+        ]
+      },
+      "s1": {
+        "$value": [
+          60,
+          120
+        ]
+      },
+      "s1.s": {
+        "$value": [
+          180,
+          160
+        ]
+      },
+      "s2": {
+        "$value": [
+          240,
+          100
+        ]
+      },
+      "s2.s": {
+        "$value": [
+          180,
+          160
+        ]
+      },
+      "s3": {
+        "$value": [
+          40,
+          280
+        ]
+      },
+      "s3.s": {
+        "$value": [
+          180,
+          120
+        ]
+      },
+      "sh1": {
+        "$value": [
+          500,
+          700
+        ]
+      },
+      "sh1.s": {
+        "$value": [
+          200,
+          120
+        ]
+      },
+      "st1": {
+        "$value": [
+          1340,
+          200
+        ]
+      },
+      "st1.s": {
+        "$value": [
+          48,
+          48
+        ]
+      },
+      "t1": {
+        "$value": [
+          0,
+          700
+        ]
+      },
+      "t1.s": {
+        "$value": [
+          300,
+          60
+        ]
+      },
+      "tb1": {
+        "$value": [
+          1400,
+          200
+        ]
+      },
+      "tb1.s": {
+        "$value": [
+          480,
+          220
+        ]
+      }
+    }
+  },
+  "expected": {
+    "blocks": {
+      "bl1": {
+        "collapsed": false,
+        "kind": "boardLink",
+        "target": "01JB8Q00000000000000000BRD",
+        "text": "",
+        "title": "",
+        "z": "VA"
+      },
+      "f1": {
+        "clip": true,
+        "collapsed": false,
+        "frameOrder": "a",
+        "kind": "frame",
+        "preset": "a4",
+        "text": "",
+        "title": "Sprint plan",
+        "z": "V1"
+      },
+      "f2": {
+        "collapsed": false,
+        "kind": "frame",
+        "parent": "f1",
+        "text": "",
+        "title": "Backlog",
+        "z": "V2"
+      },
+      "g1": {
+        "collapsed": false,
+        "kind": "group",
+        "text": "",
+        "title": "",
+        "z": "V9"
+      },
+      "i1": {
+        "collapsed": false,
+        "image": {
+          "asset": "abababababababababababababababababababababababababababababababab.png",
+          "height": 3000,
+          "width": 4000
+        },
+        "kind": "image",
+        "text": "A temple gate at dusk",
+        "title": "Kyoto, 2024",
+        "z": "V8"
+      },
+      "lc1": {
+        "collapsed": false,
+        "href": "https://example.com/spec",
+        "kind": "linkCard",
+        "text": "",
+        "title": "Spec",
+        "z": "VB"
+      },
+      "md1": {
+        "collapsed": false,
+        "kind": "mermaid",
+        "text": "sequenceDiagram\n  Ana->>Scout: Plan the launch\n  Scout-->>Ana: Done",
+        "title": "",
+        "z": "VH"
+      },
+      "n1": {
+        "collapsed": false,
+        "href": "https://example.com/notes",
+        "kind": "note",
+        "locked": true,
+        "lockedBy": {
+          "kind": "person",
+          "name": "Ana"
+        },
+        "parent": "f1",
+        "text": "Decisions\nShip on Friday\nOwners agreed",
+        "title": "Meeting notes",
+        "z": "V3"
+      },
+      "p1": {
+        "collapsed": false,
+        "kind": "stroke",
+        "points": [
+          0,
+          0,
+          0.4,
+          40,
+          30,
+          0.7,
+          80,
+          0,
+          0.5,
+          120,
+          30,
+          0.6
+        ],
+        "style.pen": "highlighter",
+        "style.strokeOpacity": 0.6,
+        "text": "",
+        "title": "",
+        "z": "V7"
+      },
+      "s1": {
+        "collapsed": false,
+        "created": {
+          "at": 1760000000000,
+          "kind": "person",
+          "name": "Ana"
+        },
+        "edited": {
+          "at": 1760000000000,
+          "kind": "person",
+          "name": "Ana"
+        },
+        "folded": true,
+        "kind": "sticky",
+        "layer": "notes",
+        "parent": "g1",
+        "reaction.agent.👍.Scout": true,
+        "reaction.person.👍.Ana": true,
+        "style.fill": "yellow",
+        "tag.t1": true,
+        "text": "Write the spec",
+        "title": "Spec",
+        "z": "V1"
+      },
+      "s2": {
+        "collapsed": false,
+        "edited": {
+          "at": 1760000100000,
+          "kind": "agent",
+          "name": "Scout"
+        },
+        "kind": "sticky",
+        "layer": "notes",
+        "parent": "f2",
+        "style.fill": "pink",
+        "tag.t2": true,
+        "text": "Review the spec today",
+        "title": "",
+        "votes": 3,
+        "z": "V2"
+      },
+      "s3": {
+        "collapsed": false,
+        "kind": "note",
+        "parent": "f1",
+        "text": "Spare",
+        "title": "",
+        "z": "V4"
+      },
+      "sh1": {
+        "collapsed": false,
+        "flipX": true,
+        "kind": "shape",
+        "style.borderStyle": "dashed",
+        "style.fill": "light_blue",
+        "style.shape": "circle",
+        "text": "",
+        "title": "",
+        "z": "V6"
+      },
+      "st1": {
+        "collapsed": false,
+        "created": {
+          "at": 1760000200000,
+          "kind": "person",
+          "name": "Ana"
+        },
+        "edited": {
+          "at": 1760000200000,
+          "kind": "person",
+          "name": "Ana"
+        },
+        "kind": "stamp",
+        "style.stamp": "heart",
+        "text": "",
+        "title": "",
+        "z": "VC"
+      },
+      "t1": {
+        "collapsed": false,
+        "kind": "textBlock",
+        "richText": true,
+        "rotation": 12,
+        "text": "Roadmap 2026\nQ1\nQ2",
+        "title": "",
+        "z": "V5"
+      },
+      "tb1": {
+        "collapsed": false,
+        "kind": "table",
+        "table.c.due": {
+          "name": "Due",
+          "order": "V3",
+          "type": "date",
+          "width": 120
+        },
+        "table.c.name": {
+          "name": "Name",
+          "order": "V1",
+          "type": "text",
+          "width": 200
+        },
+        "table.c.status": {
+          "choices": [
+            {
+              "color": "gray",
+              "id": "todo",
+              "name": "To do"
+            },
+            {
+              "color": "green",
+              "id": "done",
+              "name": "Done"
+            }
+          ],
+          "name": "Status",
+          "order": "V2",
+          "type": "choice"
+        },
+        "table.f.r1": [
+          {
+            "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+            "bytes": 2048,
+            "cover": true,
+            "height": 480,
+            "name": "plan.png",
+            "width": 640
+          }
+        ],
+        "table.r.r1": "V1",
+        "table.r.r2": "V2",
+        "table.v.r1.due": "2026-11-02",
+        "table.v.r1.name": "Write the plan",
+        "table.v.r1.status": "done",
+        "table.v.r2.name": "Ship it",
+        "table.v.r2.status": "todo",
+        "table.view": {
+          "group": "status",
+          "sort": {
+            "column": "due",
+            "direction": "ascending"
+          }
+        },
+        "text": "",
+        "title": "Launch",
+        "z": "VD"
+      }
+    },
+    "boxes": {
+      "bl1": [
+        1000,
+        0
+      ],
+      "bl1.s": [
+        240,
+        160
+      ],
+      "f1": [
+        0,
+        0
+      ],
+      "f1.s": [
+        900,
+        620
+      ],
+      "f2": [
+        20,
+        60
+      ],
+      "f2.s": [
+        380,
+        260
+      ],
+      "g1": [
+        460,
+        900
+      ],
+      "g1.s": [
+        500,
+        260
+      ],
+      "i1": [
+        0,
+        900
+      ],
+      "i1.s": [
+        400,
+        300
+      ],
+      "lc1": [
+        1000,
+        200
+      ],
+      "lc1.s": [
+        320,
+        80
+      ],
+      "md1": [
+        1400,
+        300
+      ],
+      "md1.s": [
+        480,
+        320
+      ],
+      "n1": [
+        440,
+        60
+      ],
+      "n1.s": [
+        420,
+        300
+      ],
+      "p1": [
+        760,
+        700
+      ],
+      "p1.s": [
+        120,
+        30
+      ],
+      "s1": [
+        60,
+        120
+      ],
+      "s1.s": [
+        180,
+        160
+      ],
+      "s2": [
+        240,
+        100
+      ],
+      "s2.s": [
+        180,
+        160
+      ],
+      "s3": [
+        40,
+        280
+      ],
+      "s3.s": [
+        180,
+        120
+      ],
+      "sh1": [
+        500,
+        700
+      ],
+      "sh1.s": [
+        200,
+        120
+      ],
+      "st1": [
+        1340,
+        200
+      ],
+      "st1.s": [
+        48,
+        48
+      ],
+      "t1": [
+        0,
+        700
+      ],
+      "t1.s": [
+        300,
+        60
+      ],
+      "tb1": [
+        1400,
+        200
+      ],
+      "tb1.s": [
+        480,
+        220
+      ]
+    },
+    "connectors": {
+      "c1": {
+        "from": "s1",
+        "label": "blocks",
+        "style.stroke": "dashed",
+        "style.width": 3,
+        "to": "s2",
+        "waypoints": [
+          {
+            "x": 150,
+            "y": 330
+          },
+          {
+            "x": 330,
+            "y": 330
+          }
+        ],
+        "z": "VE"
+      },
+      "c2": {
+        "from": "s2",
+        "label": "",
+        "style.color": "green",
+        "style.endCap": "none",
+        "style.shape": "elbowed",
+        "to": "n1",
+        "z": "VF"
+      },
+      "c3": {
+        "from": "n1",
+        "fromAnchor": "right",
+        "label": "then",
+        "locked": true,
+        "lockedBy": {
+          "kind": "person",
+          "name": "Ana"
+        },
+        "to": {
+          "x": 1200,
+          "y": 400
+        },
+        "z": "VG"
+      }
+    },
+    "folds": {
+      "000000000001-00000000000000000001-0": {
+        "collapsed": true,
+        "ids": "s3,s1",
+        "stamp": {
+          "at": 1700000000000,
+          "kind": "person",
+          "name": "Ana"
+        }
+      },
+      "000000000002-00000000000000000001-1": {
+        "collapsed": false,
+        "ids": "s1"
+      }
+    },
+    "layers": {
+      "notes": {
+        "hidden": false,
+        "locked": false,
+        "name": "Notes",
+        "z": "V1"
+      }
+    },
+    "meta": {
+      "background": "light_yellow",
+      "kind": "board",
+      "schema": "$current",
+      "startView": {
+        "h": 900,
+        "w": 1600,
+        "x": -40,
+        "y": -40
+      }
+    },
+    "tags": {
+      "t1": {
+        "color": "red",
+        "name": "Risk"
+      },
+      "t2": {
+        "color": "green",
+        "name": "Idea"
+      }
+    }
+  }
+}

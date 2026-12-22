@@ -1,0 +1,6 @@
+data: {"id":"x","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"Hel"}}]}
+
+data: {"id":"x","choices":[{"delta":{"content
+
+data: not json at all
+

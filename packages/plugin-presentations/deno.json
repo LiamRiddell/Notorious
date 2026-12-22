@@ -1,0 +1,20 @@
+{
+  "name": "@notorious/plugin-presentations",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./words": "./words.ts",
+    "./commands": "./commands.ts",
+    "./model": "./model.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ],
+    "exactOptionalPropertyTypes": false
+  }
+}

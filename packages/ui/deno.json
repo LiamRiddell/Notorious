@@ -1,0 +1,22 @@
+{
+  "name": "@notorious/ui",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./react": "./react.ts",
+    "./kit": "./kit.ts",
+    "./colors": "./colors.ts",
+    "./motion": "./motion.ts",
+    "./skeleton": "./skeleton.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ],
+    "exactOptionalPropertyTypes": false
+  }
+}
