@@ -25,9 +25,9 @@ import {
   MAX_FIELD,
   MAX_TECHNICAL,
   partName,
-  shortenHome,
   technicalText,
 } from "../src/crashFacts.ts";
+import { shortenHome } from "../src/homeFolder.ts";
 import { CrashDetails, openIssue, trackUnopened } from "../src/crashDetails.tsx";
 import { CrashLinkNotice } from "../src/crashLinkNotice.tsx";
 import { CrashScreen } from "../src/crashScreen.tsx";

@@ -21,12 +21,12 @@ To find blocks and lay them out, use board.query and board.layout:
 
 Types are checked before the run (not in a session run): a mistake is refused with its line and nothing runs, and a call with wrong input is refused when it runs. A refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says what would help. All edits of one run are one change and one undo step on one board, or nothing if the script fails. Pass preview: true to see the change without applying it. Pass session: true to keep the script's top-level variables, functions and classes for your next run here (a failed run ends the session). Pass recipe: an id from vault_recipe_list in place of script to run a saved script, under your own scope. A script cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, store a picture): the vault_ tools beside notorious_run do that. The script runs in a small sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).
 
-The API has 244 commands. Find what you need before you write the script:
+The API has 245 commands. Find what you need before you write the script:
   notorious_api_search({ query: "move blocks into a frame" })  ranked commands, one line each
-  notorious_api_search({ query: "board.table.*" })             one namespace
+  notorious_api_search({ query: "board.block.*" })             one namespace
   notorious_api_describe({ names: ["board.frame.wrap"] })      declarations and an example
 
-Namespaces: board.block (42), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.tag (4), vault.style (4), board.blocks (3), board.export (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), vault.thread (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1).
+Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.tag (4), vault.style (4), board.blocks (3), board.export (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), vault.thread (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1).
 ```
 
 ## The declarations
@@ -1187,6 +1187,26 @@ interface BoardApi {
       w: number;
       /** Board units (1 to 1000000). */
       h: number;
+    }): Promise<EditResult>;
+    /**
+     * Restack blocks at exact keys. Puts blocks and connectors back at the exact stacking keys they had (`z`), and frames at the exact place they had in the order of frames (`frameOrder`), as one change and one undo step: what taking an agent's work back uses to put the stacking order back as it was. A key is the text a read gives as `z`; null takes the key away, so the item stacks below every keyed one; a field left out is left as it is. Use board.block.arrange to bring items to the front or the back. An item already at its key is left as it is; when nothing changes the answer's seq is null. Refused whole with missing for an item that is not on the board and too_large for more than 1000 items. Not the same as board.lock.acquire, which holds blocks for you for a short time.
+     * Writes; part of this run's one change and one undo step. Tool: board_block_restack.
+     * @example await notorious.board(boardId).block.restack();
+     */
+    restack(input?: {
+      /** The blocks and the keys they go to (at most 1000 items). */
+      blocks?: Array<{
+        /** A block id (at most 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
+        id: string;
+        z?: string | null;
+        frameOrder?: string | null;
+      }>;
+      /** The connectors and the keys they go to (at most 1000 items). */
+      connectors?: Array<{
+        /** A connector id (at most 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
+        id: string;
+        z: string | null;
+      }>;
     }): Promise<EditResult>;
     /**
      * Rotate blocks. Turns blocks to an angle in degrees, clockwise about each block's center, as one change: a block keeps its place and size, and its angle is stored from -180 (left out) to 180, so 540 reads 180 and 0 turns it back. Shapes and text blocks turn; a note, a sticky, a board link or a frame is refused with bad_block naming it. A block already at that angle is left as it is; when nothing changes the answer's seq is null.

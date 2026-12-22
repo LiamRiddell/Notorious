@@ -19,16 +19,19 @@ All notable changes to Notorious are listed here, newest first. 0.35.3 is the fi
 - In a narrow window the navigation keeps the keyboard while it is open over the board, and Escape closes it. On Home, Tab reaches every board card.
 - A chat reply that the model's length limit cut short says so, with a Continue button.
 - Messages about a failed save show the home folder as `~` and no longer the account's name.
-- The agent endpoint answers a refused key with a standard challenge, and a request that names no session with 400.
 - The macOS app states the lowest system it runs on, macOS 12, read from its own programs.
 
 ### Changed
 
 - The dialog an agent causes by asking for access says what it can read and change, that your answer lasts for one connection, and how to revoke it.
 - An agent can place up to 64 pictures or files in one call, not eight, and is told the limit when it asks for more.
-- A script in Code Mode is told the real reason when it asks for an undo, a lock or a write it may not make.
 - The chat's model menu says how many models a provider lists.
-- The Linux packages state what they need, name the missing package when WebKitGTK or GTK is absent, and wait two minutes for a keyring password.
+- The Linux packages state what they need, and name the missing package when WebKitGTK or GTK is absent.
+
+### For developers
+
+- The agent endpoint answers a refused key with a standard challenge, and a request that names no session with 400.
+- A script in Code Mode is told the real reason when it asks for an undo, a lock or a write it may not make.
 - The guide to connecting other agents opens with a one minute Claude Code setup and says how far each program was tested.
 
 ## 0.35.3 (2026-12-22)

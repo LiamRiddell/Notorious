@@ -16,7 +16,7 @@ import { ToastLayer } from "./toastLayer.tsx";
 import { readOnlyWords } from "./boardAccess.ts";
 import { type Translate, translate, useTranslate } from "./language.ts";
 import { inVaultMessages } from "./vaultMessages.tsx";
-import { shortenHome } from "./crashFacts.ts";
+import { shortenHome } from "./homeFolder.ts";
 
 /**
  * The banner's title and line for a failing save, or null when saves go through.

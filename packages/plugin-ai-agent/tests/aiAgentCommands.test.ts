@@ -47,8 +47,8 @@ Deno.test("commands: every one is the AI agent plugin's, app commands first, the
       command.name.startsWith("app.chat.")
     ),
   );
-  // 32 on develop before step 10, plus three app commands (answer, undo and redo a turn) and six view commands.
-  assertEquals(AI_AGENT_COMMANDS.commands.length, 41);
+  // 32 on develop before step 10, plus three app commands (answer, undo and redo a turn) and seven view commands.
+  assertEquals(AI_AGENT_COMMANDS.commands.length, 42);
 });
 
 Deno.test("commands: the app commands read the core's inputs", () => {

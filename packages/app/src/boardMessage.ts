@@ -7,7 +7,7 @@
  * The kind travels with the message from the place that sends it, so nothing guesses it from the
  * words.
  */
-import { shortenHome } from "./crashFacts.ts";
+import { shortenHome } from "./homeFolder.ts";
 
 /**
  * A message that says something was refused or could not be done.

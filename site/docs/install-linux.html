@@ -143,7 +143,7 @@
   <li><strong>App data</strong> is in <code>~/.local/share/notorious</code>, or under <code>$XDG_DATA_HOME</code> when you set it.</li>
   <li><strong>The page cache</strong> is in <code>~/.cache/notorious</code>.</li>
   <li><strong>The keys of the models you add</strong> are kept in the Secret Service (GNOME Keyring or KWallet). With no running keyring they go in an encrypted file that stays shut until you give a passphrase.</li>
-  <li><strong>Each vault's signing key</strong> is kept in the same keyring. The first time you make a vault, a keyring that has no default keyring yet may ask you to choose a password for one. Take your time: Notorious waits two minutes. If you cancel, or nothing answers, the key is kept in the app data folder instead, which only your account can read and which is not as strong as the keyring. Everything else works the same.</li>
+  <li><strong>Each vault's signing key</strong> is kept in the same keyring. The first time you make a vault, a keyring that has no default keyring yet may ask you to choose a password for one. Notorious waits 15 seconds for the answer. If you cancel or take longer, the key is kept in the app data folder instead, which only your account can read and which is not as strong as the keyring. Everything else works the same.</li>
 </ul>
 
 <h2 id="update-and-uninstall">Update and uninstall</h2>

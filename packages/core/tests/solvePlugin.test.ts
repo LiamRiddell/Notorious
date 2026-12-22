@@ -114,9 +114,13 @@ function lastResults(events: readonly AppEvent[]): number | null {
 
 Deno.test("with Solve off a note shows no results and its editor is offered nothing; on and off follow the switch", async () => {
   await withNote(async (core, board, events) => {
+    // Solve ships on (ADR-0424), so it is turned off first, and what it had worked out goes.
+    await until(() => (lastResults(events) ?? 0) > 0);
+    await core.runCommand("app.plugin.set", { name: "solve", value: "off" });
+    await until(() => lastResults(events) === 0);
     // Off: nothing worked out, nothing offered while typing.
     await delay(200);
-    assertEquals(lastResults(events), null);
+    assertEquals(lastResults(events), 0);
     assertEquals((await core.openBoard(board)).results, []);
     const typing = { board, note: "n1", line: 0, text: "12 * 4", at: 6 };
     assertEquals((await core.suggest(typing)).words.length, 0);

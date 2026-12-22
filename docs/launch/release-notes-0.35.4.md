@@ -34,7 +34,7 @@ This release is fixes only, found by testing 0.35.3 hard since it came out. If y
 **macOS and Linux**
 
 - The app needs macOS 12 or later, and now says so. The `.deb` states the systems it runs on: Ubuntu 22.04, Debian 12 or newer.
-- On Linux, a missing library is named with the package to install, and you have two minutes to answer the keyring's question.
+- On Linux, a missing library is named with the package to install.
 
 **If you are on 0.35.3,** the Download button in its update message does nothing. Use the files below or the [download page](https://liamriddell.github.io/Notorious/download.html).
 

@@ -92,6 +92,12 @@ export async function solveColorsAtRest(id: string): Promise<void> {
   await pressOn(view, "Escape");
   await state.settled();
   await waitUntil(() => !editorOpen(id), "the editor closed");
+  // A line is a calculation because Solve answered it (#3938), so each of the three has its answer.
+  state.setResults(id, [
+    { line: 0, text: "1.86 miles", error: false },
+    { line: 1, text: "0x4", error: false },
+    { line: 2, text: "5", error: false },
+  ]);
   const restingIn = (word: string, color: string) =>
     waitUntil(
       () => restingColorsOf(id, word).join() === `nui-hl-${color}`,

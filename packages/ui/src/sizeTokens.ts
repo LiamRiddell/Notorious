@@ -47,8 +47,7 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "tile-compact-width": 44,
     /**
-     * The height of a compact tile: its icon over a 14 px label. The reference whiteboard's frame
-     * cells are 46 tall.
+     * The height of a compact tile: its icon over a 14 px label. The reference whiteboard's frame cells are 46 tall.
      */
     "tile-compact-height": 46,
     /**
@@ -408,8 +407,7 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "comment-pin-size": 28,
     /**
-     * A selection handle's diameter on screen: 11, the reference whiteboard's measured handle
-     * (ADR-0418).
+     * A selection handle's diameter on screen: 11, the reference whiteboard's measured handle (ADR-0418).
      */
     "handle-size": 11,
     /**

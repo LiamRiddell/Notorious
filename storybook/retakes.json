@@ -667,7 +667,7 @@
       "blocks-selection-by-kind--shape",
       "blocks-selection-by-kind--mind-map"
     ],
-    "reason": "The Canvas/Drag and select, Canvas/Guides and Selection by kind (shape, mind map) pictures were taken before the selection was drawn as the reference whiteboard draws it (an offset ring with hollow corner handles, the ring following a rounded shape) and before the stickies were drawn on their own papers (ADR-0442) and the block title chips were drawn, so every picture differed only by that chrome. Each picture viewed in both themes beside its old one, the same on a second take (36 of 36 match). The three Guides resize stories, Zoom mid drag and the drawing story are not retaken: they show a bug (#3403, #3404)",
+    "reason": "The Canvas/Drag and select, Canvas/Guides and Selection by kind (shape, mind map) pictures were taken before the selection was drawn as the reference whiteboard draws it (an offset ring with hollow corner handles, the ring following a rounded shape) and before the stickies were drawn on their own papers (ADR-0442) and the block title chips were drawn, so every picture differed only by that chrome. Each picture viewed in both themes beside its old one, the same on a second take (36 of 36 match).",
     "issue": 2937
   },
   {
@@ -2510,5 +2510,19 @@
     ],
     "reason": "The Labs page's words changed in #3876 (the lead line and the Shapes row) without a retake, so the pictures show the page as it reads now, viewed in both themes",
     "issue": 3876
+  },
+  {
+    "stories": [
+      "app-agent-chat-model-menu--lists-every-model-of-a-long-list",
+      "app-agent-chat-send--cut-reply-says-so",
+      "app-agent-chat-send--new-chat-starts-again",
+      "app-crash-screen--link-not-copied",
+      "app-crash-screen--link-not-opened",
+      "app-homekeyboard--cards-are-tab-stops",
+      "app-navigation-panel--overlay-keeps-the-keyboard",
+      "blocks-note--prose-with-numbers"
+    ],
+    "reason": "First pictures of the eight stories the 0.35.4 fixes added: the count of models, a reply cut short, New chat, a link that could not be opened, a board card as a Tab stop, the navigation holding the keyboard, and prose with numbers; viewed in light and dark",
+    "issue": 3928
   }
 ]

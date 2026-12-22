@@ -68,9 +68,9 @@ flowchart LR
 - Each vault has a signing key for its changes (ADR-0404).
   It is kept in the same keyring as the model keys, and it is needed from the first change a vault takes, so it cannot
   wait until later. The first time a vault is made, a keyring that has no default keyring yet asks the person to choose
-  a password for one, and Notorious waits two minutes for the answer
+  a password for one, and Notorious waits 15 seconds for the answer
   (ADR-0675). If the
-  person cancels, or the keyring does not answer in time, the key is kept in app state in the app data folder instead
+  person cancels, or takes longer, the key is kept in app state in the app data folder instead
   (`device.key.v<vault id>`), which only the account can read and is weaker than the keyring. The failure is written to
   the log, and the app says nothing about it yet (see the ADR).
 

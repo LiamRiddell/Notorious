@@ -20,6 +20,7 @@
  *   FACTS --> ISSUE["issueAddress: the version only"]
  * ```
  */
+import { shortenHome } from "./homeFolder.ts";
 import type { Translate } from "./language.ts";
 import type { MessageId } from "./messages/english.ts";
 import type { CrashLogRead } from "@notorious/protocol/crashLog";
@@ -98,17 +99,6 @@ export interface CrashDone {
 
 // The bidirectional marks, embeddings, overrides and isolates.
 const BIDI = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
-// A Windows home folder (C:\Users\name or C:/Users/name, the name may hold spaces) and a macOS or
-// Linux one.
-const WINDOWS_HOME = /[a-z]:[\\/]+users[\\/]+[^\\/:"'()<>\r\n]+/gi;
-const POSIX_HOME = /(?<![\w.-])\/(?:Users|home)\/[^/\s:"'()<>]+/g;
-
-/**
- * `text` with paths under any home folder shortened to `~`, so a report names no person.
- */
-export function shortenHome(text: string): string {
-  return text.replace(WINDOWS_HOME, "~").replace(POSIX_HOME, "~");
-}
 
 /**
  * Whether a character is kept: a tab, a line break or anything that is not a control character.

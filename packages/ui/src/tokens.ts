@@ -150,8 +150,7 @@ export const SPACING_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "dialog-padding": 40,
     /**
-     * The room above a dialog's title. The reference whiteboard's dialog measures it
-     * (parity/dialogs.md, #1713).
+     * The room above a dialog's title. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-padding-top": 32,
     /**
@@ -227,8 +226,7 @@ export const RADIUS_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "radius-sticky": 0,
     /**
-     * Every dialog's corners. The reference whiteboard's dialog measures it (parity/dialogs.md,
-     * #1713).
+     * Every dialog's corners. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "radius-dialog": 16,
     /**
@@ -436,8 +434,7 @@ export const TOKEN_EXPRESSIONS = /* @__PURE__ */ Object.freeze(
      */
     "dialog-padding": "calc(var(--space-unit) * 10)",
     /**
-     * The room above a dialog's title. The reference whiteboard's dialog measures it
-     * (parity/dialogs.md, #1713).
+     * The room above a dialog's title. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-padding-top": "calc(var(--space-unit) * 8)",
     /**
