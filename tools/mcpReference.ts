@@ -10,7 +10,12 @@
 import "../apps/desktop/plugins/modelJoin.ts";
 import { type Command, createRegistry, type JsonSchema, toolName } from "@notorious/commands";
 import { featureOfCommand } from "@notorious/plugins";
-import { GATEWAY_TOOLS, RESOURCE_TEMPLATES, threadTools } from "@notorious/mcp-gateway";
+import {
+  GATEWAY_TOOLS,
+  LIST_DESCRIPTION,
+  RESOURCE_TEMPLATES,
+  threadTools,
+} from "@notorious/mcp-gateway";
 import { check, dictionary, fieldsOf, list, text, unknownValue } from "@notorious/validation";
 import { printLine } from "./terminal.ts";
 import { CORE_PLUGIN_PACKAGES } from "../apps/desktop/plugins/core.ts";
@@ -232,7 +237,7 @@ function gatewaySection(): string[] {
     "",
     `### \`${GATEWAY_TOOLS.list}\``,
     "",
-    "Lists the boards you may use, with their ids and names. Takes no input.",
+    `${LIST_DESCRIPTION} Takes no input.`,
     "",
     `### \`${GATEWAY_TOOLS.batch}\``,
     "",

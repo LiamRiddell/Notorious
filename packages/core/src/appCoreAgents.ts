@@ -15,6 +15,8 @@ import { newId, type VaultRecord } from "@notorious/vault";
 import { type ExportFormat, type TreeEntry, type VaultBoards } from "@notorious/model";
 import { type KnownFolder, withoutFolders } from "./agentMessages.ts";
 import { vaultBoardsFromTree } from "./vaultBoards.ts";
+import { projectsOfTree } from "./agentProjects.ts";
+import type { ProjectSummary } from "@notorious/mcp-gateway";
 import { BRAND_COLOR_COMMANDS } from "./brandColors.ts";
 import { exportTemplates, TEMPLATE_COMMANDS } from "./templates.ts";
 import { agentCaller, runRecipeCommand, vaultAndRecipeFiles } from "./recipes.ts";
@@ -194,6 +196,16 @@ export abstract class AppCoreAgents extends AppCoreExports {
   ): Promise<{ readonly id: string; readonly name: string }[]> {
     if (vault === null) return this.boards();
     return (await this.agentVault(vault)).boardList();
+  }
+
+  /**
+   * The projects an agent may be told of (#3970): those of the vault its scope names, attached
+   * again if it was let go, or of the vault on screen when its scope names none, each with the
+   * boards directly in it. The gateway narrows them to the agent's scope.
+   */
+  async agentProjects(vault: string | null): Promise<readonly ProjectSummary[]> {
+    if (vault === null) return projectsOfTree(this.vaultAt(MAIN_WINDOW)?.entries ?? []);
+    return projectsOfTree((await this.agentVault(vault)).entries);
   }
 
   /**

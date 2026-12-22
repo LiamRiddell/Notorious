@@ -110,6 +110,7 @@ export function agentRunners(
     connect: (board, vault, scope) => core.connectAgent(board, vault, scope),
     boards: {
       list: (vault) => core.agentBoards(vault),
+      projects: (vault) => core.agentProjects(vault),
       vaultBoards: (vault) => core.agentVaultBoards(vault),
     },
     vault: core.agentVaultRunner,

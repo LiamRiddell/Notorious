@@ -8262,7 +8262,10 @@ Command `app.view.zoom_to`, runs in the person's window.
 
 ### `board_list`
 
-Lists the boards you may use, with their ids and names. Takes no input.
+Lists the boards you may use, with their ids and names, and the projects they sit in, each with its
+id (the `parent` a new board is made in), the ids of the boards in it that you may use, and the id
+of the project it sits in (null at the top of the vault). A key limited to some boards is told only
+of the projects that hold those boards. Takes no input.
 
 ### `board_batch`
 

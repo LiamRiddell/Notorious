@@ -135,3 +135,53 @@ Deno.test("double click keys: fault: an input event after the edit is left, or a
   dispatchEvent(after);
   assertEquals(after.defaultPrevented, false);
 });
+
+Deno.test("double click keys: the caret goes to the place under the pointer when nothing was typed first", () => {
+  for (const kind of editingKinds()) {
+    const { controller, link, name, fire } = doubleClickThenType(kind);
+    const shown = Object.assign(field(), { posAtCoords: () => 2 });
+    shown.dispatch({ changes: { from: 0, insert: "Hello" } });
+    link.attach(name, shown, bodyField("text.label", ""));
+    fire();
+    // The keys kept for the field go in at the pointer's place.
+    assertEquals(shown.text(), "Hecdllo", kind);
+    controller.leave("escape");
+  }
+});
+
+Deno.test("double click keys: text put into the field before its caret is placed keeps the caret where it left it", () => {
+  for (const kind of editingKinds()) {
+    const { controller, link, name, fire } = doubleClickThenType(kind);
+    const shown = Object.assign(field(), { posAtCoords: () => 2 });
+    shown.dispatch({ changes: { from: 0, insert: "Hello" } });
+    link.attach(name, shown, bodyField("text.label", ""));
+    // A line and a slash typed straight into the field, as a script or a tool does, with the
+    // measure frame still to come: the late placement must not pull the caret off them.
+    shown.dispatch({
+      changes: { from: 5, insert: "\n/" },
+      selection: { anchor: 7 },
+      userEvent: "input.type",
+    });
+    fire();
+    assertEquals(shown.state.selection.main.head, 9, `${kind}: the caret stays after the slash`);
+    assertEquals(shown.text(), "Hello\n/cd", `${kind}: the kept keys follow the typed text`);
+    controller.leave("escape");
+  }
+});
+
+Deno.test("double click keys: fault: text typed early, then the fallback timer, places nothing twice", () => {
+  const [kind] = editingKinds();
+  assert(kind !== undefined);
+  const { controller, link, name, fire } = doubleClickThenType(kind);
+  const shown = field();
+  link.attach(name, shown, bodyField("text.label", ""));
+  shown.dispatch({ changes: { from: 0, insert: "x" }, selection: { anchor: 1 } });
+  fire();
+  fire();
+  assertEquals(shown.text(), "xcd");
+  assertEquals(
+    link.buffer({ key: "e", ctrlKey: false, metaKey: false, altKey: false, shiftKey: false }),
+    false,
+  );
+  controller.leave("escape");
+});

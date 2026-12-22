@@ -71,6 +71,7 @@ import {
 import { type AgentSession, type Scope, scopeRuns, scopeVault } from "./session.ts";
 import { writeRefusal } from "./writeRefusal.ts";
 import { type RunnerScope, withRunnerScope } from "./runnerScope.ts";
+import { type BoardDirectory, LIST_DESCRIPTION, projectsFor } from "./boardDirectory.ts";
 import { searchForAgent } from "./vaultSearchTool.ts";
 import { type SolveRunner, workedNotes } from "./noteSolve.ts";
 import { readContentForAgent } from "./contentReadTool.ts";
@@ -88,30 +89,6 @@ import {
   ThreadToolRefusal,
   threadTools,
 } from "./threadTools.ts";
-
-/**
- * A board an agent may use, as `board_list` shows it.
- */
-export interface BoardSummary {
-  readonly id: string;
-  readonly name: string;
-}
-
-/**
- * Where the gateway finds the vault's boards.
- */
-export interface BoardDirectory {
-  /**
-   * The boards of `vault`, the one the agent's scope names (null when it names none).
-   */
-  list(vault: string | null): readonly BoardSummary[] | Promise<readonly BoardSummary[]>;
-  /**
-   * The boards of `vault` with their projects and Recently deleted, which a board link's read
-   * resolves its target against (ADR-0072). Without it, the boards `list` gives stand for the
-   * vault, each at the top of it.
-   */
-  vaultBoards?(vault: string | null): VaultBoards | Promise<VaultBoards>;
-}
 
 /**
  * The boards of the vault an agent works in, as a board link reads them: the directory's own
@@ -426,7 +403,7 @@ export function listTools(context: ToolContext, session: AgentSession): Tool[] {
   tools.push({
     name: GATEWAY_TOOLS.list,
     title: "List boards",
-    description: "Lists the boards you may use, with their ids and names.",
+    description: LIST_DESCRIPTION,
     inputSchema: object({}).json,
     annotations: { readOnlyHint: true },
   });
@@ -972,8 +949,13 @@ export async function callTool(
   try {
     // The gateway's own tools first, then a registered command by its tool name.
     if (name === GATEWAY_TOOLS.list) {
-      const boards = await context.boards.list(scopeVault(session.scope));
-      return structured({ boards: boards.filter((board) => session.mayUse(board.id)) });
+      const vault = scopeVault(session.scope);
+      const boards = await context.boards.list(vault);
+      const projects = await context.boards.projects?.(vault) ?? [];
+      return structured({
+        boards: boards.filter((board) => session.mayUse(board.id)),
+        projects: projectsFor(session.scope.boards, projects),
+      });
     }
     if (name === GATEWAY_TOOLS.batch) return await runBatch(context, session, args);
     if (name === GATEWAY_TOOLS.access && context.requestAccess !== undefined) {

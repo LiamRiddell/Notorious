@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-arranging",
-  "version": "0.35.4",
+  "version": "0.35.5",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

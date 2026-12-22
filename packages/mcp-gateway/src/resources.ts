@@ -37,7 +37,8 @@ import type { ConnectionsRunner } from "./connectionsResource.ts";
 import { boardPeople } from "./peopleResource.ts";
 import { type AgentSession, scopeVault } from "./session.ts";
 import type { ThreadRunner } from "./threadTools.ts";
-import { type BoardDirectory, refused, type ToolResult } from "./tools.ts";
+import { refused, type ToolResult } from "./tools.ts";
+import type { BoardDirectory } from "./boardDirectory.ts";
 
 /**
  * The address of the list of boards.

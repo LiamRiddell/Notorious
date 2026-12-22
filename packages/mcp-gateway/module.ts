@@ -161,8 +161,6 @@ export {
 } from "./src/renderTool.ts";
 export {
   type AccessRequest,
-  type BoardDirectory,
-  type BoardSummary,
   changesSomething,
   type FindRunner,
   GATEWAY_TOOLS,
@@ -174,6 +172,12 @@ export {
   type VaultRunner,
   type WindowRunner,
 } from "./src/tools.ts";
+export {
+  type BoardDirectory,
+  type BoardSummary,
+  LIST_DESCRIPTION,
+  type ProjectSummary,
+} from "./src/boardDirectory.ts";
 export { type SolveRunner } from "./src/noteSolve.ts";
 export {
   type ActivityQuery,

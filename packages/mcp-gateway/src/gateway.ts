@@ -74,9 +74,9 @@ import {
   type WriteBudgetLimits,
   type WriteLedgerStore,
 } from "./writeBudget.ts";
+import type { BoardDirectory } from "./boardDirectory.ts";
 import {
   type AccessRequest,
-  type BoardDirectory,
   callTool,
   changesSomething,
   type FindRunner,

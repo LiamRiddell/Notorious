@@ -211,6 +211,17 @@ Deno.test("vaults: an agent lists and reaches only the vault it was let into", a
     );
     assert(textOf(made, "board") !== "");
     assertEquals((await core.agentBoards(first.id)).length, 2);
+    // The agent is told of the project it made, with its id and the board in it (#3970), and of
+    // none of the other vault's.
+    const projects = await core.agentProjects(first.id);
+    assertEquals(
+      projects.filter((listed) => listed.id === project).map((listed) => listed.boards),
+      [[textOf(made, "board")]],
+    );
+    assertEquals(
+      (await core.agentProjects(second.id)).some((listed) => listed.id === project),
+      false,
+    );
     assertEquals(core.boards().length, 1);
     await assertRejects(
       () => core.runAgentCommand("app.vault.forget", { vault: second.id }, first.id),

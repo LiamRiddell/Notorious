@@ -212,29 +212,43 @@ export class SessionLink implements EditLink {
       this.#finishPlacing(view);
       return;
     }
+    // The text as it was when the edit opened: text put in before the caret is placed (a script,
+    // an assistive tool) keeps the caret where it left it, since the place under the pointer
+    // no longer means what it did.
+    const opened = view.state.doc;
     // The position under the pointer is read in CodeMirror's measure phase, once every field
     // of the edit is laid out, from the field nearest the point.
     view.requestMeasure({
       read: () => this.#pointAt(client),
       // CodeMirror takes no transaction while it measures, so the caret moves right after.
-      write: (found) => queueMicrotask(() => this.#placeAt(view, found)),
+      write: (found) => queueMicrotask(() => this.#placeAt(view, found, opened)),
     });
     // A frame that does not come soon (a busy page, a window behind others) never holds the keys
     // typed meanwhile: the caret is placed without it (parity_10).
     this.#host.later?.(() => {
-      if (!this.#ready && !this.#closed) this.#placeAt(view, this.#pointAt(client));
+      if (!this.#ready && !this.#closed) this.#placeAt(view, this.#pointAt(client), opened);
     }, PLACE_LATEST_MS);
   }
 
   /**
    * Puts the caret at a place found under the pointer, or at the end of `view`, and plays in the
    * keys kept for it; nothing once the caret is placed, or when the field left the page (the one
-   * that replaces it places the caret).
+   * that replaces it places the caret). When text went into the opening field since `opened`, the
+   * caret stays where that text left it: moving it would pull it off the text just typed, and
+   * close the slash menu a slash typed alone had opened.
    */
-  #placeAt(view: FieldView, found: { view: FieldView; position: number } | null): void {
+  #placeAt(
+    view: FieldView,
+    found: { view: FieldView; position: number } | null,
+    opened: FieldView["state"]["doc"],
+  ): void {
     const target = found?.view ?? view;
     if (this.#closed || this.#ready || !target.dom.isConnected) return;
     target.focus();
+    if (view.state.doc !== opened) {
+      this.#finishPlacing(target);
+      return;
+    }
     target.dispatch({ selection: { anchor: found?.position ?? target.state.doc.length } });
     this.#finishPlacing(target);
   }

@@ -2,6 +2,13 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.5 (2026-12-22)
+
+### Fixed
+
+- An agent can now find an existing project: `board_list` also lists the projects the key reaches with their ids and the boards in each, so a board can be made in a project that is already there instead of in a new one. A key limited to some boards is told only of the projects that hold them.
+- The slash menu no longer closes when text is put into a sticky the instant its edit opens. The edit's late caret placement now leaves the caret where that text put it.
+
 ## 0.35.4 (2026-12-22)
 
 ### Fixed
