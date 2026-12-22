@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "surface": "fixture",
+  "description": "The harness's own fixture: an island and a control drawn from tokens whose values are known.",
+  "stories": [{ "id": "measure-fixture--known" }],
+  "rows": [
+    {
+      "name": "Fixture island width",
+      "part": "fixture-island",
+      "property": "width",
+      "expect": 48,
+      "token": "island-size",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture island radius",
+      "part": "fixture-island",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture island padding",
+      "part": "fixture-island",
+      "property": "padding-top",
+      "expect": 4,
+      "token": "island-padding",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture island inset",
+      "part": "fixture-island",
+      "property": "left",
+      "expect": 8,
+      "token": "chrome-inset",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control size",
+      "part": "fixture-control",
+      "property": "height",
+      "expect": 40,
+      "token": "island-control",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control radius",
+      "part": "fixture-control",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control place",
+      "part": "fixture-control",
+      "property": "left",
+      "expect": 4,
+      "from": { "part": "fixture-island" },
+      "token": "island-padding",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control type",
+      "part": "fixture-control",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control motion",
+      "part": "fixture-control",
+      "property": "transition-duration",
+      "expect": 120,
+      "token": "duration-fast",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture control center across",
+      "part": "fixture-control",
+      "property": "center-x",
+      "expect": 0,
+      "from": { "part": "fixture-island" },
+      "source": "packages/ui/tokens/tokens.json (a control's center in its island, held to half a pixel)"
+    },
+    {
+      "name": "Fixture control center down",
+      "part": "fixture-control",
+      "property": "center-y",
+      "expect": 0,
+      "from": { "part": "fixture-island" },
+      "source": "packages/ui/tokens/tokens.json (a control's center in its island, held to half a pixel)"
+    },
+    {
+      "name": "Fixture fill, light",
+      "part": "fixture-island",
+      "property": "background-color",
+      "expect": "#0a0a0a",
+      "theme": "light",
+      "token": "tooltip",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture fill, dark",
+      "part": "fixture-island",
+      "property": "background-color",
+      "expect": "#2e2e33",
+      "theme": "dark",
+      "token": "tooltip",
+      "source": "packages/ui/tokens/tokens.json"
+    },
+    {
+      "name": "Fixture controls",
+      "part": "fixture-control",
+      "property": "count",
+      "expect": 1,
+      "source": "the fixture story"
+    }
+  ]
+}

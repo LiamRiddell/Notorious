@@ -1,0 +1,57 @@
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="brand" href="{{root}}index.html" aria-label="Notorious, home">
+      <kit-logo variant="horizontal" tone="auto" size="24" label=""></kit-logo>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <kit-button variant="ghost" size="sm" href="{{root}}index.html#how"
+        class="nav-optional">Features</kit-button>
+      <kit-button variant="ghost" size="sm" href="{{root}}how-it-works.html"
+        aria-current="{{current.features}}" class="nav-optional">How it works</kit-button>
+      <kit-button variant="ghost" size="sm" href="{{root}}roadmap.html"
+        aria-current="{{current.roadmap}}" class="nav-optional">Roadmap</kit-button>
+      <kit-button variant="ghost" size="sm" href="{{root}}docs/index.html"
+        aria-current="{{current.docs}}" class="nav-optional">Docs</kit-button>
+      <kit-button variant="ghost" size="sm" href="{{root}}blog/index.html"
+        aria-current="{{current.blog}}" class="nav-optional">Blog</kit-button>
+    </nav>
+    <div class="site-header__actions">
+      <kit-button variant="ghost" size="sm" href="{{githubUrl}}"
+        class="nav-optional">GitHub</kit-button>
+      <kit-button variant="default" size="sm" href="{{root}}download.html"
+        aria-current="{{current.download}}">Download</kit-button>
+    </div>
+    <kit-section title="Menu" id="menu" class="site-menu">
+      <nav aria-label="Menu">
+        <ul class="menu-list">
+          <li>
+            <kit-button variant="default" size="lg" icon="download"
+              href="{{root}}download.html">Download</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg"
+              href="{{root}}index.html#how">Features</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg"
+              href="{{root}}how-it-works.html">How it works</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg"
+              href="{{root}}roadmap.html">Roadmap</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg"
+              href="{{root}}docs/index.html">Docs</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg" href="{{root}}blog/index.html">Blog</kit-button>
+          </li>
+          <li>
+            <kit-button variant="ghost" size="lg" href="{{githubUrl}}">GitHub</kit-button>
+          </li>
+        </ul>
+      </nav>
+    </kit-section>
+  </div>
+</header>

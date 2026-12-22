@@ -1,0 +1,47 @@
+<!-- title: Privacy and your files in Notorious -->
+<!-- description: Where Notorious keeps your boards, settings and model keys, what it reads and writes, and the few things that can leave your computer. -->
+<!-- nav: docs -->
+<!-- docs: privacy-and-files -->
+<h1>Privacy and your files</h1>
+<p
+  class="lede muted">Your boards are files in folders you choose. There is no account, no cloud copy and no telemetry.</p>
+
+<h2>What is stored where</h2>
+<ul class="docs-list">
+  <li><span>Boards</span><span>In the vault folder you chose, in Notorious's own format. They stay on your disk, and export turns them into files other programs open.</span></li>
+  <li><span>Settings and app state</span><span>In the app data folder. This holds your recent vaults, settings, the search index and the crash log.</span></li>
+  <li><span>Model keys</span><span>In your operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. Never in a vault and never synced. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so.</span></li>
+  <li><span>Agent keys</span><span>Notorious keeps only a fingerprint of the keys it gives to agents you add, so it cannot show one again.</span></li>
+</ul>
+<p>The app reads and writes only its app data folder and the vault folders you chose. Each vault runs in its own worker that can reach only that vault's folder.</p>
+
+<h2>Your files stay yours</h2>
+<p>Every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export is never a paid feature. See <a href="{{ root }}docs/export.html">Export</a>. If you stop using Notorious, your files stay where they are and still open.</p>
+
+<h2>What can leave your computer</h2>
+<ul>
+  <li><strong>Your questions to a model you add.</strong> If you add a hosted model, the app sends your chat requests straight to the endpoint you named, using your key, under that provider's own terms. It allows only the endpoints you added. A model running on your computer sends nothing out.</li>
+  <li><strong>The update check.</strong> Once a day at most, Notorious asks GitHub which version was published last. GitHub sees your network address when it asks, and nothing about you or your vaults is sent. Turn it off in Settings, Privacy.</li>
+  <li><strong>Link previews and exchange rates.</strong> Both fetch from the network, and both are off until you turn them on.</li>
+</ul>
+<p>A crash log is written on your computer, and nothing from it is sent anywhere. There is no telemetry.</p>
+
+<figure class="figure">
+  <site-picture name="docs-settings-privacy"
+    alt="The Privacy page of Settings, with the Link previews switch off, the Saved link previews row with a Clear link previews button, and the Check for updates switch on."></site-picture>
+  <figcaption>Settings, Privacy. Nothing is fetched unless you turn it on, except the daily update check, which has its own switch.</figcaption>
+</figure>
+
+<h2>Agents and your boards</h2>
+<p>An agent can read and change only what you let it. The built-in agent asks before every change unless you turn on Edit automatically. Another agent connects with a key you made and reaches only the vault, project or boards you chose. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>. The address agents use works on this computer only.</p>
+
+<h2>Encrypting a vault</h2>
+<p>You can encrypt a vault so a copy of its folder, from a backup, a lost drive or a shared computer, shows no board names, text or pictures. Tick Encrypt this vault when you create one, or press Encrypt this vault in Settings, Vault for one you already have. Notorious keeps the key on this computer.</p>
+<ul>
+  <li>It protects the files on your disk. It does not protect a running Notorious, and agents you let in see what you let them see.</li>
+  <li>The key is the one way in. If every device that holds it is lost and you have not copied it somewhere safe, nobody can read the vault, you included. Export keeps your work readable anywhere.</li>
+  <li>Encrypting a vault you have keeps it readable the whole time, and your work is safe if Notorious closes partway.</li>
+</ul>
+
+<h2>This website</h2>
+<p>This website sets no cookies and runs no analytics. See the <a href="{{ root }}privacy.html">privacy page</a>.</p>

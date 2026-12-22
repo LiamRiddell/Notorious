@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "surface": "itemMenu",
+  "description": "The item menu on a sticky against Miro's right-click menu (releases.md 0.25.0, Miro matched).",
+  "stories": [
+    {
+      "id": "board-contextmenu--sticky-open"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Menu radius",
+      "selector": ".nui-menu",
+      "property": "radius",
+      "expect": 20,
+      "source": "docs/product/blocks/README.md findings (Miro's menu at radius 20)"
+    },
+    {
+      "name": "Menu padding",
+      "selector": ".nui-menu",
+      "property": "padding-top",
+      "expect": 6,
+      "token": "space-1-5",
+      "source": "Miro audit §4.1 and design 4.5 (padding 6 around rows of 32)"
+    },
+    {
+      "name": "Menu row height",
+      "selector": ".nui-menu__item",
+      "property": "height",
+      "expect": 32,
+      "source": "docs/product/blocks/README.md findings (rows 32)"
+    },
+    {
+      "name": "Menu row radius",
+      "selector": ".nui-menu__item",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "docs/product/blocks/README.md findings (rows at radius 12)"
+    },
+    {
+      "name": "Menu row type",
+      "selector": ".nui-menu__item",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "Miro audit §4.1"
+    },
+    {
+      "name": "Menu glyph size",
+      "selector": ".nui-menu__item .nui-icon",
+      "property": "width",
+      "expect": 16,
+      "token": "icon-sm",
+      "source": "fiveStars 01 (16 glyphs in menu rows)"
+    },
+    {
+      "name": "Menu row glyph center down",
+      "selector": ".nui-menu__item:has(.nui-icon) .nui-icon",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-menu__item:has(.nui-icon)"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

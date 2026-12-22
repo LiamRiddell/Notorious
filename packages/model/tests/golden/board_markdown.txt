@@ -1,0 +1,29 @@
+=== Untitled.md ===
+Ask about rail
+=== Pack.md ===
+# Pack
+
+Adapter
+=== Trip budget.md ===
+# Trip budget
+
+flights = 2 * 640 GBP → £1,280.00
+A guess.
+
+Total: flights → £1,280.00
+=== Trip budget (2).md ===
+# Trip budget
+
+rent = 1450 / 3 → 483.33
+bad = 1 +
+=== a b c.md ===
+# a/b: c?
+
+# Heading
+plain line
+=== Untitled (2).md ===
+
+=== Connections.md ===
+# Connections
+
+- Trip budget → Week one: then

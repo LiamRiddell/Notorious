@@ -1,0 +1,22 @@
+# Changes to these areas need the owner's review (docs/architecture/engineering.md).
+
+# The collaboration server
+/packages/collaboration-server/ @LiamRiddell
+/packages/protocol/ @LiamRiddell
+
+# The vault format
+/packages/model/ @LiamRiddell
+/packages/vault/ @LiamRiddell
+/docs/architecture/vault-format.md @LiamRiddell
+
+# Security: the fence, the gates and the release process
+/packages/core/ @LiamRiddell
+/apps/desktop/coreHost.ts @LiamRiddell
+/apps/desktop/coreHostSession.ts @LiamRiddell
+/apps/desktop/coreHostState.ts @LiamRiddell
+/apps/desktop/coreHostTypes.ts @LiamRiddell
+/apps/desktop/dialogThread.ts @LiamRiddell
+/docs/architecture/security.md @LiamRiddell
+/tools/boundaries.ts @LiamRiddell
+/tools/licenses.ts @LiamRiddell
+/.github/ @LiamRiddell

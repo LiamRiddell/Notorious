@@ -1,0 +1,26 @@
+{
+  "name": "@notorious/protocol",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./releases": "./releases.ts",
+    "./crashLog": "./crashLog.ts",
+    "./pageWatch": "./pageWatch.ts",
+    "./assets": "./src/assets.ts",
+    "./contentPointer": "./src/contentPointer.ts",
+    "./blockLink": "./src/blockLink.ts",
+    "./commentLink": "./src/commentLink.ts",
+    "./documentGroup": "./src/documentGroup.ts",
+    "./linkPreview": "./src/linkPreview.ts",
+    "./keyPassphrase": "./src/keyPassphrase.ts",
+    "./workerLife": "./src/workerLife.ts",
+    "./recipe": "./src/recipe.ts",
+    "./pictureTypes": "./src/pictureTypes.ts",
+    "./exportProblems": "./src/exportProblems.ts",
+    "./privateHost": "./src/privateHost.ts",
+    "./runProgress": "./src/runProgress.ts",
+    "./providers": "./src/providers.ts",
+    "./agentTurn": "./src/agentTurn.ts",
+    "./codeModeRuns": "./src/codeModeRunsView.ts"
+  }
+}

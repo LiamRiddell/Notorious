@@ -1,0 +1,253 @@
+name: Release
+
+# Builds Notorious on each platform and publishes the GitHub release when a version tag is
+# pushed (ADR-0651, ADR-0654, docs/architecture/release-builds.md). The same build jobs also run
+# on every push to main and on a manual run, where they only upload workflow artifacts and
+# publish nothing. A person cuts the release, merges it, and pushes the tag:
+#
+#   git tag -a v0.35.3 -m "Notorious 0.35.3" && git push origin v0.35.3
+#
+# The tag must be `v` and the desktop app's version (apps/desktop/deno.json), which each package
+# task also checks. Windows, Linux and both macOS downloads are built on their own runners, as an
+# archive and an installer each (a setup .exe, a .deb and an AppImage, two .dmg files), each with
+# its .sha256, and attached to one release. It is never marked a prerelease, because GitHub's
+# latest release, which the app's update check and every download link read, leaves those out
+# (ADR-0669).
+# Nothing is signed (ADR-0347): no signing secret is read, so the Windows task prints that its
+# build is unsigned, and the macOS app carries only an ad-hoc signature, which names no one.
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    # Checks the tag against the app's version, so a wrong tag fails before any build, and writes
+    # the release notes: docs/launch/release-notes-<version>.md when it exists, else the
+    # version's section of CHANGELOG.md.
+    name: check the tag and write the notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+          cache: true
+      - name: deno install
+        run: deno install
+      - name: Check the tag and write the notes
+        id: plan
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          app_version="$(jq -r .version apps/desktop/deno.json)"
+          if [ "${REF_TYPE}" = "tag" ]; then
+            version="${TAG#v}"
+            if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::The tag ${TAG} is not v followed by X.Y.Z."
+              exit 1
+            fi
+            if [ "${version}" != "${app_version}" ]; then
+              echo "::error::The tag is ${TAG} but apps/desktop/deno.json has ${app_version}."
+              exit 1
+            fi
+          else
+            # A push to main or a manual run builds the app's own version and publishes nothing.
+            version="${app_version}"
+          fi
+          if [ -f "docs/launch/release-notes-${version}.md" ]; then
+            cp "docs/launch/release-notes-${version}.md" notes.md
+          else
+            deno run --allow-read tools/release.ts --notes "${version}" > notes.md
+          fi
+          if [ ! -s notes.md ]; then
+            echo "::error::The release notes for ${version} are empty."
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: release-notes
+          path: notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    # One runner per platform. Each job runs the package task, which builds the app and writes the
+    # archive and its .sha256 into dist/, then the installer task, which makes the installers from
+    # that build. It runs on a tag, on a push to main and on a manual run; only a tag publishes.
+    name: build ${{ matrix.name }}
+    needs: notes
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            task: package:windows
+            arguments: ""
+            suffix: windows-x64.zip
+            installer_task: installer:windows
+          - name: linux-x64
+            os: ubuntu-latest
+            task: package:linux
+            arguments: ""
+            suffix: linux-x64.tar.gz
+            installer_task: installer:linux
+          - name: macos-arm64
+            os: macos-latest
+            task: package:mac
+            arguments: "--arch arm64"
+            suffix: macos-arm64.zip
+            installer_task: installer:mac
+          - name: macos-x64
+            os: macos-latest
+            task: package:mac
+            arguments: "--arch x64"
+            suffix: macos-x64.zip
+            installer_task: installer:mac
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+          cache: true
+      - name: deno install
+        run: deno install
+      - name: Build and pack
+        shell: bash
+        env:
+          TASK: ${{ matrix.task }}
+          # Words for the task: "--arch arm64" is two arguments, split in the step.
+          ARGUMENTS: ${{ matrix.arguments }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          read -ra extra <<< "${ARGUMENTS}"
+          deno task "${TASK}" --version "${VERSION}" "${extra[@]}"
+          ls -l dist
+      - name: Install Inno Setup when the runner lacks it
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          if [ ! -f "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then
+            choco install innosetup --no-progress --yes
+          fi
+      - name: Fetch the pinned appimagetool
+        if: matrix.name == 'linux-x64'
+        shell: bash
+        env:
+          # The release and checksum tools/installerLinux.ts pins; a test holds the two equal.
+          APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --output "${RUNNER_TEMP}/appimagetool" \
+            "${APPIMAGETOOL_URL}"
+          echo "${APPIMAGETOOL_SHA256}  ${RUNNER_TEMP}/appimagetool" | sha256sum --check
+          chmod +x "${RUNNER_TEMP}/appimagetool"
+      - name: Make the installers
+        shell: bash
+        env:
+          INSTALLER_TASK: ${{ matrix.installer_task }}
+          ARGUMENTS: ${{ matrix.arguments }}
+          NAME: ${{ matrix.name }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          read -ra extra <<< "${ARGUMENTS}"
+          if [ "${NAME}" = "linux-x64" ]; then
+            extra+=(--appimagetool "${RUNNER_TEMP}/appimagetool")
+          fi
+          # The ${extra[@]+...} form keeps an empty list from failing under set -u in the bash 3.2
+          # that macOS runners have.
+          deno task "${INSTALLER_TASK}" --version "${VERSION}" ${extra[@]+"${extra[@]}"}
+          ls -l dist
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: package-${{ matrix.name }}
+          # The archive, the installers and their checksums, never the build folder beside them:
+          # every file of the platform is named notorious-<version>-<platform>... .
+          path: dist/notorious-${{ needs.notes.outputs.version }}-${{ matrix.name }}*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    # The only job that can write, and only for a version tag. It runs no code from the repository:
+    # it checks each checksum, then creates the release with every file attached, or updates the
+    # one that exists.
+    name: publish the release
+    if: github.ref_type == 'tag'
+    needs: [notes, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: release
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: release-notes
+          path: notes
+      - name: Check every download against its checksum
+        shell: bash
+        env:
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release
+          for suffix in windows-x64.zip linux-x64.tar.gz macos-arm64.zip macos-x64.zip \
+            windows-x64-setup.exe linux-x64.deb linux-x64.AppImage macos-arm64.dmg macos-x64.dmg; do
+            test -f "notorious-${VERSION}-${suffix}"
+            test -f "notorious-${VERSION}-${suffix}.sha256"
+            sha256sum --check "notorious-${VERSION}-${suffix}.sha256"
+          done
+          ls -l
+      - name: Create or update the release and attach the downloads
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          # A draft left by an earlier run that failed part way is removed; a draft is unpublished
+          # by definition, so nothing a person has seen is lost.
+          gh api --paginate "repos/${GH_REPO}/releases" |
+            jq -r --arg tag "${TAG}" '.[] | select(.draft and .tag_name == $tag) | .id' |
+            while read -r id; do gh api -X DELETE "repos/${GH_REPO}/releases/${id}"; done
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release edit "${TAG}" --title "Notorious ${TAG}" --notes-file notes/notes.md \
+              --prerelease=false --latest
+            # --clobber replaces an earlier upload, so a rerun after a failed attach is safe.
+            gh release upload "${TAG}" release/notorious-"${VERSION}"-* --clobber
+          else
+            # With files given, gh creates the release as a draft, uploads them, then publishes it,
+            # so a release is never public with a download missing.
+            gh release create "${TAG}" release/notorious-"${VERSION}"-* --verify-tag \
+              --title "Notorious ${TAG}" --notes-file notes/notes.md --latest
+          fi

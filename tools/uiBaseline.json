@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "complete": false,
+  "seeded": [
+    "app-agent-address--copy-pending",
+    "app-agent-address--copy-refused",
+    "app-agent-address--copy-taken",
+    "app-agent-chat--bar-at-rest",
+    "app-agent-chat--bar-not-ready",
+    "app-agent-chat--chat-throws",
+    "app-agent-chat--docked",
+    "app-agent-chat--docked-beside-layers",
+    "app-agent-chat--docked-title-room",
+    "app-agent-chat--escape-collapses",
+    "app-agent-chat--expand",
+    "app-agent-chat--floating",
+    "app-agent-chat--floating-long-title",
+    "app-agent-chat--floating-title-room",
+    "app-agent-chat--full-screen",
+    "app-agent-chat--full-screen-open",
+    "app-agent-chat--full-screen-title-room",
+    "app-agent-chat--home-at-rest",
+    "app-agent-chat--home-docked-island",
+    "app-agent-chat--home-docks",
+    "app-agent-chat--keyboard-only",
+    "app-agent-chat--over-the-board",
+    "app-agent-chat--over-the-board-floating",
+    "app-agent-chat--reduced-motion",
+    "app-agent-chat--settings-docks",
+    "app-agent-chat--toolbar-with-the-bar",
+    "app-agent-chat--toolbar-with-the-column",
+    "app-agent-chat--toolbar-with-the-panel",
+    "app-agent-chat-approvals--allow-for-chat",
+    "app-agent-chat-approvals--allow-once",
+    "app-agent-chat-approvals--ask-back-on",
+    "app-agent-chat-approvals--card-waits",
+    "app-agent-chat-approvals--denied",
+    "app-agent-chat-approvals--docked",
+    "app-agent-chat-approvals--edit-automatically",
+    "app-agent-chat-approvals--escape-keeps-the-card",
+    "app-agent-chat-approvals--keyboard",
+    "app-agent-chat-approvals--partly-undone",
+    "app-agent-chat-approvals--reduced-motion",
+    "app-agent-chat-approvals--stopped-while-waiting",
+    "app-agent-chat-approvals--undo-and-redo",
+    "app-agent-chat-approvals--undo-unavailable",
+    "app-agent-chat-outside-a-board--long-reply-docked",
+    "app-agent-chat-outside-a-board--project-home",
+    "app-agent-chat-outside-a-board--project-home-asks",
+    "app-agent-chat-outside-a-board--settings-asks",
+    "app-agent-chat-outside-a-board--settings-empty",
+    "app-agent-chat-outside-a-board--vault-home",
+    "app-agent-chat-outside-a-board--vault-home-asks",
+    "kit-base--button",
+    "kit-base--context-menu",
+    "kit-base--dialog",
+    "kit-base--dropdown-menu",
+    "kit-base--input",
+    "kit-base--popover",
+    "kit-base--separator",
+    "kit-base--tabs",
+    "kit-base--tooltip",
+    "kit-content-parts--placeholder-arriving",
+    "kit-content-parts--placeholder-newer",
+    "kit-content-parts--placeholder-plugin-off",
+    "kit-content-parts--placeholder-trashed",
+    "kit-content-parts--placeholder-unreadable",
+    "kit-content-parts--placeholder-unreleased",
+    "kit-content-parts--skeleton-cells",
+    "kit-content-parts--skeleton-lines",
+    "kit-content-parts--skeleton-nodes",
+    "kit-content-parts--skeleton-rows",
+    "kit-content-parts--swap-arriving",
+    "kit-content-parts--swap-arriving-reduced",
+    "kit-content-parts--swap-ready",
+    "kit-content-parts--swap-waiting",
+    "kit-menu-fit--short-menu-with-a-twelve-row-submenu-at-the-corner",
+    "kit-menu-fit--twelve-row-submenu-at-the-corner",
+    "kit-menu-fit--twelve-row-submenu-at-the-right-edge",
+    "kit-motion--menu-enter",
+    "kit-motion--menu-enter-reduced-motion",
+    "kit-parts--activity-entry",
+    "kit-parts--agent-cursor",
+    "kit-parts--agent-row",
+    "kit-parts--app-mark",
+    "kit-parts--ask-bar",
+    "kit-parts--avatar",
+    "kit-parts--badge",
+    "kit-parts--banner",
+    "kit-parts--board-card",
+    "kit-parts--board-switcher-list",
+    "kit-parts--button",
+    "kit-parts--card-grid",
+    "kit-parts--changed-folded-note",
+    "kit-parts--chat-message",
+    "kit-parts--checkbox",
+    "kit-parts--context-toolbar",
+    "kit-parts--copy-field",
+    "kit-parts--dialog",
+    "kit-parts--empty-state",
+    "kit-parts--field",
+    "kit-parts--filter-chip",
+    "kit-parts--folded-note",
+    "kit-parts--frame",
+    "kit-parts--highlight",
+    "kit-parts--history-graph",
+    "kit-parts--icon",
+    "kit-parts--icon-picker",
+    "kit-parts--inline-text",
+    "kit-parts--input",
+    "kit-parts--kbd",
+    "kit-parts--launch-screen",
+    "kit-parts--link-card",
+    "kit-parts--list",
+    "kit-parts--list-row",
+    "kit-parts--logo",
+    "kit-parts--menu",
+    "kit-parts--minimap",
+    "kit-parts--model-form",
+    "kit-parts--model-row",
+    "kit-parts--note",
+    "kit-parts--note-heading",
+    "kit-parts--note-line",
+    "kit-parts--note-text",
+    "kit-parts--notice",
+    "kit-parts--onboarding-step",
+    "kit-parts--option-card-group",
+    "kit-parts--page",
+    "kit-parts--path-text",
+    "kit-parts--popover",
+    "kit-parts--progress-bar",
+    "kit-parts--prompt-box",
+    "kit-parts--property-row",
+    "kit-parts--radio-group",
+    "kit-parts--search-trigger",
+    "kit-parts--section",
+    "kit-parts--segmented-control",
+    "kit-parts--select",
+    "kit-parts--sheet",
+    "kit-parts--side-panel",
+    "kit-parts--sidebar",
+    "kit-parts--sidebar-group",
+    "kit-parts--sidebar-item",
+    "kit-parts--sticky",
+    "kit-parts--surface",
+    "kit-parts--switch",
+    "kit-parts--table-block",
+    "kit-parts--tabs",
+    "kit-parts--text-block",
+    "kit-parts--textarea",
+    "kit-parts--title-bar",
+    "kit-parts--toast",
+    "kit-parts--tool-flyout",
+    "kit-parts--tool-rail",
+    "kit-parts--toolbar",
+    "kit-parts--toolbar-button",
+    "kit-parts--toolbar-separator",
+    "kit-parts--tooltip",
+    "kit-parts--vault-row",
+    "kit-parts--working-icon",
+    "kit-parts--zoom-control",
+    "kit-react--button-danger",
+    "kit-react--button-disabled",
+    "kit-react--button-ghost",
+    "kit-react--button-pressed",
+    "kit-react--button-primary",
+    "kit-react--button-secondary-with-icon",
+    "kit-react--context-menu",
+    "kit-react--context-menu-chosen",
+    "kit-react--dialog",
+    "kit-react--icon",
+    "kit-react--icon-button-pressed-state",
+    "kit-react--icon-button-state",
+    "kit-react--icon-button-with-its-tooltip",
+    "kit-react--icon-every-size",
+    "kit-react--icon-rest-and-selected",
+    "kit-react--panel",
+    "kit-react--text-field-typed-in",
+    "kit-react--text-field-with-error",
+    "kit-react--text-field-with-hint",
+    "kit-react--toast",
+    "kit-react--toast-danger",
+    "kit-react--toolbar",
+    "kit-reduced-motion--dialog-enter-reduced-motion",
+    "kit-reduced-motion--dialog-exit-reduced-motion",
+    "kit-reduced-motion--flyout-enter-reduced-motion",
+    "kit-reduced-motion--header-actions-reduced-motion",
+    "kit-reduced-motion--header-form-reduced-motion",
+    "kit-reduced-motion--indicator-move-reduced-motion",
+    "kit-reduced-motion--island-enter-reduced-motion",
+    "kit-reduced-motion--island-exit-reduced-motion",
+    "kit-reduced-motion--island-pulse-reduced-motion",
+    "kit-reduced-motion--menu-exit-reduced-motion",
+    "kit-reduced-motion--panel-enter-reduced-motion",
+    "kit-reduced-motion--panel-exit-reduced-motion",
+    "kit-reduced-motion--row-add-reduced-motion",
+    "kit-reduced-motion--row-move-reduced-motion",
+    "kit-reduced-motion--row-remove-reduced-motion",
+    "kit-reduced-motion--scrim-enter-reduced-motion",
+    "kit-reduced-motion--toast-enter-reduced-motion",
+    "kit-reduced-motion--toast-exit-reduced-motion",
+    "kit-reduced-motion--toolbar-enter-reduced-motion",
+    "kit-reduced-motion--toolbar-exit-reduced-motion",
+    "kit-segmented-thumb--thumb-follows-the-keys",
+    "kit-segmented-thumb--thumb-in-positioned-ancestor",
+    "kit-segmented-thumb--thumb-in-scaling-ancestor",
+    "kit-segmented-thumb--thumb-jumps-reduced-motion",
+    "kit-segmented-thumb--thumb-rests",
+    "kit-segmented-thumb--thumb-slides",
+    "kit-states--armed-tool-pressed",
+    "kit-states--armed-tool-pressed-reduced-motion",
+    "kit-states--caption-button-focus",
+    "kit-states--checkbox-focus",
+    "kit-states--copy-field-focus",
+    "kit-states--current-sidebar-row-pressed",
+    "kit-states--floating-material",
+    "kit-states--ghost-button-focus",
+    "kit-states--ghost-button-pressed",
+    "kit-states--ghost-button-pressed-reduced-motion",
+    "kit-states--ground-button-focus",
+    "kit-states--ground-button-pressed",
+    "kit-states--ground-button-pressed-reduced-motion",
+    "kit-states--icon-cell-focus",
+    "kit-states--icon-cell-pressed",
+    "kit-states--icon-cell-pressed-reduced-motion",
+    "kit-states--input-focus",
+    "kit-states--menu-row-pressed",
+    "kit-states--outline-button-focus",
+    "kit-states--outline-button-pressed",
+    "kit-states--outline-button-pressed-reduced-motion",
+    "kit-states--primary-button-focus",
+    "kit-states--primary-button-pressed",
+    "kit-states--primary-button-pressed-reduced-motion",
+    "kit-states--segment-focus",
+    "kit-states--segment-pressed",
+    "kit-states--sidebar-row-focus",
+    "kit-states--sidebar-row-pressed",
+    "kit-states--switch-focus",
+    "kit-states--tab-focus",
+    "kit-states--tab-pressed",
+    "kit-states--textarea-focus",
+    "kit-states--toggle-button-focus",
+    "kit-states--toggle-button-on",
+    "kit-states--toggle-button-on-hover",
+    "kit-states--tone-swatch-focus",
+    "kit-states--tone-swatch-pressed",
+    "kit-states--tone-swatch-pressed-reduced-motion",
+    "kit-states--tool-focus",
+    "kit-states--tool-pressed",
+    "kit-states--tool-pressed-reduced-motion"
+  ],
+  "violations": {
+    "app-agent-chat--docked": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--docked-beside-layers": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button",
+      "native-disabled|main > div > section > div > div > ul > li > div > span > button:nth-of-type(1)",
+      "native-disabled|main > div > section > div > div > ul > li > div > span > button:nth-of-type(2)",
+      "native-disabled|main > div > section > div > div > ul > li > div > span > button:nth-of-type(3)"
+    ],
+    "app-agent-chat--docked-title-room": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--floating": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--floating-long-title": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--floating-title-room": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--full-screen": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--full-screen-open": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--full-screen-title-room": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--home-docked-island": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--home-docks": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--keyboard-only": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--over-the-board-floating": [
+      "native-disabled|div > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--reduced-motion": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--settings-docks": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--toolbar-with-the-column": [
+      "native-disabled|div > div:nth-of-type(2) > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat--toolbar-with-the-panel": [
+      "native-disabled|div > div:nth-of-type(2) > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--allow-for-chat": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--allow-once": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--ask-back-on": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--denied": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--edit-automatically": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--keyboard": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--partly-undone": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--reduced-motion": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--stopped-while-waiting": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--undo-and-redo": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-approvals--undo-unavailable": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--long-reply-docked": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--project-home": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--project-home-asks": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--settings-asks": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--settings-empty": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--vault-home": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "app-agent-chat-outside-a-board--vault-home-asks": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(3) > div > div:nth-of-type(1) > div:nth-of-type(4) > div > div:nth-of-type(2) > span > button"
+    ],
+    "kit-react--button-disabled": [
+      "native-disabled|div#storybook-root > div > button"
+    ],
+    "kit-segmented-thumb--thumb-follows-the-keys": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(1) > div > button:nth-of-type(3)",
+      "native-disabled|div#storybook-root > div > div:nth-of-type(2) > div > button:nth-of-type(3)"
+    ],
+    "kit-segmented-thumb--thumb-in-positioned-ancestor": [
+      "native-disabled|div#storybook-root > div > div > div > div > button:nth-of-type(3)"
+    ],
+    "kit-segmented-thumb--thumb-in-scaling-ancestor": [
+      "native-disabled|div#storybook-root > div > div > div > div > button:nth-of-type(3)"
+    ],
+    "kit-segmented-thumb--thumb-jumps-reduced-motion": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(1) > div > button:nth-of-type(3)",
+      "native-disabled|div#storybook-root > div > div:nth-of-type(2) > div > button:nth-of-type(3)"
+    ],
+    "kit-segmented-thumb--thumb-rests": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(1) > div > button:nth-of-type(3)",
+      "native-disabled|div#storybook-root > div > div:nth-of-type(2) > div > button:nth-of-type(3)"
+    ],
+    "kit-segmented-thumb--thumb-slides": [
+      "native-disabled|div#storybook-root > div > div:nth-of-type(1) > div > button:nth-of-type(3)",
+      "native-disabled|div#storybook-root > div > div:nth-of-type(2) > div > button:nth-of-type(3)"
+    ]
+  }
+}

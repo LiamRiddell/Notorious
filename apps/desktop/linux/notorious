@@ -1,0 +1,7 @@
+#!/bin/sh
+# glibc keeps a freed arena per thread; 2 arenas keep memory down (ADR-0662).
+# A value set before this runs wins.
+: "${MALLOC_ARENA_MAX:=2}"
+export MALLOC_ARENA_MAX
+here=$(dirname "$(readlink -f "$0")")
+exec "$here/lib/notorious" "$@"

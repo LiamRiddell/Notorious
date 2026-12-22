@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest something Notorious could do.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Notorious is in a public alpha, and some features are held back on purpose. See
+        [PROJECT_STATUS.md](https://github.com/LiamRiddell/Notorious/blob/HEAD/PROJECT_STATUS.md) for what
+        is held and why.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: Describe the job, not the feature. What gets in your way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to happen
+      description: How you imagine it working, on the board or for an agent.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+      description: A workaround, or another tool that does this well.
+    validations:
+      required: false

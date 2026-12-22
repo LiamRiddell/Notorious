@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "surface": "titleBar",
+  "description": "The title bar strip and the board island on a board (ADR-0462, fiveStars parity/titleBar.md): the mark at the start, Search centered, the board card inset under the strip, and the board island at the card's top start, 48 tall with 40 px controls, 8 px from the card's edge.",
+  "stories": [
+    {
+      "id": "board-chrome--at-rest"
+    }
+  ],
+  "miroShot": "titlebar-miro.png",
+  "rows": [
+    {
+      "name": "Mark place",
+      "selector": "#titlebar-menu",
+      "property": "left",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-title-bar"
+      },
+      "token": "chrome-inset",
+      "source": "ADR-0462 (the mark at the strip's start)"
+    },
+    {
+      "name": "Mark size",
+      "selector": "#titlebar-menu",
+      "property": "width",
+      "expect": 36,
+      "token": "control-md",
+      "source": "ADR-0462 (the mark is a control-md button)"
+    },
+    {
+      "name": "No Home button and no breadcrumb in the strip",
+      "selector": ".nui-title-bar__home, #titlebar-path-vault, #titlebar-path-project",
+      "property": "count",
+      "expect": 0,
+      "source": "ADR-0462 (the strip holds only what is global)"
+    },
+    {
+      "name": "Board island place, top",
+      "part": "board-island",
+      "property": "top",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      },
+      "token": "chrome-inset",
+      "source": "ADR-0462 (the island 8 from the card's top)"
+    },
+    {
+      "name": "Board island place, start",
+      "part": "board-island",
+      "property": "left",
+      "expect": 8,
+      "from": {
+        "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted"
+      },
+      "token": "chrome-inset",
+      "source": "ADR-0462 (the island 8 from the card's start)"
+    },
+    {
+      "name": "Board island height",
+      "part": "board-island",
+      "property": "height",
+      "expect": 48,
+      "token": "island-size",
+      "source": "parity/titleBar.md rule 2 (every island 48 tall)"
+    },
+    {
+      "name": "Board path type",
+      "part": "board-island-path",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "Miro audit §1, docs/research/miro/app/board-top-bar.md (14 px)"
+    },
+    {
+      "name": "Board path height",
+      "part": "board-island-path",
+      "property": "height",
+      "expect": 40,
+      "token": "island-control",
+      "source": "parity/titleBar.md rule 2 (40 px controls)"
+    },
+    {
+      "name": "Board menu",
+      "part": "board-island-menu",
+      "property": "width",
+      "expect": 40,
+      "token": "island-control",
+      "source": "parity/titleBar.md rule 2 (40 px controls)"
+    },
+    {
+      "name": "Board card under the strip",
+      "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted",
+      "property": "top",
+      "expect": 40,
+      "token": "topbar-height",
+      "source": "ADR-0462 (the inset card under the 40 px strip)"
+    },
+    {
+      "name": "Board card start edge",
+      "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted",
+      "property": "left",
+      "expect": 8,
+      "token": "space-2",
+      "source": "ADR-0462 (the ground's 8 px gutter)"
+    },
+    {
+      "name": "Board card end edge",
+      "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted",
+      "property": "right",
+      "expect": 8,
+      "token": "space-2",
+      "source": "ADR-0462 (the ground's 8 px gutter)"
+    },
+    {
+      "name": "Board card bottom edge",
+      "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted",
+      "property": "bottom",
+      "expect": 8,
+      "token": "space-2",
+      "source": "ADR-0462 (the ground's 8 px gutter)"
+    },
+    {
+      "name": "Board card corner",
+      "selector": ".nui-workspace[data-surface=\"board\"] > .nui-lifted",
+      "property": "radius",
+      "expect": 18,
+      "token": "radius-2xl",
+      "source": "ADR-0462 (the lifted card's radius)"
+    },
+    {
+      "name": "Board menu glyph center across",
+      "selector": "[data-measure=\"board-island-menu\"] .nui-icon",
+      "property": "center-x",
+      "expect": 0,
+      "from": {
+        "selector": "[data-measure=\"board-island-menu\"]"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    },
+    {
+      "name": "Board menu glyph center down",
+      "selector": "[data-measure=\"board-island-menu\"] .nui-icon",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": "[data-measure=\"board-island-menu\"]"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

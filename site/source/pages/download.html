@@ -1,0 +1,266 @@
+<!-- title: Download Notorious for Windows, macOS and Linux -->
+<!-- description: Download the Notorious public alpha for Windows 10 and 11, macOS or Linux as an installer or an archive, check the file, and see how to install it. Every download is unsigned. -->
+<!-- nav: download -->
+<div data-get data-platform="windows">
+  <section class="opening opening--page">
+    <div class="wrap opening__words">
+      <h1 class="giant">Get Notorious.</h1>
+      <p
+        class="lead">Free and open source, in public alpha. No account, and your boards are files on your own computer.</p>
+    </div>
+    <div class="wrap get">
+      <div class="get__primary get__touch" data-touch>
+        <h2 class="big">Notorious is a desktop app.</h2>
+        <p
+          class="get__facts text-small">It runs on Windows, macOS and Linux computers, so there is nothing to install on a phone or tablet. Keep this link and open it on your computer.</p>
+        <div class="button-row">
+          <kit-button variant="default" size="lg" icon="share-2"
+            data-share>Share the link</kit-button>
+        </div>
+        <kit-copyfield value="{{siteUrl}}/download.html"
+          label="Link to this page"></kit-copyfield>
+        <p
+          class="get__also text-small muted">On your computer, choose its system below.</p>
+      </div>
+      <div class="get__primary" data-primary="windows">
+        <h2 class="big">Notorious for Windows</h2>
+        <p
+          class="get__facts text-small">Version {{ version }}. Windows 10 and 11, x64, unsigned. The setup installs for you alone and asks for no administrator right. It is {{ windowsInstallerSize }}.</p>
+        <p
+          class="get__status">The setup was installed and tried by hand on Windows 11. It is unsigned, so Windows asks you to confirm the first start.</p>
+        <div class="button-row">
+          <kit-button variant="default" size="lg" icon="download"
+            href="{{windowsInstallerUrl}}">Download the setup</kit-button>
+          <kit-button variant="ghost" size="lg" href="#install">Install steps</kit-button>
+        </div>
+        <p
+          class="get__also text-small muted">Prefer an archive? <a href="{{ windowsArchiveUrl }}">Download the zip</a>.</p>
+        <div class="checksum" data-ready="{{windowsInstallerReady}}">
+          <p class="text-label">SHA-256 of {{ windowsInstallerFile }}</p>
+          <kit-copyfield value="{{windowsInstallerSha256}}"
+            label="SHA-256 of the Windows setup"></kit-copyfield>
+          <p
+            class="checksum__note text-small muted">Published with the release, in <a href="{{ windowsInstallerChecksumUrl }}">the .sha256 file</a> beside the download.</p>
+        </div>
+      </div>
+      <div class="get__primary" data-primary="macos">
+        <h2 class="big">Notorious for macOS</h2>
+        <p
+          class="get__facts text-small">Version {{ version }}. macOS 12 or later, on Apple silicon or Intel, unsigned and not notarized.</p>
+        <p
+          class="get__facts text-small">Not sure which Mac you have? Open the Apple menu and choose About This Mac. If it says Chip, with a name such as Apple M1, choose Apple silicon. If it says Processor, with a name such as Intel Core, choose Intel.</p>
+        <p
+          class="get__status">No person has used the Mac build on a Mac yet; an automated check has started it. It is unsigned and not notarized, so macOS asks you to confirm the first start.</p>
+        <div class="button-row">
+          <kit-button variant="default" size="lg" icon="download"
+            href="{{macosArm64InstallerUrl}}">Download for Apple silicon</kit-button>
+          <kit-button variant="secondary" size="lg" icon="download"
+            href="{{macosX64InstallerUrl}}">Download for Intel</kit-button>
+        </div>
+        <p
+          class="get__also text-small muted">Prefer an archive? Download the zip for <a href="{{ macosArm64ArchiveUrl }}">Apple silicon</a> or <a href="{{ macosX64ArchiveUrl }}">Intel</a>.</p>
+        <div class="checksum" data-ready="{{macosArm64InstallerReady}}">
+          <p class="text-label">SHA-256 of {{ macosArm64InstallerFile }}</p>
+          <kit-copyfield value="{{macosArm64InstallerSha256}}"
+            label="SHA-256 of the Apple silicon download"></kit-copyfield>
+          <p
+            class="checksum__note text-small muted">Published with the release, in <a href="{{ macosArm64InstallerChecksumUrl }}">the .sha256 file</a> beside the download.</p>
+        </div>
+        <div class="checksum" data-ready="{{macosX64InstallerReady}}">
+          <p class="text-label">SHA-256 of {{ macosX64InstallerFile }}</p>
+          <kit-copyfield value="{{macosX64InstallerSha256}}"
+            label="SHA-256 of the Intel download"></kit-copyfield>
+          <p
+            class="checksum__note text-small muted">Published with the release, in <a href="{{ macosX64InstallerChecksumUrl }}">the .sha256 file</a> beside the download.</p>
+        </div>
+      </div>
+      <div class="get__primary" data-primary="linux">
+        <h2 class="big">Notorious for Linux</h2>
+        <p
+          class="get__facts text-small">Version {{ version }}. Ubuntu 22.04, Debian 12 or newer, on 64-bit Intel or AMD, with WebKitGTK 4.1 and GTK 3, unsigned. The .deb is {{ linuxDebSize }} and the AppImage is {{ linuxAppImageSize }}.</p>
+        <p
+          class="get__status">The .deb and AppImage were installed and started under WSL, not yet on a Linux desktop. They are unsigned.</p>
+        <div class="button-row">
+          <kit-button variant="default" size="lg" icon="download"
+            href="{{linuxDebUrl}}">Download the .deb</kit-button>
+          <kit-button variant="secondary" size="lg" icon="download"
+            href="{{linuxAppImageUrl}}">Download the AppImage</kit-button>
+        </div>
+        <p
+          class="get__also text-small muted">Prefer an archive? <a href="{{ linuxArchiveUrl }}">Download the tar.gz</a>.</p>
+        <div class="checksum" data-ready="{{linuxDebReady}}">
+          <p class="text-label">SHA-256 of {{ linuxDebFile }}</p>
+          <kit-copyfield value="{{linuxDebSha256}}"
+            label="SHA-256 of the .deb"></kit-copyfield>
+          <p
+            class="checksum__note text-small muted">Published with the release, in <a href="{{ linuxDebChecksumUrl }}">the .sha256 file</a> beside the download.</p>
+        </div>
+        <div class="checksum" data-ready="{{linuxAppImageReady}}">
+          <p class="text-label">SHA-256 of {{ linuxAppImageFile }}</p>
+          <kit-copyfield value="{{linuxAppImageSha256}}"
+            label="SHA-256 of the AppImage"></kit-copyfield>
+          <p
+            class="checksum__note text-small muted">Published with the release, in <a href="{{ linuxAppImageChecksumUrl }}">the .sha256 file</a> beside the download.</p>
+        </div>
+      </div>
+      <ul class="others" aria-label="Other platforms">
+        <li class="other" data-other="windows">
+          <span class="other__name"><span class="text-title">Windows</span><span
+                class="text-small muted">x64, setup or zip.</span></span>
+          <kit-button variant="link" href="#top" data-choose="windows">Show Windows</kit-button>
+        </li>
+        <li class="other" data-other="macos">
+          <span class="other__name"><span class="text-title">macOS</span><span
+                class="text-small muted">dmg or zip.</span></span>
+          <kit-button variant="link" href="#top" data-choose="macos">Show macOS</kit-button>
+        </li>
+        <li class="other" data-other="linux">
+          <span class="other__name"><span class="text-title">Linux</span><span
+                class="text-small muted">.deb, AppImage or tar.gz.</span></span>
+          <kit-button variant="link" href="#top" data-choose="linux">Show Linux</kit-button>
+        </li>
+      </ul>
+    </div>
+    <div class="opening__stage opening__stage--page">
+      <img class="opening__board" src="{{root}}media/film/board.webp"
+        srcset="{{root}}media/film/board-small.webp 1280w, {{root}}media/film/board.webp 2560w"
+        sizes="(max-width: 60em) 100vw, 88vw" width="2560" height="1440" loading="lazy"
+        alt="A Notorious board: a talk's scattered notes sorted into six named frames, with the agent's work accepted in the panel beside them.">
+    </div>
+  </section>
+
+  <section class="section" id="install" data-install="windows">
+    <div class="wrap">
+      <header class="head">
+        <h2 class="big">Install on Windows</h2>
+        <p
+          class="lede text-body">Run the setup. It installs for you alone, with no administrator right.</p>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3 class="text-card-title">Run the setup</h3>
+          <p
+            class="muted">Open <code>{{ windowsInstallerFile }}</code> from your Downloads folder and follow it.</p>
+        </li>
+        <li>
+          <h3 class="text-card-title">Allow it in SmartScreen</h3>
+          <p
+            class="muted">Windows may say it protected your PC, because the build is unsigned. Select More info, then Run anyway. You can check the file below first.</p>
+        </li>
+        <li>
+          <h3 class="text-card-title">Open Notorious</h3>
+          <p
+            class="muted">The first start walks you through choosing a vault, the folder where your boards live.</p>
+        </li>
+      </ol>
+      <p
+        class="steps__also muted">Prefer the zip? Extract <code>{{ windowsArchiveFile }}</code> to a folder you will keep, then open notorious.exe in it.</p>
+      <div class="verify" id="verify">
+        <div class="stack">
+          <h3 class="text-card-title">Check your download</h3>
+          <p
+            class="muted">Run this in PowerShell and compare the result with the sum in the .sha256 file beside the download on the release page.</p>
+        </div>
+        <kit-copyfield value="Get-FileHash .\{{windowsInstallerFile}} -Algorithm SHA256"
+          label="PowerShell command to check the download"></kit-copyfield>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install-macos" data-install="macos">
+    <div class="wrap">
+      <header class="head">
+        <h2 class="big">Install on a Mac</h2>
+        <p class="lede text-body">Move it, then open it once. The build is not notarized.</p>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3 class="text-card-title">Open the disk image and move the app</h3>
+          <p
+            class="muted">Double-click <code>{{ macosArm64InstallerFile }}</code> (or the Intel dmg), then drag notorious.app to Applications.</p>
+        </li>
+        <li>
+          <h3 class="text-card-title">Open it once with a confirmation</h3>
+          <p
+            class="muted">Right-click the app and choose Open. On macOS 15 and later, press Done, then open System Settings, Privacy and Security, and press Open Anyway.</p>
+        </li>
+        <li>
+          <h3 class="text-card-title">Prefer Terminal?</h3>
+          <p class="muted">Remove the quarantine mark, then open the app as usual.</p>
+          <kit-copyfield value="xattr -dr com.apple.quarantine /Applications/notorious.app"
+            label="Terminal command that removes the quarantine mark"></kit-copyfield>
+        </li>
+      </ol>
+      <p
+        class="steps__also muted">Prefer the zip? Double-click it, then drag notorious.app to Applications as above.</p>
+      <div class="verify">
+        <div class="stack">
+          <h3 class="text-card-title">Check your download</h3>
+          <p
+            class="muted">Run this in Terminal from the folder holding both the download and its .sha256 file.</p>
+        </div>
+        <kit-copyfield value="shasum -a 256 -c {{macosArm64InstallerFile}}.sha256"
+          label="Terminal command to check the download"></kit-copyfield>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install-linux" data-install="linux">
+    <div class="wrap">
+      <header class="head">
+        <h2 class="big">Install on Linux</h2>
+        <p
+          class="lede text-body">Install the .deb, or run the AppImage. The archive needs no root.</p>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3 class="text-card-title">Install the .deb</h3>
+          <p
+            class="muted">On Debian, Ubuntu and others that use apt, run this in the folder holding the download.</p>
+          <kit-copyfield value="sudo apt install ./{{linuxDebFile}}"
+            label="Terminal command that installs the .deb"></kit-copyfield>
+        </li>
+        <li>
+          <h3 class="text-card-title">Or run the AppImage</h3>
+          <p class="muted">Make it runnable, then start it. It installs nothing.</p>
+          <kit-copyfield value="chmod +x {{linuxAppImageFile}}; ./{{linuxAppImageFile}}"
+            label="Terminal command that starts the AppImage"></kit-copyfield>
+        </li>
+        <li>
+          <h3 class="text-card-title">Or unpack the archive</h3>
+          <p class="muted">Unpack it into a folder you keep, then start it from there.</p>
+          <kit-copyfield
+            value="mkdir -p ~/Applications; tar -xzf {{linuxArchiveFile}} -C ~/Applications"
+            label="Terminal command that unpacks the archive"></kit-copyfield>
+        </li>
+      </ol>
+      <p
+        class="steps__also muted">The first start walks you through choosing a vault. The <a href="{{ root }}docs/install-linux.html">Linux install page</a> covers the menu entry and the libraries it needs.</p>
+      <div class="verify">
+        <div class="stack">
+          <h3 class="text-card-title">Check your download</h3>
+          <p
+            class="muted">Run this in the folder holding both the download and its .sha256 file.</p>
+        </div>
+        <kit-copyfield value="sha256sum --check {{linuxDebFile}}.sha256"
+          label="Terminal command to check the download"></kit-copyfield>
+      </div>
+    </div>
+  </section>
+
+  <section class="night night--page" id="known-issues" data-theme="dark">
+    <div class="wrap">
+      <header class="head">
+        <h2 class="big">Before you install.</h2>
+        <p class="lede text-body">This is an early release. Here is what to expect.</p>
+      </header>
+      <ul class="issues">
+        <li>On Windows 11 the setup was installed and uninstalled by hand, and the build passed its everyday checks. The Linux .deb and AppImage were installed and started on Kali Linux under WSL, not yet on a Linux desktop computer. No person has used the macOS downloads on a Mac yet. An automated check has started the app on a hosted Mac, so reports from a Mac are welcome.</li>
+        <li>Every build is unsigned, so Windows SmartScreen and macOS Gatekeeper ask you to confirm the first start. Where Windows 11's Smart App Control is on, it blocks unsigned apps it does not know, and Notorious will not start.</li>
+        <li>Expect rough edges, and report what you find.</li>
+      </ul>
+      <p
+        class="muted">See the <a href="{{ githubUrl }}/issues">open issues on GitHub</a>, or read the <a href="{{ githubUrl }}/releases">release notes</a> for this version.</p>
+    </div>
+  </section>
+</div>

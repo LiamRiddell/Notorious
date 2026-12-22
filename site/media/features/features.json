@@ -1,0 +1,114 @@
+{
+  "clips": [
+    {
+      "name": "ask",
+      "webm": "ask.webm",
+      "mp4": "ask.mp4",
+      "poster": "ask-poster.png",
+      "webmBytes": 200536,
+      "mp4Bytes": 176770,
+      "seconds": 6,
+      "width": 820,
+      "height": 1160
+    },
+    {
+      "name": "review",
+      "webm": "review.webm",
+      "mp4": "review.mp4",
+      "poster": "review-poster.png",
+      "webmBytes": 388904,
+      "mp4Bytes": 310742,
+      "seconds": 6,
+      "width": 1600,
+      "height": 960
+    },
+    {
+      "name": "undo",
+      "webm": "undo.webm",
+      "mp4": "undo.mp4",
+      "poster": "undo-poster.png",
+      "webmBytes": 242479,
+      "mp4Bytes": 180856,
+      "seconds": 6,
+      "width": 1600,
+      "height": 960
+    },
+    {
+      "name": "stickies",
+      "webm": "stickies.webm",
+      "mp4": "stickies.mp4",
+      "poster": "stickies-poster.png",
+      "webmBytes": 400917,
+      "mp4Bytes": 379564,
+      "seconds": 7,
+      "width": 1600,
+      "height": 1302
+    },
+    {
+      "name": "connectors",
+      "webm": "connectors.webm",
+      "mp4": "connectors.mp4",
+      "poster": "connectors-poster.png",
+      "webmBytes": 130362,
+      "mp4Bytes": 113478,
+      "seconds": 6,
+      "width": 1600,
+      "height": 756
+    },
+    {
+      "name": "link-and-image",
+      "webm": "link-and-image.webm",
+      "mp4": "link-and-image.mp4",
+      "poster": "link-and-image-poster.png",
+      "webmBytes": 237637,
+      "mp4Bytes": 241304,
+      "seconds": 7,
+      "width": 1600,
+      "height": 1302
+    },
+    {
+      "name": "zoom",
+      "webm": "zoom.webm",
+      "mp4": "zoom.mp4",
+      "poster": "zoom-poster.png",
+      "webmBytes": 810918,
+      "mp4Bytes": 795976,
+      "seconds": 7,
+      "width": 1600,
+      "height": 1302
+    },
+    {
+      "name": "model",
+      "webm": "model.webm",
+      "mp4": "model.mp4",
+      "poster": "model-poster.png",
+      "webmBytes": 164786,
+      "mp4Bytes": 147760,
+      "seconds": 4,
+      "width": 1200,
+      "height": 920
+    },
+    {
+      "name": "export",
+      "webm": "export.webm",
+      "mp4": "export.mp4",
+      "poster": "export-poster.png",
+      "webmBytes": 197800,
+      "mp4Bytes": 163011,
+      "seconds": 6,
+      "width": 1200,
+      "height": 1760
+    },
+    {
+      "name": "cursors",
+      "webm": "cursors.webm",
+      "mp4": "cursors.mp4",
+      "poster": "cursors-poster.png",
+      "webmBytes": 446903,
+      "mp4Bytes": 326397,
+      "seconds": 8,
+      "width": 1180,
+      "height": 1400
+    }
+  ]
+}

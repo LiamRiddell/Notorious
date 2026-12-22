@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="A sketch of an approval card with Allow once and Show buttons, above a board with highlighted notes.">
+  <style>
+    .bg{fill:#fbfbfa}
+    .dot{fill:#d4d3cf}
+    .frame{fill:#f3f2ef}
+    .card{fill:#ffffff}
+    .ink{fill:#0a0a0a}
+    .y{fill:#fff9b1}
+    .p{fill:#ffcee0}
+    .b{fill:#c6dcff}
+    .g{fill:#d5f692}
+    .o{fill:#ffd7a8}
+    .blue{fill:#3859ff}
+    .sig{fill:#ff5a36}
+    .soft{fill:#e8ecfc}
+    .btn2{fill:#f4f3f1}
+    .on-blue{fill:#ffffff}
+    .frame,.card,.btn2{stroke:#d3d0cb;stroke-width:2}
+    .bar{fill:#0a0a0a;opacity:.18}
+    .conn{fill:none;stroke:#c9c6c0;stroke-width:3;stroke-linecap:round}
+    .sel{fill:none;stroke:#3859ff;stroke-width:3}
+    text{font-family:"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;font-weight:600}
+    @media (prefers-color-scheme:dark){
+    .bg{fill:#111113}
+    .dot{fill:#2b2b30}
+    .frame{fill:#18181b}
+    .card{fill:#151517}
+    .ink{fill:#f4f4f1}
+    .y{fill:#6b6420}
+    .p{fill:#7a3550}
+    .b{fill:#2e4a7a}
+    .g{fill:#4d6620}
+    .o{fill:#7a4f1c}
+    .blue{fill:#6b84ff}
+    .sig{fill:#ff6a47}
+    .soft{fill:#1c2346}
+    .btn2{fill:#1f1f22}
+    .on-blue{fill:#0a0a0b}
+    .frame,.card,.btn2{stroke:#3a3a40;stroke-width:2}
+    .bar{fill:#f4f4f1;opacity:.18}
+    .conn{fill:none;stroke:#45454c;stroke-width:3;stroke-linecap:round}
+    .sel{fill:none;stroke:#6b84ff;stroke-width:3}
+    }
+  </style>
+  <defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle class="dot" cx="2" cy="2" r="1.6"/></pattern></defs>
+  <rect class="bg" width="800" height="600"/>
+  <rect fill="url(#dots)" width="800" height="600"/>
+<rect class="frame" x="60" y="60" width="320" height="240" rx="14"/>
+<rect class="bar" x="80" y="78" width="45" height="12" rx="6"/>
+<g transform="rotate(0 130 156)"><rect class="y" x="84" y="110" width="92" height="92" rx="6"/><rect class="bar" x="96.88" y="128.4" width="57.04" height="6" rx="3"/><rect class="bar" x="96.88" y="144.04" width="34.96" height="6" rx="3"/></g>
+<g transform="rotate(0 242 156)"><rect class="p" x="196" y="110" width="92" height="92" rx="6"/><rect class="bar" x="208.88" y="128.4" width="57.04" height="6" rx="3"/><rect class="bar" x="208.88" y="144.04" width="34.96" height="6" rx="3"/></g>
+<g transform="rotate(0 114 238)"><rect class="b" x="84" y="208" width="60" height="60" rx="6"/><rect class="bar" x="92.4" y="220" width="22.8" height="6" rx="3"/></g>
+<rect class="frame" x="420" y="60" width="320" height="240" rx="14"/>
+<rect class="bar" x="440" y="78" width="90" height="12" rx="6"/>
+<g transform="rotate(0 490 156)"><rect class="g" x="444" y="110" width="92" height="92" rx="6"/><rect class="bar" x="456.88" y="128.4" width="57.04" height="6" rx="3"/><rect class="bar" x="456.88" y="144.04" width="34.96" height="6" rx="3"/></g>
+<g transform="rotate(0 602 156)"><rect class="o" x="556" y="110" width="92" height="92" rx="6"/><rect class="bar" x="568.88" y="128.4" width="57.04" height="6" rx="3"/><rect class="bar" x="568.88" y="144.04" width="34.96" height="6" rx="3"/></g>
+<rect class="sel" x="76" y="102" width="220" height="108" rx="8" stroke-dasharray="8 6"/>
+<g><rect class="card" x="200" y="340" width="400" height="190" rx="16"/><rect class="sig" x="224" y="364" width="12" height="12" rx="6"/><text class="ink" x="248" y="376" font-size="18">Move 6 notes into 3 frames?</text><rect class="bar" x="224" y="398" width="220" height="10" rx="5"/><rect class="blue" x="224" y="474" width="128" height="36" rx="12"/><text class="on-blue" x="288" y="498" font-size="16" text-anchor="middle">Allow once</text><rect class="btn2" x="364" y="474" width="96" height="36" rx="12"/><text class="ink" x="412" y="498" font-size="16" text-anchor="middle">Show</text></g>
+<g transform="translate(560 470)"><path class="blue" d="M0 0 L0 30 L8 23 L14 36 L20 33 L14 21 L25 21 Z"/><rect class="blue" x="22" y="30" width="58" height="26" rx="13"/><text class="on-blue" x="51" y="48" font-size="14" text-anchor="middle">You</text></g>
+<g transform="translate(76 560)"><rect class="soft" x="0" y="-22" width="150" height="40" rx="12"/><text class="ink" x="75" y="4" font-size="16" text-anchor="middle">Undo the turn</text></g>
+</svg>

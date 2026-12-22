@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in Notorious does not work as it should.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do not put anything private in this issue. A vault's text is never needed to
+        find a bug. For a security problem, use the private form linked on the issue chooser instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Say what you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that shows it.
+      placeholder: |
+        1. Open a board
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Notorious version
+      description: From the release you downloaded, for example 0.35.3.
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system and version
+      description: For example Windows 11 23H2, macOS 15.2 on Apple silicon or Ubuntu 24.04.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it happened
+      options:
+        - The board (canvas)
+        - The agent chat
+        - An outside agent over MCP
+        - Export
+        - Vaults and files
+        - Settings
+        - Install or start up
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A screenshot, or a line from the local crash log if the app showed you one. Leave out private text.
+    validations:
+      required: false

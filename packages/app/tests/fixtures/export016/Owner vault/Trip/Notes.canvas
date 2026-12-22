@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {
+      "id": "s2",
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 220,
+      "type": "text",
+      "text": "Pack light",
+      "color": "3"
+    }
+  ],
+  "edges": []
+}

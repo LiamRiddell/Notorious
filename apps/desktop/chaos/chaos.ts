@@ -1,0 +1,501 @@
+/**
+ * @module
+ * The chaos suite (docs/architecture/core.md, "Proven by breaking it", issue #271): fifteen
+ * writers (the person and fourteen agents) add notes to a few boards while board workers and
+ * the vault worker are killed at random. Afterwards every replica must agree with the core, and
+ * a fresh start must find on disk every note any writer was told was added. A small run is in
+ * the tests `deno task verify` runs; `deno task chaos` runs it for longer.
+ *
+ * ```mermaid
+ * flowchart LR
+ *   WRITERS["15 writers<br/>add notes, keep each one told done"] --> CORE["Core"]
+ *   KILLER["Killer<br/>board or vault worker, at random"] --> CORE
+ *   CORE --> CHECK["Replicas agree with the core;<br/>a fresh start has every note told done"]
+ * ```
+ */
+import { delay } from "@notorious/common";
+import { join } from "@std/path";
+import { CollaborationClient } from "@notorious/collaboration-server";
+import { seededRandom } from "@notorious/model";
+import { ownField } from "@notorious/validation";
+import { type AppState, MemoryAppState, newId } from "@notorious/vault";
+import { AppCore, VaultRestarted } from "@notorious/core";
+import {
+  ArgumentOutOfRangeError,
+  FormatError,
+  NotoriousError,
+  TimeoutError,
+} from "@notorious/validation/errors";
+import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
+
+/**
+ * How a run goes.
+ */
+export interface ChaosOptions {
+  readonly seconds: number;
+  readonly seed: number;
+  readonly boards: number;
+  readonly writers: number;
+  /**
+   * Between kills, at least this long, and up to twice it.
+   */
+  readonly killEveryMs: number;
+  /**
+   * Kills the run must make. A kill waits for a worker to stop and start again, which takes
+   * seconds on a busy machine, so the run goes on past `seconds` until it has made this many.
+   */
+  readonly minimumKills: number;
+  /**
+   * Notes the writers must be told were added. A busy machine answers fewer in the planned
+   * time, so the run goes on until they have, rather than judging a short run (#1223).
+   */
+  readonly minimumAcknowledged: number;
+  /**
+   * The longest the run goes on, in seconds, whatever the kills and notes so far.
+   */
+  readonly capSeconds: number;
+  /**
+   * Restarts of the vault worker on a clock of their own, between this long and twice it apart,
+   * as the supervisor makes them when it finds the worker silent on a loaded machine: they land
+   * in the middle of the killer's board worker crashes and of boards opening again (#1237).
+   * None when absent or not above zero.
+   */
+  readonly vaultRestartEveryMs?: number;
+  /**
+   * Restarts of the vault worker the run must make. A restart waits for the worker and every
+   * board it serves to come back, which takes longer while a spare board worker is being made
+   * (#1445), so the clock above can make only a few in the planned time; the run goes on past
+   * `seconds`, inside its cap, until it has made this many. None when absent.
+   */
+  readonly minimumVaultRestarts?: number;
+}
+
+/**
+ * The small run the tests make.
+ */
+export const SMALL_RUN: ChaosOptions = Object.freeze({
+  seconds: 4,
+  seed: 271,
+  boards: 3,
+  writers: 15,
+  killEveryMs: 250,
+  minimumKills: 3,
+  minimumAcknowledged: 100,
+  capSeconds: 60,
+});
+
+/**
+ * The small run with the vault worker also restarted at random, as the supervisor would, on
+ * its own clock beside the killer's (#1237).
+ */
+export const SUPERVISED_RUN: ChaosOptions = Object.freeze({
+  ...SMALL_RUN,
+  seed: 1237,
+  vaultRestartEveryMs: 300,
+  minimumVaultRestarts: 3,
+});
+
+/**
+ * What a run found.
+ */
+export interface ChaosReport {
+  readonly acknowledged: number;
+  readonly kills: { readonly board: number; readonly vault: number };
+  /**
+   * Notes a writer was told were added that a fresh start does not have.
+   */
+  readonly missing: readonly string[];
+  /**
+   * Boards where a writer's replica and the core's disagree.
+   */
+  readonly disagreements: readonly string[];
+}
+
+/**
+ * The pause between one writer's notes: short, so a kill often lands right after a write was
+ * told done, which is when a change is most easily lost.
+ */
+const WRITE_PAUSE_MS = 4;
+
+/**
+ * How long a writer waits for an answer before it takes its connection as lost.
+ */
+const ANSWER_MS = 2_000;
+
+/**
+ * Resolves with `promise`, or rejects once `ms` pass.
+ */
+function within<Value>(promise: Promise<Value>, ms: number): Promise<Value> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TimeoutError({ message: "no answer" })), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * One writer: its name, its board, its connection while it has one, and the notes it was told
+ * were added.
+ */
+interface ChaosWriter {
+  readonly name: string;
+  readonly board: string;
+  readonly agent: boolean;
+  client: CollaborationClient | null;
+  readonly acknowledged: string[];
+}
+
+/**
+ * Adds a note as one writer; answers whether it was told the note was added.
+ */
+async function writeOnce(core: AppCore, writer: ChaosWriter, id: string): Promise<boolean> {
+  const block = { id, kind: "note", x: 0, y: 0, w: 200, h: 100 };
+  const call = { command: "board.block.add", input: { block } };
+  if (!writer.agent) return (await within(core.run(writer.board, [call], null), ANSWER_MS)).ok;
+  if (writer.client === null) {
+    // A board stopped after its worker failed too often is opened again, as the window would.
+    if (core.isBoardUnavailable(writer.board)) await core.reopenBoard(writer.board);
+    const client = new CollaborationClient(await core.connectAgent(writer.board));
+    await within(client.hello({ kind: "agent", name: writer.name }), ANSWER_MS);
+    await within(client.subscribe(writer.board), ANSWER_MS);
+    writer.client = client;
+  }
+  return (await within(writer.client.run(writer.board, [call]), ANSWER_MS)).type === "done";
+}
+
+/**
+ * Whether the killer makes another kill: while the planned time lasts, and after it only while
+ * the run is short of its minimum kills or of its minimum notes told done, and inside its cap.
+ * Times are `performance.now()` marks.
+ */
+export function killerContinues(
+  now: number,
+  until: number,
+  cap: number,
+  made: number,
+  minimum: number,
+  acknowledged: number = 0,
+  minimumAcknowledged: number = 0,
+): boolean {
+  if (!(now < cap)) return false;
+  return now < until || made < minimum || !(acknowledged >= minimumAcknowledged);
+}
+
+/**
+ * Whether the vault worker is restarted again: while the killer runs, and after it only while the
+ * run is short of its minimum restarts and inside its cap. Times are `performance.now()` marks.
+ */
+export function restartsContinue(
+  killing: boolean,
+  now: number,
+  cap: number,
+  made: number,
+  minimum: number = 0,
+): boolean {
+  if (!(now < cap)) return false;
+  return killing || made < minimum;
+}
+
+/**
+ * How long, at most, the check waits for a live replica to hear the last changes before it
+ * calls the replica and the core in disagreement.
+ */
+const AGREE_MS = 30_000;
+
+/**
+ * A writer's loop while `running()` holds: each note it is told was added is kept; a lost answer drops
+ * the connection, which the next note makes again.
+ */
+async function write(
+  core: AppCore,
+  writer: ChaosWriter,
+  running: () => boolean,
+): Promise<void> {
+  let count = 0;
+  while (running()) {
+    const id = `${writer.name}-${count++}`;
+    try {
+      if (await writeOnce(core, writer, id)) writer.acknowledged.push(id);
+    } catch (error) {
+      // Any failed write is the chaos this run makes on purpose: a write is only counted once it
+      // is acknowledged, so the writer drops its connection and connects again. The core and
+      // its workers fail with typed errors; anything else is a fault, and it is logged.
+      if (!(error instanceof NotoriousError)) logFailure(error, "process");
+      writer.client?.close();
+      writer.client = null;
+    }
+    await delay(WRITE_PAUSE_MS);
+  }
+}
+
+/**
+ * Kills a board worker or the vault worker at random until `until`, and on past it until the
+ * run's minimum kills are made or its cap is reached. The writers keep writing for as long as
+ * this runs, so every kill lands under load.
+ */
+async function kill(
+  core: AppCore,
+  boards: readonly string[],
+  options: ChaosOptions,
+  times: { readonly until: number; readonly cap: number },
+  acknowledged: () => number,
+): Promise<{ board: number; vault: number }> {
+  const random = seededRandom(options.seed);
+  const kills = { board: 0, vault: 0 };
+  // Asked before and after each pause: the time, the kills and the notes told done so far.
+  const more = () =>
+    killerContinues(
+      performance.now(),
+      times.until,
+      times.cap,
+      kills.board + kills.vault,
+      options.minimumKills,
+      acknowledged(),
+      options.minimumAcknowledged,
+    );
+  while (more()) {
+    await delay(options.killEveryMs * (1 + random()));
+    if (!more()) break;
+    // Six kills in ten are of a board worker, the rest of the vault worker.
+    if (random() < 0.6) {
+      await core.crashBoardWorkerOf(boardAt(boards, Math.floor(random() * boards.length)));
+      kills.board += 1;
+    } else {
+      await core.restartVaultWorker();
+      kills.vault += 1;
+    }
+  }
+  return kills;
+}
+
+/**
+ * Restarts the vault worker at random while `running()` holds, and on until the run's minimum
+ * restarts are made or `cap` is reached, as the supervisor does when it finds the worker silent,
+ * without waiting for the killer: answers how many it made.
+ */
+async function restartAtRandom(
+  core: AppCore,
+  options: ChaosOptions,
+  running: () => boolean,
+  cap: number,
+): Promise<number> {
+  const every = options.vaultRestartEveryMs ?? 0;
+  if (!(every > 0)) return 0;
+  const random = seededRandom(options.seed + 1);
+  let made = 0;
+  // Asked before and after each pause, so the restarts the run owes are made even once the
+  // killer has stopped.
+  const more = () =>
+    restartsContinue(running(), performance.now(), cap, made, options.minimumVaultRestarts);
+  while (more()) {
+    await delay(every * (1 + random()));
+    if (!more()) break;
+    await core.restartVaultWorker();
+    made += 1;
+  }
+  return made;
+}
+
+/**
+ * The board at `index` of the run's boards, which the run always has.
+ */
+export function boardAt(boards: readonly string[], index: number): string {
+  const board = boards[index];
+  if (board === undefined) {
+    throw new ArgumentOutOfRangeError({
+      message: `the run has no board ${index}`,
+      context: { argument: "index", limit: boards.length },
+    });
+  }
+  return board;
+}
+
+/**
+ * The note ids on a board as the core has it, or as a writer's replica has it.
+ */
+async function coreNotes(core: AppCore, board: string): Promise<string[]> {
+  // A board stopped after its worker failed too often is opened again, as the window would.
+  if (core.isBoardUnavailable(board)) await core.reopenBoard(board);
+  return (await core.openBoard(board)).blocks.map((block) => block.id).sort();
+}
+
+/**
+ * The writers whose live replica of `board` differs from the core's, once every one agrees or
+ * `AGREE_MS` has passed. A replica hears the last changes when a busy machine gets to sending
+ * them, so the check waits for agreement rather than for a guess at how long that takes (#1223);
+ * replicas that never agree are still named.
+ */
+async function agreement(
+  core: AppCore,
+  board: string,
+  writers: readonly ChaosWriter[],
+): Promise<{ notes: string[]; apart: string[] }> {
+  const end = performance.now() + AGREE_MS;
+  while (true) {
+    const notes = await coreNotes(core, board);
+    const apart = writers.flatMap((writer) => {
+      const replica = writer.board === board ? writer.client?.replica(board) : undefined;
+      if (replica === undefined) return [];
+      return [...replica.blocks().keys()].sort().join() === notes.join() ? [] : [writer.name];
+    });
+    if (apart.length === 0 || performance.now() >= end) return { notes, apart };
+    await delay(50);
+  }
+}
+
+/**
+ * How many times a step of the run's setup is made again when the vault worker restarted
+ * before it answered.
+ */
+const SETUP_ATTEMPTS = 5;
+
+/**
+ * Runs one command of the run's setup. Under load the supervisor may find the vault worker
+ * silent and restart it while the command runs; the command is then refused by name, as for
+ * anyone, and made again on the fresh worker (#1234).
+ */
+export async function setupStep(
+  run: () => Promise<unknown>,
+  attempts: number = SETUP_ATTEMPTS,
+): Promise<unknown> {
+  for (let attempt = 1;; attempt++) {
+    try {
+      return await run();
+    } catch (error) {
+      // Written so a count that is no number still makes the step only once.
+      if (!(error instanceof VaultRestarted) || !(attempt < attempts)) throw error;
+    }
+  }
+}
+
+/**
+ * Runs the suite in `root` and answers what it found.
+ */
+export async function runChaos(
+  root: string,
+  options: ChaosOptions = SMALL_RUN,
+): Promise<ChaosReport> {
+  // One app state and journal for the run and for the fresh start that checks it.
+  const appState: AppState = new MemoryAppState();
+  const start = () =>
+    AppCore.start({
+      appState,
+      person: "Sam",
+      defaultLocation: join(root, "Documents"),
+      journalFolder: join(root, "app data", "journal"),
+    }, () => newId());
+  const core = await start();
+  await core.runCommand("app.vault.create", { name: "Chaos", location: root });
+  const boards: string[] = [];
+  for (let index = 0; index < options.boards; index++) {
+    const project = await setupStep(() =>
+      core.runCommand("vault.project.create", { name: `Project ${index + 1}` })
+    );
+    const made = await setupStep(() =>
+      core.runCommand("vault.board.create", {
+        name: `Board ${index + 1}`,
+        parent: ownField(project, "created"),
+      })
+    );
+    const board = ownField(made, "board");
+    if (typeof board !== "string") {
+      throw new FormatError({ message: "vault.board.create answered no board" });
+    }
+    boards.push(board);
+  }
+  const writers: ChaosWriter[] = Array.from({ length: options.writers }, (_, index) => ({
+    name: index === 0 ? "person" : `agent${index}`,
+    board: boardAt(boards, index % boards.length),
+    agent: index > 0,
+    client: null,
+    acknowledged: [],
+  }));
+  // The writers and the killer run side by side until the time is up.
+  const begun = performance.now();
+  const until = begun + options.seconds * 1_000;
+  let killing = true;
+  let working = true;
+  const times = { until, cap: begun + options.capSeconds * 1_000 };
+  const acknowledged = () =>
+    writers.reduce((total, writer) => total + writer.acknowledged.length, 0);
+  // The writers go on until the killer and the restarts, which may outlast it, are both done.
+  const [[killed, restarted]] = await Promise.all([
+    Promise.all([
+      kill(core, boards, options, times, acknowledged).finally(() => {
+        killing = false;
+      }),
+      restartAtRandom(core, options, () => killing, times.cap),
+    ]).finally(() => {
+      working = false;
+    }),
+    ...writers.map((writer) => write(core, writer, () => working)),
+  ]);
+  const kills = { board: killed.board, vault: killed.vault + restarted };
+  return await check(core, start, boards, writers, kills);
+}
+
+/**
+ * After the run: every live replica agrees with the core, and a fresh start has every note a
+ * writer was told was added.
+ */
+async function check(
+  core: AppCore,
+  start: () => Promise<AppCore>,
+  boards: readonly string[],
+  writers: readonly ChaosWriter[],
+  kills: { board: number; vault: number },
+): Promise<ChaosReport> {
+  // A connection to a worker killed after its writer's last note is left behind; only live
+  // connections have replicas that must agree.
+  await Promise.all(writers.map(async (writer) => {
+    if (writer.client === null) return;
+    // A connection that fails with a typed error is dead; anything else is logged as well.
+    const alive = await within(writer.client.renew(), ANSWER_MS).then(
+      () => true,
+      (error) => loggedFallback(error, false, "process", NotoriousError),
+    );
+    if (!alive) {
+      writer.client.close();
+      writer.client = null;
+    }
+  }));
+  const disagreements: string[] = [];
+  const expected = new Map<string, string[]>();
+  for (const board of boards) {
+    const agreed = await agreement(core, board, writers);
+    expected.set(board, agreed.notes);
+    disagreements.push(...agreed.apart.map((name) => `${name} on ${board}`));
+  }
+  for (const writer of writers) writer.client?.close();
+  await core.close();
+  const fresh = await start();
+  const missing: string[] = [];
+  try {
+    await fresh.reopenLast();
+    for (const board of boards) {
+      const onDisk = new Set(await coreNotes(fresh, board));
+      for (const writer of writers.filter((each) => each.board === board)) {
+        missing.push(...writer.acknowledged.filter((id) => !onDisk.has(id)));
+      }
+      if ([...onDisk].sort().join() !== (expected.get(board) ?? []).join()) {
+        disagreements.push(`the disk and the core on ${board}`);
+      }
+    }
+  } finally {
+    await fresh.close();
+  }
+  const acknowledged = writers.reduce((total, writer) => total + writer.acknowledged.length, 0);
+  return { acknowledged, kills, missing, disagreements };
+}
+
+if (import.meta.main) {
+  const seconds = Number(Deno.args[Deno.args.indexOf("--seconds") + 1] ?? 60) || 60;
+  const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
+  try {
+    const report = await runChaos(root, { ...SMALL_RUN, seconds, seed: Date.now() % 100_000 });
+    Deno.stdout.writeSync(new TextEncoder().encode(`${JSON.stringify(report)}\n`));
+    Deno.exitCode = report.missing.length === 0 && report.disagreements.length === 0 ? 0 : 1;
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+}

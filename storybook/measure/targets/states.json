@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "surface": "states",
+  "description": "Type, color and states in the chrome (visual pass V60, V76 to V78, V81 and V83, #1799).",
+  "stories": [
+    {
+      "id": "board-contextmenu--sticky-open"
+    },
+    {
+      "id": "kit-states--primary-button-focus"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Menu row label size",
+      "selector": ".nui-menu__item",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "story": "board-contextmenu--sticky-open",
+      "source": "visualPass V76"
+    },
+    {
+      "name": "Menu row label weight",
+      "selector": ".nui-menu__item",
+      "property": "font-weight",
+      "expect": 400,
+      "story": "board-contextmenu--sticky-open",
+      "source": "visualPass V77"
+    },
+    {
+      "name": "Menu row hover fill",
+      "selector": ".nui-menu__item[data-highlighted], .nui-menu__item:hover",
+      "property": "background-color",
+      "expect": "#f1f0ed",
+      "token": "accent",
+      "story": "board-contextmenu--sticky-open",
+      "theme": "light",
+      "source": "visualPass V60, V81"
+    },
+    {
+      "name": "Primary button label size",
+      "selector": ".nui-button",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "story": "kit-states--primary-button-focus",
+      "source": "visualPass V78"
+    },
+    {
+      "name": "Primary button label weight",
+      "selector": ".nui-button",
+      "property": "font-weight",
+      "expect": 600,
+      "story": "kit-states--primary-button-focus",
+      "source": "visualPass V78"
+    }
+  ]
+}

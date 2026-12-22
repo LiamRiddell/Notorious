@@ -1,0 +1,54 @@
+<!-- title: Notorious is in public alpha -->
+<!-- description: What Notorious is, why we built it, and what isn't done yet. -->
+<!-- nav: blog -->
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">Notorious is in public alpha.</h1>
+        <p class="lede text-card-title">Here is what that means.</p>
+        <p class="text-small muted">Version {{ version }}, for Windows, macOS and Linux.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="prose">
+        <p
+          class="text-title muted">Notorious is a whiteboard where you and an AI agent work on the same board. Today it opens to the public as an early alpha.</p>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">What Notorious is</h2>
+          <p>Notorious is an infinite canvas for notes, stickies, shapes, connectors, frames, pen drawings, images, groups, link cards, sub boards and comments. Pan, zoom, select, drag, undo and search work the way you expect from a whiteboard, and it runs as a desktop app.</p>
+          <p>Beside the board sits a chat. You pick a model, ask in plain words, and watch the agent change the board. It shows what it would do first, nothing moves until you allow it, and a whole turn undoes in one step.</p>
+        </div>
+        <div class="prose-block">
+          <h2 class="text-card-title">Why we built it</h2>
+          <p>Most AI whiteboard features are a chat box attached to a canvas. The assistant can talk about your board, and sometimes drop a few shapes on it, but it works through a side door. We built Notorious the other way around. The board is the product, and people and agents work on it through the same door. Every action you can take is a command, and every command is also a tool an agent can use, so nothing is for people only.</p>
+          <p>Your boards are files in a folder you choose, with no account and no cloud copy. Every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export will always be free. The code is open source under the AGPL-3.0. Bring your own model key, or run a model on your own computer. We do not resell AI.</p>
+        </div>
+        <div class="prose-block">
+          <h2 class="text-card-title">What isn't done yet</h2>
+          <p>This is an alpha, and we would rather say what is rough here than have you find it.</p>
+          <ul class="plain-list">
+            <li>Claude Code has built real boards over MCP, but the chat inside the app has only been tested with a scripted model. Expect rough edges the first time you connect your own.</li>
+            <li>Nobody has used the chat with a screen reader yet. If you do, your report matters.</li>
+            <li>On Windows 11 the setup was installed and uninstalled by hand, and the build passed its everyday checks. The Linux .deb and AppImage were installed and started on Kali Linux under WSL, not yet on a Linux desktop computer. No person has used the macOS downloads on a Mac yet. An automated check has started the app on a hosted Mac, so reports from a Mac are welcome.</li>
+            <li>Every build is unsigned, so Windows and macOS ask you to confirm the first start.</li>
+            <li>Some kinds of block are held back until they meet our quality bar. Anything you already made with them is kept.</li>
+          </ul>
+          <p>The <a href="{{ root }}roadmap.html">roadmap</a> shows what comes next.</p>
+        </div>
+        <div class="prose-block">
+          <h2 class="text-card-title">Try it</h2>
+          <p>Download version {{ version }} from the <a href="{{ root }}download.html">download page</a>, or read the code on <a href="{{ githubUrl }}">GitHub</a>. The most useful thing you can send us is a bug report from a real session: what you asked, what the agent did and what you expected. <a href="{{ githubUrl }}/issues">Open an issue</a> and we will read it.</p>
+        </div>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

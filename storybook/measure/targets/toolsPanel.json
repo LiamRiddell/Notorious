@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "surface": "toolsPanel",
+  "description": "The More tools panel against Miro's (parity/rail/moreTools.md): 450 wide, rows with a 32 tile edged 1 px, 14/600 titles and 16/600 group headings.",
+  "stories": [
+    {
+      "id": "board-toolrail-layout--panel-at-rest"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Panel width",
+      "selector": "[data-tools-panel] .nui-tools-panel",
+      "property": "width",
+      "expect": 450,
+      "token": "tools-panel-width",
+      "source": "parity/rail/moreTools.md (450 wide)"
+    },
+    {
+      "name": "Panel radius",
+      "selector": "[data-tools-panel] .nui-tools-panel",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "parity/rail/moreTools.md (radius 16)"
+    },
+    {
+      "name": "Panel padding",
+      "selector": "[data-tools-panel] .nui-tools-panel",
+      "property": "padding-top",
+      "expect": 12,
+      "token": "flyout-padding",
+      "source": "parity/rail/moreTools.md"
+    },
+    {
+      "name": "Row tile size",
+      "selector": ".nui-tools-row__tile",
+      "property": "width",
+      "expect": 32,
+      "token": "control-sm",
+      "source": "parity/rail/moreTools.md (an icon tile 32 by 32)"
+    },
+    {
+      "name": "Row tile edge",
+      "selector": ".nui-tools-row__tile",
+      "property": "border-width",
+      "expect": 1,
+      "source": "parity/rail/moreTools.md (a 1 px border)"
+    },
+    {
+      "name": "Row tile radius",
+      "selector": ".nui-tools-row__tile",
+      "property": "radius",
+      "expect": 8,
+      "token": "radius-md",
+      "source": "parity/rail/moreTools.md (radius 8)"
+    },
+    {
+      "name": "Row radius",
+      "selector": ".nui-tools-row__pick",
+      "property": "radius",
+      "expect": 8,
+      "token": "radius-md",
+      "source": "parity/rail/moreTools.md (row hover radius 8)"
+    },
+    {
+      "name": "Row title weight",
+      "selector": ".nui-tools-row__pick .text-small",
+      "property": "font-weight",
+      "expect": 600,
+      "source": "parity/rail/moreTools.md (title 14/600)"
+    },
+    {
+      "name": "Row title size",
+      "selector": ".nui-tools-row__pick .text-small",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "parity/rail/moreTools.md (title 14/600)"
+    },
+    {
+      "name": "Group heading size",
+      "selector": "[data-tools-group] h3",
+      "property": "font-size",
+      "expect": 16,
+      "token": "text-heading",
+      "source": "parity/rail/moreTools.md (heading 16/600)"
+    },
+    {
+      "name": "Group heading weight",
+      "selector": "[data-tools-group] h3",
+      "property": "font-weight",
+      "expect": 600,
+      "source": "parity/rail/moreTools.md (heading 16/600)"
+    },
+    {
+      "name": "Tools panel row tile glyph center across",
+      "selector": ".nui-tools-row__tile .nui-icon",
+      "property": "center-x",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-tools-row__tile"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    },
+    {
+      "name": "Tools panel row tile glyph center down",
+      "selector": ".nui-tools-row__tile .nui-icon",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": ".nui-tools-row__tile"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

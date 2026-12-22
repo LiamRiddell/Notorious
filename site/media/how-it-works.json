@@ -1,0 +1,30 @@
+{
+  "title": "How it fits together",
+  "system": {
+    "label": "The core",
+    "description": "Checks every request",
+    "icon": "tabler:shield-check"
+  },
+  "actors": [
+    {
+      "label": "You",
+      "description": "The page, no privileges",
+      "icon": "tabler:user",
+      "relation": "Ask and approve"
+    },
+    {
+      "label": "An AI agent",
+      "description": "Connects over MCP",
+      "icon": "tabler:robot",
+      "relation": "Calls the same tools"
+    }
+  ],
+  "externals": [
+    {
+      "label": "One worker per vault",
+      "description": "Plain files on your disk",
+      "icon": "tabler:folder",
+      "relation": "Reads and writes files"
+    }
+  ]
+}

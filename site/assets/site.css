@@ -1,0 +1,1963 @@
+/*
+ * The website's layout. Every color, size, space, radius and shadow here is a token of the Notorious
+ * UI kit, loaded from assets/kit/tokens.css (the kit's own file, copied by the build). The kit's
+ * components draw the buttons, badges, cards, tabs, chat messages and sections. This file only
+ * places them. tools/site/styleGuard.ts fails the build if a raw color or pixel value appears here.
+ */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --page-width: calc(var(--space-unit) * 250);
+  --page-gutter: var(--space-5);
+  --section-space: calc(var(--space-unit) * 24);
+  --head-space: calc(var(--space-unit) * 14);
+  --tile-radius: var(--radius-panel-large);
+  --tile-gap: var(--space-4);
+  --giant: clamp(calc(var(--space-unit) * 11), 7.6vw, calc(var(--space-unit) * 29));
+  --big: clamp(calc(var(--space-unit) * 8), 4.4vw, calc(var(--space-unit) * 16));
+  --rise: clamp(calc(var(--space-unit) * 28), 15vw, calc(var(--space-unit) * 56));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--foreground);
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--card);
+  color: var(--foreground);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+img,
+video,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+a:not(.nui-button) {
+  color: inherit;
+  text-underline-offset: var(--space-0-5);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+.muted {
+  color: var(--muted-foreground-more);
+}
+
+.wrap {
+  width: min(var(--page-width), 100% - var(--page-gutter) * 2);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: calc(var(--space-unit) * -12);
+  z-index: var(--z-overlay);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Header and footer: the kit's logo and buttons on the page's own ground. */
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: calc(var(--space-unit) * 16);
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: var(--radius-md);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The one typographic rule: a mono label, a title of two beats, one muted line. */
+.head {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: calc(var(--space-unit) * 180);
+  margin-bottom: var(--space-10);
+}
+
+/* Every inner page opens with one plain title at the home title's scale, then one line. */
+.page-title {
+  margin: 0;
+  font-size: clamp(var(--text-section-size), 9vw, var(--text-hero-size));
+  font-weight: var(--text-hero-weight);
+  line-height: 1.08;
+  letter-spacing: var(--text-hero-tracking);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: calc(var(--space-unit) * 140);
+  color: var(--muted-foreground-more);
+}
+
+/* Sections of a page are set apart by space alone. */
+.section {
+  padding-top: var(--section-space);
+}
+
+.section--last {
+  padding-bottom: calc(var(--space-unit) * 32);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+/*
+ * The home page, in the language of the product film: ink on paper, one idea to a screen, the words
+ * set very large in the middle, and the real product at full width under them. Color comes only
+ * from the boards. Two sections are night, the kit's dark theme on black.
+ */
+.page-home {
+  --page-width: calc(var(--space-unit) * 290);
+  background: var(--card);
+}
+
+.giant,
+.big {
+  margin: 0;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.giant {
+  font-size: var(--giant);
+}
+
+.big {
+  font-size: var(--big);
+  letter-spacing: -0.038em;
+  line-height: 1.04;
+}
+
+.lead {
+  max-width: 34em;
+  color: var(--muted-foreground-more);
+  font-size: clamp(var(--text-title-size, 1.25rem), 1.7vw, 1.5rem);
+  font-weight: 450;
+  letter-spacing: -0.014em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.button-row--center {
+  justify-content: center;
+}
+
+.opening {
+  overflow-x: clip;
+}
+
+.opening__words,
+.scene__words {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+.opening__words {
+  padding-top: clamp(calc(var(--space-unit) * 14), 8vw, calc(var(--space-unit) * 28));
+}
+
+.opening__words .giant {
+  max-width: 11.5em;
+}
+
+/* The board, with one piece of real glass on it. The canvas draws the bent part of the picture, so
+   without it, or before it, the picture is simply the board. */
+.opening__stage {
+  position: relative;
+  width: min(88vw, calc(var(--space-unit) * 400));
+  margin: clamp(var(--space-12), 5vw, calc(var(--space-unit) * 20)) auto 0;
+}
+
+.opening__board {
+  width: 100%;
+  border-radius: clamp(var(--radius-lg), 1.6vw, var(--radius-panel-large));
+  box-shadow: var(--shadow-overlay);
+}
+
+.opening__glass {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  pointer-events: none;
+}
+
+.opening__stage[data-ready] {
+  cursor: none;
+  touch-action: pan-y;
+}
+
+.scene {
+  padding-top: var(--rise);
+}
+
+.scene__words--after {
+  padding-top: clamp(var(--space-12), 5vw, calc(var(--space-unit) * 18));
+}
+
+/* The product at full width, with nothing around it. */
+.bleed {
+  margin-top: clamp(var(--space-12), 5vw, calc(var(--space-unit) * 20));
+  overflow: hidden;
+  background: var(--card);
+}
+
+.bleed--tall {
+  margin-top: 0;
+}
+
+.bleed__video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.hidden-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The names roll past once and stop on the last. */
+.ask {
+  display: flex;
+  justify-content: center;
+  gap: 0.24em;
+  white-space: nowrap;
+  line-height: 1.24;
+}
+
+.ask__verb,
+.dimmed {
+  color: var(--muted-foreground);
+}
+
+.ask__window {
+  display: inline-block;
+  height: 1.24em;
+  overflow: hidden;
+  text-align: left;
+  mask-image: linear-gradient(transparent, currentColor 18%, currentColor 84%, transparent);
+}
+
+.ask__names {
+  display: grid;
+  justify-items: start;
+  transform: translateY(-80%);
+}
+
+.ask__names > span {
+  height: 1.24em;
+  padding-inline-end: 0.08em;
+}
+
+.connect {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding-top: var(--space-12);
+  text-align: center;
+}
+
+.connect > p {
+  max-width: 40em;
+}
+
+.connect .nui-copy-field {
+  width: min(100%, calc(var(--space-unit) * 100));
+}
+
+/* The approval card: press it, and it folds to what happened, as it does in the app. */
+.verdict {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  min-height: calc(var(--space-unit) * 76);
+  align-content: start;
+  margin-top: clamp(var(--space-12), 5vw, calc(var(--space-unit) * 20));
+}
+
+.verdict__card {
+  width: min(100%, calc(var(--space-unit) * 136));
+  padding: var(--space-8);
+  border-radius: calc(var(--space-unit) * 8);
+  background: var(--card);
+  box-shadow: var(--shadow-lift), var(--shadow-overlay);
+}
+
+.verdict__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.verdict__name {
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.verdict__tag {
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-weight: 550;
+}
+
+.verdict[data-state="waiting"] .verdict__tag {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--card);
+}
+
+.verdict__count {
+  margin-top: var(--space-3);
+  color: var(--muted-foreground-more);
+  font-size: 1.25rem;
+}
+
+.verdict__fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-slow) var(--ease-out-strong), opacity
+    var(--duration-fast) var(--ease-standard);
+}
+
+.verdict__actions {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.verdict__button {
+  flex: 1;
+  height: calc(var(--space-unit) * 14);
+  margin: var(--space-6) 0 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard), background
+    var(--duration-fast) var(--ease-standard);
+}
+
+.verdict__button:hover {
+  background: var(--background);
+}
+
+.verdict__button--yes,
+.verdict__button--yes:hover {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--card);
+}
+
+.verdict__button:active {
+  transform: scale(0.96);
+}
+
+.verdict[data-state="done"] .verdict__fold {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.verdict__again {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--muted-foreground-more);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+}
+
+.verdict__button:focus-visible,
+.verdict__again:focus-visible,
+.film__play:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ring);
+  outline-offset: var(--focus-ring-gap);
+}
+
+/* Night: the kit's dark theme, on black. */
+.night {
+  margin-top: var(--rise);
+  padding-block: clamp(calc(var(--space-unit) * 24), 12vw, calc(var(--space-unit) * 44));
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.night .giant,
+.night .big {
+  color: var(--foreground);
+}
+
+.film__wrap {
+  display: grid;
+  justify-items: center;
+  gap: clamp(var(--space-8), 4vw, calc(var(--space-unit) * 16));
+  text-align: center;
+}
+
+.film__frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: clamp(var(--radius-lg), 1.6vw, var(--radius-panel-large));
+}
+
+.film__video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--background);
+}
+
+.film__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--primary-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Solid, so its word reads over whatever the picture holds. */
+.film__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  transition: transform var(--duration-slow) var(--ease-out-strong);
+}
+
+.film__play:hover .film__pill {
+  transform: scale(1.05);
+}
+
+.film__play:active .film__pill {
+  transform: scale(0.98);
+}
+
+.truths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--space-unit) * 14);
+  margin-block: clamp(calc(var(--space-unit) * 16), 8vw, calc(var(--space-unit) * 28));
+  padding: 0;
+  list-style: none;
+}
+
+.truths li {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.truths p {
+  color: var(--muted-foreground-more);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.questions {
+  display: grid;
+  gap: var(--space-10);
+  justify-items: start;
+  max-width: calc(var(--space-unit) * 210);
+}
+
+.questions .faq {
+  width: 100%;
+}
+
+/* The film's last picture, then the same two choices the page opened with. */
+.closing {
+  position: relative;
+  margin-top: var(--rise);
+  padding-bottom: calc(var(--space-unit) * 32);
+}
+
+.closing__mark {
+  width: 100%;
+  mask-image: linear-gradient(transparent, currentColor 22%, currentColor 62%, transparent);
+}
+
+.closing__words {
+  margin-top: calc(var(--space-unit) * -8);
+}
+
+/* The header is a strip of glass that stays with you. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-panel);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(1.25rem) saturate(1.8);
+}
+
+@media (max-width: 60em) {
+  .truths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .opening__stage {
+    width: calc(100% - var(--page-gutter) * 2);
+  }
+
+  .closing__words {
+    margin-top: var(--space-6);
+  }
+
+  /* A phone sees the middle of a wide shot, large, not all of it, small. */
+  .bleed__video {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* The words of the canvas shot are in the picture, across half its width, so it keeps 70 percent of it. */
+  .bleed--tall .bleed__video {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+/* On a phone the board runs off both sides, so its notes can be read. */
+@media (max-width: 44em) {
+  .opening__stage {
+    width: 215%;
+    margin-inline-start: -42%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict__fold,
+  .verdict__button,
+  .film__pill {
+    transition: none;
+  }
+}
+
+.copy {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  align-content: center;
+  max-width: calc(var(--space-unit) * 130);
+}
+
+.muted.text-small {
+  color: var(--muted-foreground-more);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: var(--space-6) 1fr;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-items: baseline;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--muted-foreground-more);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.step[aria-selected="true"] {
+  border-top-color: var(--foreground);
+  color: var(--foreground);
+}
+
+.step:hover {
+  color: var(--foreground);
+}
+
+.step:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ring);
+  outline-offset: var(--focus-ring-gap);
+}
+
+/* A long line (the endpoint, a command) scrolls inside its own box and never widens the page. */
+.nui-copy-field__text {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* The menu is for phones: a kit disclosure whose links drop below the bar. */
+.site-menu {
+  display: none;
+  padding: 0;
+}
+
+.menu-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-list .nui-button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* The board's tools: a large clip with a short note beside it, the sides alternating. */
+.tools {
+  display: grid;
+  gap: calc(var(--space-unit) * 24);
+  margin-top: calc(var(--space-unit) * 16);
+}
+
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: calc(var(--space-unit) * 12);
+  align-items: center;
+}
+
+/* FAQ: the kit's Section as a hairline row. */
+.faq .nui-section {
+  padding-block: 0;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.faq .nui-section:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.faq .nui-section__header {
+  min-height: calc(var(--space-unit) * 16);
+}
+
+.faq .nui-section__toggle {
+  width: 100%;
+  min-height: calc(var(--space-unit) * 16);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.faq .nui-section__content {
+  max-width: calc(var(--space-unit) * 150);
+  padding-bottom: var(--space-6);
+  padding-top: 0;
+  color: var(--muted-foreground-more);
+}
+
+/* Footer: one row of links in the body face, then the small print. */
+.site-footer {
+  padding-block: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border);
+}
+
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__legal {
+  margin-top: var(--space-8);
+  display: grid;
+  gap: var(--space-1);
+  max-width: calc(var(--space-unit) * 160);
+}
+
+/* Other pages: the same heads, then prose, steps and rows. */
+.page-head {
+  padding-top: calc(var(--space-unit) * 20);
+}
+
+.page-head .head {
+  margin-bottom: 0;
+  max-width: calc(var(--space-unit) * 200);
+}
+
+.section--page {
+  padding-top: var(--head-space);
+}
+
+.prose {
+  display: grid;
+  gap: var(--space-12);
+  max-width: calc(var(--space-unit) * 170);
+}
+
+.prose-block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Privacy: each topic is a hairline row, the heading left and the words right. */
+.prose--rows {
+  max-width: none;
+  gap: 0;
+}
+
+.prose--rows .prose-block {
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-4) var(--space-8);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.prose--rows .prose-block > :not(h2, h3) {
+  grid-column: 2;
+}
+
+.prose--rows .prose-block:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.plain-list {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+
+.not-found {
+  min-height: calc(var(--space-unit) * 140);
+}
+
+/* Blog index: posts as hairline rows. */
+.posts {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-8);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.post:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.post__text {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+/* Download: the visitor's platform first, with the product beside it. */
+.get {
+  display: grid;
+  grid-template-columns: 1fr var(--media-panel-size);
+  gap: calc(var(--space-unit) * 16);
+  align-items: center;
+}
+
+.get__primary {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+}
+
+[data-get][data-platform="windows"] [data-primary]:not([data-primary="windows"]),
+[data-get][data-platform="macos"] [data-primary]:not([data-primary="macos"]),
+[data-get][data-platform="linux"] [data-primary]:not([data-primary="linux"]),
+[data-get][data-platform="windows"] [data-install]:not([data-install="windows"]),
+[data-get][data-platform="macos"] [data-install]:not([data-install="macos"]),
+[data-get][data-platform="linux"] [data-install]:not([data-install="linux"]),
+[data-get][data-platform="windows"] [data-other="windows"],
+[data-get][data-platform="macos"] [data-other="macos"],
+[data-get][data-platform="linux"] [data-other="linux"] {
+  display: none;
+}
+
+.get__facts {
+  color: var(--muted-foreground-more);
+}
+
+.checksum {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: stretch;
+  width: 100%;
+}
+
+/* A sum not known yet shows the words and the link to its file; a known one shows the sum to copy. */
+.checksum[data-ready="false"] .nui-copy-field,
+.checksum[data-ready="true"] .checksum__note {
+  display: none;
+}
+
+/* A phone or tablet gets the note that this is a desktop app, with the link to keep, in place of an installer. */
+.get__touch,
+[data-get] [data-share] {
+  display: none;
+}
+
+[data-get][data-platform="none"] .get__touch {
+  display: grid;
+}
+
+[data-get][data-platform="none"] [data-primary]:not(.get__touch),
+[data-get][data-platform="none"] [data-install] {
+  display: none;
+}
+
+[data-get][data-platform="none"][data-can-share="true"] [data-share] {
+  display: inline-flex;
+}
+
+[data-get]:not([data-can-share="true"]) .get__touch .button-row {
+  display: none;
+}
+
+.get__touch .nui-copy-field {
+  width: 100%;
+}
+
+.others {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.other {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.other:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.other__name {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Install: a numbered sequence, each step with its own small picture. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-strong);
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  color: var(--muted-foreground-more);
+  font-size: var(--text-section-size);
+  font-weight: var(--text-section-weight);
+  line-height: var(--text-section-line);
+}
+
+.steps__also {
+  margin-top: var(--space-8);
+}
+
+.steps .nui-copy-field {
+  width: 100%;
+}
+
+.verify {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: calc(var(--space-unit) * 16);
+  align-items: center;
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-strong);
+}
+
+.issues {
+  display: grid;
+  max-width: calc(var(--space-unit) * 170);
+  padding: 0;
+  list-style: none;
+}
+
+.issues li {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.issues li:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+@media (max-width: 60em) {
+  .tool,
+  .get,
+  .verify,
+  .post,
+  .prose--rows .prose-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prose--rows .prose-block > :not(h2, h3) {
+    grid-column: auto;
+  }
+
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tablet: a panel and its words stay side by side at half the width each, so the panel never
+   sits left of empty space. The shared cell keeps the tallest panel's height, so the words do not
+   move when a step changes. */
+/* The header folds into the menu while the full row of links no longer fits. */
+@media (max-width: 60em) {
+  .nav-optional {
+    display: none;
+  }
+
+  .site-header__bar {
+    gap: var(--space-2);
+  }
+
+  .site-header__actions {
+    display: none;
+  }
+
+  .site-menu {
+    display: block;
+    flex: none;
+    margin-left: auto;
+  }
+
+  .site-menu .nui-section__heading {
+    flex: none;
+  }
+
+  .site-menu .nui-section__toggle {
+    align-items: center;
+    width: auto;
+    padding-inline: var(--space-3);
+  }
+
+  .site-menu .nui-section__title {
+    overflow-wrap: normal;
+  }
+
+  /* The open menu is one layer: the kit's popover surface and overlay shadow, set just inside the
+     page edges so it reads as floating above the page and not as part of it. */
+  .site-menu .nui-section__content {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    left: var(--space-3);
+    right: var(--space-3);
+    z-index: var(--z-overlay);
+    padding: var(--space-2) var(--space-4) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+
+@media (max-width: 40em) {
+  .page-head .lede {
+    font-size: var(--text-title-size);
+    line-height: var(--text-title-line);
+  }
+
+  .tools {
+    margin-top: calc(var(--space-unit) * 10);
+  }
+
+  .link-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--space-4);
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding-top: calc(var(--space-unit) * 16);
+  }
+}
+
+/* Touch: controls are at least as tall as the kit's largest, 48 px, and nothing needs a hover. */
+@media (pointer: coarse), (max-width: 40em) {
+  .nui-button {
+    --nui-button-h: var(--control-xl);
+    min-height: var(--control-xl);
+    min-width: var(--control-xl);
+  }
+
+  .brand,
+  .skip-link {
+    min-height: var(--control-xl);
+    align-items: center;
+  }
+
+  /* A short word keeps the line's left edge when the control grows to the touch size. */
+  .link-list .nui-button {
+    justify-content: flex-start;
+  }
+
+  .nui-section__toggle {
+    min-height: var(--control-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}
+
+.issues + p {
+  margin-top: var(--space-6);
+}
+
+/*
+ * The docs. A left navigation and one column of reading, with the previous and next page at the
+ * foot. On a phone the navigation folds into the kit's section, set as the header's menu is. Every
+ * value is a kit token.
+ */
+.docs {
+  display: grid;
+  grid-template-columns: calc(var(--space-unit) * 60) minmax(0, 1fr);
+  gap: calc(var(--space-unit) * 16);
+  align-items: start;
+  padding-top: calc(var(--space-unit) * 12);
+  padding-bottom: calc(var(--space-unit) * 32);
+}
+
+.docs-side {
+  position: sticky;
+  top: var(--space-6);
+  max-height: calc(100vh - var(--space-12));
+  overflow-y: auto;
+}
+
+.docs-menu {
+  display: none;
+  padding: 0;
+}
+
+.docs-nav {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.docs-nav__group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.docs-nav__title {
+  margin: 0;
+  padding-inline: var(--space-3);
+}
+
+.docs-nav__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-nav .nui-button,
+.docs-menu .nui-button {
+  width: 100%;
+  height: auto;
+  min-height: var(--control-md);
+  white-space: normal;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.docs-nav .nui-button[aria-current="page"],
+.docs-menu .nui-button[aria-current="page"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.docs-body {
+  min-width: 0;
+  max-width: calc(var(--space-unit) * 170);
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.docs-body > h1 {
+  margin: 0;
+  font-size: clamp(var(--text-section-size), 7vw, calc(var(--text-section-size) * 1.5));
+  font-weight: var(--text-hero-weight);
+  line-height: 1.1;
+  letter-spacing: var(--text-hero-tracking);
+  text-wrap: balance;
+}
+
+.docs-body > h2 {
+  margin: calc(var(--space-unit) * 8) 0 0;
+  font-size: var(--text-card-title-size);
+  font-weight: var(--text-card-title-weight);
+  line-height: var(--text-card-title-line);
+  letter-spacing: var(--text-card-title-tracking);
+}
+
+.docs-body > h3 {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-title-size);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+}
+
+.docs-body > p,
+.docs-body > ul,
+.docs-body > ol,
+.docs-body li {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+
+.docs-body > ul,
+.docs-body > ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-6);
+}
+
+.docs-body .lede {
+  max-width: none;
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+}
+
+.docs-body code {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  font-size: var(--text-small-size);
+  overflow-wrap: anywhere;
+}
+
+.docs-body pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.docs-body pre:focus-visible {
+  outline: var(--focus-ring-width) solid var(--ring);
+  outline-offset: var(--focus-ring-gap);
+}
+
+.docs-body pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-small-size);
+  line-height: var(--text-body-line);
+  overflow-wrap: normal;
+}
+
+.docs-body .nui-copy-field {
+  width: 100%;
+}
+
+.docs-body .nui-copy-field__text {
+  overflow-wrap: anywhere;
+}
+
+.docs-body kbd {
+  display: inline-block;
+  min-width: var(--space-6);
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: var(--text-small-size);
+  line-height: var(--text-body-line);
+  text-align: center;
+}
+
+.docs-body a:not(.nui-button) {
+  text-decoration-thickness: 1px;
+}
+
+.figure {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.figure picture {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+}
+
+.figure img {
+  width: 100%;
+  height: auto;
+}
+
+.figure--narrow {
+  max-width: calc(var(--space-unit) * 100);
+}
+
+.figure figcaption {
+  color: var(--muted-foreground-more);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+}
+
+.docs-steps {
+  counter-reset: docs-step;
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.docs-steps > li {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr);
+  gap: var(--space-3);
+  counter-increment: docs-step;
+}
+
+.docs-steps > li::before {
+  content: counter(docs-step);
+  color: var(--muted-foreground-more);
+  font-weight: var(--text-title-weight);
+}
+
+.docs-steps > li > div {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.docs-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.docs-list > li:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.docs-list > li > :first-child {
+  font-weight: var(--text-label-weight);
+}
+
+.keys__chord {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.docs-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: calc(var(--space-unit) * 12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.docs-pager .nui-button {
+  height: auto;
+  min-height: var(--control-xl);
+  padding-block: var(--space-3);
+  white-space: normal;
+}
+
+.docs-pager__next {
+  grid-column: 2;
+  justify-self: end;
+}
+
+.docs-intro-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-intro-links > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.docs-intro-links > li:first-child {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 60em) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+
+  .docs-side {
+    position: relative;
+    top: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .docs-nav {
+    display: none;
+  }
+
+  .docs-menu {
+    display: block;
+  }
+
+  .docs-menu .nui-section__content {
+    padding: var(--space-2) 0 var(--space-4);
+  }
+
+  .docs-menu .docs-nav__group {
+    margin-top: var(--space-3);
+  }
+}
+
+@media (max-width: 40em) {
+  .docs-list > li,
+  .docs-intro-links > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-pager__next {
+    grid-column: 1;
+  }
+}
+
+/*
+ * Every page after the home page, in the same language: ink on paper, very large titles, one idea
+ * at a time, space instead of boxes. The black section is for the one serious point of a page.
+ */
+.opening--page .opening__words {
+  padding-top: clamp(calc(var(--space-unit) * 12), 7vw, calc(var(--space-unit) * 24));
+}
+
+.opening__stage--page {
+  width: min(88vw, calc(var(--space-unit) * 300));
+}
+
+@media (max-width: 44em) {
+  .opening__stage--page {
+    width: calc(100% - var(--page-gutter) * 2);
+    margin-inline: auto;
+  }
+}
+
+/* Download: the visitor's own platform first, one big button, the plain status under it. */
+.get {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-10);
+  margin-top: clamp(var(--space-10), 5vw, calc(var(--space-unit) * 18));
+  text-align: center;
+}
+
+.get__primary {
+  justify-items: center;
+  width: min(100%, calc(var(--space-unit) * 180));
+  gap: var(--space-4);
+}
+
+.get__primary .big {
+  font-size: clamp(var(--text-section-size), 4vw, calc(var(--space-unit) * 12));
+}
+
+.get__facts,
+.get__status {
+  max-width: 34em;
+  color: var(--muted-foreground-more);
+  font-size: var(--text-body-size);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.get__status {
+  color: var(--foreground);
+}
+
+.get__primary .button-row {
+  justify-content: center;
+  margin-block: var(--space-3);
+}
+
+.checksum {
+  justify-items: center;
+}
+
+.others {
+  width: min(100%, calc(var(--space-unit) * 120));
+  text-align: start;
+}
+
+/* One black section on a page, set the way the home page sets its own. */
+.night--page {
+  margin-top: var(--rise);
+}
+
+.night--page .head {
+  margin-bottom: var(--space-8);
+}
+
+.night--page .lede,
+.night--page .muted {
+  color: var(--muted-foreground-more);
+}
+
+.night--page .issues li {
+  border-color: var(--border-strong);
+  font-size: var(--text-title-size, 1.25rem);
+  line-height: 1.45;
+}
+
+/* The install steps and the sections around them. */
+.section .head .big {
+  max-width: 14em;
+}
+
+.section .lede {
+  font-size: clamp(var(--text-title-size, 1.25rem), 1.7vw, 1.5rem);
+  line-height: 1.42;
+}
+
+.steps > li {
+  gap: var(--space-4);
+}
+
+.steps > li::before {
+  font-size: var(--big);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.steps > li > .text-card-title {
+  font-size: var(--text-title-size, 1.25rem);
+}
+
+@media (max-width: 60em) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .verify {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+/* The docs: reading comes first. A quiet navigation, a comfortable line, large type. */
+.docs {
+  grid-template-columns: calc(var(--space-unit) * 56) minmax(0, 1fr);
+  gap: clamp(var(--space-10), 6vw, calc(var(--space-unit) * 24));
+  padding-top: clamp(calc(var(--space-unit) * 10), 5vw, calc(var(--space-unit) * 20));
+}
+
+.docs-side {
+  top: calc(var(--space-unit) * 22);
+  max-height: calc(100vh - var(--space-unit) * 26);
+}
+
+.docs-nav {
+  gap: var(--space-8);
+}
+
+.docs-nav__title {
+  color: var(--muted-foreground-more);
+}
+
+.docs-nav .nui-button,
+.docs-menu .nui-button {
+  font-size: var(--text-body-size);
+  color: var(--muted-foreground-more);
+}
+
+.docs-nav .nui-button[aria-current="page"],
+.docs-menu .nui-button[aria-current="page"] {
+  background: none;
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.docs-body {
+  max-width: calc(var(--space-unit) * 180);
+  gap: var(--space-6);
+}
+
+.docs-body > h1 {
+  font-size: clamp(calc(var(--space-unit) * 10), 6vw, calc(var(--space-unit) * 18));
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.docs-body > h2,
+.docs-body h2.text-title {
+  scroll-margin-top: calc(var(--space-unit) * 22);
+  margin: calc(var(--space-unit) * 12) 0 0;
+  font-size: clamp(calc(var(--space-unit) * 7), 3vw, calc(var(--space-unit) * 9));
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.docs-body h2.text-title {
+  margin-top: 0;
+}
+
+.docs-body > h3 {
+  margin-top: var(--space-6);
+  font-size: calc(var(--space-unit) * 5.5);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.docs-body > p,
+.docs-body > ul,
+.docs-body > ol,
+.docs-body li {
+  font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+  line-height: 1.65;
+  max-width: 44em;
+}
+
+.docs-body .docs-list > li,
+.docs-body .docs-steps > li {
+  max-width: none;
+}
+
+.docs-body .lede {
+  max-width: 30em;
+  font-size: clamp(var(--text-title-size, 1.25rem), 1.9vw, 1.625rem);
+  font-weight: 450;
+  letter-spacing: -0.014em;
+  line-height: 1.4;
+}
+
+.docs-body code {
+  border: 0;
+  background: var(--muted);
+}
+
+.docs-body pre {
+  border: 0;
+  border-radius: var(--radius-xl);
+  padding: var(--space-5) var(--space-6);
+}
+
+.docs-body kbd {
+  border-color: var(--border-strong);
+  background: var(--muted);
+  font-weight: 500;
+}
+
+.docs-body .nui-copy-field {
+  max-width: 44em;
+}
+
+.docs-body a:not(.nui-button) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--space-1);
+}
+
+.docs-toc {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 44em;
+  padding-block: var(--space-6);
+  border-block: 1px solid var(--border);
+}
+
+.docs-toc__title {
+  margin: 0;
+  color: var(--muted-foreground-more);
+  font-weight: 650;
+}
+
+.docs-toc ul {
+  display: grid;
+  gap: var(--space-2) var(--space-8);
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-unit) * 60), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-toc li {
+  font-size: var(--text-body-size);
+  line-height: 1.4;
+}
+
+.docs-steps > li::before {
+  color: var(--foreground);
+  font-size: calc(var(--space-unit) * 7);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.docs-steps > li {
+  grid-template-columns: calc(var(--space-unit) * 12) minmax(0, 1fr);
+}
+
+.figure picture {
+  border: 0;
+  border-radius: var(--radius-panel-large);
+}
+
+.docs-pager {
+  margin-top: calc(var(--space-unit) * 20);
+}
+
+@media (max-width: 60em) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+
+  .docs-side {
+    top: auto;
+    max-height: none;
+  }
+}
+
+.docs-body > .docs-steps {
+  gap: var(--space-10);
+}
+
+@media (max-width: 40em) {
+  .docs-steps > li {
+    grid-template-columns: calc(var(--space-unit) * 8) minmax(0, 1fr);
+  }
+}
+
+/* How it works: real pictures of the app, each under one sentence. */
+.bleed--picture {
+  margin-top: clamp(var(--space-10), 5vw, calc(var(--space-unit) * 18));
+}
+
+.bleed--picture img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.how__picture {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(var(--space-10), 5vw, calc(var(--space-unit) * 18));
+}
+
+.how__picture img {
+  width: min(100%, calc(var(--space-unit) * 175));
+  height: auto;
+  border-radius: var(--radius-panel-large);
+  box-shadow: var(--shadow-lift);
+}
+
+.closing--page {
+  margin-top: var(--rise);
+  padding-bottom: calc(var(--space-unit) * 32);
+}
+
+@media (max-width: 60em) {
+  .bleed--picture img {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.night .lead {
+  color: var(--muted-foreground-more);
+}
+
+.night .scene__words {
+  gap: var(--space-8);
+}
+
+/* Titles of the plain pages: the home page's scale, centered, with one line under. */
+.page-head {
+  padding-top: clamp(calc(var(--space-unit) * 14), 7vw, calc(var(--space-unit) * 24));
+}
+
+.page-head .head {
+  justify-items: center;
+  max-width: none;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.page-title {
+  font-size: var(--giant);
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  line-height: 0.98;
+  max-width: 12em;
+}
+
+.page-head .lede {
+  max-width: 30em;
+  font-size: clamp(var(--text-title-size, 1.25rem), 1.7vw, 1.5rem);
+  font-weight: 450;
+  letter-spacing: -0.014em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+/* Plain pages: reading in a calm column, topics set apart by space and a hairline. */
+.prose {
+  margin-inline: auto;
+  max-width: calc(var(--space-unit) * 160);
+}
+
+.prose p,
+.prose li {
+  font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.prose h2,
+.prose h3 {
+  font-size: clamp(calc(var(--space-unit) * 6), 2.4vw, calc(var(--space-unit) * 8));
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.prose--rows {
+  max-width: none;
+}
+
+.section .prose--rows .prose-block {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  padding-block: var(--space-10);
+}
+
+.prose--rows .prose-block h3 {
+  font-size: clamp(calc(var(--space-unit) * 5.5), 1.8vw, calc(var(--space-unit) * 7));
+}
+
+.section .head {
+  margin-bottom: var(--space-12);
+}
+
+.night--page .head .big {
+  max-width: 12em;
+}
+
+.posts .big {
+  font-size: clamp(calc(var(--space-unit) * 7), 3.4vw, calc(var(--space-unit) * 11));
+}
+
+.not-found {
+  min-height: calc(var(--space-unit) * 150);
+}
+
+@media (max-width: 40em) {
+  .section .prose--rows .prose-block,
+  .post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prose--rows .prose-block > :not(h2, h3) {
+    grid-column: 1;
+  }
+}
+
+.page-head .button-row {
+  justify-content: center;
+}
+
+.docs-body > .docs-intro-links {
+  padding-inline-start: 0;
+}

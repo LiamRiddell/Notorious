@@ -1,0 +1,311 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # These runners are shared and slower than the reference Windows machine, so a timing check
+  # reports its reading here and gates there (ADR-0658, ADR-0336). Missing measurements and
+  # crashes still fail.
+  NOTORIOUS_HOSTED_RUNNER: "1"
+
+concurrency:
+  # A newer push to a pull request replaces the run still going for the older one; a push to a
+  # branch always finishes.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    # Windows is the platform releases ship on (docs/architecture/release-builds.md), so every gate runs there
+    # as well as on Linux.
+    name: verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task verify
+        run: deno task verify
+
+  licenses:
+    name: licenses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: Every dependency is AGPL-compatible
+        run: deno task licenses
+
+  benchmark-vault:
+    # The vault open budgets (benchmarks/budgets.json) are measured on every change, on the
+    # platform releases ship on and on Linux; a miss fails the job.
+    name: vault benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:vault
+        run: deno task benchmark:vault
+
+  benchmark-collaboration:
+    # Fifteen writers on one board in real time; the change-to-all p95 is held to its budget
+    # (benchmarks/budgets.json) on the platform releases ship on and on Linux.
+    name: collaboration benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:collaboration
+        run: deno task benchmark:collaboration 30
+
+  benchmark-mcp:
+    # Fifty agents on one board through the MCP gateway's HTTP endpoint; the read p95 and the
+    # write-to-all p95 are held to their budgets (benchmarks/budgets.json).
+    name: MCP benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:mcp
+        run: deno task benchmark:mcp 30
+
+  benchmark-core:
+    # The core's targets (benchmarks/budgets.json, docs/architecture/core.md): switching to a
+    # loaded board, a keystroke and agents' writes under load, a request's round trip, a core
+    # restarted by the watchdog until its board answers again (#1355), memory.
+    name: core benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:core
+        run: deno task benchmark:core 20
+
+  benchmark-sync:
+    # The local budgets with a vault syncing (#1423, ADR-0333): a keystroke, an agent's write, a
+    # board switch and an open of a 10,000-block board, each measured without sync and then with a
+    # fenced sync worker passing over the vault to an in-process fake S3 server, and held to the
+    # same budgets (benchmarks/budgets.json).
+    name: sync benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:sync
+        run: deno task benchmark:sync 10
+
+  benchmark-relationships:
+    # The relationship index on a 10,000-block board (#1270): an edit read into it, a block read
+    # with its relationships and a whole-board graph read, held to their budgets
+    # (benchmarks/budgets.json, docs/architecture/relationship-context.md).
+    name: relationships benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task benchmark:relationships
+        run: deno task benchmark:relationships
+
+  # The Storybook tests run as parallel jobs, each under a time limit, so one slow story never holds
+  # the rest for hours (ADR-0663). Every job runs in Microsoft Edge, the engine of the WebView2 the app
+  # ships in, on windows-latest. A story that fails a test is run again alone, once, on a hosted runner
+  # (NOTORIOUS_HOSTED_RUNNER): one that passes alone is reported as unsteady in a warning and the job
+  # summary, and one that fails again fails the job. The pictures, the keyboard walk, the regions tour
+  # and the token check are in storybook.yml, which runs weekly and on request (ADR-0668).
+  storybook-test:
+    # Every story's play function and accessibility check at a pixel ratio of 1, one theme and one
+    # sixth of the story files a job (storybook/scripts/storyShards.ts: every file is in exactly one).
+    name: storybook test ${{ matrix.theme }} ${{ matrix.shard }}/6
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task storybook:test
+        run: deno task storybook:test --${{ matrix.theme }} --skip-pixel-ratios --shard=${{ matrix.shard }}/6
+
+  storybook-ratios:
+    # The stories tagged pixel-ratios, where a press must land on a character, at 1.5 and 2 in each theme.
+    name: storybook ratios ${{ matrix.theme }} ${{ matrix.ratio }}x
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
+        ratio: [1.5, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task storybook:test
+        run: deno task storybook:test --${{ matrix.theme }} --pixel-ratio=${{ matrix.ratio }}
+
+  storybook:
+    # The one result for the Storybook checks: it passes when every part above passed. It needs no
+    # checkout and no browser, so it runs on the cheapest runner.
+    name: storybook
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - storybook-test
+      - storybook-ratios
+    steps:
+      - name: Every part passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          # Each part's result is success, failure, skipped or canceled; anything but success fails here.
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "A part of the Storybook checks did not pass: $RESULTS"
+              exit 1
+            fi
+          done
+
+  storybook-performance:
+    # The canvas performance probe (storybook/scripts/performanceProbe/performanceProbe.ts, #1382): pan and zoom on
+    # 10,000 and on 1,000 blocks against canvas.pan-zoom.fps, the styled, link, shapes, turned,
+    # stamp and clipped boards, drag, resize, keystrokes, the context toolbar, the level of detail
+    # scenarios, writers, the minimap, the open and memory, each against its budget in
+    # benchmarks/budgets.json, in Microsoft Edge on the platform releases ship on. --enforce fails
+    # the job on any budget missed; the report is uploaded whatever the result.
+    name: storybook performance (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: deno task storybook:perf --enforce
+        run: deno task storybook:perf --enforce --report=dist/performance/report.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: always()
+        with:
+          name: storybook-performance-report
+          path: dist/performance/report.json
+          if-no-files-found: warn
+
+  packages:
+    # The Linux and macOS downloads are built, never released, on every pull request and every push
+    # to main, so a build that breaks shows here and not when a tag is pushed (ADR-0651). Each is
+    # the task the release workflow runs, on the runner it runs on. Windows is packed by the
+    # Desktop workflow's build, and the Intel macOS download differs from the Apple silicon one
+    # only in `--target`, which tools/tests/desktopApp.test.ts holds.
+    name: package ${{ matrix.name }}
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            task: package:linux
+            arguments: ""
+          - name: macos-arm64
+            os: macos-latest
+            task: package:mac
+            arguments: "--arch arm64"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+          cache: true
+      - name: deno install
+        run: deno install
+      - name: Build and pack
+        shell: bash
+        env:
+          TASK: ${{ matrix.task }}
+          # Words for the task: "--arch arm64" is two arguments, split in the step.
+          ARGUMENTS: ${{ matrix.arguments }}
+        run: |
+          read -ra extra <<< "${ARGUMENTS}"
+          deno task "${TASK}" "${extra[@]}"
+          ls -l dist

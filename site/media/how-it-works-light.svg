@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="506" viewBox="0 0 504 506" role="img"
+  aria-label="How it fits together" style="font-family:Inter">
+  <defs>
+    <style>
+    @font-face {
+      font-family: Inter;
+      src: url(data:font/woff2;base64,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)
+        format('woff2');
+      font-style: normal;
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: Inter;
+      src: url(data:font/woff2;base64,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)
+        format('woff2');
+      font-style: normal;
+      font-weight: 700;
+    }
+    svg {
+      font-family: Inter, sans-serif;
+    }
+    </style>
+  </defs>
+  <title>How it fits together</title>
+  <rect width="504" height="506" fill="#ffffff"></rect>
+  <g class="composition-text" text-anchor="start">
+    <text x="20" y="40" font-size="24" font-weight="700" fill="#0f172a">How it fits together</text>
+  </g>
+  <g class="composition-body" transform="translate(20 66) scale(1)">
+    <g>
+      <g>
+        <path class="diagram-connector diagram-connector-orthogonal" d="M110 96L110 116" fill="none"
+          stroke="#cbd5e1" stroke-width="1.5"></path>
+        <g class="diagram-connector diagram-connector-orthogonal diagram-connector-head">
+          <path d="M110 146L110 156" fill="none" stroke="#cbd5e1" stroke-width="1.5"></path>
+          <path d="M104 156L110 166L116 156Z" fill="#cbd5e1"></path>
+        </g>
+        <g class="diagram-pill diagram-pill-md">
+          <rect x="51" y="120" width="119" height="22" rx="11" fill="#eceef1"></rect>
+          <text class="diagram-pill-label" x="61" y="135.32" font-size="12" font-weight="700"
+            fill="#414b5a">Ask and approve</text>
+        </g>
+      </g>
+      <g>
+        <path class="diagram-connector diagram-connector-orthogonal" d="M354 96L354 116" fill="none"
+          stroke="#cbd5e1" stroke-width="1.5"></path>
+        <g class="diagram-connector diagram-connector-orthogonal diagram-connector-head">
+          <path d="M354 146L354 156" fill="none" stroke="#cbd5e1" stroke-width="1.5"></path>
+          <path d="M348 156L354 166L360 156Z" fill="#cbd5e1"></path>
+        </g>
+        <g class="diagram-pill diagram-pill-md">
+          <rect x="285" y="120" width="138" height="22" rx="11" fill="#eceef1"></rect>
+          <text class="diagram-pill-label" x="295" y="135.32" font-size="12" font-weight="700"
+            fill="#414b5a">Calls the same tools</text>
+        </g>
+      </g>
+      <g>
+        <path class="diagram-connector diagram-connector-orthogonal" d="M232 254L232 274"
+          fill="none" stroke="#cbd5e1" stroke-width="1.5"></path>
+        <g class="diagram-connector diagram-connector-orthogonal diagram-connector-head">
+          <path d="M232 304L232 314" fill="none" stroke="#cbd5e1" stroke-width="1.5"></path>
+          <path d="M226 314L232 324L238 314Z" fill="#cbd5e1"></path>
+        </g>
+        <g class="diagram-pill diagram-pill-md">
+          <rect x="158" y="278" width="149" height="22" rx="11" fill="#eceef1"></rect>
+          <text class="diagram-pill-label" x="168" y="293.32" font-size="12" font-weight="700"
+            fill="#414b5a">Reads and writes files</text>
+        </g>
+      </g>
+      <g>
+        <g class="diagram-surface">
+          <rect x="0.5" y="172.5" width="463" height="75" rx="9.5" fill="#ffffff" stroke="#e2e8f0"
+            stroke-width="1"></rect>
+        </g>
+        <g class="diagram-badge diagram-badge-lg">
+          <rect class="diagram-badge-shell" x="135" y="186" width="48" height="48" rx="10" ry="10"
+            fill="#ffffff" stroke="#cbd5e1" stroke-width="1" stroke-opacity="1"></rect>
+          <rect class="diagram-badge-surface" x="140" y="191" width="38" height="38" rx="5" ry="5"
+            fill="#e7ebff"></rect>
+          <g class="diagram-icon" color="#3859ff"
+            transform="translate(146 197) scale(1.0833333333333333)">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2"
+              d="M11.46 20.846A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-.09 7.06M15 19l2 2l4-4" />
+          </g>
+        </g>
+        <g class="diagram-title-block">
+          <g class="diagram-text-lines" text-anchor="start" font-size="14" font-weight="700"
+            fill="#1e293b">
+            <text class="diagram-text-lines-line" x="195" y="203.04">The core</text>
+          </g>
+          <g class="diagram-text-lines" text-anchor="start" font-size="13" font-weight="400"
+            fill="#64748b">
+            <text class="diagram-text-lines-line" x="195" y="227.18">Checks every request</text>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g class="diagram-surface">
+          <rect x="0.5" y="0.5" width="219" height="89" rx="9.5" fill="#ffffff" stroke="#e2e8f0"
+            stroke-width="1"></rect>
+        </g>
+        <g class="diagram-badge diagram-badge-md">
+          <rect class="diagram-badge-shell" x="14" y="27" width="36" height="36" rx="10" ry="10"
+            fill="#ffffff" stroke="#cbd5e1" stroke-width="1" stroke-opacity="1"></rect>
+          <rect class="diagram-badge-surface" x="18" y="31" width="28" height="28" rx="6" ry="6"
+            fill="#e7ebff"></rect>
+          <g class="diagram-icon" color="#3859ff"
+            transform="translate(22 35) scale(0.8333333333333334)">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+          </g>
+        </g>
+        <g class="diagram-title-block">
+          <g class="diagram-text-lines" text-anchor="start" font-size="14" font-weight="700"
+            fill="#1e293b">
+            <text class="diagram-text-lines-line" x="62" y="29.04">You</text>
+          </g>
+          <g class="diagram-text-lines" text-anchor="start" font-size="13" font-weight="400"
+            fill="#64748b">
+            <text class="diagram-text-lines-line" x="62" y="53.18">The page, no</text>
+            <text class="diagram-text-lines-line" x="62" y="71.18">privileges</text>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g class="diagram-surface">
+          <rect x="244.5" y="0.5" width="219" height="89" rx="9.5" fill="#ffffff" stroke="#e2e8f0"
+            stroke-width="1"></rect>
+        </g>
+        <g class="diagram-badge diagram-badge-md">
+          <rect class="diagram-badge-shell" x="258" y="27" width="36" height="36" rx="10" ry="10"
+            fill="#ffffff" stroke="#cbd5e1" stroke-width="1" stroke-opacity="1"></rect>
+          <rect class="diagram-badge-surface" x="262" y="31" width="28" height="28" rx="6" ry="6"
+            fill="#e7ebff"></rect>
+          <g class="diagram-icon" color="#3859ff"
+            transform="translate(266 35) scale(0.8333333333333334)">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zm6-4v2m-3 8v9m6-9v9M5 16l4-2m6 0l4 2M9 18h6M10 8v.01M14 8v.01" />
+          </g>
+        </g>
+        <g class="diagram-title-block">
+          <g class="diagram-text-lines" text-anchor="start" font-size="14" font-weight="700"
+            fill="#1e293b">
+            <text class="diagram-text-lines-line" x="306" y="38.04">An AI agent</text>
+          </g>
+          <g class="diagram-text-lines" text-anchor="start" font-size="13" font-weight="400"
+            fill="#64748b">
+            <text class="diagram-text-lines-line" x="306" y="62.18">Connects over MCP</text>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g class="diagram-surface">
+          <rect x="122.5" y="330.5" width="219" height="89" rx="9.5" fill="#ffffff" stroke="#e2e8f0"
+            stroke-width="1"></rect>
+        </g>
+        <g class="diagram-badge diagram-badge-md">
+          <rect class="diagram-badge-shell" x="136" y="357" width="36" height="36" rx="10" ry="10"
+            fill="#ffffff" stroke="#cbd5e1" stroke-width="1" stroke-opacity="1"></rect>
+          <rect class="diagram-badge-surface" x="140" y="361" width="28" height="28" rx="6" ry="6"
+            fill="#e7ebff"></rect>
+          <g class="diagram-icon" color="#3859ff"
+            transform="translate(144 365) scale(0.8333333333333334)">
+            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2" />
+          </g>
+        </g>
+        <g class="diagram-title-block">
+          <g class="diagram-text-lines" text-anchor="start" font-size="14" font-weight="700"
+            fill="#1e293b">
+            <text class="diagram-text-lines-line" x="184" y="368.04">One worker per vault</text>
+          </g>
+          <g class="diagram-text-lines" text-anchor="start" font-size="13" font-weight="400"
+            fill="#64748b">
+            <text class="diagram-text-lines-line" x="184" y="392.18">Plain files on your disk</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

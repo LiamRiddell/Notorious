@@ -1,0 +1,27 @@
+#### 4.23.21 The table every kind fills
+
+| Kind              | Handles (R1)         | Turns (R5)          | Text in place (T1) | Typing (T4) | Double click and Enter without text (T6) | Opens on create (T7)     | Drag to draw (P2) | Dots (D1)     | Kind rows (N1 group 1)                                             |
+| ----------------- | -------------------- | ------------------- | ------------------ | ----------- | ---------------------------------------- | ------------------------ | ----------------- | ------------- | ------------------------------------------------------------------ |
+| Note              | four corners         | no                  | yes                | append      |                                          | yes                      | box               | yes           | Copy as Markdown, Fit height to content, Collapse or expand        |
+| Text              | sides and corners    | yes                 | yes                | replace     |                                          | yes                      | width             | yes           | none                                                               |
+| Link card         | four corners         | no                  | title              | none        | zoom, or play                            | no                       | none              | yes           | Open link, Play, Edit address, Collapse or expand                  |
+| Board link        | eight                | no                  | none               | none        | open board                               | no                       | none              | yes           | Open board, Restore board, Change board, Collapse or expand        |
+| Sticky            | four                 | no                  | yes                | replace     |                                          | no                       | box, ratio kept   | when selected | Edit, Color, Shape, Size                                           |
+| Frame             | four corners         | no                  | name               | none        |                                          | name selected for typing | box               | when selected | Rename, Zoom to frame, Export frame as image, Copy link to frame   |
+| Drawing           | four                 | yes                 | none               | none        | nothing                                  | no                       | ink               | none          | Turn into shape, Flip horizontal, Flip vertical                    |
+| Shape             | eight                | yes                 | yes                | replace     |                                          | no                       | box               | yes           | Edit, Shape type, Reset size, Flip                                 |
+| Image             | four                 | yes                 | name               | none        | crop                                     | no                       | none              | yes           | Crop, Replace, Edit alt text, Flip                                 |
+| Group             | four                 | through its members | none               | none        | step in                                  | no                       | none              | none          | Ungroup, Select members, Enter group                               |
+| Diagram           | eight                | no                  | none               | none        | edit source                              | source open              | none              | yes           | Edit source, Collapse or expand                                    |
+| Mind map node     | as its shape         | as its shape        | yes                | replace     |                                          | yes                      | none              | yes           | Add child, Add sibling                                             |
+| Line              | end and bend handles | no                  | label              | none        | add label                                | no                       | line              | none          | Add label, Line type, Line ends (start and end), Reverse direction |
+| Table (held back) | eight                | no                  | name               | none        |                                          | yes                      | none              | yes           | Edit, Collapse or expand                                           |
+| Stamp (held back) | four                 | no                  | none               | none        | nothing                                  | no                       | none              | yes           | none                                                               |
+
+The row of each kind is declared in its definition and the conformance suite
+(`apps/desktop/tests/interactionConformance.test.ts`) holds every column but the kind rows' words
+against it: the handles, the turns, the text in place, the typing, the double click, what opens on
+create, the drag to draw and the dots, and the number of kind rows. A kind's table row and its code
+row change together. A link card's title and an image's name are renamed in place on the header
+([ADR-0450](../../adr/0450-an-images-name-is-its-title-and-renames-in-its-header.md)); a group does
+not turn by itself but turns about its middle through its members when every one of them turns (R6).

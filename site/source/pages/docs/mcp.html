@@ -1,0 +1,246 @@
+<!-- title: Connect other agents to Notorious over MCP -->
+<!-- description: Add an agent in Settings, give it a key, point its MCP settings at your computer, and choose what it can reach and do. -->
+<!-- nav: docs -->
+<!-- docs: mcp -->
+<h1>Connect other agents over MCP</h1>
+<p
+  class="lede muted">Every action in Notorious is a command, and every command is a tool. A coding agent or a desktop assistant can connect over MCP and use the same tools you do, under its own name.</p>
+
+<h2>Connect Claude Code in a minute</h2>
+<ol class="docs-steps">
+  <li>
+    <div>
+      <p>Start Notorious and open the vault the agent will work in. Open Settings, Agents, and press Add agent.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Give it a name, such as Research agent, and press Add agent again. Copy the key Notorious shows. It starts with <code>notorious_</code>.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>In a terminal, run this with your key in place of <code>&lt;key&gt;</code>:</p>
+      <pre><code>claude mcp add --transport http notorious http://127.0.0.1:47321/mcp --header "Authorization: Bearer &lt;key&gt;"</code></pre>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Run <code>claude mcp get notorious</code>. It should say <code>Connected</code>. Start <code>claude</code> and ask it to list your boards.</p>
+    </div>
+  </li>
+</ol>
+<p>The address is the one Settings, Agents shows with a Copy button. If the command was left without <code>--header</code>, Claude Code reports <q>Dynamic Client Registration rejected (HTTP 404)</q> rather than a missing key: add the header and run the command again. Every other program is further down.</p>
+
+<h2>How it works</h2>
+<p>While Notorious runs, it serves agents at an address on your own computer only. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
+
+<h2>Add an agent</h2>
+<ol class="docs-steps">
+  <li>
+    <div>
+      <p>Open the vault the agent will work in, then Settings, Agents. Press Add agent.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Give it a name. The name is shown beside its changes and its cursor.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Choose what it can reach, and whether it can change what it reaches. Choose the commands it can use. Press Add agent.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <p>Copy the key Notorious shows. It starts with <code>notorious_</code>.</p>
+    </div>
+  </li>
+</ol>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-add-agent"
+    alt="The Add an agent form with a Name field reading Research agent and the choices for what it can reach: the whole vault, one project or chosen boards."></site-picture>
+  <figcaption>The Add an agent form. It can do only what you choose here.</figcaption>
+</figure>
+
+<kit-notice tone="warning" title="The key is shown once">
+  Notorious keeps only a fingerprint of the key and cannot show it again. If you lose it, make a new key. Keep it as you would a password: anyone with it can do what you allowed the agent to do, while Notorious is running on this computer.
+</kit-notice>
+
+<figure class="figure figure--narrow">
+  <site-picture name="docs-agent-key"
+    alt="The key dialog for Research agent, saying to copy the key now, with the key field and its Copy button."></site-picture>
+  <figcaption>The key dialog. It also has ready-made settings for Claude Code, Claude Desktop and one general entry for programs that take an HTTP address.</figcaption>
+</figure>
+
+<h2>Put the key in your agent</h2>
+<p>Settings, Agents shows the address agents connect to: <code>http://127.0.0.1:47321/mcp</code>. If another app is using that port, Settings shows a warning, and closing the other app and restarting Notorious brings the address back. The agent sends its key on every request in the header <code>Authorization: Bearer &lt;key&gt;</code>. Replace <code>&lt;key&gt;</code> with the key you copied.</p>
+<p>The key dialog's general entry is the shape Claude Code reads in <code>.mcp.json</code>. Other programs name the fields differently, as each section below shows.</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "type": "http",
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer &lt;key&gt;" }
+    }
+  }
+}</code></pre>
+<p>For a program that can only start another program, use a bridge that adds the header, with the key in an environment variable rather than in the arguments. The server speaks Streamable HTTP, MCP versions 2025-03-26 to 2025-11-25. A program that speaks only the older HTTP and SSE transport cannot connect.</p>
+
+<h2>Choose how many tools the agent is offered</h2>
+<p>An agent is offered its tools in one of two modes, and you choose in Settings, Agents, Change scope. New agents start in Code Mode, and the agent stays connected when you change it.</p>
+<ul class="docs-list">
+  <li><span>Code Mode</span><span>The agent writes one script against the commands it may use, and the script runs as one change and one undo step. An agent that may use every command is offered 16 tools, about 14,000 characters of description. An agent limited to one board is offered 6, and a read-only agent 4.</span></li>
+  <li><span>One tool per command</span><span>Each command it may use is a tool of its own: about 180 tools and about 340,000 characters for an agent that may use every command.</span></li>
+</ul>
+<p>Some programs cap how many tools they take. Cursor has capped all servers together at 40 in the versions we read about, Windsurf at 100, and VS Code takes 128 in one chat request. One tool per command is over every one of those caps, so leave Cursor, VS Code and Windsurf agents in Code Mode. Code Mode also keeps any program's context small, since one tool per command is about 340,000 characters of descriptions.</p>
+
+<h2>Setup for each program</h2>
+<p>Each entry says plainly how far it was checked. <strong>Tested by us</strong> means we ran that program, or its bridge, against a running Notorious endpoint, and the entry says what we saw. <strong>From the documentation</strong> means the steps follow that program's own documentation as we read it on 22 December 2026, and we have not run it against Notorious. If a step here does not match what you see, the program has likely changed; the address and the header above are what every one of them needs.</p>
+<p>Use <code>127.0.0.1</code> in the address, not <code>localhost</code>: some programs try the IPv6 address first, where Notorious does not listen. Where a program lets you keep the key out of its settings file, that is shown.</p>
+
+<h3>Claude Code</h3>
+<p><em>Tested by us</em> with Claude Code 2.1.332: the command in the first section added the server and <code>claude mcp get notorious</code> said Connected. A wrong key shows <q>unknown_key: No agent has that key</q>. A stopped Notorious or a wrong port shows <q>ECONNREFUSED</q>.</p>
+<p>To share the setting with a project, put the entry in its <code>.mcp.json</code> and keep the key out of the file: Claude Code's documentation says it fills <code>${NOTORIOUS_KEY}</code> from the environment, so each person sets <code>NOTORIOUS_KEY</code> to their own key.</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "type": "http",
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer ${NOTORIOUS_KEY}" }
+    }
+  }
+}</code></pre>
+<p>Claude Code asks you to approve a server from a project's <code>.mcp.json</code> before it uses it. Until you do, <code>claude mcp get notorious</code> says <q>Pending approval</q>; run <code>claude</code> in that folder and approve it.</p>
+
+<h3>Codex CLI</h3>
+<p><em>Tested by us</em> with Codex CLI 0.139.0: this command wrote the entry below to <code>config.toml</code>, and <code>codex mcp list</code> showed the server with a bearer token. We did not run a model through Codex in this check.</p>
+<pre><code>codex mcp add notorious --url http://127.0.0.1:47321/mcp --bearer-token-env-var NOTORIOUS_KEY</code></pre>
+<pre><code>[mcp_servers.notorious]
+url = "http://127.0.0.1:47321/mcp"
+bearer_token_env_var = "NOTORIOUS_KEY"</code></pre>
+<p>Codex reads <code>config.toml</code> in its home folder, <code>.codex</code> in your user folder. It sends the key from the environment variable, so the key stays out of the file. Set <code>NOTORIOUS_KEY</code> to the key before starting Codex. On Windows, <code>setx NOTORIOUS_KEY "&lt;key&gt;"</code> keeps it for programs you start afterwards.</p>
+<p>Codex's documentation gives a server 10 seconds to start and a tool 60 seconds to answer, by default. A request for more access waits up to two minutes for you, so add <code>tool_timeout_sec = 150</code> under <code>[mcp_servers.notorious]</code> if you want the agent to be able to wait for your answer.</p>
+
+<h3>Gemini CLI</h3>
+<p><em>Tested by us</em> with Gemini CLI 0.74.1, as far as connecting: <code>gemini mcp list</code> said Connected with the key and Disconnected with a wrong key. We did not list or call tools through Gemini. Add the server with the command below, or edit <code>.gemini/settings.json</code> in your user folder.</p>
+<pre><code>gemini mcp add -s user -t http -H "Authorization: Bearer &lt;key&gt;" notorious http://127.0.0.1:47321/mcp</code></pre>
+<p>That command wrote <code>"url"</code> with <code>"type": "http"</code>. Gemini's documentation names the Streamable HTTP field <code>httpUrl</code>, and that form connected too, as did <code>"url"</code> alone. Use the one you like:</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "httpUrl": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer &lt;key&gt;" }
+    }
+  }
+}</code></pre>
+<p>Gemini switches MCP servers off in a folder it does not trust, user-level ones included: <code>gemini mcp list</code> then says <q>Disabled</q> and that the folder is untrusted. Trust the folder when Gemini asks. Gemini names the tools <code>mcp_notorious_</code> followed by the tool name; the longest Notorious tool name keeps that inside its 63 character limit.</p>
+
+<h3>Cursor</h3>
+<p><em>From the documentation.</em> Put the server in <code>.cursor/mcp.json</code> in a project, or <code>mcp.json</code> in the <code>.cursor</code> folder of your user folder for every project. Cursor reads a <code>url</code> and <code>headers</code>, and fills <code>${env:NAME}</code> from the environment, so the key can stay out of the file. Keep the agent in Code Mode.</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer ${env:NOTORIOUS_KEY}" }
+    }
+  }
+}</code></pre>
+
+<h3>VS Code</h3>
+<p><em>From the documentation.</em> Put the server in <code>.vscode/mcp.json</code> in a workspace, or run MCP: Open User Configuration from the Command Palette for every workspace. VS Code asks for the key the first time the server starts and keeps it securely, so it is not in the file. Keep the agent in Code Mode.</p>
+<pre><code>{
+  "inputs": [
+    { "type": "promptString", "id": "notorious-key", "description": "Notorious key", "password": true }
+  ],
+  "servers": {
+    "notorious": {
+      "type": "http",
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer ${input:notorious-key}" }
+    }
+  }
+}</code></pre>
+
+<h3>Claude Desktop</h3>
+<p><em>Tested by us</em> as far as the bridge: we started <code>mcp-remote</code> 0.19.0 with this entry's command, arguments and environment, and through it <code>initialize</code> and <code>tools/list</code> were answered by Notorious. We did not run Claude Desktop itself. It starts local servers as programs, and its custom connectors need a public HTTPS address, so it reaches Notorious through <code>mcp-remote</code>, which needs Node.js. Add this to <code>claude_desktop_config.json</code> (Settings, Developer, Edit Config) and restart Claude Desktop. The key dialog shows the same entry with your key in it.</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "command": "npx",
+      "args": ["mcp-remote", "http://127.0.0.1:47321/mcp", "--header", "Authorization:${NOTORIOUS_AUTH}"],
+      "env": { "NOTORIOUS_AUTH": "Bearer &lt;key&gt;" }
+    }
+  }
+}</code></pre>
+
+<h3>Windsurf</h3>
+<p><em>From the documentation.</em> Open Cascade's MCP settings and use Open MCP config file. Windsurf's documentation now says that action opens <code>%AppData%/devin/mcp_config.json</code> on Windows and <code>~/.config/devin/mcp_config.json</code> on macOS and Linux, and that the editor's own discovery file, <code>~/.codeium/windsurf/mcp_config.json</code>, is a separate file. If Notorious does not appear, check which of the two Windsurf is reading. Windsurf reads a <code>serverUrl</code> and <code>headers</code>, and fills <code>${env:NAME}</code> from the environment. Keep the agent in Code Mode: Windsurf has taken at most 100 tools from all servers together, though its current page does not state the number.</p>
+<pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "serverUrl": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer ${env:NOTORIOUS_KEY}" }
+    }
+  }
+}</code></pre>
+
+<h3>Zed</h3>
+<p><em>From the documentation.</em> Run zed: open settings file in the Command Palette (zed: open settings opens the settings editor, not the file) and add the server under <code>context_servers</code>. A configured <code>Authorization</code> header stops Zed from starting its own sign-in flow. The key sits in the settings file.</p>
+<pre><code>{
+  "context_servers": {
+    "notorious": {
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer &lt;key&gt;" }
+    }
+  }
+}</code></pre>
+
+<h3>If an agent says there is no such session</h3>
+<p>Notorious keeps an agent's session in memory. It ends when you quit Notorious, and after 12 hours without a request from the agent while it has no connection open. After 30 minutes without a request the agent lets go of the locks and presence it held on your boards, and carries on when it next calls. Some programs start a new session by themselves; others keep the old one and answer every call with <q>no such session: it ended, so connect again by sending initialize</q>. Restart the agent's connection to Notorious, or the program, and it connects again with the same key.</p>
+
+<h2>What an agent can do</h2>
+<p>An agent sees the commands it may use as tools, named after the command with its dots as underscores: <code>board_block_add</code> is the command <code>board.block.add</code>. In plain terms the tools let an agent:</p>
+<ul>
+  <li><strong>Read.</strong> List boards, read a board or a single block, find text, and search the vault.</li>
+  <li><strong>Add and change blocks.</strong> Add notes, stickies, text, shapes, frames and images, and move, resize, restyle, lock and remove them.</li>
+  <li><strong>Join and arrange.</strong> Draw connectors with labels, wrap blocks in a named frame, and align, spread out and tidy a selection.</li>
+  <li><strong>Work in a batch.</strong> Group many changes into one, which the board takes whole or not at all, and which undoes as one step.</li>
+  <li><strong>Comment.</strong> Add and read comment threads.</li>
+  <li><strong>Hand back files.</strong> Export a board as a picture, a PDF or an SVG. These are answered only while Notorious shows that board in a window.</li>
+  <li><strong>Manage the vault.</strong> Make, move and restore boards and projects, within what it may reach.</li>
+</ul>
+<p>The full list, with every field of every tool, is in the <a href="{{ githubUrl }}/blob/main/docs/reference/mcp-tools.md">MCP tool reference</a> on GitHub. A feature that is not in the app yet has no tool, for agents as for people.</p>
+
+<h2>Scopes and safety</h2>
+<ul class="docs-list">
+  <li><span>What it can reach</span><span>The whole vault, one project (its boards and the projects inside it), or only the boards you choose.</span></li>
+  <li><span>Read only, or can change</span><span>Off, the agent can only read what it reaches.</span></li>
+  <li><span>Which commands</span><span>Every command, or only the groups you tick.</span></li>
+  <li><span>Its own name</span><span>It works under the name you gave it. Two agents in one vault cannot share a name, and none can take the built-in agent's name.</span></li>
+  <li><span>On this computer only</span><span>Only programs on this computer can reach the address. A web page cannot.</span></li>
+</ul>
+
+<h3>Change or revoke an agent</h3>
+<p>Each agent is a row in Settings, Agents.</p>
+<ul>
+  <li><strong>Rename</strong> it by double-clicking its name, or pressing <kbd>F2</kbd> on it.</li>
+  <li><strong>Change scope</strong> changes what it can reach and use, and how its tools are offered. It also has Make a new key, for a key that was lost or shared. The old key stops working at once.</li>
+  <li><strong>Revoke</strong> removes the agent. It asks first. The key stops working at once. What the agent changed stays on your boards.</li>
+</ul>
+<p>Renaming, changing scope, making a new key and revoking all disconnect the agent straight away, letting go of anything it was holding. It connects again with its key when it is ready.</p>
+<p>An agent that needs more than you allowed can ask, with a reason. Notorious shows what it wants to reach and offers only what reaches further. Allow gives it that for as long as it stays connected, and never gives it more commands. The agent waits up to two minutes for your answer, then is told you did not allow it.</p>
+
+<h2>When an agent is refused</h2>
+<p>The agent is told why, in plain words, and most programs show those words.</p>
+<ul class="docs-list">
+  <li><span>No key</span><span>It sent none. Add the agent in Settings, Agents and put its key in its MCP settings. Claude Code without the header shows <q>Dynamic Client Registration rejected</q> instead.</span></li>
+  <li><span>A malformed key</span><span>What it sent is not a Notorious key, often one cut short when copied, or still reading <code>&lt;key&gt;</code>. Copy it again, or make a new key.</span></li>
+  <li><span>An unknown key</span><span>No agent has that key. It was replaced by a new one, or it is wrong. Copy the newest key.</span></li>
+  <li><span>A revoked key</span><span>The agent was revoked. Add it again.</span></li>
+  <li><span>The vault is not available</span><span>The vault it works in is not on this computer, or could not be opened. Open the vault in Notorious and connect again.</span></li>
+  <li><span>Cannot connect</span><span>The program says ECONNREFUSED or that it cannot reach the address. Notorious is not running, or the address or port is not the one Settings, Agents shows.</span></li>
+  <li><span>A board outside its key</span><span>An agent limited to some boards is told it may not use the board and that it can ask for more access. Change scope, or Allow when it asks.</span></li>
+</ul>

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "surface": "comments",
+  "description": "A comment pin, its reply chip, the leader and the thread card, the same on screen at 25, 100 and 400% (E4 of #1804, product/blocks/comment.md §2, §3).",
+  "stories": [{ "id": "board-comments--pin-and-card-measured", "zooms": [25, 100, 400] }],
+  "rows": [
+    {
+      "name": "Pin width",
+      "selector": "[data-comment-pin='t1'] > button",
+      "property": "width",
+      "expect": 28,
+      "token": "comment-pin-size",
+      "source": "#1804 (the pin at comment-pin-size 28, screen constant)"
+    },
+    {
+      "name": "Pin height",
+      "selector": "[data-comment-pin='t1'] > button",
+      "property": "height",
+      "expect": 28,
+      "token": "comment-pin-size",
+      "source": "#1804 (the pin at comment-pin-size 28, screen constant)"
+    },
+    {
+      "name": "Reply chip height",
+      "selector": ".nui-comment-replies",
+      "property": "height",
+      "expect": 20,
+      "token": "block-chip-height",
+      "source": "#1804 (the reply count as a K12 chip, block-chip-height 20)"
+    },
+    {
+      "name": "Reply chip type",
+      "selector": ".nui-comment-replies",
+      "property": "font-size",
+      "expect": 12,
+      "token": "text-mono-small",
+      "source": "#1804 (the reply count in text-mono-small 12)"
+    },
+    {
+      "name": "Leader length",
+      "selector": ".nui-comment-leader",
+      "property": "width",
+      "expect": 8,
+      "token": "chrome-gap",
+      "source": "#1804 (the card chrome-gap 8 beside the pin, joined by a leader)"
+    },
+    {
+      "name": "Leader weight",
+      "selector": ".nui-comment-leader",
+      "property": "height",
+      "expect": 1,
+      "source": "#1804 (a 1 px border leader line, as Miro draws)"
+    },
+    {
+      "name": "Card width",
+      "selector": ".nui-comment-card",
+      "property": "width",
+      "expect": 320,
+      "token": "comment-card-width",
+      "source": "#1804 (the card at comment-card-width 320)"
+    },
+    {
+      "name": "Card radius",
+      "selector": ".nui-comment-card",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "#1804 (the card on Surface float raised at radius-island 16)"
+    },
+    {
+      "name": "Composer radius",
+      "selector": ".nui-comment-composer",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "#1804 (the composer at radius-island-item 12)"
+    }
+  ]
+}

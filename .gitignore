@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+/bench/results/
+.kilo/
+apps/desktop/ui/generated/
+.dev-data/
+.dev-data-*/
+# The license check's answers, kept between runs (#1205)
+/.cache/
+# Storybook: its build and page styles, and the screenshots it takes (ADR-0020)
+/dist/storybook/
+/storybook/screenshots/
+.playwright-mcp
+# The UI check's own scratch: trial surfaces, workbench builds and run history (docs/architecture/ui-check.md).
+.uicheck/
+.workbench/
+# The dev feedback tool's store and overlay bundle (ADR-0562); never shipped
+/.feedback/
+
+# Launch media output (docs/architecture/launch-media.md)
+/.launch-media-out/
+/.board-check-out/

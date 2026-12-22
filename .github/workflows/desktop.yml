@@ -1,0 +1,135 @@
+name: Desktop
+
+# Builds the desktop app with deno desktop on every platform and records its size,
+# start-up time and memory (ADR-0005). Runs on pull requests and on main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # These runners are shared and slower than the reference Windows machine, so a timing check
+  # reports its reading here and gates there (ADR-0658, ADR-0336). Missing measurements and
+  # crashes still fail.
+  NOTORIOUS_HOSTED_RUNNER: "1"
+
+jobs:
+  build:
+    name: build and measure (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      - name: Linux webview libraries and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 libwebkit2gtk-4.1-0 libgtk-3-0
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p dist
+          # Every platform builds exactly as a developer does, through a task, and every
+          # task takes its includes and permissions from tools/desktopApp.ts, so the macOS
+          # and Linux check that nothing Windows-only creeps in builds the same app (#1204).
+          # The script picks each platform's icon: .ico on Windows, .png on macOS, none on
+          # Linux. tools/tests/desktopApp.test.ts refuses a deno desktop command spelled
+          # out here.
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            # Windows is the build we ship for now, so CI builds and packs it exactly
+            # as a release does, through the task: a clean dist/notorious, then the zip
+            # of the listed files and its checksum, before any run adds a profile.
+            deno task package:windows
+          elif [ "${RUNNER_OS}" = "Linux" ]; then
+            # Linux builds and packs its download through the same task a developer runs
+            # on Windows, where it is cross-built (#1578, ADR-0366): dist/notorious, then
+            # the .tar.gz and its checksum.
+            deno task build:linux
+          else
+            # macOS keeps building as a check that nothing Windows-only creeps in, through
+            # build:desktop, which takes the same list for this platform.
+            deno task build:desktop
+          fi
+          echo "--- dist ---"
+          ls -laR dist | head -60
+      - name: Size
+        shell: bash
+        run: |
+          # The app's own size, then on Windows the packed download's, kept apart so the
+          # zip beside the build is not counted twice.
+          # GNU du (Linux, Git Bash on Windows) takes --exclude; macOS's BSD du takes -I.
+          du -sk dist --exclude='*.zip' --exclude='*.tar.gz' --exclude='*.sha256' 2>/dev/null > size.txt \
+            || du -sk -I '*.zip' -I '*.sha256' dist > size.txt
+          ls -l dist/*.zip dist/*.tar.gz 2>/dev/null >> size.txt || true
+          cat size.txt
+          find dist -type f -size +1M -exec ls -la {} \;
+      - name: Measure start-up and memory
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          # deno desktop lays the app out differently per platform: a folder with an
+          # executable and a runtime library on Linux and Windows, a bundle on macOS.
+          case "${RUNNER_OS}" in
+            Linux) app=dist/notorious/notorious ;;
+            Windows) app=dist/notorious/notorious.exe ;;
+            macOS)
+              exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' dist/notorious.app/Contents/Info.plist)
+              app="dist/notorious.app/Contents/MacOS/${exe}" ;;
+          esac
+          echo "running ${app}"
+          if [ "${RUNNER_OS}" = "Linux" ]; then
+            # A runner has no session bus; without one GTK waits 25 s for the
+            # accessibility bus before the window opens, which no desktop does.
+            xvfb-run -a dbus-run-session -- "${app}" --measure | tee measure.json || true
+          else
+            "${app}" --measure | tee measure.json || true
+          fi
+          grep -q '"loadMs"' measure.json || { echo "::error::no measurement from ${app}"; exit 1; }
+      - name: Hold the window's return from the tray to its budget
+        # Windows is the build we ship; the measuring run hides its window and shows it again as
+        # the tray does (#1225), and the page must come back as it was within the budget.
+        if: runner.os == 'Windows'
+        shell: bash
+        run: deno task benchmark:reopen measure.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            size.txt
+            measure.json
+          if-no-files-found: warn
+      - name: Keep the Windows download
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: notorious-windows
+          # The packed zip and its checksum, never the raw dist/notorious, which by now
+          # holds the WebView2 profile the measurement run made.
+          path: |
+            dist/notorious-*-windows-x64.zip
+            dist/notorious-*-windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Keep the Linux download
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: notorious-linux
+          # The packed archive and its checksum, never dist/notorious itself.
+          path: |
+            dist/notorious-*-linux-x64.tar.gz
+            dist/notorious-*-linux-x64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30

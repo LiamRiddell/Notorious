@@ -1,0 +1,12 @@
+data: {"id":"chatcmpl-AbC123","object":"chat.completion.chunk","created":1764720000,"model":"gpt-4o-mini","choices":[{"index":0,"delta":{"role":"assistant","content":"","refusal":null},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-AbC123","object":"chat.completion.chunk","created":1764720000,"model":"gpt-4o-mini","choices":[{"index":0,"delta":{"content":"The board "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-AbC123","object":"chat.completion.chunk","created":1764720000,"model":"gpt-4o-mini","choices":[{"index":0,"delta":{"content":"has three notes."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-AbC123","object":"chat.completion.chunk","created":1764720000,"model":"gpt-4o-mini","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-AbC123","object":"chat.completion.chunk","created":1764720000,"model":"gpt-4o-mini","choices":[],"usage":{"prompt_tokens":41,"completion_tokens":6,"total_tokens":47}}
+
+data: [DONE]
+

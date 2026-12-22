@@ -1,0 +1,59 @@
+<!-- title: Install Notorious on a Mac -->
+<!-- description: Open the Notorious disk image, move the app to Applications, and open it once with a confirmation because the build is not notarized. -->
+<!-- nav: docs -->
+<!-- docs: install-macos -->
+<h1>Install on macOS</h1>
+<p
+  class="lede muted">Move the app, then open it once with a confirmation. The build is not notarized by Apple.</p>
+
+<h2>Which download</h2>
+<p>Each comes as a disk image (<code>.dmg</code>) and as a zip. Choose <code>arm64</code> for a Mac with Apple silicon (M1 and later) and <code>x64</code> for an Intel Mac. The menu Apple, About This Mac says which you have. The app needs macOS 12 or later.</p>
+
+<ol class="docs-steps">
+  <li>
+    <div>
+      <h2 class="text-title">Open the disk image and move the app</h2>
+      <p>Download <code>{{ macosArm64InstallerFile }}</code> (or the Intel dmg) from the <a href="{{ root }}download.html">download page</a>. Double-click it, then drag notorious.app to Applications. With the zip, double-click it instead.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Open it once with a confirmation</h2>
+      <p>Right-click the app and choose Open, then Open again in the dialog. On macOS 15 and later the first dialog has no Open button. Press Done, open System Settings, then Privacy and Security, and press Open Anyway.</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2 class="text-title">Or use Terminal</h2>
+      <p>Remove the quarantine mark, then open the app as usual.</p>
+      <kit-copyfield value="xattr -dr com.apple.quarantine /Applications/notorious.app"
+        label="Terminal command that removes the quarantine mark"></kit-copyfield>
+    </div>
+  </li>
+</ol>
+<p>After the first start macOS does not ask again for that copy. Each new download asks once more.</p>
+
+<h2>Check your download</h2>
+<p>Run this in Terminal from the folder holding both the download and its <code>.sha256</code> file. It prints OK when the file is whole.</p>
+<kit-copyfield value="shasum -a 256 -c {{macosArm64InstallerFile}}.sha256"
+  label="Terminal command to check the download"></kit-copyfield>
+
+<h2>Where Notorious keeps things</h2>
+<ul>
+  <li><strong>Your vaults</strong> are the folders you choose. The first is offered under <code>~/Documents/Notorious</code>.</li>
+  <li><strong>App data</strong> is in <code>~/Library/Application Support/Notorious</code>.</li>
+  <li><strong>The keys of the models you add</strong> are kept in the macOS Keychain.</li>
+</ul>
+
+<h2>Update and uninstall</h2>
+<p>To update, download the new disk image, quit Notorious and replace notorious.app in Applications. To remove it, drag notorious.app to the Trash. Your vaults are not touched by either. To also forget your recent vaults and settings, delete the app data folder above.</p>
+
+<kit-notice tone="warning" title="Not yet used on a Mac">
+  No person has used the macOS downloads on a Mac yet. An automated check has started the app on a hosted Mac, so reports from a Mac are welcome. If it does not open, <a href="{{ githubUrl }}/issues">tell us what you see</a>.
+</kit-notice>
+
+<h2>If it does not start</h2>
+<ul>
+  <li><strong>"notorious is damaged and can't be opened", or "the developer cannot be verified".</strong> The quarantine mark is still on the app. Use the Terminal command above. If the checksum did not print OK, download the file again.</li>
+  <li><strong>Nothing happens, or the app closes at once on an Apple silicon Mac.</strong> Run <code>codesign --verify --deep --strict /Applications/notorious.app</code> and <code>uname -m</code>, and include what they print in your report.</li>
+</ul>

@@ -1,0 +1,285 @@
+/**
+ * @module
+ * The crash journal (docs/architecture/core.md, "Nothing is lost when the app crashes",
+ * ADR-0032). A board's changes reach the vault as a chunk half a second after a burst, so a
+ * crash of the whole app could lose that half second. The vault worker therefore also appends
+ * every batch it receives, as it arrives, to a journal for that board in the app data folder
+ * (`journal/<vault id>/<board id>.journal`, never inside the vault, so it never syncs), clears
+ * it once the batch is in a chunk, and reads it back into the board the next time it opens.
+ *
+ * Each record is the batch's length (4 bytes), an FNV-1a checksum of it (4 bytes) and the
+ * batch's Loro update bytes. Reading stops at the first record that is cut short or does not
+ * match its checksum, so a journal cut off by a crash in the middle of a write gives back every
+ * whole record before it.
+ */
+import { ArgumentError } from "@notorious/validation/errors";
+import { loggedFallback } from "@notorious/validation/errorReports";
+import { join } from "@std/path";
+import { ID_PATTERN } from "./ids.ts";
+
+/**
+ * The bytes before each record's update: its length and its checksum.
+ */
+export const RECORD_HEADER = 8;
+
+/**
+ * The most one board's journal holds before it refuses more; the chunks still save, and the
+ * vault's health says the journal is full until a save clears it.
+ */
+export const MAX_JOURNAL_BYTES = 64 * 1024 * 1024;
+
+/**
+ * The ending of a journal file.
+ */
+export const JOURNAL_SUFFIX = ".journal";
+
+/**
+ * What the vault's health says while a board's journal is full.
+ */
+export const JOURNAL_FULL = "the crash journal is full";
+
+/**
+ * How the vault's health words a crash journal's problem: a full journal says so, anything else
+ * is a write that failed.
+ */
+export function journalProblem(problem: string | null): string | null {
+  if (problem === null || problem === JOURNAL_FULL) return problem;
+  return `the crash journal could not be written: ${problem}`;
+}
+
+/**
+ * FNV-1a over `bytes`, as a 32-bit number.
+ */
+export function checksum(bytes: Uint8Array): number {
+  let hash = 0x811c9dc5;
+  for (const byte of bytes) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+  return hash;
+}
+
+/**
+ * One record: its header and the update.
+ */
+export function encodeRecord(update: Uint8Array): Uint8Array {
+  const record = new Uint8Array(RECORD_HEADER + update.byteLength);
+  const view = new DataView(record.buffer);
+  view.setUint32(0, update.byteLength, true);
+  view.setUint32(4, checksum(update), true);
+  record.set(update, RECORD_HEADER);
+  return record;
+}
+
+/**
+ * Every whole record in a journal, in order, stopping at the first cut short or damaged.
+ */
+export function decodeRecords(bytes: Uint8Array): Uint8Array[] {
+  const records: Uint8Array[] = [];
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 0;
+  while (at + RECORD_HEADER <= bytes.byteLength) {
+    const length = view.getUint32(at, true);
+    const sum = view.getUint32(at + 4, true);
+    const end = at + RECORD_HEADER + length;
+    if (end > bytes.byteLength) break;
+    const update = bytes.subarray(at + RECORD_HEADER, end);
+    if (checksum(update) !== sum) break;
+    records.push(update.slice());
+    at = end;
+  }
+  return records;
+}
+
+/**
+ * Records joined end to end, as one write.
+ */
+function joined(records: readonly Uint8Array[]): Uint8Array {
+  if (records.length === 1 && records[0] !== undefined) return records[0];
+  const bytes = new Uint8Array(records.reduce((total, record) => total + record.byteLength, 0));
+  let at = 0;
+  for (const record of records) {
+    bytes.set(record, at);
+    at += record.byteLength;
+  }
+  return bytes;
+}
+
+/**
+ * Batches of one board waiting to be written together, and whether that write went through.
+ */
+interface JournalGroup {
+  readonly records: Uint8Array[];
+  cost: number;
+  written: Promise<boolean>;
+}
+
+/**
+ * One vault's crash journal: a file per board in the folder the core gave the vault worker.
+ */
+export class BoardJournal {
+  readonly folder: string;
+  /**
+   * Each board's appends, in order, so two never interleave.
+   */
+  readonly #writes = new Map<string, Promise<void>>();
+  /**
+   * Each board's batches waiting for the write under way to finish, written next as one.
+   */
+  readonly #groups = new Map<string, JournalGroup>();
+  /**
+   * Whether the folder was made, so each write after the first is one file append.
+   */
+  #folderMade = false;
+  readonly #sizes = new Map<string, number>();
+  /**
+   * Boards whose journal reached the cap and refused a batch, until a save clears them.
+   */
+  readonly #full = new Set<string>();
+  /**
+   * Why the last append (or a later clear) failed, a full disk say, or null once an append
+   * goes through.
+   */
+  #failure: string | null = null;
+
+  /**
+   * Why the journal is not protecting every batch: a write that failed (a full disk say), or
+   * a board whose journal is full. Null when it is. The vault's health reports it.
+   */
+  get problem(): string | null {
+    if (this.#failure !== null) return this.#failure;
+    return this.#full.size > 0 ? JOURNAL_FULL : null;
+  }
+
+  constructor(folder: string) {
+    this.folder = folder;
+  }
+
+  /**
+   * The journal file of a board, refusing anything that is not a vault id.
+   */
+  pathOf(board: string): string {
+    if (!ID_PATTERN.test(board)) {
+      throw new ArgumentError({
+        message: "a journal is named by a board's vault id",
+        context: { argument: "board" },
+      });
+    }
+    return join(this.folder, `${board}${JOURNAL_SUFFIX}`);
+  }
+
+  /**
+   * Appends a batch to a board's journal, after the batches before it. A failed append is
+   * remembered and the next one tries again; the chunk saves either way. A batch that would
+   * take the journal past its cap is refused honestly: the journal says it is full until a
+   * save clears it, and the vault's health shows that (#1122). Answers true once the record is
+   * in the file, and false for a batch that was refused or could not be written (ADR-0317).
+   *
+   * Batches that arrive while a write is under way go out together in the next write, one
+   * file append for the group, so a writer's answer, which waits for its record, stays quick
+   * when many writers edit at once.
+   */
+  append(board: string, update: Uint8Array): Promise<boolean> {
+    const path = this.pathOf(board);
+    const cost = RECORD_HEADER + update.byteLength;
+    const size = (this.#sizes.get(board) ?? 0) + cost;
+    if (size > MAX_JOURNAL_BYTES) {
+      this.#full.add(board);
+      return Promise.resolve(false);
+    }
+    this.#sizes.set(board, size);
+    const waiting = this.#groups.get(board);
+    if (waiting !== undefined) {
+      waiting.records.push(encodeRecord(update));
+      waiting.cost += cost;
+      return waiting.written;
+    }
+    const group: JournalGroup = {
+      records: [encodeRecord(update)],
+      cost,
+      written: Promise.resolve(false),
+    };
+    this.#groups.set(board, group);
+    const previous = this.#writes.get(board) ?? Promise.resolve();
+    group.written = previous.then(async () => {
+      // From here on, a new batch starts the next group.
+      if (this.#groups.get(board) === group) this.#groups.delete(board);
+      // The folder is made once; a failure makes it again next time, in case it was removed.
+      if (!this.#folderMade) await Deno.mkdir(this.folder, { recursive: true });
+      this.#folderMade = true;
+      await Deno.writeFile(path, joined(group.records), { append: true, create: true });
+      this.#failure = null;
+      return true;
+    }).catch((error) => {
+      this.#folderMade = false;
+      // Bytes that were never written do not count toward the cap.
+      this.#sizes.set(board, Math.max(0, (this.#sizes.get(board) ?? 0) - group.cost));
+      this.#failure = error instanceof Error ? error.message : String(error);
+      return false;
+    });
+    this.#writes.set(board, group.written.then(() => {}));
+    return group.written;
+  }
+
+  /**
+   * Every whole batch in a board's journal, or none.
+   */
+  async read(board: string): Promise<Uint8Array[]> {
+    await this.#writes.get(board);
+    try {
+      return decodeRecords(await Deno.readFile(this.pathOf(board)));
+    } catch (error) {
+      if (error instanceof Deno.errors.NotFound) return [];
+      throw error;
+    }
+  }
+
+  /**
+   * Empties a board's journal once its batches are in a chunk, and lifts the cap. The removal
+   * joins the board's chain of writes, so a batch appended after this call is written after the
+   * removal and is never deleted with the batches it was not saved with (#1120); the caller
+   * clears only when no batch came in after the save began. A journal that cannot be removed is
+   * remembered like a failed append, never a failed save: its batches are in the chunk, and
+   * reading them back again changes nothing.
+   */
+  clear(board: string): Promise<void> {
+    const path = this.pathOf(board);
+    // Batches waiting now are written before the removal; any after it start a new group.
+    this.#groups.delete(board);
+    this.#sizes.delete(board);
+    this.#full.delete(board);
+    const previous = this.#writes.get(board) ?? Promise.resolve();
+    const next = previous.then(() =>
+      Deno.remove(path).catch((error) => {
+        if (error instanceof Deno.errors.NotFound) return;
+        this.#failure = error instanceof Error ? error.message : String(error);
+      })
+    );
+    this.#writes.set(board, next);
+    return next;
+  }
+
+  /**
+   * Removes the journals of boards no longer in the vault, and anything else that is not a
+   * board's journal.
+   */
+  async prune(known: ReadonlySet<string>): Promise<void> {
+    let entries: Deno.DirEntry[];
+    try {
+      entries = await Array.fromAsync(Deno.readDir(this.folder));
+    } catch (error) {
+      if (error instanceof Deno.errors.NotFound) return;
+      throw error;
+    }
+    for (const entry of entries) {
+      const board = entry.name.endsWith(JOURNAL_SUFFIX)
+        ? entry.name.slice(0, -JOURNAL_SUFFIX.length)
+        : "";
+      if (entry.isFile && ID_PATTERN.test(board) && known.has(board)) continue;
+      // Only plain files are removed; a folder or a link someone put here is left alone.
+      // A file already gone is passed over; any other failure to remove it is logged.
+      if (entry.isFile) {
+        await Deno.remove(join(this.folder, entry.name)).catch((error) =>
+          loggedFallback(error, undefined, "vault-worker", Deno.errors.NotFound)
+        );
+      }
+    }
+  }
+}

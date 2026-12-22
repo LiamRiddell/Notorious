@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "surface": "rail",
+  "description": "The tool rail and its flyouts against Miro's measured rail (fiveStars 02, parity/rail.md).",
+  "stories": [
+    {
+      "id": "board-toolrail--default"
+    },
+    {
+      "id": "board-toolrail--flyout-at-rest"
+    },
+    {
+      "id": "board-toolrail--pen-strip-at-rest"
+    },
+    {
+      "id": "board-toolrail--shapes-flyout-at-rest"
+    }
+  ],
+  "miroShot": "28-frame-flyout.png",
+  "rows": [
+    {
+      "name": "Rail inset from the board",
+      "selector": "[data-tool-rail] .nui-tool-rail__tools",
+      "property": "left",
+      "expect": 8,
+      "from": {
+        "selector": "[aria-label='Rail story board']"
+      },
+      "token": "chrome-inset",
+      "source": "Miro audit §1; fiveStars parity/rail.md (Miro's island 8 from the edge)"
+    },
+    {
+      "name": "Rail island width",
+      "selector": "[data-tool-rail] .nui-tool-rail__tools",
+      "property": "width",
+      "expect": 48,
+      "token": "island-size",
+      "source": "Miro audit §1 (48 wide)"
+    },
+    {
+      "name": "Rail island radius",
+      "selector": "[data-tool-rail] .nui-tool-rail__tools",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "Miro audit §1; parity/rail.md (radius 16)"
+    },
+    {
+      "name": "Rail island padding",
+      "selector": "[data-tool-rail] .nui-tool-rail__tools",
+      "property": "padding-top",
+      "expect": 4,
+      "token": "island-padding",
+      "source": "Miro audit §1 (padding 2 plus a 2 px wrapper)"
+    },
+    {
+      "name": "Rail island edge",
+      "selector": "[data-tool-rail] .nui-tool-rail__tools",
+      "property": "border-width",
+      "expect": 1,
+      "token": "border-subtle",
+      "source": "Miro audit §1 (a 1 px edge)"
+    },
+    {
+      "name": "Rail button width",
+      "selector": "[data-tool-rail] button[data-tool]",
+      "property": "width",
+      "expect": 40,
+      "token": "island-control",
+      "source": "Miro audit §2.1 (40 by 40)"
+    },
+    {
+      "name": "Rail button height",
+      "selector": "[data-tool-rail] button[data-tool]",
+      "property": "height",
+      "expect": 40,
+      "token": "island-control",
+      "source": "Miro audit §2.1 (40 by 40)"
+    },
+    {
+      "name": "Rail button radius",
+      "selector": "[data-tool-rail] button[data-tool]",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "Miro audit §2.1; parity/rail.md (radius 12)"
+    },
+    {
+      "name": "Rail button place in the island",
+      "selector": "[data-tool-rail] button[data-tool]",
+      "property": "left",
+      "expect": 4,
+      "from": {
+        "selector": "[data-tool-rail] .nui-tool-rail__tools"
+      },
+      "token": "island-padding",
+      "source": "parity/rail.md (buttons at x 12 in an island at 8)"
+    },
+    {
+      "name": "Rail glyph size",
+      "selector": "[data-tool-rail] button[data-tool] svg",
+      "property": "width",
+      "expect": 24,
+      "token": "icon-xl",
+      "source": "Miro audit §2.1 (24 px glyph)"
+    },
+    {
+      "name": "Rail button hover motion",
+      "selector": "[data-tool-rail] button[data-tool]",
+      "property": "transition-duration",
+      "expect": 120,
+      "token": "duration-fast",
+      "source": "parity/titleBar.md (Miro's button color over 120 ms)"
+    },
+    {
+      "name": "Undo and Redo island radius",
+      "selector": "[data-tool-rail] .nui-tool-rail__history",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "Miro audit §2.1 (its own undo and redo island)"
+    },
+    {
+      "name": "Flyout gap from the rail",
+      "selector": ".nui-tool-flyout",
+      "property": "left",
+      "expect": 56,
+      "from": {
+        "selector": "[data-tool-rail] .nui-tool-rail__tools"
+      },
+      "token": "chrome-gap",
+      "source": "parity/rail.md (flyouts 8 px from the rail: the island's 48 plus 8)",
+      "story": "board-toolrail--flyout-at-rest"
+    },
+    {
+      "name": "Flyout radius",
+      "selector": ".nui-tool-flyout",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "parity/rail.md (radius 16)",
+      "story": "board-toolrail--flyout-at-rest"
+    },
+    {
+      "name": "Flyout padding",
+      "selector": ".nui-tool-flyout",
+      "property": "padding-top",
+      "expect": 12,
+      "token": "flyout-padding",
+      "source": "parity/rail.md (padding 12)",
+      "story": "board-toolrail--flyout-at-rest"
+    },
+    {
+      "name": "Flyout row height",
+      "selector": ".nui-tool-flyout__row",
+      "property": "height",
+      "expect": 40,
+      "token": "flyout-row",
+      "source": "parity/rail.md (rows 216 by 40)",
+      "story": "board-toolrail--shapes-flyout-at-rest"
+    },
+    {
+      "name": "Flyout row radius",
+      "selector": ".nui-tool-flyout__row",
+      "property": "radius",
+      "expect": 12,
+      "token": "radius-island-item",
+      "source": "parity/rail.md (rows at radius 12)",
+      "story": "board-toolrail--shapes-flyout-at-rest"
+    },
+    {
+      "name": "Flyout row type",
+      "selector": ".nui-tool-flyout__row-label",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "source": "parity/rail.md (14/16.8)",
+      "story": "board-toolrail--shapes-flyout-at-rest"
+    },
+    {
+      "name": "Flyout width",
+      "selector": ".nui-tool-flyout[data-layout=\"list\"]",
+      "property": "width",
+      "expect": 240,
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "token": "flyout-width",
+      "source": "parity/rail/common.md (Miro's list flyouts are 240 wide)"
+    },
+    {
+      "name": "Flyout top level with the tools island",
+      "selector": ".nui-tool-flyout",
+      "property": "top",
+      "expect": 0,
+      "from": {
+        "selector": "[data-tool-rail] .nui-tool-rail__tools"
+      },
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+    },
+    {
+      "name": "Frame flyout width",
+      "selector": "[data-tool-rail][data-flyout-tiles=\"compact\"] .nui-tool-flyout",
+      "property": "width",
+      "expect": 184,
+      "token": "flyout-tiles-width",
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/frame.md (184 wide)"
+    },
+    {
+      "name": "Frame cell width",
+      "selector": ".nui-tool-flyout__tile",
+      "property": "width",
+      "expect": 44,
+      "token": "tile-compact-width",
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/frame.md (cells 44 by 46)"
+    },
+    {
+      "name": "Frame cell height",
+      "selector": ".nui-tool-flyout__tile",
+      "property": "height",
+      "expect": 46,
+      "token": "tile-compact-height",
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/frame.md (cells 44 by 46)"
+    },
+    {
+      "name": "Frame cell label type",
+      "selector": ".nui-tool-flyout__tile-label",
+      "property": "font-size",
+      "expect": 14,
+      "token": "text-small",
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/frame.md (14/400 labels)"
+    },
+    {
+      "name": "Frame cells",
+      "selector": ".nui-tool-flyout__tile",
+      "property": "count",
+      "expect": 10,
+      "story": "board-toolrail--flyout-at-rest",
+      "source": "parity/rail/frame.md (Custom, A4, Letter / 16:9, 4:3, 1:1 / Mobile, Tablet, Desktop and the Slide tile, #1893)"
+    },
+    {
+      "name": "Pen strip width",
+      "selector": "[data-pen-strip] [role=\"toolbar\"]",
+      "property": "width",
+      "expect": 48,
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/pen.md (48 wide)"
+    },
+    {
+      "name": "Pen strip top level with the tools island",
+      "selector": "[data-pen-strip]",
+      "property": "top",
+      "expect": 0,
+      "from": {
+        "selector": "[data-tool-rail] .nui-tool-rail__tools"
+      },
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+    },
+    {
+      "name": "Pen strip button width",
+      "selector": "[data-pen-strip] button[data-strip-id]",
+      "property": "width",
+      "expect": 40,
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/pen.md (40 by 40 buttons)"
+    },
+    {
+      "name": "Pen strip button height",
+      "selector": "[data-pen-strip] button[data-strip-id]",
+      "property": "height",
+      "expect": 40,
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/pen.md (40 by 40 buttons)"
+    },
+    {
+      "name": "Pen strip buttons",
+      "selector": "[data-pen-strip] button[data-strip-id]",
+      "property": "count",
+      "expect": 9,
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/pen.md (six tools and three presets)"
+    },
+    {
+      "name": "Pen strip preset dots",
+      "selector": "[data-pen-strip] button[data-preset]",
+      "property": "count",
+      "expect": 3,
+      "story": "board-toolrail--pen-strip-at-rest",
+      "source": "parity/rail/pen.md (three presets)"
+    },
+    {
+      "name": "Shapes flyout rows",
+      "selector": ".nui-tool-flyout__row",
+      "property": "count",
+      "expect": 9,
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "source": "parity/rail/shapes.md (Block arrow, three lines, four outlines and More shapes)"
+    },
+    {
+      "name": "Shapes flyout headings",
+      "selector": ".nui-tool-flyout__heading",
+      "property": "count",
+      "expect": 0,
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "source": "parity/rail/shapes.md (no headings between the groups)"
+    },
+    {
+      "name": "Shapes flyout rules",
+      "selector": ".nui-tool-flyout__rule",
+      "property": "count",
+      "expect": 1,
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "source": "parity/rail/shapes.md (a rule before the last group)"
+    },
+    {
+      "name": "Shapes flyout width",
+      "selector": ".nui-tool-flyout",
+      "property": "width",
+      "expect": 240,
+      "token": "flyout-width",
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "source": "parity/rail/common.md (Miro's list flyouts are 240 wide)"
+    },
+    {
+      "name": "Shapes flyout top level with the tools island",
+      "selector": ".nui-tool-flyout",
+      "property": "top",
+      "expect": 0,
+      "from": {
+        "selector": "[data-tool-rail] .nui-tool-rail__tools"
+      },
+      "story": "board-toolrail--shapes-flyout-at-rest",
+      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+    },
+    {
+      "name": "Rail glyph place across",
+      "selector": "[data-tool-rail] button[data-tool] svg",
+      "property": "left",
+      "expect": 8,
+      "from": {
+        "selector": "[data-tool-rail] button[data-tool]"
+      },
+      "token": "icon-xl",
+      "source": "fiveStars 01 (8 from the edge of a 40 button, whole pixels)"
+    },
+    {
+      "name": "Rail glyph place down",
+      "selector": "[data-tool-rail] button[data-tool] svg",
+      "property": "top",
+      "expect": 8,
+      "from": {
+        "selector": "[data-tool-rail] button[data-tool]"
+      },
+      "token": "icon-xl",
+      "source": "fiveStars 01 (centered, whole pixels)"
+    },
+    {
+      "name": "Rail glyph center across",
+      "selector": "[data-tool-rail] button[data-tool] svg",
+      "property": "center-x",
+      "expect": 0,
+      "from": {
+        "selector": "[data-tool-rail] button[data-tool]"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    },
+    {
+      "name": "Rail glyph center down",
+      "selector": "[data-tool-rail] button[data-tool] svg",
+      "property": "center-y",
+      "expect": 0,
+      "from": {
+        "selector": "[data-tool-rail] button[data-tool]"
+      },
+      "source": "ADR-0420 and fiveStars 01 (a glyph's optical center within half a pixel of its button's, on whole pixels)"
+    }
+  ]
+}

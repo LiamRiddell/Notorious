@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "surface": "stylePopover",
+  "description": "The style popover against Miro's (visual pass V56, K3, #1959, #1799).",
+  "stories": [
+    {
+      "id": "board-style-popover--sticky-colors"
+    }
+  ],
+  "rows": [
+    {
+      "name": "Popover radius",
+      "selector": ".nui-style-popover",
+      "property": "radius",
+      "expect": 16,
+      "token": "radius-island",
+      "source": "visualPass V56"
+    },
+    {
+      "name": "Popover padding",
+      "selector": ".nui-style-popover",
+      "property": "padding-top",
+      "expect": 12,
+      "token": "space-3",
+      "source": "visualPass V56"
+    },
+    {
+      "name": "Popover width",
+      "selector": ".nui-style-popover",
+      "property": "width",
+      "expect": 216,
+      "source": "visualPass V56 (five 32 swatches 8 apart in 12 padding)"
+    },
+    {
+      "name": "Swatch size",
+      "selector": ".nui-style-popover__swatch",
+      "property": "width",
+      "expect": 32,
+      "token": "swatch-lg",
+      "source": "visualPass V56, Miro's 32 circles"
+    },
+    {
+      "name": "Swatch gap",
+      "selector": ".nui-style-popover__grid",
+      "property": "gap",
+      "expect": 8,
+      "token": "space-2",
+      "source": "visualPass V56"
+    },
+    {
+      "name": "Popover material",
+      "selector": ".nui-style-popover",
+      "property": "backdrop-filter",
+      "expect": "blur(8px) saturate(4)",
+      "source": "visualPass V39"
+    }
+  ]
+}

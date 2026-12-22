@@ -1,0 +1,19 @@
+{
+  "name": "@notorious/plugin-export-extras",
+  "version": "0.35.3",
+  "exports": {
+    ".": "./module.ts",
+    "./commands": "./commands.ts",
+    "./model": "./model.ts"
+  },
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns",
+      "esnext"
+    ],
+    "exactOptionalPropertyTypes": false
+  }
+}

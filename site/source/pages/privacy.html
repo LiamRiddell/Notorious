@@ -1,0 +1,38 @@
+<!-- title: Privacy: Notorious collects nothing -->
+<!-- description: Notorious collects nothing. The app is local first, your boards stay on your disk, and this website uses no cookies and no analytics. -->
+<section class="page-head">
+  <div class="wrap">
+    <header class="head">
+      <h1 class="page-title">Notorious collects nothing.</h1>
+      <p class="lede text-card-title">Your boards stay on your computer.</p>
+    </header>
+  </div>
+</section>
+
+<section class="section section--page section--last">
+  <div class="wrap">
+    <div class="prose prose--rows">
+      <div class="prose-block">
+        <h2 class="text-card-title">The app</h2>
+        <p>Notorious is local first. Your boards are files in the folders you choose, and the app reads and writes only those folders and its own data folder. There is no account, and there is no cloud copy of your work.</p>
+        <ul class="plain-list">
+          <li>No analytics and no tracking are built into the app.</li>
+          <li>If the app has a problem, it writes a crash log on your computer. Nothing is sent anywhere.</li>
+          <li>The app checks GitHub once a day to see whether a newer version exists. This is the only request it makes by itself, and you can turn it off in Settings, under Privacy.</li>
+        </ul>
+      </div>
+      <div class="prose-block">
+        <h2 class="text-card-title">Your AI models</h2>
+        <p>You choose the model. If you connect a model that runs in the cloud with your own key, what you send it goes from your computer to that provider, under the provider's own terms. Your key stays on your computer, in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. It is never kept in a vault and never synced. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so. If you use a model running on your computer, such as one in Ollama or LM Studio, nothing leaves your computer.</p>
+      </div>
+      <div class="prose-block">
+        <h2 class="text-card-title">This website</h2>
+        <p>This site sets no cookies, runs no analytics and loads no scripts or fonts from other sites. It is hosted on GitHub Pages, which may keep ordinary server logs under GitHub's own privacy statement.</p>
+      </div>
+      <div class="prose-block">
+        <h2 class="text-card-title">Questions</h2>
+        <p>If something here is unclear or wrong, <a href="{{ githubUrl }}/issues">open an issue on GitHub</a>. To report a security problem privately, follow the steps in the <a href="{{ githubUrl }}/blob/main/SECURITY.md">security policy</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
