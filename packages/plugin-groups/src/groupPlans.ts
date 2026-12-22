@@ -38,7 +38,7 @@ export interface GroupInput {
 
 /**
  * The parent `ids` share, after refusing blocks that cannot be grouped: one that is missing, a
- * frame, one locked in place, or blocks with different parents (Miro's rule).
+ * frame, one locked in place, or blocks with different parents (the reference whiteboard's rule).
  */
 function sharedParent(board: Board, ids: readonly string[]): string | null {
   let parent: string | null | undefined;

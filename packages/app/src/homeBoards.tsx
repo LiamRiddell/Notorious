@@ -14,7 +14,15 @@
  *   ORDER -->|"list"| ROWS["list rows"]
  * ```
  */
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { create } from "zustand";
 import { Nui } from "@notorious/ui/kit";
 import {
@@ -486,10 +494,22 @@ function NoBoards(
 }
 
 /**
+ * The address a board's card carries so that its name is a link, and so a Tab stop of its own
+ * (#3923): the kit draws a link over the whole card only when the card has an address, since a
+ * card with a More button cannot be a link itself. The address is never followed, since the
+ * card's click opens the board in the app and stops the browser's own step; it is the entry's id
+ * in a fragment, encoded so no id can break out of it.
+ */
+export function boardCardAddress(entry: Pick<TreeEntry, "id">): string {
+  return `#board-${encodeURIComponent(entry.id)}`;
+}
+
+/**
  * One board's card as the grid draws it.
  */
 function cardOf(entry: TreeEntry, props: BoardsProps, label: string) {
   return {
+    href: boardCardAddress(entry),
     [ENTRY_ATTRIBUTE]: entry.id,
     title: entry.name,
     tone: toneOf(entry.documentId ?? entry.id),
@@ -501,7 +521,11 @@ function cardOf(entry: TreeEntry, props: BoardsProps, label: string) {
       : "none" as const,
     menu: () => props.menu(entry),
     menuLabel: label,
-    onClick: () => props.open(entry),
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      // The name is a link, so the browser would step to its address; the board opens in the app.
+      event.preventDefault();
+      props.open(entry);
+    },
   };
 }
 

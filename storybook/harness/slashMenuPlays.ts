@@ -48,7 +48,8 @@ function rows(): string[] {
 }
 
 /**
- * The Markdown rows a note's slash menu shows after the kinds, in Miro's doc order.
+ * The Markdown rows a note's slash menu shows after the kinds, in the reference whiteboard's doc
+ * order.
  */
 const NOTE_MARKDOWN_ROWS = [
   "Heading 1",

@@ -232,8 +232,8 @@ export function dragEnd(
  * from a free start the line is drawn with both ends free (#73, ADR-0089). A line tool click on
  * the empty board draws a line CLICK_LINE units long to the right. A drop that never traveled
  * otherwise, over the block it starts from, or on its own free start draws nothing. The line
- * tool goes back to Select once it has drawn a line, as Miro's one-time tools do, unless it is
- * locked (#175).
+ * tool goes back to Select once it has drawn a line, as the reference whiteboard's one-time tools
+ * do, unless it is locked (#175).
  */
 export function commitConnect(context: InputContext, gesture: ConnectGesture, screen: Point): void {
   const host = context.host;

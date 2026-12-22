@@ -14,8 +14,10 @@
  * needs the app to carry and the writer would lose. The zip is written by the repository's own
  * writer (`tools/zipArchive.ts`), which sets each file's Unix mode itself (the launcher and the
  * runtime library 0755, the rest 0644), because a file made on Windows has no executable bit. The
- * version is the desktop app's (`apps/desktop/deno.json`), stamped into the bundle's `Info.plist`;
- * `--version` names the one expected, and a mismatch or `0.0.0` is refused.
+ * version is the desktop app's (`apps/desktop/deno.json`), stamped into the bundle's `Info.plist`
+ * beside `LSMinimumSystemVersion`, which is set from the highest minimum the bundle's own binaries
+ * state in their Mach-O load commands (`tools/machO.ts`, #3932); `--version` names the one
+ * expected, and a mismatch or `0.0.0` is refused.
  *
  * The build is not signed with an identity (ADR-0347, ADR-0651). Apple silicon refuses to run code
  * that carries no signature at all, so on a Mac the bundle gets an ad-hoc signature (`codesign
@@ -48,6 +50,7 @@ import { compareVersions } from "./release.ts";
 import { checksumText, desktopVersion } from "./packageWindows.ts";
 import { printError, printLine } from "./terminal.ts";
 import { zipArchive, type ZipEntry } from "./zipArchive.ts";
+import { fileSource, isHigher, machOMinimum, type MacVersion, versionText } from "./machO.ts";
 
 /**
  * Where `deno task build:mac` writes the app, from the repository's root.
@@ -151,6 +154,49 @@ export function stampBundleVersion(plist: string, version: string): string {
     );
   }
   return stamped;
+}
+
+/**
+ * Sets the bundle's `LSMinimumSystemVersion` to `minimum`, the lowest macOS its binaries say they
+ * run on, so the promise Finder checks before opening the app is the one the binaries keep (#3932).
+ * Throws a `FormatError` when the key is missing and an `ArgumentError` when the version is not
+ * two or three numbers, so nothing written into a plist can break its XML.
+ */
+export function stampMinimumSystem(plist: string, minimum: string): string {
+  if (!/^\d{1,3}\.\d{1,3}(\.\d{1,3})?$/.test(minimum)) {
+    throw new ArgumentError({ message: `${JSON.stringify(minimum).slice(0, 40)} is not X.Y` });
+  }
+  const pattern = /(<key>LSMinimumSystemVersion<\/key>\s*<string>)[^<>]*(<\/string>)/;
+  if (!pattern.test(plist)) {
+    throw new FormatError({ message: "Info.plist has no LSMinimumSystemVersion" });
+  }
+  return plist.replace(
+    pattern,
+    (_whole, before: string, after: string) => `${before}${minimum}${after}`,
+  );
+}
+
+/**
+ * The lowest macOS the bundle's binaries say they run on: the highest minimum among the Mach-O
+ * files under `Contents/MacOS/` (their load commands are read, never the whole file; a universal
+ * file counts every program in it). Throws a `FormatError` when no file there states one, since
+ * the plist would then promise a version nothing backs, and when a binary is damaged.
+ */
+export function bundleMinimumMacOS(
+  bundle: string,
+  listed: readonly MacBundleEntry[],
+): string {
+  let highest: MacVersion | null = null;
+  for (const entry of listed) {
+    if (entry.kind !== "file" || !entry.path.startsWith("Contents/MacOS/")) continue;
+    using source = fileSource(join(bundle, ...entry.path.split("/")));
+    const found = machOMinimum(source);
+    if (found !== null && (highest === null || isHigher(found, highest))) highest = found;
+  }
+  if (highest === null) {
+    throw new FormatError({ message: "no binary in the bundle states a lowest macOS version" });
+  }
+  return versionText(highest);
 }
 
 /**
@@ -350,8 +396,8 @@ export interface MacPackageOptions {
 }
 
 /**
- * Packs a built app: checks the bundle holds only files under `Contents/`, stamps the version into
- * its `Info.plist`, signs it ad hoc when asked, then writes the zip and its checksum into `dist`.
+ * Packs a built app: checks the bundle holds only files under `Contents/`, stamps the version and
+ * the lowest macOS its binaries state into its `Info.plist`, signs it ad hoc when asked, then writes the zip and its checksum into `dist`.
  * Nothing is written when a check fails, and an archive half written by a failure is removed.
  */
 export async function packageMac(
@@ -374,7 +420,9 @@ export async function packageMac(
       .map((entry) => join(bundle, ...entry.path.split("/"))),
   );
   const plist = join(bundle, "Contents", "Info.plist");
-  await Deno.writeTextFile(plist, stampBundleVersion(await Deno.readTextFile(plist), version));
+  const minimum = bundleMinimumMacOS(bundle, listed);
+  const stamped = stampBundleVersion(await Deno.readTextFile(plist), version);
+  await Deno.writeTextFile(plist, stampMinimumSystem(stamped, minimum));
   if (options.adHocSign) await signAdHoc(bundle, options.run);
   // Signing adds a `Contents/_CodeSignature` folder, so the bundle is listed again for the zip.
   const entries = await macEntries(root, bundle, await walkBundle(bundle));

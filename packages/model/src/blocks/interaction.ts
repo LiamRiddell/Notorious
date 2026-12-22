@@ -55,7 +55,8 @@ export type DotsRule = "hover" | "selected" | "none";
 
 /**
  * Which of its resize rule's handles a kind shows (rule R1): all of them, or its corners alone (a
- * note, a link card and a frame show four corners, as Miro's do, and keep their resize rule).
+ * note, a link card and a frame show four corners, as the reference whiteboard's do, and keep their
+ * resize rule).
  */
 export type HandleSet = "all" | "corners";
 
@@ -120,9 +121,9 @@ export interface InteractionRow {
   readonly handles: HandleSet;
   /**
    * Whether the block under the pointer is outlined in the selection blue with the select tool
-   * (ADR-0442); left out, it is. A sticky is not, as Miro outlines no sticky on hover: its
-   * paper and lift already say where it is. A block someone else holds is outlined in their color
-   * whatever this says.
+   * (ADR-0442); left out, it is. A sticky is not, as the reference whiteboard outlines no sticky on
+   * hover: its paper and lift already say where it is. A block someone else holds is outlined in
+   * their color whatever this says.
    */
   readonly hoverOutline?: boolean;
   /**

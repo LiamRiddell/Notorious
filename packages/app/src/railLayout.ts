@@ -92,10 +92,10 @@ const done = (layout: readonly string[]): LayoutResult => ({ ok: true, layout })
 const refused = (refusal: LayoutRefusal): LayoutResult => ({ ok: false, refusal });
 
 /**
- * The tools a fresh rail pins, in Miro's order: Select, Sticky note, Text, Shapes and lines, the
- * freehand pen, Frame and Comment, then the + (parity/rail/common.md). Every other tool (Note,
- * Table, Mermaid, More blocks and the rest) is reached from the More tools panel and can be pinned
- * there. A layout a person already has is theirs and is never changed to this.
+ * The tools a fresh rail pins, in the reference whiteboard's order: Select, Sticky note, Text,
+ * Shapes and lines, the freehand pen, Frame and Comment, then the + (parity/rail/common.md). Every
+ * other tool (Note, Table, Mermaid, More blocks and the rest) is reached from the More tools panel
+ * and can be pinned there. A layout a person already has is theirs and is never changed to this.
  */
 export const DEFAULT_PINNED: readonly string[] = Object.freeze([
   FIXED_SLOT,
@@ -108,7 +108,7 @@ export const DEFAULT_PINNED: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The default rail: Miro's seven tools, in order, those among `slotIds`.
+ * The default rail: the reference whiteboard's seven tools, in order, those among `slotIds`.
  */
 export function defaultLayout(slotIds: readonly string[]): string[] {
   return resolveLayout(DEFAULT_PINNED, slotIds);

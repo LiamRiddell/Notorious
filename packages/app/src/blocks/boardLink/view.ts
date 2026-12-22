@@ -107,7 +107,8 @@ export const BOARD_LINK_VIEW: BlockKindView<"boardLink"> = Object.freeze({
   tool: null,
   card: Object.freeze({ Body: BoardLinkCard, offsetTop: 0, measuresHeight: false }),
   editing: null,
-  // A double click zooms to the card, as Miro's does; the Open arrow and Open board open its board.
+  // A double click zooms to the card, as the reference whiteboard's does; the Open arrow and Open
+  // board open its board.
   opens: zoomToCard,
   makes: BOARD_LINK_MAKES,
   toolbar: BOARD_LINK_TOOLBAR,

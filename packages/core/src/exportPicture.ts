@@ -112,7 +112,7 @@ export function pictureLook(input: unknown): PictureLook {
   return {
     ...(theme === "light" || theme === "dark" ? { theme } : {}),
     ...(background === "board" || background === "transparent" ? { background } : {}),
-    // The comment pins only when asked, as Miro's export (#208).
+    // The comment pins only when asked, as the reference whiteboard's export (#208).
     ...(ownField(input, "comments") === true ? { comments: true } : {}),
   };
 }

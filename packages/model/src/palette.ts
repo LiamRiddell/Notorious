@@ -1,12 +1,12 @@
 /**
  * @module
  * The board's colors, by name (ADR-0055). One palette of 23 colors serves fills, borders, lines
- * and text, in Miro's grid order, and stickies take 16 of them, Miro's sticky colors, chosen for
- * readability. A block stores a palette color by its name, and each theme draws the name in its
- * own value, so a board reads in light and in dark; a custom color is stored as `#rrggbb` and
- * drawn as it is. The values per theme are design tokens in `@notorious/ui`
- * (`board-color-<name>` and `board-color-<name>-ink`); the model holds only the names and the
- * light values exports write, and imports nothing from the interface.
+ * and text, in the reference whiteboard's grid order, and stickies take 16 of them, the reference
+ * whiteboard's sticky colors, chosen for readability. A block stores a palette color by its name,
+ * and each theme draws the name in its own value, so a board reads in light and in dark; a custom
+ * color is stored as `#rrggbb` and drawn as it is. The values per theme are design tokens in
+ * `@notorious/ui` (`board-color-<name>` and `board-color-<name>-ink`); the model holds only the
+ * names and the light values exports write, and imports nothing from the interface.
  *
  * Names from outside are looked up in a `Set`, never read as properties, so `__proto__`,
  * `constructor`, an upper-case name or one spelled with a Cyrillic look-alike letter is no color.
@@ -50,9 +50,9 @@ export const BOARD_COLORS = Object.freeze(
 export type BoardColor = (typeof BOARD_COLORS)[number];
 
 /**
- * The sticky colors, in Miro's order (its Sticky Note API lists the same 16 names), two rows of
- * eight. Each is also a board color; a sticky draws its name in its own paper (blocks/stickyPaper.ts,
- * ADR-0442), and every other block in the board palette's value.
+ * The sticky colors, in the reference whiteboard's order (its Sticky Note API lists the same 16
+ * names), two rows of eight. Each is also a board color; a sticky draws its name in its own paper
+ * (blocks/stickyPaper.ts, ADR-0442), and every other block in the board palette's value.
  */
 export const STICKY_COLORS = Object.freeze(
   [
@@ -81,7 +81,7 @@ export const STICKY_COLORS = Object.freeze(
 export type StickyColor = (typeof STICKY_COLORS)[number];
 
 /**
- * The color a new sticky takes, as in Miro.
+ * The color a new sticky takes, as in the reference whiteboard.
  */
 export const DEFAULT_STICKY_COLOR: StickyColor = "light_yellow";
 

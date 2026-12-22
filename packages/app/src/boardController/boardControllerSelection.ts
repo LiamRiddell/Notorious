@@ -344,7 +344,8 @@ export abstract class BoardControllerSelection extends BoardControllerMenus {
    */
   override selectConnectors(ids: readonly string[]): void {
     this.scene?.setConnectorSelection(ids);
-    // One line chosen alone teaches its style to the next line drawn, as Miro's does (#200).
+    // One line chosen alone teaches its style to the next line drawn, as the reference whiteboard's
+    // does (#200).
     linesChosen(this.lastStyles, ids, this.selection.length, (id) => this.scene?.connector(id));
     this.linesSelected();
   }

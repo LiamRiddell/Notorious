@@ -1,9 +1,9 @@
 /**
  * @module
- * Editing a text block where it sits, as Miro does: the caret goes inside the kit's TextBlock in
- * the block's own type, with the editing frame round it and no handles. In auto width the field
- * grows with the longest line and wraps only at Enter; in fixed width it wraps at the box. Its
- * placeholder, "Type something", shows while it is empty.
+ * Editing a text block where it sits, as the reference whiteboard does: the caret goes inside the
+ * kit's TextBlock in the block's own type, with the editing frame round it and no handles. In auto
+ * width the field grows with the longest line and wraps only at Enter; in fixed width it wraps at
+ * the box. Its placeholder, "Type something", shows while it is empty.
  */
 import { memo, type ReactNode } from "react";
 import { TEXT_RICH } from "@notorious/model/blocks";

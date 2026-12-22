@@ -234,10 +234,10 @@ export const MOST_ZOOMED_SIZE = 20;
 /**
  * A click's placement sized to the zoom it is made at (ADR-0417 P1, parity): the size it would
  * have at 100%, its flyout size or its kind's own, divided by `zoom`, so a new sticky lands about
- * the same size on screen at 15% as at 100%, as Miro's does. Held between the kind's smallest
- * size and MOST_ZOOMED_SIZE times its own. A preset (a frame's A4) keeps its size; a text block
- * and a drawing, which a click sizes by their text and ink, are left as they are, and so is a
- * zoom that is no number above zero.
+ * the same size on screen at 15% as at 100%, as the reference whiteboard's does. Held between the
+ * kind's smallest size and MOST_ZOOMED_SIZE times its own. A preset (a frame's A4) keeps its size;
+ * a text block and a drawing, which a click sizes by their text and ink, are left as they are, and
+ * so is a zoom that is no number above zero.
  */
 export function sizedToZoom(kind: string, placement: AddPlacement, zoom: number): AddPlacement {
   const definition = blockDefinition(kind);

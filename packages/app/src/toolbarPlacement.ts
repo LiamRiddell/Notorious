@@ -1,15 +1,15 @@
 /**
  * @module
- * Where the context toolbar goes (#178), as Miro places it and fixing what Miro's users complain
- * of: above the selection, centered on the part of it that is on screen, 8 pixels clear of its
- * handles and dots (the anchor) and `space-4` above that; below it only when there is no room above
- * inside the view, as Miro's does, even when the room above covers another block (#1794);
- * pinned at the top of the safe area when neither fits (a selection taller than the screen), and
- * at its bottom when the top would cover the caret's line of an edit. It keeps the side it had
- * until that side no longer fits, so it does not jump while a block grows. It stays 8 pixels
- * inside the safe area (the canvas less the chrome along its edges) and slides away from chrome
- * floating in a corner. A selection wholly off screen, or anything that is not a number, hides
- * it. Pure, so every edge is tested without a screen.
+ * Where the context toolbar goes (#178), as the reference whiteboard places it and fixing what the
+ * reference whiteboard's users complain of: above the selection, centered on the part of it that is
+ * on screen, 8 pixels clear of its handles and dots (the anchor) and `space-4` above that; below it
+ * only when there is no room above inside the view, as the reference whiteboard's does, even when
+ * the room above covers another block (#1794); pinned at the top of the safe area when neither fits
+ * (a selection taller than the screen), and at its bottom when the top would cover the caret's line
+ * of an edit. It keeps the side it had until that side no longer fits, so it does not jump while a
+ * block grows. It stays 8 pixels inside the safe area (the canvas less the chrome along its edges)
+ * and slides away from chrome floating in a corner. A selection wholly off screen, or anything that
+ * is not a number, hides it. Pure, so every edge is tested without a screen.
  *
  * ```mermaid
  * flowchart TB
@@ -37,7 +37,7 @@ export const ANCHOR_GROWTH: number = DOT_OFFSET + SIZE["connection-dot-hover-siz
 
 /**
  * The gap between the anchor and the toolbar: `space-4` 16, so a sticky's bar sits 46 above the
- * sticky, as Miro's does.
+ * sticky, as the reference whiteboard's does.
  */
 export const ANCHOR_CLEARANCE: number = SPACING["space-4"];
 

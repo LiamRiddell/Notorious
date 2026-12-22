@@ -83,6 +83,7 @@ export interface CoreHostOptions extends
     CoreStart,
     | "type"
     | "folderDialog"
+    | "links"
     | "exchangeRates"
     | "models"
     | "embedPreviews"

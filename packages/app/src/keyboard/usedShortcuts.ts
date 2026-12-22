@@ -1,7 +1,7 @@
 /**
  * @module
  * The shortcuts this person has run by key on this device (#185), which the shortcuts sheet draws
- * with filled key caps, as Figma's does. They are kept with the core (ADR-0289), in the app
+ * with filled key caps, as a design tool's does. They are kept with the core (ADR-0289), in the app
  * data folder; nothing leaves the device and no agent reads them. What is read back is checked: a list of at most 500 row ids, each a short
  * text, anything else read as none.
  */

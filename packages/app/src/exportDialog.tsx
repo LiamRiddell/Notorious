@@ -496,8 +496,8 @@ function firstChoices(props: ExportDialogProps): Choices {
     widthText: "",
     theme: "screen",
     background: "board",
-    // A picture has no comment pins unless asked, as Miro's export (#208); Markdown leaves text
-    // colors out unless asked (#1743, text.md section 14).
+    // A picture has no comment pins unless asked, as the reference whiteboard's export (#208);
+    // Markdown leaves text colors out unless asked (#1743, text.md section 14).
     comments: false,
     keepColors: false,
   };

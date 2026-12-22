@@ -3,10 +3,10 @@
  * Which blocks a rectangle on the board takes (#162), the one rule the pointer's marquee and the
  * `board.selection.area` command share. The touch rule is the ordinary marquee's: a card it
  * touches, edges included, and a frame only when it holds the whole frame, so a marquee drawn
- * inside a frame never takes the frame. The precise rule is Miro's long press: a block only when
- * at least 90 percent of its box lies inside, whatever its kind, so the small blocks lying on a
- * large background block can be taken without it. A turned block (ADR-0104) is taken by its turned
- * outline, never by the upright box around it.
+ * inside a frame never takes the frame. The precise rule is the reference whiteboard's long press:
+ * a block only when at least 90 percent of its box lies inside, whatever its kind, so the small
+ * blocks lying on a large background block can be taken without it. A turned block (ADR-0104) is
+ * taken by its turned outline, never by the upright box around it.
  *
  * ```mermaid
  * flowchart LR

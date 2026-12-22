@@ -451,3 +451,30 @@ export async function listFiles(storage: VaultStorage, folder: string): Promise<
 export async function listFolders(storage: VaultStorage, folder: string): Promise<string[]> {
   return (await storage.list(folder)).filter((entry) => entry.isFolder).map((entry) => entry.name);
 }
+
+/**
+ * A snapshot on disk: its file name and the chunks it covers, per replica.
+ */
+export interface SnapshotOnDisk {
+  readonly name: string;
+  readonly coverage: Coverage;
+  /**
+   * True for a thinned snapshot, which keeps its history only after a cut (ADR-0064).
+   */
+  readonly thinned: boolean;
+}
+
+/**
+ * Every readable snapshot of a document, best first as opening picks (`compareSnapshots`).
+ * Damaged ones are left out.
+ */
+export async function listSnapshots(
+  storage: VaultStorage,
+  folder: string,
+): Promise<SnapshotOnDisk[]> {
+  return (await readSnapshots(storage, folder, null)).map(({ name, coverage, thinned }) => ({
+    name,
+    coverage,
+    thinned,
+  }));
+}

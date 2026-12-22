@@ -1,7 +1,7 @@
 /**
  * @module
- * The zoom menu (#137): its rows run view commands with their keys in Figma's order, Zoom to
- * selection is dimmed with nothing selected, the preset at the level shown is checked, and the
+ * The zoom menu (#137): its rows run view commands with their keys in a design tool's order, Zoom
+ * to selection is dimmed with nothing selected, the preset at the level shown is checked, and the
  * field reads a typed level strictly: a number of percent with decimals and an optional %, brought
  * inside 1% to 400% with a hint that marks nothing (#1321), and anything else refused with the
  * field marked invalid.

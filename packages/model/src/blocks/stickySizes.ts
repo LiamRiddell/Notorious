@@ -11,7 +11,7 @@ import type { Size } from "./definition.ts";
 
 /**
  * How many times wider than high each sticky shape is (#116, ADR-0116): a square, and a
- * rectangle half again as wide, near Miro's.
+ * rectangle half again as wide, near the reference whiteboard's.
  */
 export const STICKY_SHAPE_RATIOS: Readonly<Record<StickyShape, number>> = Object.freeze({
   square: 1,

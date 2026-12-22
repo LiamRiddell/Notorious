@@ -22,6 +22,7 @@ import {
 } from "@notorious/commands";
 import { MAX_ALT_TEXT } from "@notorious/model/blocks";
 import { IMAGE_ASSET, IMAGE_CROP, ROTATION } from "@notorious/protocol";
+import { MAX_POINTER_GRANTS } from "@notorious/protocol/contentPointer";
 import {
   planAltText,
   planCrop,
@@ -61,7 +62,8 @@ const IMAGE_ADD = edit(
     "units on its long side, and neither side is ever under 16. `text` is its alt text (at " +
     "most 1,000 characters), which screen readers and search read; `title` its caption, " +
     "shown under it. It may go inside a frame (`parent`) and turn (`rotation`, degrees " +
-    "clockwise about its center).",
+    "clockwise about its center). One call, or one board_batch, may name at most " +
+    `${MAX_POINTER_GRANTS} different pictures or files; place more in more than one call.`,
   object({
     id: FIELDS.block,
     image: IMAGE_ASSET,

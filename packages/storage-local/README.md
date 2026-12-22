@@ -27,3 +27,9 @@ vault folders.
 Its tests run the conformance suite from `@notorious/storage/conformance` against a temporary
 folder, with a disk that fills up partway, and test the fence's own cases: links in and out of the
 vault, a folder moved or replaced while open, and names no vault takes.
+
+`tests/writeFaults.test.ts` breaks each step of a write on a real folder: no space for the temporary
+file, a write cut off at any byte, short writes, no hard links on the disk, no space to link or
+rename, no space to make a folder, a folder that refuses writes, and a vault folder that goes away
+and comes back or is replaced by another. Each ends in a whole file or a refusal by name that leaves
+no file and no temporary file, and the same write works once the fault is gone.

@@ -98,6 +98,6 @@ Deno.test("composing the page with the stickies plugin leaves nothing out, and t
   assertEquals(composePage([STICKIES_PAGE]), { handlers: [], repeated: ["stickies"], kinds: [] });
 });
 
-Deno.test("sticky drawing: its selection line sits outside its edge, as Miro draws it (ADR-0418)", () => {
+Deno.test("sticky drawing: its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418)", () => {
   assertEquals(STICKY_DRAWING.selectionOffset, "outset");
 });

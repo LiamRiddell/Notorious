@@ -12,6 +12,8 @@ export const AGENTS_MESSAGES = {
   "agentApproval.description":
     "It can't read or change anything until you allow it. You can change this later in Settings, Agents.",
   "agentApproval.descriptionMore": "{now} Nothing changes unless you allow more.",
+  "agentApproval.lasting":
+    "Your answer lasts for this connection only and is not remembered. To take it back sooner, revoke the agent in Settings, Agents, which ends its connection at once.",
   "agentApproval.allow": "Allow",
   "agentApproval.deny": "Don't allow",
   "agentApproval.close": "Close",
@@ -20,13 +22,15 @@ export const AGENTS_MESSAGES = {
   "agentApproval.reasonTitle": "It says why",
   "agentApproval.reach": "What it can reach",
   "agentApproval.reach.board": "This board",
-  "agentApproval.reach.boardDescription": "{name}, the board that is open",
+  "agentApproval.reach.boardDescription":
+    "It can read and change {name}, the board that is open, and no other board",
   "agentApproval.reach.project": "This project",
-  "agentApproval.reach.projectDescription": "Every board in {name}",
+  "agentApproval.reach.projectDescription": "It can read and change every board in {name}",
   "agentApproval.reach.vault": "The whole vault",
-  "agentApproval.reach.vaultDescription": "Every project in {name}",
+  "agentApproval.reach.vaultDescription":
+    "It can read and change everything in {name}, every project and board",
   "agentApproval.reach.read": "Read only",
-  "agentApproval.reach.readDescription": "It can read {name} but not change anything",
+  "agentApproval.reach.readDescription": "It can read everything in {name} and change nothing",
   "agentApproval.now.read": "It can read {vault} but not change anything.",
   "agentApproval.now.board": "It can change one board.",
   "agentApproval.now.project": "It can change the boards of one project.",

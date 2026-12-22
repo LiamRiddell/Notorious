@@ -230,9 +230,9 @@ Deno.test("table fold: the right-click menu offers Collapse or expand for a tabl
   assertEquals(closed.does.command, "board.block.expand");
 });
 
-Deno.test("table view: its slot is after Miro's core tools on the rail, picked with Y, and its name opens selected", () => {
+Deno.test("table view: its slot is after the reference whiteboard's core tools on the rail, picked with Y, and its name opens selected", () => {
   const ids = RAIL_SLOTS.map((slot) => slot.id);
-  // After the tools Miro's rail has and the note (fiveStars 02).
+  // After the tools the reference whiteboard's rail has and the note (fiveStars 02).
   assert(ids.indexOf("table") > ids.indexOf("note"), "after the note");
   assert(ids.indexOf("table") > ids.indexOf("comment"), "after Comment");
   assertEquals(APP_KEY_MAP.label("app.tool.set", { tool: "table" }), "Y");

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "islands",
-  "description": "The floating islands against Miro's (visual pass V34 to V39 and V63 to V66, #1799): the zoom card, the minimap and the people island at the chrome inset, one height, one radius and one material. The minimap's view is painted on a canvas, so its line (V64) is held by a canvas test, not here (#2065).",
+  "description": "The floating islands against the reference whiteboard's (visual pass V34 to V39 and V63 to V66, #1799): the zoom card, the minimap and the people island at the chrome inset, one height, one radius and one material. The minimap's view is painted on a canvas, so its line (V64) is held by a canvas test, not here (#2065).",
   "stories": [
     {
       "id": "board-chrome--at-rest"
@@ -47,7 +47,7 @@
       "property": "width",
       "expect": 238,
       "token": "zoom-card-width",
-      "source": "docs/research/miro/app/board-top-bar.md (Miro's zoom card 238 by 48)"
+      "source": "(the reference whiteboard's zoom card 238 by 48)"
     },
     {
       "name": "Zoom card button",
@@ -167,7 +167,7 @@
       "selector": ".nui-zoom-control [data-part=\"minimap-toggle\"]",
       "property": "count",
       "expect": 0,
-      "source": "ADR-0462 (Miro's card holds five tools; the minimap is in the zoom menu and M)"
+      "source": "ADR-0462 (the reference whiteboard's card holds five tools; the minimap is in the zoom menu and M)"
     },
     {
       "name": "Zoom card button glyph center across",

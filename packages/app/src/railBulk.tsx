@@ -1,11 +1,11 @@
 /**
  * @module
- * The sticky tool's Bulk mode (#655), as Miro's: a row at the end of the Sticky note flyout opens
- * a panel beside the slot holding a field where each line is one idea. Enter starts a new line;
- * Done, or Ctrl+Enter, runs `app.sticky.bulk`, which adds one sticky for each non-empty line in
- * the color and size chosen in the flyout, in a grid at the middle of the view, as one change,
- * all selected. The panel counts the stickies as they are typed, and past 5,000 lines says so and
- * adds nothing. Escape closes it back to the slot, keeping nothing typed.
+ * The sticky tool's Bulk mode (#655), as the reference whiteboard's: a row at the end of the Sticky
+ * note flyout opens a panel beside the slot holding a field where each line is one idea. Enter
+ * starts a new line; Done, or Ctrl+Enter, runs `app.sticky.bulk`, which adds one sticky for each
+ * non-empty line in the color and size chosen in the flyout, in a grid at the middle of the view,
+ * as one change, all selected. The panel counts the stickies as they are typed, and past 5,000
+ * lines says so and adds nothing. Escape closes it back to the slot, keeping nothing typed.
  *
  * ```mermaid
  * flowchart LR

@@ -48,7 +48,10 @@ Deno.test("approval: the four reaches on a board, narrowest first; two on Home",
     "vault",
     "read",
   ]);
-  assertEquals(reachChoices(ON_BOARD)[1]?.description, "Every board in Japan trip 2027");
+  assertEquals(
+    reachChoices(ON_BOARD)[1]?.description,
+    "It can read and change every board in Japan trip 2027",
+  );
   assertEquals(reachChoices(ON_HOME).map((choice) => choice.value), ["vault", "read"]);
 });
 
@@ -249,4 +252,48 @@ Deno.test("approval: hostile request ids are refused by the bridge and said, nev
     await expectPrototypeUntouched(() => sendAnswer(bridge, id, ALLOW));
     assertEquals(useAppStore.getState().failure, null, id);
   }
+});
+
+Deno.test("approval: the dialog says what the agent can do, for how long and how to take it back", () => {
+  const descriptions = reachChoices(ON_BOARD).map((choice) => choice.description);
+  assertEquals(descriptions, [
+    "It can read and change Planning, the board that is open, and no other board",
+    "It can read and change every board in Japan trip 2027",
+    "It can read and change everything in My vault, every project and board",
+    "It can read everything in My vault and change nothing",
+  ]);
+  const html = renderToStaticMarkup(
+    <AgentApproval
+      request={{ id: "r1", name: "Research agent", status: "waiting" }}
+      place={ON_BOARD}
+      onAnswer={() => {}}
+    />,
+  );
+  assertStringIncludes(html, "Research agent wants to work in My vault");
+  assertStringIncludes(html, "It can&#x27;t read or change anything until you allow it.");
+  assertStringIncludes(html, "lasts for this connection only and is not remembered");
+  assertStringIncludes(html, "revoke the agent in Settings, Agents");
+});
+
+Deno.test("approval: an expired request does not promise what an answer would last", () => {
+  const html = renderToStaticMarkup(
+    <AgentApproval
+      request={{ id: "r1", name: "Research agent", status: "expired" }}
+      place={ON_BOARD}
+      onAnswer={() => {}}
+    />,
+  );
+  assert(!html.includes("lasts for this connection"));
+});
+
+Deno.test("approval: a hostile name stays text in the lasting line's dialog too", () => {
+  const html = renderToStaticMarkup(
+    <AgentApproval
+      request={{ id: "r1", name: "<script>alert(1)</script>", status: "waiting" }}
+      place={ON_HOME}
+      onAnswer={() => {}}
+    />,
+  );
+  assert(!html.includes("<script>"));
+  assertStringIncludes(html, "lasts for this connection only");
 });

@@ -206,8 +206,24 @@ export function leftToFocus(focus: KeyFocus, press: KeyPress): boolean {
 }
 
 /**
- * Whether a press is Escape aimed at a control inside a docked panel (the layers, frames or
- * inspector panel): Escape is the panel's, which closes and hands the keyboard back to its opener
+ * The navigation panel, docked or over the screen.
+ */
+const NAVIGATION_PANEL = ".nui-nav-panel";
+
+/**
+ * Whether a press with no Ctrl, Cmd or Alt is aimed inside the navigation panel while it lies over
+ * the screen of a small window (#3924): the board behind it is out of reach, so Escape closes the
+ * panel, and Delete or a tool's letter never changes a board nobody can see. The chords still run.
+ */
+export function ownsOverlayKey(press: KeyPress, target: EventTarget | null): boolean {
+  if (press.ctrlKey || press.metaKey || press.altKey) return false;
+  if (typeof Element === "undefined" || !(target instanceof Element)) return false;
+  return target.closest(`${NAVIGATION_PANEL}[data-mode='overlay']`) !== null;
+}
+
+/**
+ * Whether a press is Escape aimed at a control inside a docked panel (the layers, frames,
+ * inspector or navigation panel): Escape is the panel's, which closes and hands the keyboard back to its opener
  * (#2636), so the board's own Escape never takes it first and marks it handled.
  */
 export function ownsPanelEscape(
@@ -217,7 +233,8 @@ export function ownsPanelEscape(
 ): boolean {
   if (focus !== "control" || press.key !== "Escape") return false;
   if (typeof Element === "undefined" || !(target instanceof Element)) return false;
-  return target.closest("[data-docked-panel]") !== null;
+  return target.closest("[data-docked-panel]") !== null ||
+    target.closest(NAVIGATION_PANEL) !== null;
 }
 
 /**
@@ -296,7 +313,7 @@ export function dispatchKey(
   if (ownsSeparatorKey(target, press)) {
     return "ignored";
   }
-  if (ownsPanelEscape(focus, press, target)) return "ignored";
+  if (ownsPanelEscape(focus, press, target) || ownsOverlayKey(press, target)) return "ignored";
   if (focus === "toolbar" && singleKey(press) && !railLetter(press, target)) return "ignored";
   // Tab off the board's own stop moves through the window, a cell held or not (#1410).
   if (pageTab(press, target)) return "ignored";

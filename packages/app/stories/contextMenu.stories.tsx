@@ -1,12 +1,12 @@
 /**
  * @module
  * The right-click and More menus (#77), run in both themes: for a sticky, a frame and a note a
- * right-click, the toolbar's More and Shift F10 open the same rows in Miro's order; a mixed
- * selection shows only what every block can do; Delete runs one command; the empty board's menu
- * is walked into its Add submenu and out by the arrow keys, and adds a sticky; a right drag pans
- * and opens nothing; a sticky's menu is left open, as a person sees it; and a right click at the
- * right edge, the bottom edge and the corner opens the menu and its Add submenu whole inside the
- * window (#1110). Story files import
+ * right-click, the toolbar's More and Shift F10 open the same rows in the reference whiteboard's
+ * order; a mixed selection shows only what every block can do; Delete runs one command; the empty
+ * board's menu is walked into its Add submenu and out by the arrow keys, and adds a sticky; a right
+ * drag pans and opens nothing; a sticky's menu is left open, as a person sees it; and a right click
+ * at the right edge, the bottom edge and the corner opens the menu and its Add submenu whole inside
+ * the window (#1110). Story files import
  * only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";

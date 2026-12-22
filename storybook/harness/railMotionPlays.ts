@@ -1,13 +1,14 @@
 /// <reference lib="dom" />
 /**
  * @module
- * The tool rail's look and motion as Miro measures them (fiveStars 02), on the rail story
- * (railStory.tsx): a flyout enters from the rail and, closed by Escape, stays to leave toward it
- * for `duration-swap` taking no press, then goes; the tooltip is the dark `tooltip` bubble with
- * its arrow, 14 px at weight 400, `chrome-gap` from the rail; the Sticky note flyout's colors are
- * 50 px squares of the sticky's own color three to a row (ADR-0425), growing under the pointer; the sticky
- * chip is a 6 px circle inside the button's bottom end corner; the rail glides to its new place
- * when a tool is unpinned; and the armed tool is one indicator that slides between slots.
+ * The tool rail's look and motion as the reference whiteboard measures them (fiveStars 02), on the
+ * rail story (railStory.tsx): a flyout enters from the rail and, closed by Escape, stays to leave
+ * toward it for `duration-swap` taking no press, then goes; the tooltip is the dark `tooltip`
+ * bubble with its arrow, 14 px at weight 400, `chrome-gap` from the rail; the Sticky note flyout's
+ * colors are 50 px squares of the sticky's own color three to a row (ADR-0425), growing under the
+ * pointer; the sticky chip is a 6 px circle inside the button's bottom end corner; the rail glides
+ * to its new place when a tool is unpinned; and the armed tool is one indicator that slides between
+ * slots.
  */
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
 import { expectEqual, expectNear, expectTrue, StoryCheckError } from "./assertions.ts";
@@ -103,10 +104,11 @@ function token(name: string): string {
 }
 
 /**
- * Hovering Select shows Miro's bubble, left open for its picture: the `tooltip` fill with its
- * arrow toward the button, 32 tall, 14 px at weight 400, `chrome-gap` 8 from the rail.
+ * Hovering Select shows the reference whiteboard's bubble, left open for its picture: the `tooltip`
+ * fill with its arrow toward the button, 32 tall, 14 px at weight 400, `chrome-gap` 8 from the
+ * rail.
  */
-export async function tooltipIsMirosBubble(): Promise<void> {
+export async function tooltipIsReferenceBubble(): Promise<void> {
   await railReady();
   const select = railButton("select");
   select.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
@@ -208,8 +210,8 @@ export async function swatchNamesItsColor(): Promise<void> {
 }
 
 /**
- * The sticky slot draws no chip in its corner, whatever color is chosen: Miro's button has no color
- * dot (parity/rail/sticky.md), so the colors live in the flyout.
+ * The sticky slot draws no chip in its corner, whatever color is chosen: the reference whiteboard's
+ * button has no color dot (parity/rail/sticky.md), so the colors live in the flyout.
  */
 export async function stickyChipSitsInTheCorner(): Promise<void> {
   await railReady();

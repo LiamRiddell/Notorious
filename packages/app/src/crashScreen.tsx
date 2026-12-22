@@ -37,7 +37,14 @@ import {
   keepsHappening,
 } from "./crashFacts.ts";
 import { entryFacts, useCrashLog } from "./crashLogFacts.ts";
-import { CrashDetails, type LinkOpener, openIssue, RepeatCard } from "./crashDetails.tsx";
+import {
+  CrashDetails,
+  type LinkOpener,
+  openIssue,
+  RepeatCard,
+  trackUnopened,
+} from "./crashDetails.tsx";
+import { CrashLinkNotice } from "./crashLinkNotice.tsx";
 
 /**
  * What the crash screen is given.
@@ -61,6 +68,10 @@ export interface CrashScreenProps {
    */
   readonly details?: "folded" | "open" | undefined;
   readonly outcome?: CopyOutcome | undefined;
+  /**
+   * An address that was not opened, shown to copy from the start, for stories.
+   */
+  readonly unopened?: string | undefined;
 }
 
 /**
@@ -167,6 +178,10 @@ export function CrashScreen(props: CrashScreenProps): ReactNode {
     ? props.done ?? {}
     : { ...props.done, handled: true, report: true };
   const repeats = keepsHappening(facts.often) !== null;
+  // A press on "Tell us on GitHub" the system could not open leaves its address to copy, never a
+  // press that did nothing (ADR-0676).
+  const [unopened, setUnopened] = useState(props.unopened ?? null);
+  const openLink = trackUnopened(props.openLink, setUnopened);
   return (
     <main className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto p-[var(--space-6)] text-center">
       <RollingMark />
@@ -175,16 +190,19 @@ export function CrashScreen(props: CrashScreenProps): ReactNode {
       </h1>
       {repeats
         ? null
-        : <TellUsLine say={say} onTell={() => openIssue(props.openLink, facts.version, say)} />}
+        : <TellUsLine say={say} onTell={() => openIssue(openLink, facts.version, say)} />}
       <DoneList done={done} say={say} />
       <div className="min-w-[var(--measure-width)]">
         <RepeatCard
           often={facts.often}
           version={facts.version}
-          openLink={props.openLink}
+          openLink={openLink}
           say={say}
         />
       </div>
+      {unopened === null
+        ? null
+        : <CrashLinkNotice address={unopened} say={say} clipboard={props.clipboard} />}
       <div className="mt-[var(--space-8)] flex gap-[var(--space-2)]">
         <Nui.Button variant="ghost" onClick={() => setDetails("folded")}>
           {say("crash.details")}
@@ -197,7 +215,7 @@ export function CrashScreen(props: CrashScreenProps): ReactNode {
           log={props.log}
           words={props.words}
           onClose={() => setDetails(null)}
-          openLink={props.openLink}
+          openLink={openLink}
           clipboard={props.clipboard}
           technicalOpen={details === "open"}
           outcome={props.outcome}

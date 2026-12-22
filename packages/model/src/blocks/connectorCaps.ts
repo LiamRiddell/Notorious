@@ -4,13 +4,15 @@
  * end's point, the direction the line arrives in and its width, so every drawing of a connector
  * (the canvas at every zoom, the overlay, an image export and the toolbar's previews) draws the
  * same cap. A cap is drawn as outlines filled in the line's color (`solid`), outlines filled in the
- * board's color and edged in the line's (`hollow`, Miro's open caps), and open runs stroked at the
- * line's width (`strokes`, the open arrow and the entity relationship marks), and the line stops
+ * board's color and edged in the line's (`hollow`, the reference whiteboard's open caps), and open
+ * runs stroked at the line's width (`strokes`, the open arrow and the entity relationship marks),
+ * and the line stops
  * `inset` short of the end so a wide line never pokes through its cap. A cap never takes more than
  * the room it is given, half the line: one that would is drawn smaller, whole.
  *
- * Every cap is Miro's: `stealth` a notched arrowhead (the default end), `rounded_stealth` the same
- * with soft corners, `arrow` an open V, `filled_triangle` and `triangle`, `filled_diamond` and
+ * Every cap is the reference whiteboard's: `stealth` a notched arrowhead (the default end),
+ * `rounded_stealth` the same with soft corners, `arrow` an open V, `filled_triangle` and
+ * `triangle`, `filled_diamond` and
  * `diamond`, `filled_oval` and `oval`, and the crow's foot marks `erd_one`, `erd_only_one`,
  * `erd_many`, `erd_one_or_many`, `erd_zero_or_one` and `erd_zero_or_many`.
  *
@@ -154,7 +156,8 @@ function diamond(at: CapFrame, head: number): CapPoint[] {
 }
 
 /**
- * The arrowheads: Miro's notched stealth and its rounded form, and the open arrow.
+ * The arrowheads: the reference whiteboard's notched stealth and its rounded form, and the open
+ * arrow.
  */
 const ARROWHEADS = {
   stealth: {

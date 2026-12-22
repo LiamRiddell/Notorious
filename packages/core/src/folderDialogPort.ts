@@ -86,9 +86,15 @@ export interface FolderDialogPort {
   save(request: SaveChoice, timeoutMs?: number): Promise<string | null>;
   /**
    * Opens a web or email address in the person's default browser or mail program (#226,
-   * ADR-0119); false when Windows could not. Absent where links can't be opened.
+   * ADR-0119, ADR-0676); false when the system could not. Absent where links can't be opened.
    */
   open?(url: string, timeoutMs?: number): Promise<boolean>;
+  /**
+   * Whether `open` can reach the system's own library from here, which is not the same as
+   * `available`: macOS and Linux open links with no folder dialog. Absent reads as the port's
+   * `open` alone deciding; false refuses links by name.
+   */
+  readonly linksAvailable?: boolean;
   /**
    * The bytes this person may still write on the drive that holds `folder`, or null when that
    * cannot be known (#1381). Absent where the free space can't be asked; an export then writes

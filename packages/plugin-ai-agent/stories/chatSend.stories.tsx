@@ -11,9 +11,11 @@
  */
 import {
   conversationSurvivesAFault,
+  cutReplySaysSo,
   keysOfTheField,
   logFocusRingIsWhole,
   longReplyScrolls,
+  newChatStartsAgain,
   noModelSaysSo,
   refusedIsSaid,
   sendsAndAnswers,
@@ -37,6 +39,11 @@ export default meta;
 export const SendsAndAnswers: Story<ChatStoryArgs> = {
   name: "A question sent with Enter and answered",
   play: sendsAndAnswers,
+};
+
+export const NewChatStartsAgain: Story<ChatStoryArgs> = {
+  name: "New chat: unavailable until something is said, then an empty chat with the draft kept",
+  play: newChatStartsAgain,
 };
 
 export const ThinksThenStops: Story<ChatStoryArgs> = {
@@ -91,4 +98,10 @@ export const StreamsWhileItWorks: Story<ChatStoryArgs> = {
   name: "A reply grows while the agent works, then is replaced by the whole reply",
   args: { script: "streams" },
   play: streamsWhileItWorks,
+};
+
+export const CutReplySaysSo: Story<ChatStoryArgs> = {
+  name: "A reply the model's length limit cut says so and offers Continue",
+  args: { script: "cut" },
+  play: cutReplySaysSo,
 };

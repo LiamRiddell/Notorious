@@ -1,13 +1,13 @@
 /**
  * @module
- * The style popover (#202, ADR-0076) in Miro's shape, in every state, in both themes: a border's
- * (line styles, Thickness, Opacity reading 100%, Brand colors with + Add colors, All colors), a
- * fill's, a sticky's sixteen colors alone, a text highlight's colors (#211), a mixed selection,
- * and a custom color added with the +. The play functions use it as a person would: the arrows
- * to the swatch two along and Enter commit it once; a line style commits at once; a slider moved
- * with the keyboard previews and commits once when its key comes up; the + opens the custom color
- * field, where a hex code and Enter commit it. Story files import only their own package and the
- * harness (ADR-0020).
+ * The style popover (#202, ADR-0076) in the reference whiteboard's shape, in every state, in both
+ * themes: a border's (line styles, Thickness, Opacity reading 100%, Brand colors with + Add colors,
+ * All colors), a fill's, a sticky's sixteen colors alone, a text highlight's colors (#211), a mixed
+ * selection, and a custom color added with the +. The play functions use it as a person would: the
+ * arrows to the swatch two along and Enter commit it once; a line style commits at once; a slider
+ * moved with the keyboard previews and commits once when its key comes up; the + opens the custom
+ * color field, where a hex code and Enter commit it. Story files import only their own package and
+ * the harness (ADR-0020).
  */
 import { NotFoundError } from "@notorious/validation/errors";
 import type { ReactNode } from "react";
@@ -160,7 +160,7 @@ function partsInOrder(): string[] {
  * first, Opacity at 100%, line styles and Thickness; no hex field.
  */
 export const Border: Story<PopoverArgs> = {
-  name: "Border, as Miro's",
+  name: "Border, as the reference whiteboard's",
   play: async () => {
     await animationFrames(3);
     // Brand colors lead (ADR-0182, #1708), then All colors, Opacity, Line style and Thickness, as
@@ -240,8 +240,8 @@ export const StickyColors: Story<PopoverArgs> = {
 
 /**
  * A shape's fill (#3455): No color and the 23 board colors, each swatch a radio button named
- * once, so a screen reader and axe tell them apart (Miro names two swatches "Green"). The runner
- * runs axe on the story in both themes; this play holds the names it reads.
+ * once, so a screen reader and axe tell them apart (the reference whiteboard names two swatches
+ * "Green"). The runner runs axe on the story in both themes; this play holds the names it reads.
  */
 export const FillSwatchNames: Story<PopoverArgs> = {
   name: "Fill colors, every swatch named once",

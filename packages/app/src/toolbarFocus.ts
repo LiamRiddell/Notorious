@@ -1,9 +1,9 @@
 /**
  * @module
- * Ctrl or Cmd with Enter takes the keyboard to the selection's context toolbar (#64), as Miro's
- * does: onto its first control that can be used, which becomes the toolbar's one Tab stop, so
- * Left and Right move along it from there and Escape gives the keyboard back to the board with
- * the selection kept (toolbarKeys.ts). With no toolbar shown, nothing moves.
+ * Ctrl or Cmd with Enter takes the keyboard to the selection's context toolbar (#64), as the
+ * reference whiteboard's does: onto its first control that can be used, which becomes the toolbar's
+ * one Tab stop, so Left and Right move along it from there and Escape gives the keyboard back to
+ * the board with the selection kept (toolbarKeys.ts). With no toolbar shown, nothing moves.
  */
 import { keepOneTabStop } from "./toolbarKeys.ts";
 

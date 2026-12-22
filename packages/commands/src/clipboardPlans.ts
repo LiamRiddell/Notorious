@@ -283,7 +283,8 @@ export function clipboardOperations(
   if (input.text !== undefined && input.as === "lines") {
     return gridPlan(lineSlots(input.text), input, place);
   }
-  // A board's own address makes a card that opens it (#1882), as Miro's pasted board address does.
+  // A board's own address makes a card that opens it (#1882), as the reference whiteboard's pasted
+  // board address does.
   const board = input.table === undefined ? pastedBoard(input) : undefined;
   if (board !== undefined) return boardLinkPlan(board, input, place);
   const address = input.table === undefined ? pastedAddress(input) : null;
@@ -291,7 +292,8 @@ export function clipboardOperations(
   // Mermaid source, fenced or opening with a diagram's keyword, is a diagram (#1905).
   const diagram = diagramPlan(input, place);
   if (diagram !== null) return diagram;
-  // One plain paragraph is a text block, as Miro's paste makes a text item (ADR-0417 C4).
+  // One plain paragraph is a text block, as the reference whiteboard's paste makes a text item
+  // (ADR-0417 C4).
   const paragraph = input.text === undefined || input.asIs === true
     ? null
     : pastedParagraph(input.text);
@@ -366,7 +368,8 @@ function cardPlan(
   const parent = input.parent === undefined ? place.frameAt(input.at.x, input.at.y) : input.parent;
   // A video is an embed when asked, 16:9 at the card's width.
   const embed = input.embed === true && readEmbed(address) !== undefined;
-  // A card is Miro's, with room for a video's thumbnail at its top (fiveStars parity/linkCard.md).
+  // A card is the reference whiteboard's, with room for a video's thumbnail at its top (fiveStars
+  // parity/linkCard.md).
   const size = embed
     ? { w: LINK_CARD.defaultSize.w, h: embedCardHeight(LINK_CARD.defaultSize.w) }
     : newLinkCardSize(address);

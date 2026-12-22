@@ -291,7 +291,7 @@ export const PinView = memo(function PinView(
             data-vertical={kept.side.vertical}
             data-leaving={card.leaving ? "" : undefined}
           >
-            {/* The leader: a 1 px line from the pin to its card, as Miro draws. */}
+            {/* The leader: a 1 px line from the pin to its card, as the reference whiteboard draws. */}
             <span aria-hidden="true" className="nui-comment-leader" />
             {kept.children}
           </div>
@@ -673,7 +673,8 @@ function ThreadCard(
             thread.resolved === undefined ? "thr.resolve" : "thr.reopen",
           )}
           onClick={() => {
-            // Resolving closes the card, as in Miro; the pin then hides unless resolved are shown.
+            // Resolving closes the card, as in the reference whiteboard; the pin then hides unless
+            // resolved are shown.
             const resolving = thread.resolved === undefined;
             if (resolving) comments.show(null);
             void comments.resolve(thread.id, resolving);

@@ -1,9 +1,9 @@
 /**
  * @module
  * Basic network outlines (#994, ADR-0241), under names of our own with a `network_` prefix, as
- * Miro's API has none: a server tower, a database, a router, a switch, a firewall, a laptop, a
- * phone and a user. Each is a polygon in a block's own coordinates, the lines drawn inside it,
- * and the box its text sits in, as the basic outlines are (shapeOutlines.ts).
+ * the reference whiteboard's API has none: a server tower, a database, a router, a switch, a
+ * firewall, a laptop, a phone and a user. Each is a polygon in a block's own coordinates, the lines
+ * drawn inside it, and the box its text sits in, as the basic outlines are (shapeOutlines.ts).
  *
  * ```mermaid
  * flowchart LR

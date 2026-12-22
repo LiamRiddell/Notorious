@@ -1,12 +1,12 @@
 /**
  * @module
  * Switch type (#173, ADR-0225): the context toolbar's menu that changes a sticky, a text block or
- * a note into another of the three, keeping its text, as Miro's Switch type does. The menu shows
- * the kind every selected block is (its icon and name), Mixed over several, and lists the three;
- * each choice runs `board.block.convert` for the selected blocks that are not locked in place, one
- * change and one undo step however many blocks. All three kinds offer it, so it shows for a
- * selection of any of them and for no selection that holds another kind, a frame above all, which
- * does not convert. The command is an agent's tool too (`board_block_convert`).
+ * a note into another of the three, keeping its text, as the reference whiteboard's Switch type
+ * does. The menu shows the kind every selected block is (its icon and name), Mixed over several,
+ * and lists the three; each choice runs `board.block.convert` for the selected blocks that are not
+ * locked in place, one change and one undo step however many blocks. All three kinds offer it, so
+ * it shows for a selection of any of them and for no selection that holds another kind, a frame
+ * above all, which does not convert. The command is an agent's tool too (`board_block_convert`).
  *
  * ```mermaid
  * flowchart LR

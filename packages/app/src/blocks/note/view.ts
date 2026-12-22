@@ -56,7 +56,7 @@ const TEXT_AT_END: EditRequest = Object.freeze({ field: "text", entry: "end" });
  * style declaration (#199), folding it to its title row (#179) and Lock, or Unlock alone on a
  * note locked in place (#136), and Solve's Help, shown once the Solve plugin offers it
  * (`solveHelpSection.ts`). It has no Link to of its own, since only stickies and shapes offer one
- * as in Miro; the menu's Link to links a note (#226, ADR-0119). While it is edited, its Markdown row
+ * as in the reference whiteboard; the menu's Link to links a note (#226, ADR-0119). While it is edited, its Markdown row
  * takes the bar (#203).
  */
 const NOTE_TOOLBAR = Object.freeze([

@@ -231,8 +231,8 @@ function BrandColorMenu(
 }
 
 /**
- * "+ Add colors", in the interface's blue (`info`, 4.5:1 or better on the card), as Miro writes
- * it; dimmed, saying why, once the vault keeps 50.
+ * "+ Add colors", in the interface's blue (`info`, 4.5:1 or better on the card), as the reference
+ * whiteboard writes it; dimmed, saying why, once the vault keeps 50.
  */
 function AddColorsLink(props: { readonly full: boolean; onPress(): void }): ReactNode {
   return (

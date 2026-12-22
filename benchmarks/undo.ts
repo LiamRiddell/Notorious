@@ -5,10 +5,10 @@
  * Ctrl+Z is, from the call to the answer: the actor checks the undo can still apply, reads each
  * added block back for the redo, removes them and commits one change. A workshop's paste, 500
  * blocks, is held to `board.undo.500-blocks`, 50 ms at the 95th percentile, the time a change has
- * to reach every client. Miro's paste limit, 5,000 blocks, is held to `board.undo.5000-blocks`, the
- * bound the CRDT allows: reading each block back costs about 15 µs in Loro, decoding its text, so
- * 5,000 cannot fit 50 ms (ADR-0112). Each round runs on a fresh board, which is not counted, and
- * the redo after each undo is checked to put every block back.
+ * to reach every client. The reference whiteboard's paste limit, 5,000 blocks, is held to
+ * `board.undo.5000-blocks`, the bound the CRDT allows: reading each block back costs about 15 µs in
+ * Loro, decoding its text, so 5,000 cannot fit 50 ms (ADR-0112). Each round runs on a fresh board,
+ * which is not counted, and the redo after each undo is checked to put every block back.
  *
  * Run with `deno task benchmark:undo [rounds]`.
  */

@@ -7,6 +7,8 @@
 import { assertEquals } from "@std/assert";
 import type { Transport } from "@notorious/protocol";
 import { type AgentConnectionParts, agentTransport } from "../src/agentConnection.ts";
+import { MAX_REACHED_ASSETS } from "../src/agentReach.ts";
+import { ownField } from "@notorious/validation";
 
 const BOARD = "01JB8Q00000000000000000BRD";
 
@@ -82,6 +84,35 @@ Deno.test("agent connection: an edit marks the board worked on and goes on witho
   transport.send({ type: "presence", id: 2 });
   assertEquals(server.sent.length, 2);
   assertEquals(worked, [BOARD]);
+});
+
+Deno.test("agent connection: a run naming more assets than a run may is answered here with the limit, and never sent", async () => {
+  const server = serverEnd();
+  const { given, worked } = parts(null);
+  const transport = agentTransport(server.transport, given);
+  const answers: unknown[] = [];
+  transport.onMessage((message) => answers.push(message));
+  const place = (at: number) => ({
+    command: "board.image.add",
+    input: { image: { asset: `01JB8Q6Z3V4K5M6N7P8Q9R${String(at).padStart(4, "0")}.png` } },
+  });
+  const commands = Array.from({ length: MAX_REACHED_ASSETS + 1 }, (_, at) => place(at));
+  transport.send({ type: "run", id: 7, board: BOARD, commands });
+  assertEquals(server.sent, []);
+  assertEquals(worked, []);
+  assertEquals(answers.length, 1);
+  assertEquals(ownField(answers[0], "type"), "refused");
+  assertEquals(ownField(answers[0], "code"), "too_large");
+  assertEquals(ownField(answers[0], "id"), 7);
+  assertEquals(String(ownField(answers[0], "message")).includes("more than one call"), true);
+  // At the limit it goes on, and an id that is no number is answered as none.
+  transport.send({ type: "run", id: 8, board: BOARD, commands: commands.slice(1) });
+  // A run that points waits for its grants, which the core looks up first.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assertEquals(server.sent.length, 1);
+  transport.send({ type: "run", id: "x", board: BOARD, commands });
+  assertEquals(ownField(answers[1], "id"), null);
+  assertEquals(server.sent.length, 1);
 });
 
 Deno.test("agent connection: a hello that says grouped goes on without it, so an agent never has its link taken (ADR-0505)", () => {

@@ -583,8 +583,9 @@ export const KIT_PATCHES: readonly KitPatch[] = Object.freeze([
       "  [data-slot]:not(.nui-dialog):not(.nui-sheet) { transition: none !important; animation: none !important; } /* #1713 amendment */\n",
   }),
   Object.freeze({
-    // Miro's rail flyout opens level with the top of the tools island, not with the tool that
-    // opened it (parity/rail/common.md). Across, the anchor was already the island; now down too.
+    // The reference whiteboard's rail flyout opens level with the top of the tools island, not with
+    // the tool that opened it (parity/rail/common.md). Across, the anchor was already the island;
+    // now down too.
     name: "a rail flyout's top level with its tools island",
     file: "bundle.js",
     find: "      var y = Math.round((b.top - r.top) / sy - (rail.clientTop || 0));\n",
@@ -894,10 +895,10 @@ export const KIT_PATCHES: readonly KitPatch[] = Object.freeze([
     replace: '"topbar-height":40,',
   }),
   Object.freeze({
-    // ADR-0462: Miro's zoom card holds five items (fit, out, level, in, help) in 238 by 48; its
-    // minimap is shown from the zoom menu and M, not a sixth button. With `minimapToggle` false the
-    // card draws the minimap above it while `minimap` shows it, and no toggle or rule after Help.
-    // Pending upstream to the design system.
+    // ADR-0462: the reference whiteboard's zoom card holds five items (fit, out, level, in, help)
+    // in 238 by 48; its minimap is shown from the zoom menu and M, not a sixth button. With
+    // `minimapToggle` false the card draws the minimap above it while `minimap` shows it, and no
+    // toggle or rule after Help. Pending upstream to the design system.
     name: "the zoom card's minimap toggle can be left out",
     file: "bundle.js",
     find: "    if (mm !== 'none') {\n      // The toggle at the card's end after a rule",

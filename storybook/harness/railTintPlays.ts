@@ -3,9 +3,9 @@
  * @module
  * The sticky slot on the tool rail (#1112), on the rail story (railStory.tsx): for each of the
  * sixteen sticky colors, in the theme shown, the slot's glyph reads at 3:1 or better against the
- * rail (WCAG 2's minimum for a user interface glyph) and the slot draws no color chip, as Miro's
- * button draws none (parity/rail/sticky.md); and no other slot's glyph takes the color while the
- * sticky tool is in use.
+ * rail (WCAG 2's minimum for a user interface glyph) and the slot draws no color chip, as the
+ * reference whiteboard's button draws none (parity/rail/sticky.md); and no other slot's glyph takes
+ * the color while the sticky tool is in use.
  */
 import { contrastRatio } from "@notorious/common";
 import { STICKY_PALETTE_NAMES } from "@notorious/ui";
@@ -61,7 +61,7 @@ function expectSlotReads(slot: string, what: string): string {
 
 /**
  * Every sticky color, in the theme shown: the slot's glyph reads on the rail and the slot draws
- * no color chip, as Miro's button draws none.
+ * no color chip, as the reference whiteboard's button draws none.
  */
 export async function stickyChipReadsInEveryColor(): Promise<void> {
   await railReady();
@@ -72,8 +72,9 @@ export async function stickyChipReadsInEveryColor(): Promise<void> {
     const what = `${color} in ${theme}`;
     expectSlotReads("sticky", what);
     const button = railButton("sticky");
-    // Miro's button draws no color dot (parity/rail/sticky.md): the slot keeps the one glyph and
-    // the colors live in the flyout, so no chip is drawn whatever the color chosen.
+    // The reference whiteboard's button draws no color dot (parity/rail/sticky.md): the slot keeps
+    // the one glyph and the colors live in the flyout, so no chip is drawn whatever the color
+    // chosen.
     expectEqual(
       getComputedStyle(button, "::after").content,
       "none",

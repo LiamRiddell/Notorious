@@ -2,12 +2,12 @@
 /**
  * @module
  * The board's shortcuts on the real board (#156, #145), through the app's own dispatcher, key
- * map and command runner: Miro's tool letters, and the letters of tools not built doing nothing;
- * a sticky placed with N and the tool back to Select with the sticky open; Undo and Redo under
- * the rail following the history; "Single-key shortcuts" off leaving Ctrl keys working; the
- * Escape order; keys paused while a menu has the keyboard; keys from other keyboard layouts; and
- * the board hearing only the zoom keys while a note is edited. Keys are dispatched on what has
- * focus, as the browser sends them.
+ * map and command runner: the reference whiteboard's tool letters, and the letters of tools not
+ * built doing nothing; a sticky placed with N and the tool back to Select with the sticky open;
+ * Undo and Redo under the rail following the history; "Single-key shortcuts" off leaving Ctrl keys
+ * working; the Escape order; keys paused while a menu has the keyboard; keys from other keyboard
+ * layouts; and the board hearing only the zoom keys while a note is edited. Keys are dispatched on
+ * what has focus, as the browser sends them.
  */
 import { viewsInOrder } from "../../packages/app/src/blocks/registry.ts";
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
@@ -45,17 +45,17 @@ async function keyPicks(
 }
 
 /**
- * Miro's letters pick their tools (D note, N sticky, F frame, S shapes, T text, L line, H hand,
- * V select), the rail's slot lights with each, R and O pick the shape tool with their outline
- * (#63), P the pen (#167), K the stamp (#1310), Y the table (#1250), E the eraser (#201), the
- * Russian layout's V reaches Select, C the comment tool (#208), Shift+M the Mermaid diagram's
- * (#1412), and Q waits for its tool.
+ * The reference whiteboard's letters pick their tools (D note, N sticky, F frame, S shapes, T text,
+ * L line, H hand, V select), the rail's slot lights with each, R and O pick the shape tool with
+ * their outline (#63), P the pen (#167), K the stamp (#1310), Y the table (#1250), E the eraser
+ * (#201), the Russian layout's V reaches Select, C the comment tool (#208), Shift+M the Mermaid
+ * diagram's (#1412), and Q waits for its tool.
  */
 export async function lettersPickTools(): Promise<void> {
   const state = await settledHarness();
   await railReady();
-  // A fresh rail pins Miro's seven; the keys of the tools it leaves to the panel light their slot
-  // once it is pinned, as a person pins it from the panel.
+  // A fresh rail pins the reference whiteboard's seven; the keys of the tools it leaves to the
+  // panel light their slot once it is pinned, as a person pins it from the panel.
   await pinOnRail("note", "stamp", "table", "mermaid");
   await clickEmpty(state);
   // Each kind's letter from its view (D, N, F), then the line, the hand and Select. A kind with
@@ -71,7 +71,11 @@ export async function lettersPickTools(): Promise<void> {
     ["h", "hand", "select"],
     ["v", "select", "select"],
   ];
-  expectEqual(letters.map(([key]) => key).join(""), "dnfstpkylhv", "Miro's letters");
+  expectEqual(
+    letters.map(([key]) => key).join(""),
+    "dnfstpkylhv",
+    "The reference whiteboard's letters",
+  );
   for (const [key, tool, slot] of letters) await keyPicks(state, key, tool, slot);
   // S opened the Shapes flyout; Escape closes it before the next letters.
   await keyOnFocus("Escape");

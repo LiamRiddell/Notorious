@@ -58,10 +58,11 @@ const EDITOR = lazyEditing(
 const NAME_SELECTED: EditRequest = Object.freeze({ field: "title", entry: "select-all" });
 
 /**
- * The frame's toolbar, in Miro's order: Rename, which opens its name in the band with all of it
- * selected, as Enter does, and its format (#179); its fill, made from its style declaration
- * (#199); Hide contents, Clip content (#134), Fit to contents (#179) and Select contents (#54);
- * Present from here, in Align's slot (#1893); and Lock, or Unlock alone on a frame locked in place (#136).
+ * The frame's toolbar, in the reference whiteboard's order: Rename, which opens its name in the
+ * band with all of it selected, as Enter does, and its format (#179); its fill, made from its style
+ * declaration (#199); Hide contents, Clip content (#134), Fit to contents (#179) and Select
+ * contents (#54); Present from here, in Align's slot (#1893); and Lock, or Unlock alone on a frame
+ * locked in place (#136).
  */
 const FRAME_TOOLBAR: readonly ToolbarSection[] = Object.freeze([
   ...styleSections(FRAME.style),
@@ -95,12 +96,12 @@ const FRAME_TOOLBAR: readonly ToolbarSection[] = Object.freeze([
 ]);
 
 /**
- * The frame's menu rows for the frames selected now (#31, #1893), the four kind rows of Miro's frame
+ * The frame's menu rows for the frames selected now (#31, #1893), the four kind rows of the reference whiteboard's frame
  * menu at the head of the one menu (K10): Rename (F2), Zoom to frame (Shift+2), Export frame as
  * image and Copy link to frame, the last two the Frames panel's own rows (#236, #1309) in the
  * frame's menu too. Fit to contents and Select contents stay on the bar, and Remove frame, keep
  * contents (`app.selection.unwrap`) is the palette's and an agent's: Ctrl+Backspace is Clear
- * content, as in Miro (ADR-0417).
+ * content, as in the reference whiteboard (ADR-0417).
  */
 export function frameMenuRows(ids: readonly string[]): readonly MenuRow[] {
   return Object.freeze([
@@ -174,9 +175,9 @@ export const FRAME_VIEW: BlockKindView<"frame"> = Object.freeze({
   opens: null,
   makes: Object.freeze([]),
   toolbar: FRAME_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's frame bar holds 8 controls (Custom ratio, Fill, Convert to,
+  // The most its bar is wide (#1794): the reference whiteboard's frame bar holds 8 controls (Custom ratio, Fill, Convert to,
   // Frame style, Lock, Hide, Translate, More; fiveStars parity kinds/frame.md), about 400 wide as the
-  // kit draws them; 10% more is 440 until the measurement harness reads Miro's.
+  // kit draws them; 10% more is 440 until the measurement harness reads the reference whiteboard's.
   toolbarWidth: 440,
   mount: (context: BlockContext<"frame">) => frameInstance(context),
 });

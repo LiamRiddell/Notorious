@@ -51,11 +51,11 @@ export const SCALE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "scale-dialog-enter": 0.98,
     /**
-     * The scale a dialog enters from and leaves to. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * The scale a dialog enters from and leaves to. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "scale-dialog": 0.8,
     /**
-     * A color swatch or a sticky swatch under the pointer, over duration-fast: Miro's 1.07 (ADR-0425).
+     * A color swatch or a sticky swatch under the pointer, over duration-fast: the reference whiteboard's 1.07 (ADR-0425).
      */
     "scale-swatch-hover": 1.07,
     /**
@@ -115,7 +115,7 @@ export const DURATION_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "duration-inertia": 325,
     /**
-     * How long the pointer rests on a control before its tooltip shows: Miro's measured delay (318 ms in the Miro audit, 357 ms side by side on 19 November 2026). A tooltip never shows sooner, so a quick pass over the rail shows nothing. It is a pause, not motion, so reduced motion keeps it.
+     * How long the pointer rests on a control before its tooltip shows: the reference whiteboard's measured delay (318 ms in the reference whiteboard audit, 357 ms side by side on 19 November 2026). A tooltip never shows sooner, so a quick pass over the rail shows nothing. It is a pause, not motion, so reduced motion keeps it.
      */
     "duration-tooltip-delay": 357,
     /**
@@ -127,7 +127,7 @@ export const DURATION_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "duration-settle": 150,
     /**
-     * A dialog and its scrim entering and leaving. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * A dialog and its scrim entering and leaving. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "duration-dialog": 250,
     /**
@@ -207,7 +207,7 @@ export const EASING_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
     /**
-     * A dialog and its scrim entering and leaving: CSS's ease-out. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * A dialog and its scrim entering and leaving: CSS's ease-out. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "ease-dialog": "cubic-bezier(0, 0, 0.58, 1)",
     /**

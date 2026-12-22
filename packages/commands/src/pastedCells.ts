@@ -2,8 +2,8 @@
  * @module
  * Spreadsheet cells and lines of text pasted as a grid of stickies (#194, ADR-0096): one sticky
  * per non-empty cell, in the cells' rows and columns, or one per non-empty line in a grid of up
- * to ten columns; or the cells as one Markdown table in a note. The limits are Miro's: at most
- * 5,000 cells or lines, 50 rows and 100 columns.
+ * to ten columns; or the cells as one Markdown table in a note. The limits are the reference
+ * whiteboard's: at most 5,000 cells or lines, 50 rows and 100 columns.
  *
  * ```mermaid
  * flowchart LR

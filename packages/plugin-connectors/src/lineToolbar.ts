@@ -1,22 +1,23 @@
 /**
  * @module
- * The selected connector's context toolbar (#62, ADR-0100, #1901), in Miro's controls and in the
- * one slot order every kind shares (K2, ADR-0459): slot 1, the kind's own controls, the start cap,
- * the reverse button, the end cap and the line type, then Add object at the end beside Insert
- * into the line (`board.connector.insert_block`, `place` `end` or `along`); slot 3, Add text, a
- * popover that holds Add text itself and Text direction, Text size and Text color (#67, #108),
- * every label level or turned with the line, at one size and in one color; slot 4, a color dot
- * opening the colors and the Line style popover with the width, type, pattern, opacity and a Line
- * jumps switch; slot 8, Comment, then Lock, as ADR-0461 orders them; slot 9, More, the line's right-click menu with
- * Copy style and Paste style. Every control is a registered command: a cap or a popover choice
- * runs `board.connector.style` once for every selected connector, one change and one undo step,
- * and reverse runs `board.connector.reverse`. Several connectors read as one: a control shows the
- * value they share, or `mixed`. A selection of blocks and connectors offers only what both share,
- * which today is the More menu, as a mixed selection does in Miro. The sections are the connectors
- * plugin's (ADR-0397), offered by the core's `ConnectorOffers` only while the plugin is on; how the
- * selected lines' style is read (`connectorValue`, `capName`, the line style's rows in More) stays
- * the core's, since the shared toolbar and style panel read it too. Look and Flow stay in their
- * own section, where the cut back's hold (ADR-0421) leaves them.
+ * The selected connector's context toolbar (#62, ADR-0100, #1901), in the reference whiteboard's
+ * controls and in the one slot order every kind shares (K2, ADR-0459): slot 1, the kind's own
+ * controls, the start cap, the reverse button, the end cap and the line type, then Add object at
+ * the end beside Insert into the line (`board.connector.insert_block`, `place` `end` or `along`);
+ * slot 3, Add text, a popover that holds Add text itself and Text direction, Text size and Text
+ * color (#67, #108), every label level or turned with the line, at one size and in one color; slot
+ * 4, a color dot opening the colors and the Line style popover with the width, type, pattern,
+ * opacity and a Line jumps switch; slot 8, Comment, then Lock, as ADR-0461 orders them; slot 9,
+ * More, the line's right-click menu with Copy style and Paste style. Every control is a registered
+ * command: a cap or a popover choice runs `board.connector.style` once for every selected
+ * connector, one change and one undo step, and reverse runs `board.connector.reverse`. Several
+ * connectors read as one: a control shows the value they share, or `mixed`. A selection of blocks
+ * and connectors offers only what both share, which today is the More menu, as a mixed selection
+ * does in the reference whiteboard. The sections are the connectors plugin's (ADR-0397), offered by
+ * the core's `ConnectorOffers` only while the plugin is on; how the selected lines' style is read
+ * (`connectorValue`, `capName`, the line style's rows in More) stays the core's, since the shared
+ * toolbar and style panel read it too. Look and Flow stay in their own section, where the cut
+ * back's hold (ADR-0421) leaves them.
  *
  * ```mermaid
  * flowchart LR
@@ -175,8 +176,8 @@ const REVERSE: ToolbarControl = worded<ToolbarControl>("line.reverseDirection", 
 
 /**
  * Add text (#67, #108, #1901): a popover holding Add text, a new label on the one selected line
- * opened for typing where it sits, as +T does in Miro, then Text direction, Text size and Text
- * color, which wait for a label.
+ * opened for typing where it sits, as +T does in the reference whiteboard, then Text direction,
+ * Text size and Text color, which wait for a label.
  */
 const ADD_TEXT: ToolbarControl = worded<ToolbarControl>("line.addText", {
   id: "text",
@@ -219,8 +220,8 @@ const LINE_COLOR: ToolbarControl = wordedCore<ToolbarControl>("bar.color", {
 });
 
 /**
- * Line style (#1901): Miro's popover of the line's width from 1 to 24, type, pattern, opacity and
- * a Line jumps switch.
+ * Line style (#1901): the reference whiteboard's popover of the line's width from 1 to 24, type,
+ * pattern, opacity and a Line jumps switch.
  */
 const LINE_STYLE: ToolbarControl = worded<ToolbarControl>("line.lineStyle", {
   id: "line",
@@ -253,8 +254,8 @@ function oneConnector(selection: SelectionView): ControlEnabled {
 
 /**
  * A menu of kinds, each one `board.connector.insert_block` that puts a block of its kind into the
- * one selected line at `place` as one change: past its end (Add object at the end, Miro's) or
- * into its middle, splitting it in two (Insert into the line, #45).
+ * one selected line at `place` as one change: past its end (Add object at the end, the reference
+ * whiteboard's) or into its middle, splitting it in two (Insert into the line, #45).
  */
 function insertControl(
   place: "end" | "along",
@@ -290,7 +291,7 @@ function insertControl(
 
 /**
  * Add object at the end (#1901): a block of the chosen kind past the line's end, the line reaching
- * it, as Miro's Add object at the end does.
+ * it, as the reference whiteboard's Add object at the end does.
  */
 const ADD_AT_END: ToolbarControl = insertControl("end", "line.addObjectAtEnd", "circle-plus");
 

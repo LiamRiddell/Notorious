@@ -1,11 +1,11 @@
 /**
  * @module
- * The bar a mind map's root shows (#1903, ADR-0484), Miro's root bar in the slots it keeps: Layout,
- * a menu of the map's six layouts, and Branch color, a menu of the eight branch colors, each one
- * change and one undo step over the whole map (`board.mindmap.layout`, `board.mindmap.color`).
- * It shows only over a root selected alone, a shape marked `mapRoot`; every other shape's bar is
- * as it was. The rest of the root's bar, the node shape, font size, bold, link, text color,
- * highlight, lock and More, is the shape's own.
+ * The bar a mind map's root shows (#1903, ADR-0484), the reference whiteboard's root bar in the
+ * slots it keeps: Layout, a menu of the map's six layouts, and Branch color, a menu of the eight
+ * branch colors, each one change and one undo step over the whole map (`board.mindmap.layout`,
+ * `board.mindmap.color`). It shows only over a root selected alone, a shape marked `mapRoot`; every
+ * other shape's bar is as it was. The rest of the root's bar, the node shape, font size, bold,
+ * link, text color, highlight, lock and More, is the shape's own.
  *
  * ```mermaid
  * flowchart LR

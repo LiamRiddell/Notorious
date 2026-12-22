@@ -48,7 +48,7 @@ export interface PressGesture {
   readonly inside: boolean;
   /**
    * Whether the block pressed was the only one selected before the press, so a click on it
-   * edits it where it was clicked, as in Miro.
+   * edits it where it was clicked, as in the reference whiteboard.
    */
   readonly selectedAtPress: boolean;
   /**

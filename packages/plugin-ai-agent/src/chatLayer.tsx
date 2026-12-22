@@ -45,6 +45,7 @@ import { SIZE } from "@notorious/ui";
 import { useTranslate } from "./aiAgentWords.ts";
 import { Composer } from "./composer.tsx";
 import { useChatContext, useContextSaid } from "./chatContextHooks.ts";
+import { useRestoredChat } from "./chatRestoreHook.ts";
 import { useScreenKind } from "./chatContextSource.ts";
 import { type ChatPlaceInput, chatRect, dockedWidthIn, stripWidth } from "./chatGeometry.ts";
 import {
@@ -168,6 +169,8 @@ export function ChatLayer(props: WindowLayerProps): ReactNode {
   const screen = !settingsOpen && (frame !== null || boardOpen) ? "board" : "plain";
   const place = useScreenKind();
   useChatEnvironment(store, { screen, narrow, hidden });
+  // The board's last conversation comes back from the vault after a reload (ADR-0670).
+  useRestoredChat(store);
   const board = useChatBoard(frame);
   const rtl = usePageIsRightToLeft();
   const input: ChatPlaceInput = {
@@ -299,7 +302,13 @@ export function ChatLayer(props: WindowLayerProps): ReactNode {
             <span ref={parts.title} style={TITLE_SLOT_STYLE}>
               <ChatTitle />
             </span>
-            <PillGroups shape={layout} screen={screen} narrow={narrow} onRun={run} />
+            <PillGroups
+              shape={layout}
+              screen={screen}
+              narrow={narrow}
+              canStartAgain={snapshot.session.lines.length > 0 && snapshot.session.turn === null}
+              onRun={run}
+            />
           </div>
         )}
         {layout === "bar" ? null : (

@@ -110,7 +110,8 @@ export const EditingViolet: Story<BoardStoryArgs> = {
 };
 
 /**
- * The pointer over a sticky: no outline and no dots, as Miro's (ADR-0442, #1891).
+ * The pointer over a sticky: no outline and no dots, as the reference whiteboard's (ADR-0442,
+ * #1891).
  */
 export const Hover: Story<BoardStoryArgs> = {
   name: "Hover",

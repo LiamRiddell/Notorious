@@ -2,8 +2,8 @@
  * @module
  * The floors of the designed dark theme (#1884, open question 34): text 4.5 to 1 on its fill, lines
  * and controls 3 to 1, every sticky paper told from every other, and a frame's fill at least a
- * CIELAB delta E of 3 from the canvas. These hold whatever Miro's dark theme measures, so a dark
- * token that moves under them fails here, not in a picture.
+ * CIELAB delta E of 3 from the canvas. These hold whatever the reference whiteboard's dark theme
+ * measures, so a dark token that moves under them fails here, not in a picture.
  */
 import { contrastRatio } from "@notorious/common";
 import { assert, assertEquals, assertThrows } from "@std/assert";

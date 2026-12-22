@@ -32,7 +32,7 @@ async function clearSelection(state: HarnessState): Promise<void> {
 
 /**
  * A click on a frame's name selects it; a click on the empty inside of a frame takes nothing, as
- * in Miro, whether it holds stickies or nothing (S1, #2279).
+ * in the reference whiteboard, whether it holds stickies or nothing (S1, #2279).
  */
 export async function frameTakenByItsNameNotItsInside(): Promise<void> {
   const state = await settledHarness();

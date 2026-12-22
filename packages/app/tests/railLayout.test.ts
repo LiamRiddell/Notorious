@@ -29,7 +29,8 @@ import {
 const SLOTS = ["select", "sticky", "shape", "frame", "line", "comment", "more"];
 
 /**
- * What a fresh rail pins among those slots: Miro's seven in order, the others left to the panel.
+ * What a fresh rail pins among those slots: the reference whiteboard's seven in order, the others
+ * left to the panel.
  */
 const DEFAULT = ["select", "sticky", "shape", "frame", "comment"];
 
@@ -45,9 +46,9 @@ function memory(initial: Record<string, string> = {}) {
   };
 }
 
-Deno.test("rail layout: a fresh rail pins Miro's seven tools in order, the others are left to the panel", () => {
+Deno.test("rail layout: a fresh rail pins the reference whiteboard's seven tools in order, the others are left to the panel", () => {
   assertEquals(defaultLayout(SLOTS), DEFAULT);
-  // All seven, in Miro's order, when every one is offered.
+  // All seven, in the reference whiteboard's order, when every one is offered.
   const all = [
     "select",
     "note",

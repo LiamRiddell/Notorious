@@ -1,12 +1,13 @@
 /**
  * @module
- * The custom color picker the style popover's + opens (#219), as Miro's and Figma's: a spectrum of
- * saturation across and brightness down for the hue chosen, a hue slider under it, then the color
- * in one of three models, Hex, RGB or HSL, each field checked as it is typed and outlined in red
- * when it reads as no color. Dragging the spectrum or the hue shows the color on the board ahead
- * of the core; letting go, a click on the spectrum, or Enter in a field applies it as `#rrggbb`.
- * The arrow keys move the spectrum's handle a step (ten with Shift) and Enter applies. It holds
- * the color as hue, saturation and brightness, so a gray keeps the hue it was given.
+ * The custom color picker the style popover's + opens (#219), as the reference whiteboard's and a
+ * design tool's: a spectrum of saturation across and brightness down for the hue chosen, a hue
+ * slider under it, then the color in one of three models, Hex, RGB or HSL, each field checked as it
+ * is typed and outlined in red when it reads as no color. Dragging the spectrum or the hue shows
+ * the color on the board ahead of the core; letting go, a click on the spectrum, or Enter in a
+ * field applies it as `#rrggbb`. The arrow keys move the spectrum's handle a step (ten with Shift)
+ * and Enter applies. It holds the color as hue, saturation and brightness, so a gray keeps the hue
+ * it was given.
  *
  * ```mermaid
  * flowchart LR

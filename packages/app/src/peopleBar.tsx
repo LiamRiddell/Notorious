@@ -90,7 +90,7 @@ export const MORE_BUTTON_CLASSES =
 /**
  * The bar's classes (#1182): a floating island (`ISLAND_CLASSES`, design philosophy "Chrome
  * geometry"), `island-size` 48 high around the 32 avatar buttons, padded `island-padding` at
- * `radius-island`, its edge drawn inside it, as Miro's people bar measures.
+ * `radius-island`, its edge drawn inside it, as the reference whiteboard's people bar measures.
  */
 export const PEOPLE_BAR_CLASSES = ISLAND_CLASSES;
 

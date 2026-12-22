@@ -41,7 +41,8 @@ Deno.test("rail commands: unpinning Frame and pinning it back puts it last", () 
   assertEquals(port.railLayout.pinned, ["select", "sticky"]);
   commands.run("app.tool.pin", { tool: "frame" });
   assertEquals(port.railLayout.pinned, ["select", "sticky", "frame"]);
-  // The first use reads the default rail in (Miro's tools; the line is left to the panel).
+  // The first use reads the default rail in (the reference whiteboard's tools; the line is left to
+  // the panel).
   assertEquals(log, [
     "rail select,sticky,frame",
     "rail select,sticky",

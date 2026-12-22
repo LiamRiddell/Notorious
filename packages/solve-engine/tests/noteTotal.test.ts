@@ -117,7 +117,7 @@ Deno.test("total amounts: every answered line in order, none when the note says 
   assertEquals(amountsOf("some words\nmore words"), [], "prose adds nothing");
   assertEquals(amountsOf(""), []);
   assertEquals(amountsOf("2 km\n  total : 5 km"), null, "a label in any case and spacing");
-  assertEquals(amountsOf("2 km\n3"), null, "a plain number");
+  assertEquals(amountsOf("2 km\n3"), ["2.00 km"], "a plain number is the line said back (#3938)");
   assertEquals(amountsOf("2 km\n1/0"), null, "an error");
 });
 

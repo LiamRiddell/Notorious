@@ -200,8 +200,9 @@ export const IMAGE = defineBlock({
     drawToAdd: "none",
     dots: "hover",
     handles: "all",
-    // Miro's image menu (#1896): Crop, Replace, Edit alt text, then Flip; the original size is on
-    // the bar's Size menu, and Save picture as and Copy picture sit under Export.
+    // The reference whiteboard's image menu (#1896): Crop, Replace, Edit alt text, then Flip; the
+    // original size is on the bar's Size menu, and Save picture as and Copy picture sit under
+    // Export.
     kindRows: Object.freeze(["crop", "replace", "edit-alt-text", "flip"]),
     // A picture reads as content: its header shows only while it is selected or hovered
     // (design specification §3.6, ADR-0455).

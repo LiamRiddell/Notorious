@@ -1,15 +1,16 @@
 /**
  * @module
- * Mind maps (#166, ADR-0230, ADR-0394, ADR-0423): a tree typed at typing speed, as Miro's mind
- * map is, made of the board's own blocks and elbowed lines. `board.mindmap.child` adds a child to
- * a node on one side (#1902): a copy of it (its kind, size and style, not its text, and never the
- * root's mark) on that side, past its last child there, joined from that side to the child's
- * facing side by a branch (#1903, `mindMapBranches.ts`) in a map and an elbowed line elsewhere. With no side named the child grows on the branch's own side: away from the node's
+ * Mind maps (#166, ADR-0230, ADR-0394, ADR-0423): a tree typed at typing speed, as the reference
+ * whiteboard's mind map is, made of the board's own blocks and elbowed lines. `board.mindmap.child`
+ * adds a child to a node on one side (#1902): a copy of it (its kind, size and style, not its text,
+ * and never the root's mark) on that side, past its last child there, joined from that side to the
+ * child's facing side by a branch (#1903, `mindMapBranches.ts`) in a map and an elbowed line
+ * elsewhere. With no side named the child grows on the branch's own side: away from the node's
  * parent, or for a root, to its right, or down for a map laid out down. `board.mindmap.sibling`
- * adds a sibling past the node along its branch, joined from the node's parent. Each is one
- * change; a spot a card or a shape takes is passed by. People type them with Tab and Enter while
- * editing a node and press a node's plus circles; agents run the same commands. Reading a map's
- * parent and children is the core's (`mapParent`, `mapChildren` in `@notorious/commands`).
+ * adds a sibling past the node along its branch, joined from the node's parent. Each is one change;
+ * a spot a card or a shape takes is passed by. People type them with Tab and Enter while editing a
+ * node and press a node's plus circles; agents run the same commands. Reading a map's parent and
+ * children is the core's (`mapParent`, `mapChildren` in `@notorious/commands`).
  *
  * ```mermaid
  * flowchart LR

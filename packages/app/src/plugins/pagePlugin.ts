@@ -480,12 +480,12 @@ export interface BoardPart {
  * Move to layer, which it runs on the selection. Bulk mode's stickies (`bulkStickies`) are made by
  * the board's own paste (the stickies plugin's command, ADR-0384). The groups plugin's Group and
  * Ungroup (ADR-0392) read the blocks as drawn (`drawn`), whether an edit is open (`editing`),
- * select what they made or freed (`select`) and, with only frames selected, unwrap them as Miro's
- * Ungroup does (`unwrapSelection`). The connectors plugin's view commands (ADR-0393) keep the one
- * selected line's style for new lines (`setDefaultLine`, the board's own last styles), open a
- * label on it (`editLineLabel`, the board's own label editor) and style the line being drawn
- * (`setConnectorPreviewStyle`, which the canvas draws). The sub boards plugin's New sub board
- * (ADR-0395) makes the board and its card through the board link's own action
+ * select what they made or freed (`select`) and, with only frames selected, unwrap them as the
+ * reference whiteboard's Ungroup does (`unwrapSelection`). The connectors plugin's view commands
+ * (ADR-0393) keep the one selected line's style for new lines (`setDefaultLine`, the board's own
+ * last styles), open a label on it (`editLineLabel`, the board's own label editor) and style the
+ * line being drawn (`setConnectorPreviewStyle`, which the canvas draws). The sub boards plugin's
+ * New sub board (ADR-0395) makes the board and its card through the board link's own action
  * (`links.newSubBoard`), which the board picker's New board shares, so links keep it and the
  * handler sees that one action alone.
  * The frames plugin's view commands (ADR-0396) frame the selection (`frameSelection`) and fold

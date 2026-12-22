@@ -32,6 +32,11 @@ Vault folders, chunk logs, snapshots and blobs; the app state store. Runs the va
 - `createBoard`, `openBoard`, `openTree`: boards and the vault tree on top of the store.
 - `putBlob`, `getBlob`: images and files stored once per vault by their SHA-256.
 
+A clock that is wrong or was moved never costs an edit (`clockHistory.test.ts`): thinning goes by
+the board's own change times, so changes stamped an hour or a year back, a year ahead and then back,
+repeated by a daylight saving change or made in the same millisecond may cost old history its fine
+grain, but every block and every change stays, either one by one or in an hour's checkpoint.
+
 The byte formats are in vault-format.md and the measurements in ADR-0007;
 `deno task benchmark:vault` runs the benchmark.
 

@@ -4,13 +4,13 @@
  * ADR-0121), as Ctrl+B, Ctrl+I, Ctrl+U and Ctrl+Shift+X do with blocks selected and no edit open:
  * on over every sticky, text block and shape that takes the mark, unless every one of them is
  * marked all through already, then off. Notes, frames and locked blocks are left out without a
- * word, as Miro leaves a note out of a mixed selection. All of it is one change and one undo step.
- * In an edit, the keys work on the field being edited, and in a note, whose text is Markdown,
- * they write its Markdown instead (#203). A text color or a highlight (#211) is set the same way
- * with the color chosen, or taken away with null: in an edit over the selection or at the caret,
- * with blocks selected over the whole text of each text block and shape. Shared by the board
- * controller, the toolbar's text sections and the story harness, so a story formats exactly as
- * the app does.
+ * word, as the reference whiteboard leaves a note out of a mixed selection. All of it is one change
+ * and one undo step. In an edit, the keys work on the field being edited, and in a note, whose text
+ * is Markdown, they write its Markdown instead (#203). A text color or a highlight (#211) is set
+ * the same way with the color chosen, or taken away with null: in an edit over the selection or at
+ * the caret, with blocks selected over the whole text of each text block and shape. Shared by the
+ * board controller, the toolbar's text sections and the story harness, so a story formats exactly
+ * as the app does.
  *
  * ```mermaid
  * flowchart LR

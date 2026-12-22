@@ -2,10 +2,10 @@
  * @module
  * Clear content (rule N1 of the interaction model, ADR-0417): `board.block.clear_content` empties
  * the text a block holds, its body and a heading or a sticky's title line, and keeps the block,
- * its place, its style and its connectors, as one change and one undo step, as Miro's Clear
- * content does. A frame's name and a picture's caption are what names the block, not content, so
- * they stay. `app.selection.clear_content` runs it on the person's selection with Ctrl+Backspace
- * and from the menu's Clear content row.
+ * its place, its style and its connectors, as one change and one undo step, as the reference
+ * whiteboard's Clear content does. A frame's name and a picture's caption are what names the block,
+ * not content, so they stay. `app.selection.clear_content` runs it on the person's selection with
+ * Ctrl+Backspace and from the menu's Clear content row.
  *
  * ```mermaid
  * flowchart LR

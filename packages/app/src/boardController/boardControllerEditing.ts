@@ -26,11 +26,11 @@ import {
 import { mapKeyInput, mindMapsAreOn } from "../mapTypingNotice.ts";
 import type { DuplicateDirection } from "@notorious/model/fragment";
 import { type DuplicateAsk } from "../duplicates.ts";
-import { LINK_UNOPENED } from "../blockHrefs.ts";
+import { copyAddressAction, openAddress, unopenedWords } from "../linkOpening.ts";
 import { withLineStyle } from "../lastStyles.ts";
 import { refusalText, sceneStepHost, showStep } from "../historyStep.ts";
 import { toldStep } from "../undoToastStore.ts";
-import { type ConnectorStyle, LINK_OPENED, TREE_CHANGE } from "@notorious/protocol";
+import { type ConnectorStyle, TREE_CHANGE } from "@notorious/protocol";
 import { linePresetStyle } from "../linePresets.ts";
 import { freeSpot, freeStart } from "../freeSpot.ts";
 import {
@@ -163,8 +163,13 @@ export abstract class BoardControllerEditing extends BoardControllerEvents {
    */
   async openLink(href: string): Promise<void> {
     try {
-      const answer = await this.bridge.command("app.link.open", { href }, LINK_OPENED);
-      if (!answer.shown) this.chrome.message(failure(LINK_UNOPENED));
+      if (await openAddress(this.bridge, href)) return;
+      // Declined by the system, or refused by the core where it has no library to ask: either way
+      // the person is told in plain words and can still copy the address (ADR-0676).
+      this.chrome.message(
+        failure(unopenedWords()),
+        copyAddressAction(href, (words) => this.chrome.message(words)),
+      );
     } catch (error) {
       this.chrome.message(failure(error instanceof Error ? error.message : String(error)));
     }
@@ -552,8 +557,8 @@ export abstract class BoardControllerEditing extends BoardControllerEvents {
   }
 
   /**
-   * Draws a connector the person drew, as one change, and selects it alone, as Miro leaves a
-   * line just drawn selected (#73).
+   * Draws a connector the person drew, as one change, and selects it alone, as the reference
+   * whiteboard leaves a line just drawn selected (#73).
    */
   protected async internalConnect(
     from: ConnectorTarget,
@@ -597,8 +602,8 @@ export abstract class BoardControllerEditing extends BoardControllerEvents {
     this.labelEdits.leave("press-away");
     this.boardEditor.leave("press-away");
     if (connector !== undefined) return this.connectorMenu(screen, connector);
-    // A right click on the empty board clears the selection, as in Miro; on a block outside
-    // the selection, selects that block alone.
+    // A right click on the empty board clears the selection, as in the reference whiteboard; on a
+    // block outside the selection, selects that block alone.
     const selection = this.scene?.selection ?? [];
     if (id === undefined && selection.length > 0) this.select([]);
     if (id !== undefined && !selection.includes(id)) this.select([id]);

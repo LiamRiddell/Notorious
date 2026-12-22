@@ -187,7 +187,8 @@ Deno.test("key map: the settled letters and the keys the chrome shows", () => {
 Deno.test("key map: L draws a Line on the board, and does nothing while typing or dragging (#73)", () => {
   const board = keyBoard({ selection: [] });
   assertEquals(board.press("l", { code: "KeyL" }), "handled");
-  // L arms the line tool with the Line preset, straight with no heads, as Miro's L (parity_15).
+  // L arms the line tool with the Line preset, straight with no heads, as the reference
+  // whiteboard's L (parity_15).
   assertEquals(board.log, ["tool connect line"]);
   const typing = keyBoard({ selection: ["n1"], editing: true });
   assertEquals(typing.press("l", { code: "KeyL" }), "ignored");

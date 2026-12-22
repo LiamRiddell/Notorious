@@ -7,7 +7,6 @@
  * and each is cut from the text only when it is drawn: laying out a long note never splits the
  * whole text into strings, and one line never holds more than MAX_LINE_CHARACTERS.
  */
-import { readsAsExpression } from "@notorious/model/blocks";
 import type { TextStyle } from "./blocks/styleLook.ts";
 
 /**
@@ -130,13 +129,13 @@ export function layoutLines(
 }
 
 /**
- * The style line `line` is drawn in (#1875): the body's, or for a line that reads as a sum, a
- * line Solve answered or one with digits, operators or a currency sign, the body with its
- * expression face and size, so a note's prose is sans and its sums mono, as its card sets them.
+ * The style line `line` is drawn in (#1875): the body's, or for a line Solve answered (#3938:
+ * digits and operators alone never make a sum), the body with its expression face and size, so a
+ * note's prose is sans and its sums mono, as its card sets them.
  */
 export function lineFace(body: TextStyle, line: LaidOutLine): TextStyle {
   const face = body.expressions;
   if (face === undefined) return body;
-  if (line.result === undefined && !readsAsExpression(line.text)) return body;
+  if (line.result === undefined) return body;
   return { ...body, fontFamily: face.fontFamily, fontSize: face.fontSize };
 }

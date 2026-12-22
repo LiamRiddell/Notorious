@@ -45,7 +45,7 @@ export const ROTATE_HANDLE_OFFSET = 16;
 export const ROTATE_HANDLE_RADIUS = 10;
 
 /**
- * How far outside a corner, in screen pixels, the pointer still starts a turn, as in Figma.
+ * How far outside a corner, in screen pixels, the pointer still starts a turn, as in a design tool.
  */
 export const ROTATE_RING = 18;
 

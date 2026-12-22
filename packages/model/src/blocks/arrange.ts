@@ -10,9 +10,9 @@
  * 1. Front and back put the items above the top (or under the bottom) of their band, keeping their
  *    order among themselves. Items already there move nothing.
  * 2. Forward finds the lowest item of the band above the highest one arranged whose rectangle
- *    overlaps any arranged item, and puts the items, in their order, directly above it (Miro:
- *    "in front of the object directly in front of it"). With no such item nothing moves.
- *    Backward is the same, downwards.
+ *    overlaps any arranged item, and puts the items, in their order, directly above it (the
+ *    reference whiteboard: "in front of the object directly in front of it"). With no such item
+ *    nothing moves. Backward is the same, downwards.
  * 3. Only the items' keys change, and the neighbors' keys only when no key fits between two of
  *    them (placeRun).
  *

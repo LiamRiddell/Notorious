@@ -2,13 +2,14 @@
  * @module
  * The Layers panel (#140, ADR-0134): a board's layers are sheets stacked one over another, each
  * holding blocks, and this panel docked at the right of the board lists them from the top down,
- * as Miro's does. A click on a row makes it the active layer, the one the person's new blocks go
- * on; the eye hides or shows a layer for everyone, and the lock locks or unlocks it; a double click
- * or F2 renames it; a drag, or Alt with Up or Down, moves it up or down; the plus adds a layer at
- * the top and the bin removes one (its blocks go on Default until an undo). The layer holding the
- * whole selection carries a dot. Up and Down move between the rows. Every change runs a board
- * command, so the panel does nothing an agent cannot. It is the layers plugin's (ADR-0377), docked
- * through the page's `boardPanels`; where it docks, and the active layer, are the board's.
+ * as the reference whiteboard's does. A click on a row makes it the active layer, the one the
+ * person's new blocks go on; the eye hides or shows a layer for everyone, and the lock locks or
+ * unlocks it; a double click or F2 renames it; a drag, or Alt with Up or Down, moves it up or down;
+ * the plus adds a layer at the top and the bin removes one (its blocks go on Default until an
+ * undo). The layer holding the whole selection carries a dot. Up and Down move between the rows.
+ * Every change runs a board command, so the panel does nothing an agent cannot. It is the layers
+ * plugin's (ADR-0377), docked through the page's `boardPanels`; where it docks, and the active
+ * layer, are the board's.
  *
  * ```mermaid
  * flowchart LR

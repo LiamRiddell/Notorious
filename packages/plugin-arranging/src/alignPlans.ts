@@ -226,7 +226,7 @@ export function planDistribute(
 
 /**
  * How many columns tidy lays `count` units out in, from the shape of the box around them and
- * the cell, as FigJam picks it: one row when they all share a row, one column when a column.
+ * the cell, as a design tool picks it: one row when they all share a row, one column when a column.
  */
 export function tidyColumns(
   count: number,

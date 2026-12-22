@@ -5,7 +5,8 @@
  * selecting, the status line and the selection's edits) and groups or ungroups it as Ctrl+G and
  * Ctrl+Shift+G always have. Group is always available, so Ctrl+G never opens the webview's find;
  * with an edit open, or fewer than two blocks selected, it does nothing. Ungroup is offered while
- * anything is selected, and with only frames selected it unwraps them, as Miro's does.
+ * anything is selected, and with only frames selected it unwraps them, as the reference
+ * whiteboard's does.
  */
 import { newItemId, type PluginHandler, type PluginPort } from "@notorious/app/plugin";
 import { groupSelection, type GroupSelectionHost, ungroupOrUnwrap } from "./groupSelection.ts";

@@ -57,7 +57,11 @@ function faces(block: SceneBlock, results: Parameters<typeof lineLayout>[1] = []
 Deno.test("note faces: prose in the canvas face at 15, sums in mono at 14, rows of 24", () => {
   const { drawn, lineHeight } = faces(
     note("We land early\nflights = 2 * 340\n- milk\n- 2 + 3\nTotal of it all"),
-    [{ line: 4, text: "685", error: false }],
+    [
+      { line: 1, text: "680", error: false },
+      { line: 3, text: "5", error: false },
+      { line: 4, text: "685", error: false },
+    ],
   );
   assertEquals(lineHeight, 24, "the card's 24 row");
   const sans = FALLBACK_THEME.fontCanvas;
@@ -68,7 +72,7 @@ Deno.test("note faces: prose in the canvas face at 15, sums in mono at 14, rows 
     [sans, 15],
     [mono, 14],
     [mono, 14],
-  ], "a list marker is no sum, and a line Solve answered is one whatever it says");
+  ], "only a line Solve answered is a sum, whatever it says or holds (#3938)");
 });
 
 Deno.test("note faces: a note sized larger keeps its sums in step, and a named font its prose", () => {

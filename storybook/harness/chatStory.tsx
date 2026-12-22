@@ -117,6 +117,7 @@ export type ChatScript =
   | "unreachable"
   | "refused"
   | "long"
+  | "cut"
   | "streams"
   | "steps"
   | "stepsSlow"
@@ -150,6 +151,12 @@ const VAULT_REPLY =
   "outside any project. I can read them, but to change a board, open it and ask there.";
 
 /**
+ * The reply the length limit cut, and the one that goes on from it.
+ */
+const CUT_REPLY = "Two notes and a sticky are selected. The notes are the budget and the days of";
+const CONTINUED_REPLY = "the trip, and the sticky is a packing reminder.";
+
+/**
  * A reply of many paragraphs, which the log scrolls.
  */
 const LONG_REPLY = Array.from(
@@ -170,6 +177,8 @@ function standInCore(script: ChatScript, reply: string): CoreRoute {
   const answer = (ok: boolean, text: string, code: string | null) => ({
     answer: { ok, text, thread: null, code },
   });
+  // How many questions a script that cuts its first reply has been asked.
+  let asked = 0;
   // The card of an approval script waits for the person's answer to arrive, or for Stop.
   let cardAnswered: ((answer: "once" | "chat" | "deny" | "stop") => void) | null = null;
   const approving = script === "approval" || script === "approvalPartly" ||
@@ -197,6 +206,10 @@ function standInCore(script: ChatScript, reply: string): CoreRoute {
         }
         cardAnswered(given);
         return read(schema, { answered: true });
+      }
+      if (name === "app.device.keep") {
+        // New chat tells the core to forget the chat it left (ADR-0670); the story keeps nothing.
+        return read(schema, { kept: true });
       }
       if (name === "app.agent.turn.undo" || name === "app.agent.turn.redo") {
         await new Promise((resolve) => setTimeout(resolve, 300));
@@ -267,6 +280,16 @@ function standInCore(script: ChatScript, reply: string): CoreRoute {
           (event) => hear?.(event),
         );
       } else await new Promise((resolve) => setTimeout(resolve, 350));
+      if (script === "cut") {
+        // The first reply is cut at the model's length limit; the one that goes on is whole.
+        asked += 1;
+        return read(
+          schema,
+          asked === 1
+            ? { answer: { ...answer(true, CUT_REPLY, null).answer, cut: true } }
+            : answer(true, CONTINUED_REPLY, null),
+        );
+      }
       return read(
         schema,
         answer(true, script === "long" ? LONG_REPLY : reply, null),
@@ -571,7 +594,7 @@ function prepare(args: ChatStoryArgs): true {
     args.script ?? "answers",
     args.vault === undefined ? REPLY : VAULT_REPLY,
   );
-  const core = args.menu === undefined ? answering : menuCore(answering);
+  const core = args.menu === undefined ? answering : menuCore(answering, args.menu);
   chatStore.useCore(() => core);
   chatStore.setScreen(args.screen === "board" ? "board" : "plain");
   if (args.start !== undefined) {

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "stylePopover",
-  "description": "The style popover against Miro's (visual pass V56, K3, #1959, #1799).",
+  "description": "The style popover against the reference whiteboard's (visual pass V56, K3, #1959, #1799).",
   "stories": [
     {
       "id": "board-style-popover--sticky-colors"
@@ -37,7 +37,7 @@
       "property": "width",
       "expect": 32,
       "token": "swatch-lg",
-      "source": "visualPass V56, Miro's 32 circles"
+      "source": "visualPass V56, the reference whiteboard's 32 circles"
     },
     {
       "name": "Swatch gap",

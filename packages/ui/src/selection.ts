@@ -1,7 +1,8 @@
 /**
  * @module
  * The selection blue on the board: the color of everything selected, hovered or being edited, as
- * Figma and Miro draw it (ADR-0049). The kit carries `selection`, `selection-foreground`,
+ * a design tool and the reference whiteboard draw it (ADR-0049). The kit carries `selection`,
+ * `selection-foreground`,
  * `selection-soft` and `selection-halo` since kit 14, and its `ring` is an alias of `selection`,
  * so the chrome's focus ring is the same blue (ADR-0067). This module declares none of those, so
  * the page takes them from the kit (#1176). It keeps one token of Notorious's own,
@@ -79,10 +80,11 @@ function declarations(theme: ThemeName, indent: string): string {
 /**
  * A card on the board that is selected or being edited keeps its one pixel edge in `selection`
  * and drops the kit's second pixel and halo outside it (ADR-0418, #1807): the overlay draws the
- * board's one selection line, as Miro keeps one 1 px line in every state, and a card's own edge
- * turning blue is that line for a card. The kit's rule is one class and an attribute; this one
- * adds the scope, so it wins inside the board only. Every card on the board sits flat, its 1 px
- * edge and no shadow, as Miro's measured cards do ("Cards on the board" in the design philosophy).
+ * board's one selection line, as the reference whiteboard keeps one 1 px line in every state, and a
+ * card's own edge turning blue is that line for a card. The kit's rule is one class and an
+ * attribute; this one adds the scope, so it wins inside the board only. Every card on the board
+ * sits flat, its 1 px edge and no shadow, as the reference whiteboard's measured cards do ("Cards
+ * on the board" in the design philosophy).
  */
 export const BOARD_ITEM_EDGE = `[${SELECTION_SCOPE}] .nui-item,\n` +
   `[${SELECTION_SCOPE}] .nui-item[data-selected="true"],\n` +

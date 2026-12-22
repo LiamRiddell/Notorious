@@ -2,6 +2,35 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.4 (2026-12-22)
+
+### Fixed
+
+- An edit made after a full disk or a crash cut a save short is no longer lost when the app is stopped again before its next save.
+- Setting the computer's clock back no longer stops a board's changes from reaching the screen, or keeps an agent's hold on a block, for as long as the clock was set back.
+- A save that a network folder kept but reported as failed no longer leaves the board unsaved until the app restarts.
+- Prose with numbers, quotation marks or a web address is drawn as plain text, not as a calculation. Real calculations are unchanged.
+- Pasting text onto a sticky you just placed puts the text in that sticky, as one step to undo.
+- The first paste after a new board opens goes onto the board and no longer renames it.
+- Discard puts back the tags, layers and front to back order an agent changed, with flips, folds and frame options, and the tags and layers it created or renamed. Your own edits made in between stay.
+- Web and email links open in your browser or mail program, and so does Download in the update message. Neither worked in the installed app on any system. A link that cannot be opened offers its address to copy.
+- The built in chat's last conversation on a board comes back after a reload or a restart, and New chat starts a fresh one.
+- The shading on a note's changed lines goes away after four seconds. It stayed for good once a calculation's answer arrived, and it no longer marks lines you typed yourself.
+- In a narrow window the navigation keeps the keyboard while it is open over the board, and Escape closes it. On Home, Tab reaches every board card.
+- A chat reply that the model's length limit cut short says so, with a Continue button.
+- Messages about a failed save show the home folder as `~` and no longer the account's name.
+- The agent endpoint answers a refused key with a standard challenge, and a request that names no session with 400.
+- The macOS app states the lowest system it runs on, macOS 12, read from its own programs.
+
+### Changed
+
+- The dialog an agent causes by asking for access says what it can read and change, that your answer lasts for one connection, and how to revoke it.
+- An agent can place up to 64 pictures or files in one call, not eight, and is told the limit when it asks for more.
+- A script in Code Mode is told the real reason when it asks for an undo, a lock or a write it may not make.
+- The chat's model menu says how many models a provider lists.
+- The Linux packages state what they need, name the missing package when WebKitGTK or GTK is absent, and wait two minutes for a keyring password.
+- The guide to connecting other agents opens with a one minute Claude Code setup and says how far each program was tested.
+
 ## 0.35.3 (2026-12-22)
 
 ### Added

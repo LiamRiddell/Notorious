@@ -8,8 +8,8 @@ import type { SlashFormat } from "../blocks/shared/editingContract.ts";
 import type { MessageId } from "../messages/english.ts";
 
 /**
- * The Markdown rows a note's menu adds after the kinds (#1839, ADR-0467), in Miro's doc order, with
- * the words and the glyph of each.
+ * The Markdown rows a note's menu adds after the kinds (#1839, ADR-0467), in the reference
+ * whiteboard's doc order, with the words and the glyph of each.
  */
 export const SLASH_FORMATS: readonly {
   readonly format: SlashFormat;

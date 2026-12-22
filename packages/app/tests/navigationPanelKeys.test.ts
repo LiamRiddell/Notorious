@@ -4,7 +4,7 @@
  * while that idea is still none). Hostile targets are no row and throw nothing.
  */
 import { assertEquals } from "@std/assert";
-import { panelKeyHandler, rowOf } from "../src/navigationPanelKeys.ts";
+import { overlayTabTarget, panelKeyHandler, rowOf } from "../src/navigationPanelKeys.ts";
 import type { PanelItem } from "../src/navigationPanelModel.ts";
 
 const ITEMS: readonly PanelItem[] = [
@@ -61,4 +61,37 @@ Deno.test("rowOf: no target, a plain object, a negative, a fraction and a name a
   assertEquals(rowOf(insideRow(1.5)), null);
   assertEquals(rowOf(insideRow("constructor")), null);
   assertEquals(rowOf(insideRow(3)), 3);
+});
+
+Deno.test("overlay tab: Tab wraps from the last stop to the first, Shift+Tab from the first to the last (#3924)", () => {
+  assertEquals(overlayTabTarget("Tab", false, 4, 5), 0, "forward from the last");
+  assertEquals(overlayTabTarget("Tab", true, 0, 5), 4, "backward from the first");
+  assertEquals(overlayTabTarget("Tab", true, -1, 5), 4, "backward from the panel itself");
+  assertEquals(overlayTabTarget("Tab", false, 0, 1), 0, "a single stop holds the key");
+  assertEquals(overlayTabTarget("Tab", true, 0, 1), 0);
+});
+
+Deno.test("overlay tab: inside the panel the browser's own order is left alone", () => {
+  assertEquals(overlayTabTarget("Tab", false, 0, 5), null);
+  assertEquals(overlayTabTarget("Tab", false, 2, 5), null);
+  assertEquals(overlayTabTarget("Tab", true, 3, 5), null);
+  assertEquals(
+    overlayTabTarget("Tab", false, -1, 5),
+    null,
+    "forward from the panel goes to its first",
+  );
+});
+
+Deno.test("overlay tab: other keys, no stops and hostile numbers are left alone", () => {
+  assertEquals(overlayTabTarget("Escape", false, 4, 5), null);
+  assertEquals(overlayTabTarget("tab", false, 4, 5), null);
+  assertEquals(overlayTabTarget("Tab", false, 0, 0), null, "no stops");
+  assertEquals(overlayTabTarget("Tab", false, 0, -3), null);
+  for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, 1.5, -2, 9]) {
+    assertEquals(overlayTabTarget("Tab", false, bad, 5), null, `place ${bad}`);
+    assertEquals(overlayTabTarget("Tab", true, bad, 5), null, `place ${bad}`);
+  }
+  for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, 2.5]) {
+    assertEquals(overlayTabTarget("Tab", false, 1, bad), null, `count ${bad}`);
+  }
 });

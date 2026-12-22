@@ -1,9 +1,9 @@
 /**
  * @module
- * Panning and zooming as the Miro audit asks (#21, docs/features/canvas-interactions.md), on the
- * real board in both themes (#1377): Space and a drag, the hand tool, the arrow keys with nothing
- * selected, the fit keys and the eased zoom keys. Story files import only the harness
- * (tools/boundaries.ts, ADR-0020).
+ * Panning and zooming as the reference whiteboard audit asks (#21,
+ * docs/features/canvas-interactions.md), on the real board in both themes (#1377): Space and a
+ * drag, the hand tool, the arrow keys with nothing selected, the fit keys and the eased zoom keys.
+ * Story files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

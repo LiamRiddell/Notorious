@@ -1,11 +1,11 @@
 /**
  * @module
- * Miro's Shapes and lines slot (fiveStars 02, parity/rail.md): the line tool's presets join the
- * Shapes slot's flyout as their own section after the outlines, so the rail has one slot where it
- * had two. L still arms the line, R and O still pick a rectangle and an oval, and S picks the
- * shape tool. A preset's choice is kept under the slot with a `line-` prefix, so no outline and no
- * preset share an id, and picking it arms the line tool with the preset's own id. While the line
- * tool is in use the slot shows the line's face.
+ * the reference whiteboard's Shapes and lines slot (fiveStars 02, parity/rail.md): the line tool's
+ * presets join the Shapes slot's flyout as their own section after the outlines, so the rail has
+ * one slot where it had two. L still arms the line, R and O still pick a rectangle and an oval, and
+ * S picks the shape tool. A preset's choice is kept under the slot with a `line-` prefix, so no
+ * outline and no preset share an id, and picking it arms the line tool with the preset's own id.
+ * While the line tool is in use the slot shows the line's face.
  */
 import type { Tool } from "@notorious/canvas";
 import { translate } from "./language.ts";
@@ -31,7 +31,7 @@ export function lineChoice(choice: string | undefined): string | undefined {
  * Lines section, read in the language shown.
  */
 /**
- * The line presets Miro's Shapes and lines flyout lists, with Block arrow, in its first group: Line,
+ * The line presets the reference whiteboard's Shapes and lines flyout lists, with Block arrow, in its first group: Line,
  * Arrow and Elbow arrow. The others (Curved arrow, Divider) are in the library under Lines.
  */
 const FLYOUT_LINES: readonly string[] = Object.freeze(["line", "arrow", "elbow"]);

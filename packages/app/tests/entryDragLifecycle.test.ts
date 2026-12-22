@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertStrictEquals } from "@std/assert";
 import { type EntryDragHost, pressOnBoard } from "../src/entryDrag.ts";
-import { pressIsOnInnerControl } from "../src/homeEntryDrag.ts";
+import { dragStartsOnCardLink, pressIsOnInnerControl } from "../src/homeEntryDrag.ts";
 import type { TreeEntry } from "../src/types.ts";
 
 const PROJECT: TreeEntry = {
@@ -315,6 +315,26 @@ Deno.test("entry drag life: a press on a control inside a card is not a drag; th
   });
 });
 
+Deno.test("entry drag life: a press on the name's link, stretched over the card, drags like the card (#3923)", () => {
+  const card = new StandInInner("card", null);
+  const link = new StandInInner("card-link", card);
+  const more = new StandInInner("button", card);
+  withElement(() => {
+    assertEquals(pressIsOnInnerControl(link), false, "the stretched link is the card");
+    assertEquals(pressIsOnInnerControl(more), true, "More still acts on its own");
+    assertEquals(dragStartsOnCardLink(link), true, "the browser's own link drag is stopped");
+    assertEquals(dragStartsOnCardLink(more), false, "other controls are left alone");
+    assertEquals(dragStartsOnCardLink(card), false);
+    assertEquals(dragStartsOnCardLink(null), false);
+    assertEquals(dragStartsOnCardLink(new StandInTarget("x")), false);
+  });
+});
+
+/**
+ * The kit's link stretched over a board's card.
+ */
+const CARD_LINK = ".nui-board-card__link";
+
 /**
  * An element inside a card (the entry element), or the card itself when it has none.
  */
@@ -327,8 +347,12 @@ class StandInInner extends StandInTarget {
   }
   override closest(selector: string): StandInTarget | null {
     if (selector.includes("data-entry")) return this.cardElement ?? this;
+    if (selector === CARD_LINK) return this.matches(CARD_LINK) ? this : null;
     if (selector.includes("button")) return this;
     return null;
+  }
+  matches(selector: string): boolean {
+    return selector === CARD_LINK && this.getAttribute() === "card-link";
   }
   contains(other: unknown): boolean {
     return other === this || (other instanceof StandInInner && other.cardElement === this);

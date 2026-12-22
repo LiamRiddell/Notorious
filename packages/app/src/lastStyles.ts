@@ -3,10 +3,11 @@
  * The page's side of the last style (#200, ADR-0195): the style a person last set for each kind
  * on this board, and for lines, which the next block of that kind they add and the next line
  * they draw take. A style set through a toolbar or a popover is remembered field by field for
- * every kind it reached; selecting one line alone remembers its whole style, as Miro does; Reset
- * default style forgets a kind; Set as default keeps a line's whole style. The core keeps it in
- * the app data folder per board (`app.board.style.*`), never in the vault, so agents' adds and
- * other people's boards never see it. Undo changes nothing here: only a person's choice does.
+ * every kind it reached; selecting one line alone remembers its whole style, as the reference
+ * whiteboard does; Reset default style forgets a kind; Set as default keeps a line's whole style.
+ * The core keeps it in the app data folder per board (`app.board.style.*`), never in the vault, so
+ * agents' adds and other people's boards never see it. Undo changes nothing here: only a person's
+ * choice does.
  *
  * Each kind's remembered style is read through the kind's own style reader, so a font or color
  * this build does not know reads as the kind's default. A shape's outline is the shape tool's to
@@ -300,7 +301,7 @@ export function setDefaultLine(host: DefaultStyleHost): boolean {
 
 /**
  * Lines chosen on the board: one line chosen alone, with no block, teaches its whole style to
- * the next line drawn, as Miro's does (#200).
+ * the next line drawn, as the reference whiteboard's does (#200).
  */
 export function linesChosen(
   memory: Pick<LastStyleMemory, "setLine">,

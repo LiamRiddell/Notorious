@@ -37,10 +37,10 @@ export const DISTRIBUTE_INPUT = object({
 });
 
 /**
- * Miro's and Figma's align and distribute keys (#1307): Alt with A, D, W and S for the left,
- * right, top and bottom edges, H and V for the middles across and down, and Shift with H or V to
- * space the selection evenly. Alt is Option on macOS, read by the letter's key there; Ctrl with
- * Alt is never bound, because Windows sends AltGr as Ctrl and Alt.
+ * The reference whiteboard's and a design tool's align and distribute keys (#1307): Alt with A, D,
+ * W and S for the left, right, top and bottom edges, H and V for the middles across and down, and
+ * Shift with H or V to space the selection evenly. Alt is Option on macOS, read by the letter's key
+ * there; Ctrl with Alt is never bound, because Windows sends AltGr as Ctrl and Alt.
  */
 function alignKeys(): KeyBinding[] {
   const edges = [
@@ -59,10 +59,11 @@ function alignKeys(): KeyBinding[] {
 }
 
 /**
- * The keys that arrange the selection, both sets the settled key map keeps (#191): Miro's Page
- * Up and Page Down, with Shift a step, and Figma's brackets, Ctrl+Shift for the front and the
- * back, Ctrl alone a step. The steps repeat while held; the front and the back go there once.
- * They are the selection's keys only, so Page Up and Page Down reach an open editor.
+ * The keys that arrange the selection, both sets the settled key map keeps (#191): the reference
+ * whiteboard's Page Up and Page Down, with Shift a step, and a design tool's brackets, Ctrl+Shift
+ * for the front and the back, Ctrl alone a step. The steps repeat while held; the front and the
+ * back go there once. They are the selection's keys only, so Page Up and Page Down reach an open
+ * editor.
  */
 function arrangeKeys(): KeyBinding[] {
   const keys = [

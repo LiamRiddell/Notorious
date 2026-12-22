@@ -223,8 +223,8 @@ function autolinks(transaction: Transaction): StateEffect<unknown>[] {
 }
 
 /**
- * Pasting a web address over selected text links the text, as Google Docs and Notion do, instead
- * of replacing it.
+ * Pasting a web address over selected text links the text, as Google Docs and a notes app do,
+ * instead of replacing it.
  */
 function pastedOverSelection(transaction: Transaction): LinkChange | null {
   if (!transaction.isUserEvent("input.paste")) return null;

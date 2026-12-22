@@ -55,6 +55,9 @@ const PUBLIC_EDITS = [
   "board.block.rename",
   "board.block.reparent",
   "board.block.resize",
+  // Puts blocks back at the exact stacking keys they had, which taking an agent's work back uses
+  // whatever plugins are on (ADR-0671): a core command, so it never depends on a plugin.
+  "board.block.restack",
   "board.block.rotate",
   "board.block.style",
   "board.block.unlock",

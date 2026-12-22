@@ -30,7 +30,7 @@ import {
 } from "@notorious/model/blocks";
 
 /**
- * The stroke's nouns: a drawing, as Miro names what its pen makes.
+ * The stroke's nouns: a drawing, as the reference whiteboard names what its pen makes.
  */
 const STROKE_NOUN = Object.freeze({
   bare: "drawing",
@@ -146,7 +146,8 @@ export const STROKE = defineBlock({
   fields: { title: "none", body: false, collapsible: false, target: false, points: true },
   style: STROKE_STYLE,
   canContain: false,
-  // A pen stroke turns about its middle, as Miro turns one (#1818, ADR-0104), and flips (ADR-0218).
+  // A pen stroke turns about its middle, as the reference whiteboard turns one (#1818, ADR-0104),
+  // and flips (ADR-0218).
   rotatable: true,
   flips: true,
   solve: false,

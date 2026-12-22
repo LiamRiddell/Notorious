@@ -62,7 +62,7 @@ Deno.test("rail fold: readings that are not numbers, and hostile counts, change 
   assertEquals(nextFold(9, { overflow: 0, room: 0, pitch: 44 }, 4), 4, "held to what can fold");
   assertEquals(nextFold(-3, { overflow: 0, room: 0, pitch: 44 }, 4), 0);
   assertEquals(nextFold(1, { overflow: 50, room: 0, pitch: 44 }, Number.NaN), 0);
-  assertEquals(FALLBACK_PITCH, 44, "Miro's pitch");
+  assertEquals(FALLBACK_PITCH, 44, "The reference whiteboard's pitch");
 });
 
 Deno.test("rail fold: the lowest tools fold first, and Select and More blocks never do", () => {

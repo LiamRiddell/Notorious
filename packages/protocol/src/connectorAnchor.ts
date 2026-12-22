@@ -1,15 +1,15 @@
 /**
  * @module
- * Where each end of a connector attaches to its block (ADR-0083): `auto`, which Miro calls a
- * center to center connection and which leaves the block where the line between the two blocks'
- * middles crosses its edge, the middle of one side (`top`, `right`, `bottom` or `left`), or an
- * exact point given as fractions of the block's box from its top left corner, `{ x, y }` from 0
- * to 1. A fraction travels as written, minus zero read as zero, so every replica stores the same
- * value. A read answers `auto` for an end that holds no anchor or one this build cannot read, so
- * a board from before anchors draws every end as `auto`.
+ * Where each end of a connector attaches to its block (ADR-0083): `auto`, which reference
+ * whiteboard calls a center to center connection and which leaves the block where the line between
+ * the two blocks' middles crosses its edge, the middle of one side (`top`, `right`, `bottom` or
+ * `left`), or an exact point given as fractions of the block's box from its top left corner,
+ * `{ x, y }` from 0 to 1. A fraction travels as written, minus zero read as zero, so every replica
+ * stores the same value. A read answers `auto` for an end that holds no anchor or one this build
+ * cannot read, so a board from before anchors draws every end as `auto`.
  *
  * An end may also be free (ADR-0089): it holds a point on the board instead of a block's id, as
- * a line drawn on the empty board does in Miro, and its anchor is never read.
+ * a line drawn on the empty board does in the reference whiteboard, and its anchor is never read.
  *
  * ```mermaid
  * flowchart LR

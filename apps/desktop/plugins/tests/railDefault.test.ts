@@ -1,9 +1,9 @@
 /**
  * @module
- * A fresh rail pins Miro's seven tools, each by the id its slot really has on the composed page
- * (#1836): a name in `DEFAULT_PINNED` that no slot answers to is dropped without a word, which left
- * the Text tool off the fresh rail while the unit test of the layout, which offered its own ids,
- * passed.
+ * A fresh rail pins the reference whiteboard's seven tools, each by the id its slot really has on
+ * the composed page (#1836): a name in `DEFAULT_PINNED` that no slot answers to is dropped without
+ * a word, which left the Text tool off the fresh rail while the unit test of the layout, which
+ * offered its own ids, passed.
  */
 import "#plugin-words";
 import "../modelJoin.ts";

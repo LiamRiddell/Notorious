@@ -16,11 +16,11 @@ import { RAIL_SLOTS, slotBindings } from "../toolSlots.ts";
 import { KeyMap } from "./keyMap.ts";
 
 /**
- * The rail's number keys, as Miro's (fiveStars 02): 1 to 9 pick the tool in that place of the
- * person's rail through `app.tool.slot`, each digit only while no registered command holds it.
- * The floating emoji's 1 to 8 belong to reactions, held in the alpha until 0.56.0 (#1922): while
- * they are held their commands leave the registry and the digits are the rail's; once reactions
- * return they take them back, until they are given keys of their own.
+ * The rail's number keys, as the reference whiteboard's (fiveStars 02): 1 to 9 pick the tool in
+ * that place of the person's rail through `app.tool.slot`, each digit only while no registered
+ * command holds it. The floating emoji's 1 to 8 belong to reactions, held in the alpha until 0.56.0
+ * (#1922): while they are held their commands leave the registry and the digits are the rail's;
+ * once reactions return they take them back, until they are given keys of their own.
  */
 export function railNumberBindings(registry: CommandRegistry = PAGE_REGISTRY): NamedBinding[] {
   const taken = new Set(registry.bindings().map(({ binding }) => binding.keys));

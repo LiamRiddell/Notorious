@@ -104,7 +104,8 @@ Deno.test("duplicate: right of a sticky with a 40 unit gap, the same y and every
 });
 
 Deno.test("duplicate: a taken place sends the copy left, then down, then up, then right anyway", async () => {
-  // A sticky at the middle of a ring of blocks, each side taken in Miro's order of trying.
+  // A sticky at the middle of a ring of blocks, each side taken in the reference whiteboard's order
+  // of trying.
   const middle = add("s1", "sticky", { x: 1000, y: 1000 });
   const right = add("r", "note", { x: 1300, y: 1000 });
   const left = add("l", "note", { x: 700, y: 1000 });

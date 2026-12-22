@@ -304,7 +304,7 @@ Deno.test("image drawing: its gesture rules come from its definition", () => {
   assertEquals([rules.clickEdits, rules.canContain], [false, false]);
 });
 
-Deno.test("image drawing: its selection line sits outside its edge, as Miro draws it (ADR-0418)", () => {
+Deno.test("image drawing: its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418)", () => {
   assertEquals(IMAGE_DRAWING.selectionOffset, "outset");
 });
 

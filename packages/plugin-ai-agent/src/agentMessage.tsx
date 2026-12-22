@@ -20,7 +20,7 @@ import { showStepOfChat } from "./stepShow.ts";
 import type { StepLine } from "./chatSession.ts";
 import { ApprovalCard } from "./approvalCard.tsx";
 import { TurnSummary } from "./turnSummary.tsx";
-import { answerCard, TURN_ACTIONS, useBoardName } from "./turnActions.ts";
+import { answerCard, pressChat, TURN_ACTIONS, useBoardName } from "./turnActions.ts";
 
 /**
  * How long a turn waits for the model before the line says so, in milliseconds: a model on this
@@ -59,6 +59,33 @@ export function AgentReply(
         <TurnSteps steps={props.steps} open={false} show={props.show} />
         <TurnApproval approval={props.approval} steps={props.steps} board={props.board} />
         {props.text}
+      </Nui.ChatMessage>
+    </div>
+  );
+}
+
+/**
+ * The note under a reply the model's length limit cut short: calm words saying the reply is not
+ * finished, and Continue while it is the last thing said, which asks the agent to go on as the next
+ * message of the chat (`app.chat.send`, so a press and a command end in the same place).
+ */
+export function CutNote(props: { readonly canContinue: boolean }): ReactNode {
+  const translate = useTranslate();
+  return (
+    <div data-chat-line="cut" className="mt-[var(--space-2)] w-full min-w-0">
+      <Nui.ChatMessage
+        role="system"
+        {...(props.canContinue
+          ? {
+            actions: rowActions([{
+              label: translate("agentChat.action.continue"),
+              value: "continue",
+            }]),
+            onAction: () => pressChat("app.chat.send", { text: translate("agentChat.cut.ask") }),
+          }
+          : {})}
+      >
+        {translate("agentChat.cut")}
       </Nui.ChatMessage>
     </div>
   );

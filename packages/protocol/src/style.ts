@@ -128,13 +128,14 @@ export const VERTICAL_ALIGNS = Object.freeze(["top", "middle", "bottom"] as cons
 export type VerticalAlign = (typeof VERTICAL_ALIGNS)[number];
 
 /**
- * The outlines a shape block takes, named as Miro names them, so a board imported from Miro keeps
- * each shape's type (ADR-0082): its 21 basic shapes, then nine flowchart shapes (#131), then the
- * other 15 of Miro's flowchart set (#994, ADR-0241), then nine basic UML shapes under names of
- * our own (`uml_*`), eight network shapes (`network_*`), twelve BPMN basics (`bpmn_*`, #1030),
- * twelve wireframe shapes (`wireframe_*`, #1031) and the other 38 of BPMN's common set (events
- * with their triggers, task types, activity markers, two more gateways, data input and output,
- * #1251), as Miro's API has none. A name
+ * The outlines a shape block takes, named as the reference whiteboard names them, so a board
+ * imported from the reference whiteboard keeps each shape's type (ADR-0082): its 21 basic shapes,
+ * then nine flowchart shapes (#131), then the other 15 of the reference whiteboard's flowchart set
+ * (#994, ADR-0241), then nine basic UML shapes under names of our own (`uml_*`), eight network
+ * shapes (`network_*`), twelve BPMN basics (`bpmn_*`, #1030), twelve wireframe shapes
+ * (`wireframe_*`, #1031) and the other 38 of BPMN's common set (events with their triggers, task
+ * types, activity markers, two more gateways, data input and output,
+ * #1251), as the reference whiteboard's API has none. A name
  * this build does not list, which a newer build may write, is refused on write and read as
  * `rectangle`, never rewritten, so adding names here needs no schema step.
  */
@@ -295,7 +296,8 @@ export const PEN_TOOLS = Object.freeze(["pen", "highlighter"] as const);
 export type PenTool = (typeof PEN_TOOLS)[number];
 
 /**
- * The shapes a sticky takes (#116, ADR-0116), as Miro's: square, its default, or rectangle.
+ * The shapes a sticky takes (#116, ADR-0116), as the reference whiteboard's: square, its default,
+ * or rectangle.
  */
 export const STICKY_SHAPES = Object.freeze(["square", "rectangle"] as const);
 
@@ -316,9 +318,9 @@ export const LINK_VIEWS = Object.freeze(["card", "embed"] as const);
 export type LinkView = (typeof LINK_VIEWS)[number];
 
 /**
- * The layouts a mind map's root lays its map out in (#1902, ADR-0423), Miro's six: a tree to the
- * right, a tree down, the same two with elbowed branches, both sides, and both sides with each
- * branch in a color of its own. A root with none set reads as `right_tree`.
+ * The layouts a mind map's root lays its map out in (#1902, ADR-0423), the reference whiteboard's
+ * six: a tree to the right, a tree down, the same two with elbowed branches, both sides, and both
+ * sides with each branch in a color of its own. A root with none set reads as `right_tree`.
  */
 export const MAP_LAYOUTS = Object.freeze(
   [
@@ -337,10 +339,10 @@ export const MAP_LAYOUTS = Object.freeze(
 export type MapLayout = (typeof MAP_LAYOUTS)[number];
 
 /**
- * The stamps a stamp block is one of (#1310, ADR-0330), as Miro's stamp tool offers them: votes,
- * marks and numbers. The names are plain words, never the emoji, so a look-alike emoji or a name
- * in another script is no stamp. A later build may add a name; an older one reads a name it does
- * not know as the default stamp and never rewrites it.
+ * The stamps a stamp block is one of (#1310, ADR-0330), as the reference whiteboard's stamp tool
+ * offers them: votes, marks and numbers. The names are plain words, never the emoji, so a
+ * look-alike emoji or a name in another script is no stamp. A later build may add a name; an older
+ * one reads a name it does not know as the default stamp and never rewrites it.
  */
 export const STAMPS = Object.freeze(
   [

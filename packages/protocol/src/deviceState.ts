@@ -22,17 +22,21 @@ import {
   boolean,
   dictionary,
   type InferReadonly,
+  list,
+  nullable,
   object,
   oneOf,
   text,
 } from "@notorious/validation";
+import { BOARD_ID_PATTERN, THREAD_ID_PATTERN } from "./collaboration.ts";
+import { RUN_ID_PATTERN } from "./runProgress.ts";
 
 /**
  * The names of the state that belongs to the device as a whole: the rail's layout, the text an
  * unreadable layout was set aside as, the rail's flyout choices and Recent, the shortcuts run by
  * key, how comments are seen, how Home shows each vault's boards (ADR-0446), and whether the
  * board timer chimes (#1908), whether the navigation panel is open (ADR-0462), and whether the scroll wheel's one-time banner was
- * answered (#2664).
+ * answered (#2664), and the last conversation of each board's chat (ADR-0670).
  */
 export const DEVICE_KEYS = [
   "rail.layout",
@@ -45,7 +49,52 @@ export const DEVICE_KEYS = [
   "timer.chime",
   "navigation.panel",
   "wheel.asked",
+  "chat.turns",
 ] as const;
+
+/**
+ * The most turns of one board's last conversation the device remembers, and so the most the chat
+ * reads back from the vault after a reload: the newest turns, oldest first.
+ */
+export const MAX_CHAT_TURNS = 30;
+
+/**
+ * The most boards whose last conversation the device remembers; the board talked in longest ago
+ * goes first.
+ */
+export const MAX_CHAT_TURN_BOARDS = 40;
+
+/**
+ * Where one board's last conversation is in the vault (ADR-0670): the chat the page named it under,
+ * the vault threads of its turns, oldest first (each turn is one thread: the person's question and
+ * the agent's end, which the core keeps as the turn runs), and the thread of the turn that has not
+ * ended, or null. Ids only: no word of the conversation, no address and no key.
+ */
+export const CHAT_TURNS_OF_BOARD = object({
+  chat: text({ max: 64, pattern: RUN_ID_PATTERN }),
+  threads: list(text({ max: 64, pattern: THREAD_ID_PATTERN }), { max: MAX_CHAT_TURNS }),
+  open: nullable(text({ max: 64, pattern: THREAD_ID_PATTERN })),
+});
+
+/**
+ * The last conversation of each board the chat was used on, by board id.
+ */
+export const CHAT_TURNS = dictionary(CHAT_TURNS_OF_BOARD, {
+  max: MAX_CHAT_TURN_BOARDS,
+  names: BOARD_ID_PATTERN,
+});
+
+/**
+ * One board's last conversation, typed from `CHAT_TURNS_OF_BOARD`.
+ */
+export type ChatTurnsOfBoard = InferReadonly<typeof CHAT_TURNS_OF_BOARD>;
+
+/**
+ * What a page writes under `chat.turns` (ADR-0670): never the memory itself, which only the core writes,
+ * but the word that a chat was left behind (New chat): the core forgets that chat's conversation on
+ * every board. A later turn of the same chat id, by a window that did not hear of it, is not undone.
+ */
+export const CHAT_FORGET = object({ forget: text({ max: 64, pattern: RUN_ID_PATTERN }) });
 
 /**
  * The names of the state kept for one board of the open vault: the comments begun and not sent.

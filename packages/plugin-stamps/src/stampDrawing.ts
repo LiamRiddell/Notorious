@@ -3,9 +3,9 @@
  * How the canvas draws a stamp (#1310, ADR-0330): a round mark. Far out it is a disc in its stamp's
  * tone. At the middle level of detail and in an image of the board, an emoji stamp (a thumbs up, a
  * heart) is its emoji on a disc of the card's color ringed in its tone, and a label stamp (a +1, a
- * number) is its label in white on a disc of its tone, as Miro draws its numbers. Close up the card
- * layer draws the same disc in the DOM. The mark is the stamp's own fixed text, never anything a
- * writer typed, so nothing in it is markup.
+ * number) is its label in white on a disc of its tone, as the reference whiteboard draws its
+ * numbers. Close up the card layer draws the same disc in the DOM. The mark is the stamp's own
+ * fixed text, never anything a writer typed, so nothing in it is markup.
  *
  * A press hits it only inside its disc, so a press in a corner of its box falls through to what is
  * under it. It never edits on a click; its add tool places one at each click and stays in use.

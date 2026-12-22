@@ -58,22 +58,108 @@ export function changedRows(
 const NONE: ReadonlySet<number> = new Set();
 
 /**
- * The rows of a card at rest that changed in the last 4 seconds; a change within them starts the
- * time again. The first rows a card draws are never a change.
+ * How long after a card is first drawn a change under it is taken as its own first text, in
+ * milliseconds: the card comes back as the editor closes, and the last words the person typed
+ * reach it a moment later, which is not someone else's change.
  */
-export function useChangedRows(rows: readonly NoteRow[]): ReadonlySet<number> {
-  const before = useRef<readonly NoteRow[] | null>(null);
-  const [changed, setChanged] = useState<ReadonlySet<number>>(NONE);
-  useEffect(() => {
-    const previous = before.current;
-    before.current = rows;
-    if (previous === null || previous === rows) return;
+export const OWN_TEXT_MS = 1_000;
+
+/**
+ * The time a card reads and the timer it starts, so a test can hold both. `schedule` answers what
+ * takes the timer back.
+ */
+export interface ChangedLinesClock {
+  readonly now: () => number;
+  readonly schedule: (run: () => void, delayMs: number) => () => void;
+}
+
+/**
+ * The page's own clock.
+ */
+const PAGE_CLOCK: ChangedLinesClock = {
+  now: () => performance.now(),
+  schedule: (run, delayMs) => {
+    const timer = setTimeout(run, delayMs);
+    return () => clearTimeout(timer);
+  },
+};
+
+/**
+ * Whether two readings of a note have the same lines in the same places.
+ */
+function sameLines(previous: readonly NoteRow[], next: readonly NoteRow[]): boolean {
+  return previous.length === next.length &&
+    previous.every((row, index) => rowKey(row) === rowKey(next[index] ?? row));
+}
+
+/**
+ * The changed lines of one card, told through `show`: the rows a change brought, for
+ * CHANGED_LINE_MS, and then none. A reading with the same lines (an answer came) changes nothing
+ * and never stops the time running, or the fill would stay for good.
+ */
+export class ChangedLines {
+  readonly #show: (changed: ReadonlySet<number>) => void;
+  readonly #clock: ChangedLinesClock;
+  #rows: readonly NoteRow[] | null = null;
+  #drawnAt = 0;
+  #cancel: (() => void) | null = null;
+
+  constructor(
+    show: (changed: ReadonlySet<number>) => void,
+    clock: ChangedLinesClock = PAGE_CLOCK,
+  ) {
+    this.#show = show;
+    this.#clock = clock;
+  }
+
+  /**
+   * Reads the rows the card draws now against the ones before.
+   */
+  read(rows: readonly NoteRow[]): void {
+    const previous = this.#rows;
+    this.#rows = rows;
+    if (previous === null) {
+      this.#drawnAt = this.#clock.now();
+      return;
+    }
+    if (previous === rows || sameLines(previous, rows)) return;
+    // The places of the lines marked before no longer hold, whatever this change is.
+    this.#clear();
+    if (this.#clock.now() - this.#drawnAt < OWN_TEXT_MS) return;
     const fresh = changedRows(previous, rows);
     if (fresh.size === 0) return;
-    setChanged(fresh);
-    const timer = setTimeout(() => setChanged(NONE), CHANGED_LINE_MS);
-    return () => clearTimeout(timer);
-  }, [rows]);
+    this.#show(fresh);
+    this.#cancel = this.#clock.schedule(() => this.#clear(), CHANGED_LINE_MS);
+  }
+
+  /**
+   * Lets go of the timer, as the card goes.
+   */
+  stop(): void {
+    this.#cancel?.();
+    this.#cancel = null;
+  }
+
+  /**
+   * Takes the marks off, if any are shown.
+   */
+  #clear(): void {
+    if (this.#cancel === null) return;
+    this.stop();
+    this.#show(NONE);
+  }
+}
+
+/**
+ * The rows of a card at rest that changed in the last 4 seconds; a change within them starts the
+ * time again. The first rows a card draws, and what reaches it in its first second, are never a
+ * change.
+ */
+export function useChangedRows(rows: readonly NoteRow[]): ReadonlySet<number> {
+  const [changed, setChanged] = useState<ReadonlySet<number>>(NONE);
+  const [lines] = useState(() => new ChangedLines(setChanged));
+  useEffect(() => lines.read(rows), [lines, rows]);
+  useEffect(() => () => lines.stop(), [lines]);
   return changed;
 }
 

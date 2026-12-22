@@ -1,8 +1,9 @@
 /**
  * @module
  * The rail's armed tool as one indicator that slides between slots (design specification 4.3.2,
- * fiveStars 02): where Miro and the kit swap two fills, the rail draws a single `selection-soft`
- * ground behind the armed button and moves it to the next one over `duration-base` on
+ * fiveStars 02): where the reference whiteboard and the kit swap two fills, the rail draws a single
+ * `selection-soft` ground behind the armed button and moves it to the next one over `duration-base`
+ * on
  * `ease-standard`, jumping under reduced motion. The kit amendments draw it
  * (`ARMED_INDICATOR_CSS`) as the tools island's own `::before`, so it sits under every glyph;
  * this module measures where it goes, the armed button's box inside its island, and writes it

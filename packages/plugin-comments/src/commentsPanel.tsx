@@ -104,9 +104,10 @@ export function CommentsPanel(
 }
 
 /**
- * The Comments button in the board's top right corner (#209), as Miro's collaboration toolbar
- * has it: it opens or closes the Comments panel, and carries the number of threads with unread
- * messages ("99+" past 99) as a blue badge. Its name says the count, since the badge is drawn.
+ * The Comments button in the board's top right corner (#209), as the reference whiteboard's
+ * collaboration toolbar has it: it opens or closes the Comments panel, and carries the number of
+ * threads with unread messages ("99+" past 99) as a blue badge. Its name says the count, since the
+ * badge is drawn.
  */
 export function CommentsButton(
   props: {

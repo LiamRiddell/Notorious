@@ -486,6 +486,9 @@ export const VAULT_MESSAGES = {
   "crash.copiedAloud": "Copied to the clipboard.",
   "crash.copyFailed": "Couldn't copy the report",
   "crash.copyFailedHint": "Select the technical details and press Ctrl+C instead.",
+  "crash.linkUnopened": "Couldn't open your browser. You can copy the address instead.",
+  "crash.linkCopy": "Copy address",
+  "crash.linkCopyFailed": "Select the address and press Ctrl+C instead.",
   // Where syncing the vault to each storage backend stands (#1424), in Settings, Storage and on
   // the navigation panel's foot.
 } as const;

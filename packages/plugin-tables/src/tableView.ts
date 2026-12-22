@@ -1,9 +1,9 @@
 /**
  * @module
  * The table's view (#1250, ADR-0331): rows and typed columns on the board. Its add tool is the
- * rail's Table slot (Y), ninth in Miro's order; a click adds a table of three columns
- * (Name, Status and Due) and three empty rows through `board.table.add`, and an agent adds one
- * with the same command, its columns and rows named. Its card shows its rows as its view does,
+ * rail's Table slot (Y), ninth in the reference whiteboard's order; a click adds a table of three
+ * columns (Name, Status and Due) and three empty rows through `board.table.add`, and an agent adds
+ * one with the same command, its columns and rows named. Its card shows its rows as its view does,
  * sorted, filtered and grouped, as a grid or as cards. Its name is renamed in its title bar
  * (Enter, a double click, or straight after it is added). Its toolbar (#1410) sorts, filters,
  * groups and lays it out, adds a row or a column, and while one of its cells is selected offers
@@ -43,8 +43,8 @@ const EDITOR = lazyEditing(
 const NAME_SELECTED: EditRequest = Object.freeze({ field: "title", entry: "select-all" });
 
 /**
- * Where the Table slot sits on the rail: after Miro's core tools, the note and the stamp (fiveStars
- * 02).
+ * Where the Table slot sits on the rail: after the reference whiteboard's core tools, the note and
+ * the stamp (fiveStars 02).
  */
 export const TABLE_RAIL_PLACE = 11;
 

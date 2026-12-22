@@ -390,8 +390,8 @@ export function readSceneTheme(read: (token: string) => string): SceneTheme {
     frameBorder: colorOf("--border-strong", fallback.frameBorder),
     frameFill: colorOf("--canvas-frame", fallback.frameFill),
     frameLabel: colorOf("--muted-foreground", fallback.frameLabel),
-    // The selection is the blue people know from Figma and Miro, never the signal color,
-    // which reads as an error.
+    // The selection is the blue people know from a design tool and the reference whiteboard, never
+    // the signal color, which reads as an error.
     selection: colorOf("--selection", fallback.selection),
     find: colorOf("--find-match", fallback.find ?? fallback.selection),
     assistant: colorOf("--assistant", fallback.assistant ?? fallback.selection),

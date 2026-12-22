@@ -1,10 +1,10 @@
 /**
  * @module
  * A sticky's color from its context toolbar (#214), in both themes: the Color item in each of
- * Miro's sixteen sticky colors and split for a mixed selection, and three stickies turned pink in
- * one change that survives the board loading again and one Ctrl Z takes back, and the next sticky
- * added taking the last color until Reset default style (#200), and each sticky on its color's
- * paper with its lift and no edge (ADR-0442). Story files import
+ * the reference whiteboard's sixteen sticky colors and split for a mixed selection, and three
+ * stickies turned pink in one change that survives the board loading again and one Ctrl Z takes
+ * back, and the next sticky added taking the last color until Reset default style (#200), and each
+ * sticky on its color's paper with its lift and no edge (ADR-0442). Story files import
  * only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";

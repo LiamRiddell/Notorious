@@ -104,7 +104,7 @@ export async function pictureLoadsInPlace(): Promise<void> {
 /**
  * Reads the card with a picture, as it is drawn at 100%, in CSS pixels: its box, its picture's
  * inset, size and corners, the site row's mark, the title's size and weight and the open button's
- * size and place, for the side by side with Miro's measured card (docs/research/miro/link-card.md).
+ * size and place, for the side by side with the reference whiteboard's measured card.
  * The numbers are published as `globalThis.notoriousLinkCardMeasure` for the parity notes.
  */
 export async function measureTheCard(): Promise<void> {

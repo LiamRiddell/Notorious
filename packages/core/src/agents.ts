@@ -32,6 +32,7 @@ import { inProcessPair } from "@notorious/protocol";
 import { InvalidOperationError } from "@notorious/validation/errors";
 import { newId } from "@notorious/vault";
 import type { AppCore } from "./appCore.ts";
+import { APP_VERSION } from "./appCoreTypes.ts";
 
 /**
  * What the agent endpoint needs.
@@ -194,6 +195,7 @@ export function createAgentGateway(
   return new McpGateway({
     boards: options.boards,
     connect: options.connect,
+    version: APP_VERSION,
     ...(options.window === undefined ? {} : { window: options.window }),
     ...(options.vault === undefined ? {} : { vault: options.vault }),
     ...(options.find === undefined ? {} : { find: options.find }),

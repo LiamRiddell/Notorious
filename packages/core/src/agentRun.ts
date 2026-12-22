@@ -659,6 +659,8 @@ interface TurnResult {
   readonly text: string;
   readonly outcome: "answered" | "stopped" | "step-limit" | "failed";
   readonly code: string | null;
+  // Set when the last reply was cut at the model's length limit or withheld by a filter.
+  readonly truncated?: "length" | "filtered";
 }
 
 /**
@@ -752,9 +754,10 @@ class Run {
   /**
    * Keeps the end in the thread and answers it.
    */
-  async end(ok: boolean, text: string, code: string | null): Promise<AgentAnswer> {
+  async end(ok: boolean, text: string, code: string | null, cut = false): Promise<AgentAnswer> {
     await this.say(text);
-    return { ok, text, thread: this.#thread, code, ...this.#turnChanges() };
+    const marked = cut ? { cut: true } : {};
+    return { ok, text, thread: this.#thread, code, ...marked, ...this.#turnChanges() };
   }
 
   /**
@@ -815,11 +818,13 @@ class Run {
     // The source is another thread's work, so its reply is cleaned here too; one with nothing
     // shown in it is no answer.
     const reply = messageText(result.text, MAX_AGENT_ANSWER);
-    if (reply !== "") return await this.end(true, reply, null);
+    // A reply the model's length limit cut is told as cut, never as a finished one.
+    const cut = result.truncated === "length";
+    if (reply !== "") return await this.end(true, reply, null, cut);
     // A model that ends with no words is not a reply that failed to read: after changes it made, the
     // turn is done and says so; otherwise it is told as an answer that never came.
     return this.#changes.change !== null
-      ? await this.end(true, AGENT_ENDINGS.madeChanges, null)
+      ? await this.end(true, AGENT_ENDINGS.madeChanges, null, cut)
       : await this.end(false, AGENT_ENDINGS.noAnswer, "model.no-answer");
   }
 

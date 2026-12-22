@@ -2,9 +2,9 @@
 /**
  * @module
  * Play steps for the sticky's states (#1891, sticky.md §5), in the theme shown: hovered, it draws
- * no outline and no dots, as Miro's sticky (ADR-0442); held by a person or an agent, the hover
- * outline shows in their color; drawn in the middle form, it casts its lift under its paper; and
- * locked in place, its selection is the muted line with no handles.
+ * no outline and no dots, as the reference whiteboard's sticky (ADR-0442); held by a person or an
+ * agent, the hover outline shows in their color; drawn in the middle form, it casts its lift under
+ * its paper; and locked in place, its selection is the muted line with no handles.
  */
 import { type Point } from "@notorious/canvas";
 import { expectDefined, expectEqual, expectTrue } from "./assertions.ts";

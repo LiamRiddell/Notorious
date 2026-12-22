@@ -7,7 +7,7 @@
       "id": "board-chrome--at-rest"
     }
   ],
-  "miroShot": "titlebar-miro.png",
+  "referenceShot": "titlebar-reference.png",
   "rows": [
     {
       "name": "Mark place",
@@ -71,7 +71,7 @@
       "property": "font-size",
       "expect": 14,
       "token": "text-small",
-      "source": "Miro audit §1, docs/research/miro/app/board-top-bar.md (14 px)"
+      "source": "The reference whiteboard audit §1 (14 px)"
     },
     {
       "name": "Board path height",

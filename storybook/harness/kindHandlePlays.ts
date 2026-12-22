@@ -5,7 +5,7 @@
  * header (a shape, a drawing, an image) (#1909, S2, #1749), played on the real board by the id of
  * the block. What a person touches on such a block is its selection's handle, so Pressed is a
  * resize handle held (the board drawing no handles and the box's line, then let go; the board draws only the
- * resize box's line while a resize holds, as Miro does, so the picture shows that line and the size pill), Reduced motion is
+ * resize box's line while a resize holds, as the reference whiteboard does, so the picture shows that line and the size pill), Reduced motion is
  * the handle keeping its size under the pointer, and Focus is the keyboard on the board's
  * stop with the block selected, which keeps the selection and its handles drawn.
  */

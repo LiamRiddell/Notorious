@@ -191,9 +191,9 @@ export interface LinesPart {
    */
   readonly toolbar: readonly ToolbarSection[];
   /**
-   * The most its context toolbar is wide at 100%, in pixels: Miro's bar for the kind plus at most
-   * 10% (#1794). The bar moves its least wanted sections into More until it fits, so every control
-   * stays a command; left out, the bar is held only by the room it has.
+   * The most its context toolbar is wide at 100%, in pixels: the reference whiteboard's bar for the
+   * kind plus at most 10% (#1794). The bar moves its least wanted sections into More until it fits,
+   * so every control stays a command; left out, the bar is held only by the room it has.
    */
   readonly toolbarWidth?: number;
   /**

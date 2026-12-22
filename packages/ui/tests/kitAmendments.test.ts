@@ -7,13 +7,13 @@ import {
   DIALOG_MOTION_CSS,
   HOME_CASCADE_CSS,
   PANEL_DRAG_CSS,
-  SETTINGS_SWAP_CSS,
   SHORTCUTS_SHEET_CSS,
   SIDEBAR_THUMB_CSS,
   TOOLS_PANEL_CSS,
   TOOLTIP_CSS,
   UNAVAILABLE_TOOL_CSS,
 } from "../src/kitAmendments.ts";
+import { SETTINGS_SWAP_CSS } from "../src/kitSettings.ts";
 import {
   NAVIGATION_PANEL_CSS,
   RADIO_TARGET_CSS,
@@ -247,7 +247,7 @@ Deno.test("kit amendments: the cascade's delay is a whole number of staggers, ho
   assertEquals(cascadeDelay(Number.POSITIVE_INFINITY), "0s");
 });
 
-Deno.test("kit amendments: every dialog takes Miro's box, title, close and scrim from tokens (#1713)", () => {
+Deno.test("kit amendments: every dialog takes the reference whiteboard's box, title, close and scrim from tokens (#1713)", () => {
   assertStringIncludes(KIT_AMENDMENTS_CSS, DIALOG_CSS);
   for (
     const token of [
@@ -264,7 +264,7 @@ Deno.test("kit amendments: every dialog takes Miro's box, title, close and scrim
       "text-dialog-title-weight",
     ]
   ) assertStringIncludes(DIALOG_CSS, `var(--${token})`);
-  // Miro's three widths, and no blur behind a dialog.
+  // The reference whiteboard's three widths, and no blur behind a dialog.
   assertEquals(
     [
       SIZE_TOKENS["dialog-width-sm"],
@@ -338,7 +338,7 @@ Deno.test("kit amendments: under reduced motion a dialog and a sheet only fade, 
   assert(!REDUCED_MOTION_CSS.includes(":root[data-reduced-motion] [data-slot] {"));
 });
 
-Deno.test("kit amendments: a tooltip's arrow is Miro's triangle, 8 along the bubble and 6 out, on every side", () => {
+Deno.test("kit amendments: a tooltip's arrow is the reference whiteboard's triangle, 8 along the bubble and 6 out, on every side", () => {
   assertStringIncludes(KIT_AMENDMENTS_CSS, TOOLTIP_CSS);
   const rules = rulesOf(TOOLTIP_CSS);
   const arrow = (side: string) =>

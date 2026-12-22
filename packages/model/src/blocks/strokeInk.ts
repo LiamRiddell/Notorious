@@ -26,7 +26,7 @@ export interface StrokeShape {
 
 /**
  * How opaque the highlighter draws until a drawing sets its own: the design token
- * `highlighter-opacity` (a test holds the two together), as Miro draws it.
+ * `highlighter-opacity` (a test holds the two together), as the reference whiteboard draws it.
  */
 export const HIGHLIGHTER_OPACITY = 0.35;
 

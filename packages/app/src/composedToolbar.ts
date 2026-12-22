@@ -102,8 +102,8 @@ const NONE: readonly ComposedSection[] = Object.freeze([]);
 
 /**
  * Whether the selection is one block whose card's header holds its actions (a link card's, as
- * Miro's widget header does), so the floating toolbar shows nothing for it. A block of any other
- * kind, two blocks or a mixed selection keep the bar.
+ * the reference whiteboard's widget header does), so the floating toolbar shows nothing for it. A
+ * block of any other kind, two blocks or a mixed selection keep the bar.
  */
 export function headerHoldsToolbar(
   offers: readonly { readonly kind: string; readonly blocks: readonly unknown[] }[],
@@ -126,7 +126,7 @@ export function selectionName(): string {
 }
 
 /**
- * The bar's name for the selection the offers hold (#64), as Miro's reads: the one block's or line's
+ * The bar's name for the selection the offers hold (#64), as the reference whiteboard's reads: the one block's or line's
  * noun ("Sticky options", "Line options"), or how many items ("3 items options").
  */
 export function toolbarName(offers: readonly ToolbarOffer[]): string {

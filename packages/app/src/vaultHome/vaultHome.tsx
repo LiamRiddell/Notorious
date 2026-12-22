@@ -20,7 +20,7 @@ import { useBoardStore } from "../store/boardStore.ts";
 import { useNavStore, useReportExportable } from "../navStore.ts";
 import { sayRefusal } from "../navigation.ts";
 import { boardActions, boardCommandHandlers, useDeleteHandOver } from "../homeEntryActions.ts";
-import { useBoardDrag } from "../homeEntryDrag.ts";
+import { dragStartsOnCardLink, useBoardDrag } from "../homeEntryDrag.ts";
 import { starterActions } from "../homeStarters.ts";
 import { ExportDialog } from "../exportDialog.tsx";
 import { homeExport } from "../homeExport.ts";
@@ -194,6 +194,9 @@ function HomeScreen(
       role="tabpanel"
       aria-label={translate("vaultHome.home")}
       onPointerDown={pressBoard}
+      onDragStart={(event) => {
+        if (dragStartsOnCardLink(event.target)) event.preventDefault();
+      }}
       onContextMenu={(event) => {
         if (contextMenuAt(event.target, { x: event.clientX, y: event.clientY })) {
           event.preventDefault();

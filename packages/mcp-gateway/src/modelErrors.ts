@@ -35,6 +35,11 @@ const LOCKED_WORDS = "A block this call changes is held by another writer";
 const LOCKED_BLOCK_WORDS = "A block this call changes is locked in place or on a locked layer";
 
 /**
+ * The words that mark a refusal as a limit of the run rather than of the key's scope.
+ */
+const RUN_LIMIT = /\b(?:a run|this run|outside a run|outside the run)\b/;
+
+/**
  * What would help after each refusal, by its code. `{command}` is the command refused.
  */
 const HELP: Readonly<Record<string, string>> = Object.freeze({
@@ -129,7 +134,10 @@ export function forModel(
   }
   const field = unknownField(message);
   const meant = field === null ? null : nearest(field, parametersOf(command));
-  const help = (HELP[code] ?? "").replaceAll("{command}", command.name);
+  // A limit of the run itself (no undo, no lock, a vault write) is not the key's scope, so asking
+  // the person for more access would not lift it.
+  const runLimit = code === "not_allowed" && RUN_LIMIT.test(message);
+  const help = runLimit ? "" : (HELP[code] ?? "").replaceAll("{command}", command.name);
   // Another writer's chosen name is theirs to choose and not ours to print: a lock refusal says
   // it in fixed words, and the writer's own words stay in details (security review L5).
   const locked = code === "locked" || code === "locked_block";

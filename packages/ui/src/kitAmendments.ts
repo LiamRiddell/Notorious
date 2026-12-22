@@ -28,6 +28,7 @@ import { MENU_SCROLL_CSS } from "./kitMenuScroll.ts";
 import { NOTE_FACE_CSS } from "./kitNoteFace.ts";
 import { NAVIGATION_PANEL_CSS, RADIO_TARGET_CSS, SETTINGS_SIDEBAR_CSS } from "./kitNavigation.ts";
 import { ROW_DRAG_CSS } from "./kitRowDrag.ts";
+import { SETTINGS_FIND_CSS, SETTINGS_SWAP_CSS } from "./kitSettings.ts";
 import {
   HOME_CARD_PRESS_CSS,
   HOME_CARDS_CSS,
@@ -37,17 +38,19 @@ import {
 } from "./kitHome.ts";
 
 /**
- * Every floating island at one geometry (design philosophy, "Chrome geometry"; Miro measured on
- * 19 November 2026): `radius-island` 16 on each toolbar variant that floats with its tools at
+ * Every floating island at one geometry (design philosophy, "Chrome geometry"; the reference
+ * whiteboard measured on 19 November 2026): `radius-island` 16 on each toolbar variant that floats
+ * with its tools at
  * `radius-island-item` 12, so the corners nest, `island-padding` 4 inside the card island, and a
  * horizontal card island at least `island-size` 48 tall. The zoom card's tools grow to
  * `island-control` 40 and the card is `zoom-card-width` 238 wide, the level taking what its four tools leave
- * and the minimap above it as wide (Miro's measured card, ADR-0462), and the context toolbar's cells take the same radius as the rail's. The
+ * and the minimap above it as wide (the reference whiteboard's measured card, ADR-0462), and the context toolbar's cells take the same radius as the rail's. The
  * context toolbar's bar is padded `0 island-padding` with its cells `space-0-5` apart, each cell's
  * target reaching its neighbor's and no further, and its rules `space-8` 32 tall, centered, with
- * `space-1` either side (design specification 4.4.1; Miro measures padding 0 4 and gap 2). A cell
- * with a chevron and no label is Miro's 44: its 24 glyph and 16 chevron touch, inside `space-0-5`
- * either side, so the glyph sits 2 from the cell's edge rather than flush (ADR-0419 V50, #2062).
+ * `space-1` either side (design specification 4.4.1; the reference whiteboard measures padding 0 4
+ * and gap 2). A cell with a chevron and no label is the reference whiteboard's 44: its 24 glyph and
+ * 16 chevron touch, inside `space-0-5` either side, so the glyph sits 2 from the cell's edge rather
+ * than flush (ADR-0419 V50, #2062).
  */
 export const ISLAND_CSS: string = [
   ':root .nui-toolbar:is([data-variant="card"], [data-variant="glass"], [data-variant="surface"], [data-variant="ink"]) { --nui-tool-radius: var(--radius-island-item); border-radius: var(--radius-island); }',
@@ -78,23 +81,24 @@ export const FLOATING_RADIUS_CSS: string = [
 ].join("\n");
 
 /**
- * A tool flyout at Miro's measured geometry (ADR-0425): `flyout-padding` 12 inside (the grid of
- * three tiles keeps its 200 inner width, so the flyout is 224 wide), list rows `flyout-row` 40 at
+ * A tool flyout at the reference whiteboard's measured geometry (ADR-0425): `flyout-padding` 12
+ * inside (the grid of three tiles keeps its 200 inner width, so the flyout is 224 wide), list rows
+ * `flyout-row` 40 at
  * `radius-island-item` 12 with `row-padding-x` and their labels in `text-small` 14, and the Sticky
  * note tool's colors as `swatch-sticky` 50 squares with square corners, two to a row `space-2`
- * apart as Miro's are (ADR-0461), the flyout 136 wide to hold them and the 112 wide last button
- * Miro's Stack is, drawn as one: no icon, the label centered in `text-body-medium` at weight 600
- * on `secondary` at `radius-md`. Each swatch fills its cell with a 1 px edge in its own paper's
- * edge token, so the current ring and the focus ring follow the square, and a swatch names its color
- * in a tooltip bubble above it, which shows after `duration-tooltip-delay` of hover (at once under
- * the keyboard's focus) and fades in over `duration-fast`, the flyout not clipping it (a recorded kit
- * patch replaces the native title). A
+ * apart as the reference whiteboard's are (ADR-0461), the flyout 136 wide to hold them and the 112
+ * wide last button the reference whiteboard's Stack is, drawn as one: no icon, the label centered
+ * in `text-body-medium` at weight 600 on `secondary` at `radius-md`. Each swatch fills its cell
+ * with a 1 px edge in its own paper's edge token, so the current ring and the focus ring follow the
+ * square, and a swatch names its color in a tooltip bubble above it, which shows after
+ * `duration-tooltip-delay` of hover (at once under the keyboard's focus) and fades in over
+ * `duration-fast`, the flyout not clipping it (a recorded kit patch replaces the native title). A
  * list flyout is `flyout-width` 240 (its rows 216 inside the padding), and every flyout opens level
- * with the top of the tools island, as Miro's do (a recorded kit patch to the rail's `railSpot`). A
- * flyout of compact tiles (`data-tiles="compact"`, or the rail's `data-flyout-tiles="compact"` when
- * the kit draws the flyout itself, the Frame presets) is `flyout-tiles-width` 184
- * with its tiles `tile-compact-width` by `tile-compact-height` (44 by 46), three to a row spread
- * across it, each icon over a `text-small` label.
+ * with the top of the tools island, as the reference whiteboard's do (a recorded kit patch to the
+ * rail's `railSpot`). A flyout of compact tiles (`data-tiles="compact"`, or the rail's
+ * `data-flyout-tiles="compact"` when the kit draws the flyout itself, the Frame presets) is
+ * `flyout-tiles-width` 184 with its tiles `tile-compact-width` by `tile-compact-height` (44 by 46),
+ * three to a row spread across it, each icon over a `text-small` label.
  */
 export const FLYOUT_CSS: string = [
   ":root .nui-tool-flyout { --nui-flyout-grid: calc(var(--nui-tile) * 3 + var(--space-1) * 2 + var(--flyout-padding) * 2); padding: var(--flyout-padding); }",
@@ -134,7 +138,7 @@ export const FLYOUT_CSS: string = [
 /**
  * Every swatch-like picker grows under the pointer and gives under a press: the tool flyout's
  * sticky colors and the style popover's colors scale to `scale-swatch-hover` and to
- * `scale-pressed` over `duration-fast` on `ease-standard` (1.07, as Miro's, ADR-0425). Reduced motion,
+ * `scale-pressed` over `duration-fast` on `ease-standard` (1.07, as the reference whiteboard's, ADR-0425). Reduced motion,
  * the motion policy's mark on the root (ADR-0412), keeps the hover ring and drops the scale. A held Enter or Space presses as the pointer does,
  * through the `data-key-press` mark `markKeyPresses` (keyPress.ts) sets. Any swatch the app or a
  * plugin draws itself joins by carrying `data-swatch`, on its button or on the swatch inside one
@@ -161,7 +165,8 @@ export const ISLAND_PRESS_CSS = [
 ].join("\n");
 
 /**
- * Every menu at Miro's measured geometry (ADR-0429): a `radius-menu` 20 shell padded
+ * Every menu at the reference whiteboard's measured geometry (ADR-0429): a `radius-menu` 20 shell
+ * padded
  * `menu-padding` 6, one-line rows `menu-row` 32 at `radius-menu-row` 12 with `text-small` 14
  * words, at both sizes, and a glyph in a row `icon-sm` 16 centered in the kit's leading column (the
  * kit names no size for it and draws `md` 18, #2514); a row with a description keeps the kit's
@@ -178,11 +183,12 @@ export const MENU_GEOMETRY_CSS: string = [
 ].join("\n");
 
 /**
- * Every menu enters from its anchor on the motion ladder (design specification 5.2, Miro's 300 ms
- * on cubic-bezier(0.19, 1, 0.22, 1)): opacity from 0 with `scale-menu-enter` and `space-1` of
- * travel, over `duration-slow` on `ease-out-expo`, from its start edge's top corner. A host that
- * holds a closing menu for one more beat (`packages/app/src/menuExit.ts`) marks it, or the panel
- * that holds it, `data-menu-closing`, and it leaves toward its anchor over `duration-swap` on
+ * Every menu enters from its anchor on the motion ladder (design specification 5.2, the reference
+ * whiteboard's 300 ms on cubic-bezier(0.19, 1, 0.22, 1)): opacity from 0 with `scale-menu-enter`
+ * and `space-1` of travel, over `duration-slow` on `ease-out-expo`, from its start edge's top
+ * corner. A host that holds a closing menu for one more beat (`packages/app/src/menuExit.ts`) marks
+ * it, or the panel that holds it, `data-menu-closing`, and it leaves toward its anchor over
+ * `duration-swap` on
  * `ease-exit`, taking no press. Reduced motion, the motion policy's mark on the root (ADR-0412),
  * fades it in over `duration-fast` and drops the exit.
  */
@@ -203,12 +209,13 @@ export const MENU_MOTION_CSS: string = [
 ].join("\n");
 
 /**
- * One tooltip bubble, as Miro draws it (ADR-0430): the `tooltip` fill, dark in both themes, with
+ * One tooltip bubble, as the reference whiteboard draws it (ADR-0430): the `tooltip` fill, dark in
+ * both themes, with
  * `tooltip-foreground` words in `text-small` 14/20 at weight 400, `control-sm` 32 tall with
  * `space-1-5` by `space-2` padding at `radius-md` 8, key caps on `tooltip-inset`, its arrow in the
  * same fill toward the trigger, a triangle `space-2` 8 along the bubble's edge and `space-1-5` 6 out of
- * it, as Miro draws it (the kit's was an 8 by 8 square turned 45 degrees, 11 along the edge and 6
- * out), at `z-tooltip` over menus and popovers. A key cap in it sits at
+ * it, as the reference whiteboard draws it (the kit's was an 8 by 8 square turned 45 degrees, 11
+ * along the edge and 6 out), at `z-tooltip` over menus and popovers. A key cap in it sits at
  * `radius-sm` 6, padded `space-0-5` by `space-1-5` (2 by 6) with no edge, so it is 20 tall, the
  * bubble's line (ADR-0419 V47, #2064). Every tooltip reads it,
  * the rail's included; the kit's build draws it in `primary` at 13/500 with `space-3` padding.
@@ -300,9 +307,10 @@ export const MINIMAP_MOTION_CSS: string = [
 ].join("\n");
 
 /**
- * The minimap and the find bar as the visual pass measures them against Miro (ADR-0419, #1799):
- * the minimap's viewport is a quiet 1 px `foreground` line at 60%, with no blue frame and no tint
- * (Miro draws a dark outline, V64), and the find bar is a 48 island like every other, its field
+ * The minimap and the find bar as the visual pass measures them against the reference whiteboard
+ * (ADR-0419, #1799): the minimap's viewport is a quiet 1 px `foreground` line at 60%, with no blue
+ * frame and no tint (the reference whiteboard draws a dark outline, V64), and the find bar is a 48
+ * island like every other, its field
  * `island-control` 40 tall (V67): 4 + 40 + 4, with no edge of its own, since `shadow-float` draws
  * the island's edge inside it, as the toolbars do. The field's ring is the one outer ring
  * (`kitFocus.ts`).
@@ -314,8 +322,9 @@ export const VISUAL_PASS_CSS: string = [
 ].join("\n");
 
 /**
- * Calm chrome type (ADR-0419, V76 to V78; Miro sets its chrome at 14): the labels of the rows a
- * person reads down (sidebar rows, list rows, the board switcher's and the command palette's) are
+ * Calm chrome type (ADR-0419, V76 to V78; the reference whiteboard sets its chrome at 14): the
+ * labels of the rows a person reads down (sidebar rows, list rows, the board switcher's and the
+ * command palette's) are
  * `text-small` 14/20 at weight 400 where the kit draws `text-body-medium` 15/20 at 500, and a
  * primary button's label is 14/20 at 600 in the kit's pill. Titles (a notice's, a toast's) keep
  * their weight; 500 stays for a label that names a group.
@@ -326,10 +335,11 @@ export const CHROME_TYPE_CSS: string = [
 ].join("\n");
 
 /**
- * The islands at Miro's measured values (#1798, fiveStars 08): the minimap padded `island-padding`
- * with its map at `radius-island-item`, so its radii nest as the zoom card's do; the zoom level in
- * tabular `text-small` 14/20; and the style popover a grid of five `swatch-lg` circles `space-2`
- * apart inside `space-3` padding (216 wide), each with a 1 px `border` edge at rest.
+ * The islands at the reference whiteboard's measured values (#1798, fiveStars 08): the minimap
+ * padded `island-padding` with its map at `radius-island-item`, so its radii nest as the zoom
+ * card's do; the zoom level in tabular `text-small` 14/20; and the style popover a grid of five
+ * `swatch-lg` circles `space-2` apart inside `space-3` padding (216 wide), each with a 1 px
+ * `border` edge at rest.
  */
 export const ISLAND_DETAILS_CSS: string = [
   ":root .nui-minimap { padding: var(--island-padding); }",
@@ -342,14 +352,16 @@ export const ISLAND_DETAILS_CSS: string = [
 ].join("\n");
 
 /**
- * The More tools panel at Miro's shape (fiveStars 07): the shell at `radius-island` with
- * `flyout-padding`, `tools-panel-width` 450 wide (Miro's, parity/rail/moreTools.md); rows 48 tall
- * (a `control-sm` 32 tile and `space-2` padding) at `radius-md` 8, with `space-3` between the tile
- * and the words; the tile `control-sm` 32 at `radius-md` with a 1 px `border` edge and an 18 glyph;
- * the pin toggle `space-6` 24 at the row's end, shown on hover and focus and kept on a pinned row;
- * a row's title at weight 600 (Miro's 14/600), which the `text-small` class, written outside any
- * layer, would otherwise hold at 400 over a utility's `font-semibold`. It enters from the rail over `duration-slow` on `ease-out-expo`, and fades in under reduced
- * motion.
+ * The More tools panel at the reference whiteboard's shape (fiveStars 07): the shell at
+ * `radius-island` with
+ * `flyout-padding`, `tools-panel-width` 450 wide (the reference whiteboard's,
+ * parity/rail/moreTools.md); rows 48 tall (a `control-sm` 32 tile and `space-2` padding) at
+ * `radius-md` 8, with `space-3` between the tile and the words; the tile `control-sm` 32 at
+ * `radius-md` with a 1 px `border` edge and an 18 glyph; the pin toggle `space-6` 24 at the row's
+ * end, shown on hover and focus and kept on a pinned row; a row's title at weight 600 (the
+ * reference whiteboard's 14/600), which the `text-small` class, written outside any layer, would
+ * otherwise hold at 400 over a utility's `font-semibold`. It enters from the rail over
+ * `duration-slow` on `ease-out-expo`, and fades in under reduced motion.
  */
 export const TOOLS_PANEL_CSS: string = [
   ":root [data-tools-panel] .nui-tools-panel { border-radius: var(--radius-island); padding: var(--flyout-padding); }",
@@ -660,8 +672,9 @@ export const TITLE_STRIP_CSS: string = [
 ].join("\n");
 
 /**
- * Every dialog as Miro draws its own (design specification §4.9, #1713, parity/dialogs.md): one of
- * three widths (`dialog-width-sm` 400, `-md` 520, `-lg` 600 with `data-dialog-width="lg"`),
+ * Every dialog as the reference whiteboard draws its own (design specification §4.9, #1713,
+ * parity/dialogs.md): one of three widths (`dialog-width-sm` 400, `-md` 520, `-lg` 600 with
+ * `data-dialog-width="lg"`),
  * `radius-dialog` 16, `dialog-padding-top` 32 over `dialog-padding` 40 on the sides and at the
  * bottom, the one soft `shadow-dialog`, the title in `text-dialog-title` 24/400 in the chrome face,
  * and a `control-lg` 40 close button `dialog-close-inset` 24 from the top and end corner. The
@@ -755,7 +768,8 @@ export const DIALOG_MOTION_CSS: string = [
 ].join("\n");
 
 /**
- * The chrome under Windows high contrast (forced colors), where we must read better than Miro:
+ * The chrome under Windows high contrast (forced colors), where we must read better than the
+ * reference whiteboard:
  * - The kit outlines the rail's, the zoom card's, the context toolbar's and the board actions'
  *   wrappers, which it once drew as the islands; the islands are now the toolbars inside them,
  *   which the floating material already outlines (`MATERIAL_CSS`), so the wrapper's square
@@ -867,21 +881,6 @@ export const SIDEBAR_THUMB_CSS: string = [
 ].join("\n");
 
 /**
- * Settings' rows that a search found or jumped to (design 4.2.6, #1733): a row the Find a setting
- * field matches takes a `selection-soft` edge fill, and the row a jump lands on takes the same
- * fill whole for `duration-flash` (the page removes `data-flash`). The fill fades over
- * `duration-base`, and at once under reduced motion.
- */
-export const SETTINGS_FIND_CSS: string = [
-  ":root [data-setting] { border-radius: var(--radius-lg); transition: background-color var(--duration-base) var(--ease-standard); }",
-  ":root [data-setting][data-found] { box-shadow: inset 0 0 0 var(--stroke-hairline) var(--selection); }",
-  ":root [data-setting][data-flash] { background: var(--selection-soft); }",
-  "@media (prefers-reduced-motion: reduce) {",
-  "  :root [data-setting] { transition: none; }",
-  "}",
-].join("\n");
-
-/**
  * How many steps of the cascade a Home card takes at most: `duration-stagger` apart, so twelve
  * steps end the cascade by 600 ms (design 4.2.1).
  */
@@ -908,16 +907,6 @@ export const HOME_CASCADE_CSS: string = [
       } * var(--duration-stagger)); }`,
   ),
   ":root[data-reduced-motion] [data-cascade] { animation: nui-card-cascade-fade var(--duration-fast) var(--ease-standard) backwards; }",
-].join("\n");
-
-/**
- * Settings' section column cross fades in when a section is switched to (design 4.2.2, #1722): over
- * `duration-swap` on `ease-standard` with `blur-swap`, as the docked panels swap. Under reduced
- * motion, the motion policy's mark on the root (ADR-0412), the column is a plain swap.
- */
-export const SETTINGS_SWAP_CSS: string = [
-  "@keyframes nui-settings-swap { from { opacity: 0; filter: blur(var(--blur-swap)); } }",
-  ":root:not([data-reduced-motion]) [data-settings-content][data-swap] { animation: nui-settings-swap var(--duration-swap) var(--ease-standard) backwards; }",
 ].join("\n");
 
 /**

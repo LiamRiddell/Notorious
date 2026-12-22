@@ -19,8 +19,8 @@ import {
 import { worded } from "./drawingsWords.ts";
 
 /**
- * The opacities the Opacity menu offers, in percent: Miro's range from a tenth to opaque, with the
- * highlighter's own 35 among them.
+ * The opacities the Opacity menu offers, in percent: the reference whiteboard's range from a tenth
+ * to opaque, with the highlighter's own 35 among them.
  */
 export const OPACITY_STOPS = Object.freeze([10, 25, 35, 50, 75, 100]);
 

@@ -8,10 +8,10 @@
  * Every message is text: a character that would read as Markdown or markup is escaped, so a
  * message of `<script>` is shown as typed.
  *
- * Image exports do not draw pins (Miro's do not either): a picture of a board is of its blocks.
- * A JSON Canvas import reads the threads back (ADR-0212, `commentImport.ts`), each message quoted
- * under its writer's name and posted by the importer, since an import could only sign them with its
- * own writer's name.
+ * Image exports do not draw pins (the reference whiteboard's do not either): a picture of a board
+ * is of its blocks. A JSON Canvas import reads the threads back (ADR-0212, `commentImport.ts`),
+ * each message quoted under its writer's name and posted by the importer, since an import could
+ * only sign them with its own writer's name.
  *
  * ```mermaid
  * flowchart LR

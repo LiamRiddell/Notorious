@@ -1,8 +1,9 @@
 /**
  * @module
- * Every arrowhead Miro offers on a line (#90, ADR-0100), on the real board in both themes: a row a
- * cap at both ends, a column a width (1, 4 and 12), and a line whose start cap is set to Many from
- * the toolbar's grid. Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * Every arrowhead the reference whiteboard offers on a line (#90, ADR-0100), on the real board in
+ * both themes: a row a cap at both ends, a column a width (1, 4 and 12), and a line whose start cap
+ * is set to Many from the toolbar's grid. Story files import only the harness (tools/boundaries.ts,
+ * ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import { arrowheadsSheet } from "../../../storybook/harness/connectorToolbarPlays.ts";

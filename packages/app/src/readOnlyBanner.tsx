@@ -14,7 +14,7 @@ import { Nui } from "@notorious/ui/kit";
 import { APP_SNAPSHOT } from "@notorious/protocol";
 import { type ReadOnlyReason, readOnlyUpdateWord, readOnlyWords } from "./boardAccess.ts";
 import type { Bridge } from "./bridge.ts";
-import { sayRefusal } from "./navigation.ts";
+import { sayUpdateRefusal } from "./linkOpening.ts";
 import { useAppStore } from "./store/appStore.ts";
 import { CodeModePausedBanner } from "./codeModePausedBanner.tsx";
 import { HeldBoardBanner } from "./heldBoardBanner.tsx";
@@ -81,5 +81,5 @@ export function getUpdate(bridge: Bridge): void {
     await bridge.command("app.update.retry", {}, APP_SNAPSHOT);
     useAppStore.getState().setApp(await bridge.command("app.update.install", {}, APP_SNAPSHOT));
   };
-  void run().catch(sayRefusal);
+  void run().catch(sayUpdateRefusal);
 }

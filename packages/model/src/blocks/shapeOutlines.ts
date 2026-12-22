@@ -1,9 +1,9 @@
 /**
  * @module
- * Each of Miro's 21 basic outlines and nine flowchart outlines (#131) as points (#53, ADR-0082),
- * the rest of Miro's flowchart set through flowchartOutlines.ts, basic UML through umlOutlines.ts
- * network shapes through networkOutlines.ts (#994), BPMN through bpmnOutlines.ts (#1030) and
- * bpmnSymbols.ts (#1251), and
+ * Each of the reference whiteboard's 21 basic outlines and nine flowchart outlines (#131) as points
+ * (#53, ADR-0082), the rest of the reference whiteboard's flowchart set through
+ * flowchartOutlines.ts, basic UML through umlOutlines.ts network shapes through networkOutlines.ts
+ * (#994), BPMN through bpmnOutlines.ts (#1030) and bpmnSymbols.ts (#1251), and
  * wireframes through wireframeOutlines.ts (#1031, ADR-0241):
  * a closed polygon in a block's own coordinates, from 0 to its width across and 0 to its height
  * down, curves flattened into short straight segments; the lines drawn inside it that are not its

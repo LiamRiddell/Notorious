@@ -1,10 +1,10 @@
 /**
  * @module
- * The shape's context toolbar (#92), in Miro's order and grouped as the owner settled (ADR-0076),
- * text first and then the shape: its type, a menu showing the outline the selection has and
- * opening as the shape library does (#1029, ADR-0241): Recent, a dropdown of the categories
- * (Basic, Flowchart, UML, Network) opened on the selected shape's, or on Basic over a mixed
- * selection, and that category's outlines as tiles, with a search across every category. Each
+ * The shape's context toolbar (#92), in the reference whiteboard's order and grouped as the owner
+ * settled (ADR-0076), text first and then the shape: its type, a menu showing the outline the
+ * selection has and opening as the shape library does (#1029, ADR-0241): Recent, a dropdown of the
+ * categories (Basic, Flowchart, UML, Network) opened on the selected shape's, or on Basic over a
+ * mixed selection, and that category's outlines as tiles, with a search across every category. Each
  * outline is one `board.shape.switch` for every selected shape (#114), which keeps their text,
  * size, style and connectors. Folded into More, the type is a submenu of the categories, each a
  * submenu of its outlines. Then the shape's typeface, size and alignment, its text color, border
@@ -128,8 +128,9 @@ export const SHAPE_TYPE_SECTION: ToolbarSection = Object.freeze({
       id: "type",
       kind: "menu",
       icon: outlineIcon("rectangle"),
-      // The nine basic shapes as a card of icons, as Miro's first grid (#1801); the library of
-      // every outline, searched by category, while its held feature is open (ADR-0421).
+      // The nine basic shapes as a card of icons, as the reference whiteboard's first grid (#1801);
+      // the library of every outline, searched by category, while its held feature is open
+      // (ADR-0421).
       get action() {
         return pageFeatureIsOn(LIBRARY_OUTLINES) ? LIBRARY_ACTION : GRID_ACTION;
       },

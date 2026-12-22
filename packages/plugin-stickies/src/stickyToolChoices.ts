@@ -1,13 +1,13 @@
 /**
  * @module
- * The sticky tool's choices (#150, #1800): the Sticky note flyout on the tool rail, as Miro's
- * pack, with the sixteen sticky colors as swatches drawn in the `board-sticky-*` paper tokens
- * (ADR-0442), so each swatch is the paper the sticky is drawn on, then the
- * shapes Square and Rectangle, then the sizes S, M and L. One choice holds all three, a color, a
- * shape and a size, so the rail remembers them as the slot's last choice and the sticky the tool
- * places by a click is that color, shape and size (ADR-0116), and a drag draws it in the shape's
- * proportions. A swatch keeps the shape and size chosen, a shape keeps the color and size, and a
- * size keeps the color and shape: each item's id names its choice, written the swatch's way
+ * The sticky tool's choices (#150, #1800): the Sticky note flyout on the tool rail, as the
+ * reference whiteboard's pack, with the sixteen sticky colors as swatches drawn in the
+ * `board-sticky-*` paper tokens (ADR-0442), so each swatch is the paper the sticky is drawn on,
+ * then the shapes Square and Rectangle, then the sizes S, M and L. One choice holds all three, a
+ * color, a shape and a size, so the rail remembers them as the slot's last choice and the sticky
+ * the tool places by a click is that color, shape and size (ADR-0116), and a drag draws it in the
+ * shape's proportions. A swatch keeps the shape and size chosen, a shape keeps the color and size,
+ * and a size keeps the color and shape: each item's id names its choice, written the swatch's way
  * (`pink-l`, `pink-l-rectangle`), the shape's (`shape-rectangle-l-pink`) or the size's
  * (`size-l-pink`, `size-l-pink-rectangle`), so no two share an id in one flyout, and all are ids
  * `app.tool.set` takes as a choice. A square is written with no shape, so the ids remembered
@@ -246,8 +246,9 @@ export const STICKY_CHOICES: readonly ToolVariant[] = Object.freeze(
               return choiceLabel(choice);
             },
             flyout: false as const,
-            // The slot keeps its own name and glyph whatever the choice, as Miro's rail button
-            // does: the choice is the flyout's, and the button carries no color chip (ADR-0461).
+            // The slot keeps its own name and glyph whatever the choice, as the reference
+            // whiteboard's rail button does: the choice is the flyout's, and the button carries no
+            // color chip (ADR-0461).
             tile: true as const,
           })
         );
@@ -286,9 +287,9 @@ function brandSection(
 }
 
 /**
- * The sixteen colors in the order Miro's flyout shows them, left to right and then down
- * (parity/rail/sticky.md, ADR-0461): the yellows, orange and red, the pinks, the blues, the greens,
- * then gray and black.
+ * The sixteen colors in the order the reference whiteboard's flyout shows them, left to right and
+ * then down (parity/rail/sticky.md, ADR-0461): the yellows, orange and red, the pinks, the blues,
+ * the greens, then gray and black.
  */
 export const STICKY_FLYOUT_ORDER: readonly StickyColor[] = Object.freeze([
   "light_yellow",
@@ -310,12 +311,12 @@ export const STICKY_FLYOUT_ORDER: readonly StickyColor[] = Object.freeze([
 ]);
 
 /**
- * The flyout for `variant`, the choice now, as Miro draws it (ADR-0461): the vault's brand colors
- * first when it has any, then the sixteen papers as squares in `board-sticky-*` tokens, two to a
- * row, in Miro's order, each keeping the shape and size the tool has. Shape and Size are not here:
- * Size is in the bar, the shape is the menu's Shape row and `board.sticky.shape`, and a drag draws a
- * rectangle. The tokens follow the theme, so the flyout is the same in both; a brand color is the
- * same in both too.
+ * The flyout for `variant`, the choice now, as the reference whiteboard draws it (ADR-0461): the
+ * vault's brand colors first when it has any, then the sixteen papers as squares in
+ * `board-sticky-*` tokens, two to a row, in the reference whiteboard's order, each keeping the
+ * shape and size the tool has. Shape and Size are not here: Size is in the bar, the shape is the
+ * menu's Shape row and `board.sticky.shape`, and a drag draws a rectangle. The tokens follow the
+ * theme, so the flyout is the same in both; a brand color is the same in both too.
  */
 export function stickyFlyout(
   variant: string | undefined,
@@ -326,7 +327,7 @@ export function stickyFlyout(
   return [
     ...brandSection(now, brand),
     // The colors, each a sticky paper token's name the kit draws in the theme shown. No heading:
-    // Miro's flyout has none, and each swatch names its color.
+    // the reference whiteboard's flyout has none, and each swatch names its color.
     {
       kind: "swatches",
       label: "",

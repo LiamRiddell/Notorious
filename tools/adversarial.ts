@@ -304,3 +304,5 @@ export function assertFasterThan(
   }
   assert(false, `${message} (${elapsedMs} ms against ${limitMs} ms)`);
 }
+
+export { CALCULATION_NOTES, PROSE_LINES } from "./noteCorpus.ts";

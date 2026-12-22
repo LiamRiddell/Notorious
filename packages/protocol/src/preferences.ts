@@ -26,7 +26,8 @@ export const PREFERENCE_CHOICES = Object.freeze(
     close: ["tray", "quit"],
     /**
      * Single-key shortcuts: keys without Ctrl or Alt run board shortcuts, or not, for screen
-     * readers and other assistive technology, as Miro's Accessibility setting does (ADR-0051).
+     * readers and other assistive technology, as the reference whiteboard's Accessibility setting
+     * does (ADR-0051).
      */
     singleKeys: ["on", "off"],
     /**
@@ -45,9 +46,9 @@ export const PREFERENCE_CHOICES = Object.freeze(
      */
     navigation: ["auto", "mouse", "trackpad"],
     /**
-     * The scroll wheel: it pans the board (the default, as Miro's does and a touchpad's two
-     * fingers always do), or a mouse wheel zooms the board and Shift with it pans sideways
-     * (design specification 4.18.7, #2664).
+     * The scroll wheel: it pans the board (the default, as the reference whiteboard's does and a
+     * touchpad's two fingers always do), or a mouse wheel zooms the board and Shift with it pans
+     * sideways (design specification 4.18.7, #2664).
      */
     wheel: ["pans", "zooms"],
     /**

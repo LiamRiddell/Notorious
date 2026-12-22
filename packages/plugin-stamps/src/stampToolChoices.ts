@@ -1,11 +1,11 @@
 /**
  * @module
- * The stamp tool's choices (#1310, ADR-0330): the Stamp flyout on the tool rail, as Miro's, with
- * every stamp as a tile, its glyph over its words, in three groups: votes (a thumbs up or down, a
- * +1), marks (a check, a cross, a heart, a star, a question and an exclamation mark) and numbers
- * (1 to 9). Each choice is a stamp's name, the id the rail remembers as the slot's last choice, so
- * K picks the stamp tool with it again, and each click with the tool places a stamp of that
- * choice, by `board.block.add` with its stamp in its style.
+ * The stamp tool's choices (#1310, ADR-0330): the Stamp flyout on the tool rail, as the reference
+ * whiteboard's, with every stamp as a tile, its glyph over its words, in three groups: votes (a
+ * thumbs up or down, a +1), marks (a check, a cross, a heart, a star, a question and an exclamation
+ * mark) and numbers (1 to 9). Each choice is a stamp's name, the id the rail remembers as the
+ * slot's last choice, so K picks the stamp tool with it again, and each click with the tool places
+ * a stamp of that choice, by `board.block.add` with its stamp in its style.
  */
 import { type Stamp, STAMPS } from "@notorious/model/blocks";
 import { DEFAULT_STAMP, isStamp } from "./stampDefinition.ts";

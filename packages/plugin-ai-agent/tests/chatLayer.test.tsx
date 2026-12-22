@@ -7,7 +7,7 @@
  * where it draws a host that is not shown and nothing a person or a screen reader meets.
  */
 import "#plugin-words";
-import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertFalse, assertMatch, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SPACING } from "@notorious/ui";
 import { buttonDescription, ChatButtonView } from "../src/chatButton.tsx";
@@ -114,14 +114,36 @@ Deno.test("pills: the panel docks, goes full screen or collapses; the column flo
 
 Deno.test("pills: each button's name is its tooltip's words, and each press is a registered command", () => {
   const html = renderToStaticMarkup(
-    <PillGroups shape="floating" screen="board" narrow={false} onRun={NOTHING} />,
+    <PillGroups
+      shape="floating"
+      screen="board"
+      narrow={false}
+      canStartAgain={false}
+      onRun={NOTHING}
+    />,
   );
   for (const name of ["Dock to the side", "Full screen", "Collapse"]) {
     assertStringIncludes(html, `aria-label="${name}"`);
   }
   assertStringIncludes(html, 'aria-label="Chat layout"');
+  // New chat is its own group, named for its tip, and unavailable while nothing is said.
+  assertStringIncludes(html, 'aria-label="Chat"');
+  assertStringIncludes(html, 'data-chat-pill="new-chat"');
+  assertMatch(html, /<button[^>]*aria-label="New chat"[^>]*disabled/);
+  const available = renderToStaticMarkup(
+    <PillGroups shape="floating" screen="board" narrow={false} canStartAgain onRun={NOTHING} />,
+  );
+  assertEquals(/<button[^>]*aria-label="New chat"[^>]*disabled/.test(available), false);
   assertEquals(
-    renderToStaticMarkup(<PillGroups shape="bar" screen="board" narrow={false} onRun={NOTHING} />),
+    renderToStaticMarkup(
+      <PillGroups
+        shape="bar"
+        screen="board"
+        narrow={false}
+        canStartAgain
+        onRun={NOTHING}
+      />,
+    ),
     "",
   );
 });

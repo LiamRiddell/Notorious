@@ -25,13 +25,9 @@ import { readCommitMessage, writeCommitMessage } from "../src/commitMessage.ts";
 import { applyOperations } from "../src/applyOperations.ts";
 import { ReplayIndex } from "../src/replayIndex.ts";
 import { planRun } from "../src/run.ts";
-import {
-  addInput,
-  type DiscardPlan,
-  FOLLOW_UP_BLOCKS,
-  idCalls,
-  planDiscard,
-} from "../src/threadDiscard.ts";
+import { addInput, FOLLOW_UP_BLOCKS, idCalls } from "../src/discardCalls.ts";
+import type { DiscardPlan } from "../src/discardPlan.ts";
+import { planDiscard } from "../src/threadDiscard.ts";
 import { ReplayHost } from "../module.ts";
 
 const AGENT = "t-agent-1";

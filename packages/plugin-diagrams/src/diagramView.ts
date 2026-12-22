@@ -48,7 +48,8 @@ const EDITOR = lazyEditing(
 );
 
 /**
- * The diagram's slot on the rail: after the table's (11), after Miro's core tools (fiveStars 02).
+ * The diagram's slot on the rail: after the table's (11), after the reference whiteboard's core
+ * tools (fiveStars 02).
  */
 export const MERMAID_RAIL_PLACE = 12;
 

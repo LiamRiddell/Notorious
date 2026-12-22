@@ -57,7 +57,8 @@ export interface MinimapSource {
 
 /**
  * The minimap's size in CSS pixels, its glass frame included: as wide as the zoom card it sits above
- * (`zoom-card-width` 238, Miro's measured value) and tall enough for a 228 by 160 map (ADR-0462).
+ * (`zoom-card-width` 238, the reference whiteboard's measured value) and tall enough for a 228 by
+ * 160 map (ADR-0462).
  */
 export const MINIMAP_SIZE = Object.freeze({ width: SIZE["zoom-card-width"], height: 170 });
 

@@ -1,8 +1,8 @@
 /**
  * @module
  * Tags (#231, ADR-0123): named, colored labels a board keeps in one list and a block carries by
- * id, as Miro's sticky tags. A tag is an id, a name of 1 to 60 characters with no hidden
- * characters and no spaces at its ends, and a palette color's name. A board holds at most
+ * id, as the reference whiteboard's sticky tags. A tag is an id, a name of 1 to 60 characters with
+ * no hidden characters and no spaces at its ends, and a palette color's name. A board holds at most
  * MAX_BOARD_TAGS of them and a block at most MAX_BLOCK_TAGS. Two tags never share a name that
  * reads the same: `tagNameKey` folds case, compatibility forms and the Cyrillic and Greek letters
  * that look Latin, so "Risk", "RISK" and "Rіsk" (with a Cyrillic і) are one name.
@@ -17,7 +17,7 @@ import { ITEM_ID_PATTERN } from "./collaboration.ts";
 export const MAX_TAG_NAME = 60;
 
 /**
- * The most tags one block carries, as Miro's stickies.
+ * The most tags one block carries, as the reference whiteboard's stickies.
  */
 export const MAX_BLOCK_TAGS = 8;
 

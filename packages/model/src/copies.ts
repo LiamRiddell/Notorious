@@ -8,10 +8,10 @@
  * ends are copied, and the copy's top-level blocks put in the frame under their new middle or on
  * the board.
  *
- * Where a duplicate goes, as Miro places it: to the right of what is copied with a gap of
- * DUPLICATE_GAP, or when something is there, left, then below, then above; when all four are
- * taken, to the right anyway. A direction asked for (Alt and an arrow) or an offset (the last
- * duplicate's, or an Alt drag's) is taken as asked, with no search.
+ * Where a duplicate goes, as the reference whiteboard places it: to the right of what is copied
+ * with a gap of DUPLICATE_GAP, or when something is there, left, then below, then above; when all
+ * four are taken, to the right anyway. A direction asked for (Alt and an arrow) or an offset (the
+ * last duplicate's, or an Alt drag's) is taken as asked, with no search.
  *
  * Nothing here reaches the CRDT: the board answers where its blocks are through its spatial
  * index, and the story harness's board answers the same questions from its own blocks.
@@ -45,8 +45,9 @@ import {
 import { ITEM_ID, MAX_COORDINATE } from "./limits.ts";
 
 /**
- * The gap between a block and its duplicate, in board units: Miro's is not published, so this is
- * Notorious's own (#192, research), the same for Ctrl+D and Alt with an arrow.
+ * The gap between a block and its duplicate, in board units: the reference whiteboard's is not
+ * published, so this is Notorious's own (#192, research), the same for Ctrl+D and Alt with an
+ * arrow.
  */
 export const DUPLICATE_GAP = 40;
 

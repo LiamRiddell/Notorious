@@ -293,7 +293,7 @@ Deno.test("shape drawing: the minimap draws it in its fill, or its own color, ne
   assert(Number.isFinite(plain.color));
 });
 
-Deno.test("shape drawing: its selection line sits outside its edge, as Miro draws it (ADR-0418)", () => {
+Deno.test("shape drawing: its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418)", () => {
   assertEquals(SHAPE_DRAWING.selectionOffset, "outset");
 });
 

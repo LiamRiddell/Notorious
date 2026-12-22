@@ -42,7 +42,7 @@ Deno.test("link card rename: F2 opens its title with the whole name selected, an
   const card = block("linkCard", { href: "https://example.com/plan" });
   assertEquals(renameRequest(card), { field: "title", entry: "select-all" });
   assertEquals(renameRefused(card), false);
-  // Enter and a double click on the card still zoom to it, as Miro's do.
+  // Enter and a double click on the card still zoom to it, as the reference whiteboard's do.
   assertEquals(activationOf(card)?.command, "app.view.fit_selection");
   // A video's card, shown as an embed, plays on activation and is renamed all the same.
   const video = block("linkCard", {

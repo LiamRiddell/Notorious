@@ -70,11 +70,14 @@ Deno.test("note card: a list item has its marker, a checklist item its box and i
   assertStringIncludes(markup, 'data-checked="true"');
 });
 
-Deno.test("note card: a line with digits and a mark is prose, a sum with no mark is a sum", () => {
+Deno.test("note card: a line with digits and a mark is prose, a sum is a line only with its result", () => {
   const markup = markupOf("land at **10:40**\nflights = 2 * 340");
   assertStringIncludes(markup, "<strong>10:40</strong>");
+  const text = "land at **10:40**\nflights = 2 * 340";
+  // With no result the sum is as much prose as anything with digits in it (#3938).
+  assertEquals(noteRows(text, []).rows.map((row) => row.kind), ["text", "text"]);
   assertEquals(
-    noteRows("land at **10:40**\nflights = 2 * 340", []).rows.map((row) => row.kind),
+    noteRows(text, [{ line: 1, text: "680", error: false }]).rows.map((row) => row.kind),
     ["text", "line"],
   );
 });

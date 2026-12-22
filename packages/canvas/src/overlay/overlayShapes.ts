@@ -101,10 +101,10 @@ export function handleRadius(size: number): number {
 export const MAX_OUTLINES = 2_000;
 
 /**
- * The selection's part of a frame, as Miro draws it (#99): at rest, a line on each selected
- * block's edge on screen (none past MAX_OUTLINES), the box around two or more, and the handles;
- * while blocks move or an add tool draws a box, nothing; while they are resized, the box's line
- * alone; while a marquee
+ * The selection's part of a frame, as the reference whiteboard draws it (#99): at rest, a line on
+ * each selected block's edge on screen (none past MAX_OUTLINES), the box around two or more, and
+ * the handles; while blocks move or an add tool draws a box, nothing; while they are resized, the
+ * box's line alone; while a marquee
  * grows, the blocks it takes, without the box or handles.
  */
 export function selectionShapes(

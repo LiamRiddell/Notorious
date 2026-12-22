@@ -1,10 +1,10 @@
 /**
  * @module
  * The tool rail with Undo and Redo under it, down the canvas's left edge, `chrome-inset` 8 in and
- * centered top to bottom, as in Miro (#145, fiveStars 02), gliding to its new place when a tool is
- * pinned or unpinned (railGlide.ts): the kit's ToolRail (ADR-0076). On a short window nothing
- * scrolls: the lowest tools fold into More tools and come back as room returns (railFold.ts),
- * still 44 pixels apart, and Undo and Redo stay under them. The rail
+ * centered top to bottom, as in the reference whiteboard (#145, fiveStars 02), gliding to its new
+ * place when a tool is pinned or unpinned (railGlide.ts): the kit's ToolRail (ADR-0076). On a short
+ * window nothing scrolls: the lowest tools fold into More tools and come back as room returns
+ * (railFold.ts), still 44 pixels apart, and Undo and Redo stay under them. The rail
  * registers its rectangle with the board's insets, so the context toolbar keeps clear of it. The
  * rail draws the person's own layout (#207, ADR-0256): the pinned tools in their order, the
  * More tools panel beside it, and a 2 pixel insertion line while a button is dragged to a new
@@ -272,7 +272,8 @@ export const RailColumn = memo(function RailColumn(
       </div>
       <div aria-hidden="true" className="pointer-events-none flex-1 basis-0" />
       {
-        // The panel spans the column's height, beside the rail, as Miro's does (fiveStars 07).
+        // The panel spans the column's height, beside the rail, as the reference whiteboard's does
+        // (fiveStars 07).
         panel.shown === null ? null : (
           <ToolsPanel
             slots={all}

@@ -1,17 +1,19 @@
 /**
  * @module
- * The More tools panel (#207, ADR-0256), in Miro's shape (fiveStars 07): `chrome-gap` beside the
- * rail, `tools-panel-width` 450 wide and as tall as the board less `chrome-inset` at each end, at
+ * The More tools panel (#207, ADR-0256), in the reference whiteboard's shape (fiveStars 07):
+ * `chrome-gap` beside the rail, `tools-panel-width` 450 wide and as tall as the board less
+ * `chrome-inset` at each end, at
  * `radius-island` with `flyout-padding`. A search field comes first and takes the keyboard on open,
  * filtering by name and by description as typed. Then the tools the rail can show (the kinds'
- * tools held by no release, the line, the comment tool, the plug-ins'), grouped as Miro's are
- * (Essentials, Formats, Diagramming, Media), each headed at `text-heading`. Each row is 48 tall (a 32
- * tile in `space-2` padding) at `radius-md`: a 32 tile edged 1 px with the tool's glyph, its name at 600 and a one line description, its
- * key, and a pin toggle on hover and focus (`app.tool.pin`, `app.tool.unpin`; Select and Hand has
- * none). A press on a row arms the tool, pins it when it is not on the rail, and closes the panel.
- * Reset runs `app.tool.reset_layout`. Escape closes the panel and gives the keyboard back to the
- * rail's +. The rows are pure (`toolRows`, `toolGroups`, `pickCalls`), so search, grouping and a
- * pick are proven without a screen.
+ * tools held by no release, the line, the comment tool, the plug-ins'), grouped as the reference
+ * whiteboard's are (Essentials, Formats, Diagramming, Media), each headed at `text-heading`. Each
+ * row is 48 tall (a 32 tile in `space-2` padding) at `radius-md`: a 32 tile edged 1 px with the
+ * tool's glyph, its name at 600 and a one line description, its key, and a pin toggle on hover and
+ * focus (`app.tool.pin`, `app.tool.unpin`; Select and Hand has none). A press on a row arms the
+ * tool, pins it when it is not on the rail, and closes the panel. Reset runs
+ * `app.tool.reset_layout`. Escape closes the panel and gives the keyboard back to the rail's +. The
+ * rows are pure (`toolRows`, `toolGroups`, `pickCalls`), so search, grouping and a pick are proven
+ * without a screen.
  */
 import { MENU_CLOSING_ATTRIBUTE } from "./menuExit.ts";
 import { memo, type ReactNode, useState } from "react";
@@ -78,8 +80,8 @@ export function toolRows(
 }
 
 /**
- * The rows in the panel's groups, in Miro's order, each group in the slots' order; a group with
- * no row is left out.
+ * The rows in the panel's groups, in the reference whiteboard's order, each group in the slots'
+ * order; a group with no row is left out.
  */
 export function toolGroups(
   rows: readonly ToolRow[],

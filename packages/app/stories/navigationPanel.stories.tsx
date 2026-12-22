@@ -654,6 +654,67 @@ async function projectParts(): Promise<{ readonly row: HTMLElement; readonly mor
 }
 
 /**
+ * Presses `key` on the part that has the keyboard, as the page receives it.
+ */
+function pressOn(key: string, shiftKey = false): void {
+  (document.activeElement ?? document.body).dispatchEvent(
+    new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }),
+  );
+}
+
+/**
+ * Whether the keyboard is inside the panel.
+ */
+function inPanel(): boolean {
+  return document.activeElement?.closest("#navigation-panel") instanceof HTMLElement;
+}
+
+/**
+ * Over the board in a narrow window the panel takes the keyboard when it opens, Tab stays inside it
+ * (the last stop goes on to the first, the first back to the last), and Escape closes it and gives
+ * the keyboard back to the mark (#3924). The browser's own Tab step between two stops is not
+ * pressed here: only the wrap at the ends is the panel's.
+ */
+export const OverlayKeepsTheKeyboard: Story<PanelArgs> = {
+  name: "Overlay: the keyboard moves in, stays in and goes back to the mark on Escape",
+  args: { state: "overlay" },
+  play: async () => {
+    await waitUntil(() => rows().length > 2, "the rows");
+    document.body.removeAttribute("data-panel-closed");
+    const panel = document.getElementById("navigation-panel");
+    expectTrue(panel instanceof HTMLElement, "the panel");
+    expectEqual(document.activeElement, panel, "opening put the keyboard on the panel");
+    const stops = [
+      ...(panel?.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex='-1'])",
+      ) ?? []),
+    ].filter((stop) => stop.getClientRects().length > 0);
+    expectTrue(stops.length > 3, "the panel has several stops");
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    expectTrue(first !== undefined && last !== undefined, "the ends");
+    // Shift+Tab from the panel itself goes to the last stop, not out to the board.
+    pressOn("Tab", true);
+    expectEqual(document.activeElement, last, "Shift+Tab from the panel is the last stop");
+    expectTrue(inPanel(), "still in the panel");
+    pressOn("Tab");
+    expectEqual(document.activeElement, first, "Tab from the last stop is the first");
+    pressOn("Tab", true);
+    expectEqual(document.activeElement, last, "Shift+Tab from the first stop is the last");
+    expectEqual(
+      document.querySelector("[data-panel-closed]"),
+      null,
+      "nothing closed it by itself",
+    );
+    // Escape closes it and the keyboard goes back to the mark.
+    pressOn("Escape");
+    expectEqual(document.body.getAttribute("data-panel-closed"), "yes", "Escape closed it");
+    expectEqual(document.activeElement?.id, "titlebar-menu", "the keyboard went to the mark");
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  },
+};
+
+/**
  * Over the board in a narrow window, every way to ask Home for a project's menu or the Export
  * vault dialog closes the overlay with it, as Recently deleted does (ADR-0565): the right press,
  * the menu key and the More button.

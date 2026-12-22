@@ -73,27 +73,28 @@ export function linkCardEmbed(block: Pick<Block, "href">): Embed | undefined {
 }
 
 /**
- * The size a link card starts at, and goes back to with Scale to original size (#78): Miro's link
- * card with no picture, 322 by 258 (fiveStars parity/linkCard.md): its site row, a title of up to
- * two lines and a description of up to four.
+ * The size a link card starts at, and goes back to with Scale to original size (#78): the reference
+ * whiteboard's link card with no picture, 322 by 258 (fiveStars parity/linkCard.md): its site row,
+ * a title of up to two lines and a description of up to four.
  */
 export const LINK_CARD_SIZE: Size = Object.freeze({ w: 322, h: 258 });
 
 /**
- * A link card's height while it shows a page's picture: Miro's 484, the picture 300 by 225 at its
- * top above the same text (fiveStars parity/linkCard.md).
+ * A link card's height while it shows a page's picture: the reference whiteboard's 484, the picture
+ * 300 by 225 at its top above the same text (fiveStars parity/linkCard.md).
  */
 export const LINK_CARD_PICTURE_HEIGHT = 484;
 
 /**
- * The picture a link card shows at its top, in board units: 4:3, as Miro crops a page's image.
+ * The picture a link card shows at its top, in board units: 4:3, as the reference whiteboard crops
+ * a page's image.
  */
 export const LINK_CARD_PICTURE: Size = Object.freeze({ w: 300, h: 225 });
 
 /**
- * The size a new link card is made at for `href`: Miro's card with room for the picture at its top
- * when the address is a listed video, whose thumbnail the core reads, else the card with none. A
- * card on a board keeps the size it was stored at, whatever it shows.
+ * The size a new link card is made at for `href`: the reference whiteboard's card with room for the
+ * picture at its top when the address is a listed video, whose thumbnail the core reads, else the
+ * card with none. A card on a board keeps the size it was stored at, whatever it shows.
  */
 export function newLinkCardSize(href: string | undefined): Size {
   return readEmbed(href) === undefined
@@ -103,8 +104,9 @@ export function newLinkCardSize(href: string | undefined): Size {
 
 /**
  * Whether a plain card `w` by `h` has room for a picture at its top: the 4:3 picture at its width
- * and the text under it, as a card made at Miro's 484 does. A card stored smaller, such as one
- * saved before link cards had pictures, shows its text alone, so nothing spills out of it.
+ * and the text under it, as a card made at the reference whiteboard's 484 does. A card stored
+ * smaller, such as one saved before link cards had pictures, shows its text alone, so nothing
+ * spills out of it.
  */
 export function linkCardShowsPicture(w: number, h: number): boolean {
   if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return false;
@@ -244,7 +246,8 @@ export const LINK_CARD = defineBlock({
     dots: "hover",
     handles: "corners",
     kindRows: Object.freeze(["open-link", "play-video", "edit-address", "collapse"]),
-    // Its header, Miro's widget header: the site's mark, the card's name and its actions.
+    // Its header, the reference whiteboard's widget header: the site's mark, the card's name and
+    // its actions.
     header: Object.freeze({ icon: "link" }),
   }),
   formats: {

@@ -1,16 +1,16 @@
 /**
  * @module
  * `board.connector.insert_block` (#45, #1901): a block put into a connector, in one of two
- * places. `along` (the default) puts it into the middle, splitting the line in two, as Miro's
- * Insert shape does: the block, of its kind's default size, is centered on the point given or the
- * middle between the line's two ends; the connector then runs from its start to the block, and a
- * second connector in the same style runs from the block to the old end, keeping that end's
- * anchor. Each label stays on the half it sat on, placed along that half as it was along the
- * whole line: a label before the middle on the first, one at the middle or past it on the
- * second. `end` puts the block past the line's end, as Miro's Add object at the end does: it
- * sits a gap beyond the end in the line's direction (or centered on the point given), and the
- * line keeps its place and reaches the block, by a second connector in the same style from an end
- * block to it, or by moving a free end onto it. One change, one undo step.
+ * places. `along` (the default) puts it into the middle, splitting the line in two, as the
+ * reference whiteboard's Insert shape does: the block, of its kind's default size, is centered on
+ * the point given or the middle between the line's two ends; the connector then runs from its start
+ * to the block, and a second connector in the same style runs from the block to the old end,
+ * keeping that end's anchor. Each label stays on the half it sat on, placed along that half as it
+ * was along the whole line: a label before the middle on the first, one at the middle or past it on
+ * the second. `end` puts the block past the line's end, as the reference whiteboard's Add object at
+ * the end does: it sits a gap beyond the end in the line's direction (or centered on the point
+ * given), and the line keeps its place and reaches the block, by a second connector in the same
+ * style from an end block to it, or by moving a free end onto it. One change, one undo step.
  *
  * ```mermaid
  * flowchart LR

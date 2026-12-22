@@ -2,11 +2,11 @@
  * @module
  * A frame's card as the kit draws it: the kit's Frame, the region the block covers. Its name is
  * drawn by the board above the card at one size on screen at every zoom (the canvas's name
- * labels, as Miro and Figma draw a frame's name), so the kit's own band keeps its place above
- * the region but is not shown: it would grow and shrink with the zoom. It still names the region
- * for assistive technology, as a group rather than the kit's landmark: a board may hold many
- * frames of one name (a frame and its duplicate, #192), and landmarks must be told apart. A frame
- * hiding its contents shows a cover saying so (#128).
+ * labels, as the reference whiteboard and a design tool draw a frame's name), so the kit's own band
+ * keeps its place above the region but is not shown: it would grow and shrink with the zoom. It
+ * still names the region for assistive technology, as a group rather than the kit's landmark: a
+ * board may hold many frames of one name (a frame and its duplicate, #192), and landmarks must be
+ * told apart. A frame hiding its contents shows a cover saying so (#128).
  */
 import { memo, type ReactNode } from "react";
 import { FRAME } from "@notorious/model/blocks";

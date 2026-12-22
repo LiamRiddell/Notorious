@@ -5,7 +5,8 @@
  * copies the core names in its answer. Shared by the board controller and the Storybook harness,
  * so a story duplicates exactly as the app does.
  *
- * - **Repeat the last offset** (Figma's smart duplicate): when the selection is exactly the last
+ * - **Repeat the last offset** (a design tool's smart duplicate): when the selection is exactly the
+ * last
  *   duplicate's copies and the person has since moved them, and done nothing else, Ctrl+D puts the
  *   next copy at the same offset from the selection as the selection now is from its source, so a
  *   row or a column builds itself.
@@ -199,7 +200,7 @@ export class Duplicator {
 
   /**
    * The person changed the board: moving the last copies (or putting them in a frame) keeps the
-   * offset to repeat; anything else forgets it, as Figma's smart duplicate does.
+   * offset to repeat; anything else forgets it, as a design tool's smart duplicate does.
    */
   edited(calls: readonly CommandCall[]): void {
     const last = this.#last;

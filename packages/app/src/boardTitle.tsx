@@ -11,10 +11,11 @@
  * (boardIsland.tsx), which starts with the place. Left and Right move between Back, the path and
  * the menu (mirrored right to left); Shift+F10 opens the menu.
  */
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from "react";
 import { Nui } from "@notorious/ui/kit";
 import { MAX_ENTRY_NAME } from "@notorious/protocol";
 import { useTranslate } from "./language.ts";
+import { choosesName, NAME_OFFERED } from "./offeredName.ts";
 
 /**
  * The ids of the parts, which the board menu and the keys find them by.
@@ -80,6 +81,11 @@ export interface BoardTitleProps extends BoardPlace {
     | null;
   readonly working: boolean;
   readonly renaming: boolean;
+  /**
+   * The name in the field is the app's offer and not yet the person's choice (#3922): the first
+   * paste goes to the board, until a key or a press in the field chooses the name.
+   */
+  readonly nameOffered?: boolean;
   readonly boardMenuOpen: boolean;
   readonly boardMenu: ReactNode;
   readonly onSwitch: () => void;
@@ -232,12 +238,20 @@ export function BoardTitle(props: BoardTitleProps): ReactNode {
  */
 function RenameField(props: BoardTitleProps): ReactNode {
   const t = useTranslate();
+  // An offered name stays the app's until a key or a press in the field chooses it (#3922).
+  const [chosen, setChosen] = useState(false);
+  const offered = props.nameOffered === true && !chosen;
   return (
     <span
       id={BOARD_TITLE_IDS.name}
       className="nui-board-title__name nui-board-title__rename text-small"
       data-part="board"
       data-renaming="true"
+      {...(offered ? { [NAME_OFFERED]: "true" } : {})}
+      onKeyDownCapture={(event) => {
+        if (offered && choosesName(event)) setChosen(true);
+      }}
+      onPointerDownCapture={() => setChosen(true)}
     >
       <Nui.InlineText
         value={props.board}

@@ -1,9 +1,9 @@
 /**
  * @module
- * The cursor as the Miro audit asks (#21, docs/features/canvas-interactions.md, Cursor feedback),
- * on the real board in both themes (#1377): the select tool's cursors over the board, a card, a
- * handle and a dot and through a drag and a resize, and each tool's own. Story files import only
- * the harness (tools/boundaries.ts, ADR-0020).
+ * The cursor as the reference whiteboard audit asks (#21, docs/features/canvas-interactions.md,
+ * Cursor feedback), on the real board in both themes (#1377): the select tool's cursors over the
+ * board, a card, a handle and a dot and through a drag and a resize, and each tool's own. Story
+ * files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import { selectToolCursors, toolCursors } from "../../../storybook/harness/cursorPlays.ts";

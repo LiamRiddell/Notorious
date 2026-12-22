@@ -25,11 +25,6 @@ import { readCommentLink } from "@notorious/protocol/commentLink";
 export const NO_LINK = "This block links nowhere";
 
 /**
- * What following says when the browser or mail program could not be opened.
- */
-export const LINK_UNOPENED = "The link could not be opened";
-
-/**
  * The site a question names for an email address, which has no host to name.
  */
 export const EMAIL_SITE = "email";

@@ -76,7 +76,8 @@ export function fontRows(
     label: font.label,
     value: fontRowValue(font),
     checked: now === font.id,
-    // Each name in its own face at `text-body` (15), as Miro's picker draws it (#1877).
+    // Each name in its own face at `text-body` (15), as the reference whiteboard's picker draws it
+    // (#1877).
     style: {
       fontFamily: fontStack(font.id),
       fontSize: "var(--text-body-size)",

@@ -45,7 +45,8 @@ export function pointerKindOf(pointerType: unknown): PointerKind {
 
 /**
  * How far a press on a connection dot travels before it draws a connector, in screen pixels:
- * more than a drag elsewhere, as Miro's dots catch presses meant for the block (#113).
+ * more than a drag elsewhere, as the reference whiteboard's dots catch presses meant for the block
+ * (#113).
  */
 export const DOT_THRESHOLD = 6;
 

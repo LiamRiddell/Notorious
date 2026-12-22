@@ -1,11 +1,11 @@
 /**
  * @module
  * The side by side sheet (fiveStars 05): `deno task measure:sheet <surface>` measures the
- * surface, draws its first story in light beside the Miro shot its table names, at the same
- * scale, with the target values and what was measured under them, and saves the picture in
+ * surface, draws its first story in light beside the reference whiteboard shot its table names, at
+ * the same scale, with the target values and what was measured under them, and saves the picture in
  * `dist/measure/sheets/`. The pictures stay outside the repository, as the research's shots do;
  * the repository keeps a text index of each sheet in `docs/research/fiveStars/<surface>/`. The
- * Miro shots folder is `--shots <folder>` or `NOTORIOUS_MIRO_SHOTS`.
+ * the reference whiteboard shots folder is `--shots <folder>` or `NOTORIOUS_REFERENCE_SHOTS`.
  */
 import { number, object, read } from "../../packages/validation/module.ts";
 import { NotFoundError } from "../../packages/validation/errors.ts";
@@ -45,7 +45,8 @@ export function escapeHtml(value: string): string {
 }
 
 /**
- * The sheet's page: ours and Miro's side by side at their own pixel size, then the rows.
+ * The sheet's page: ours and the reference whiteboard's side by side at their own pixel size, then
+ * the rows.
  */
 export function sheetHtml(surface: string, story: string, verdicts: readonly Verdict[]): string {
   const rows = verdicts.map((verdict) =>
@@ -63,7 +64,7 @@ td { border: 1px solid #ddd; padding: 2px 8px; } .fail td:first-child { color: #
 .pass td:first-child { color: #0a7a2f; }
 </style><h1>${escapeHtml(surface)}: ${escapeHtml(story)}</h1>
 <div class="pair"><figure><figcaption>Notorious</figcaption><img src="ours.png"></figure>
-<figure><figcaption>Miro</figcaption><img src="miro.png"></figure></div>
+<figure><figcaption>The reference whiteboard</figcaption><img src="reference.png"></figure></div>
 <table>${rows}</table>`;
 }
 
@@ -73,12 +74,14 @@ td { border: 1px solid #ddd; padding: 2px 8px; } .fail td:first-child { color: #
 export function indexText(file: TargetFile, story: StoryReport, date: string): string {
   const passed = story.verdicts.filter((verdict) => verdict.pass).length;
   const lines = [
-    `# ${file.surface} beside Miro`,
+    `# ${file.surface} beside the reference whiteboard`,
     "",
     `${file.description}`,
     "",
-    `Sheet of ${date}: \`${story.story}\` in ${story.theme} beside the Miro shot ` +
-    `\`${file.miroShot ?? "none"}\`, written to \`dist/measure/sheets/${file.surface}.png\` by ` +
+    `Sheet of ${date}: \`${story.story}\` in ${story.theme} beside the reference whiteboard shot ` +
+    `\`${
+      file.referenceShot ?? "none"
+    }\`, written to \`dist/measure/sheets/${file.surface}.png\` by ` +
     `\`deno task measure:sheet ${file.surface}\`. The pictures stay outside the repository.`,
     "",
     `${passed} of ${story.verdicts.length} rows pass.`,
@@ -123,8 +126,10 @@ async function drawSheet(browser: PlaywrightBrowser, folder: URL): Promise<Uint8
  */
 export async function writeSheet(surface: string, shots: string): Promise<void> {
   const file = await loadTargets(surface);
-  if (file.miroShot === undefined) {
-    throw new NotFoundError({ message: `${surface} names no Miro shot to set beside it` });
+  if (file.referenceShot === undefined) {
+    throw new NotFoundError({
+      message: `${surface} names no reference whiteboard shot to set beside it`,
+    });
   }
   // Measure first, so the sheet shows this build's numbers.
   const [report] = await measureSurfaces([file]);
@@ -132,8 +137,8 @@ export async function writeSheet(surface: string, shots: string): Promise<void> 
   if (story === undefined) throw new NotFoundError({ message: `${surface} measured no story` });
   const work = new URL(`${surface}/`, SHEETS);
   await Deno.mkdir(work, { recursive: true });
-  await Deno.copyFile(`${shots}/${file.miroShot}`, new URL("miro.png", work));
-  // Then draw our story in light, and set it beside Miro's shot in one page.
+  await Deno.copyFile(`${shots}/${file.referenceShot}`, new URL("reference.png", work));
+  // Then draw our story in light, and set it beside the reference whiteboard's shot in one page.
   const browser = await launchBrowser(true);
   const server = serveFolder(BUILD);
   try {
@@ -176,9 +181,11 @@ if (import.meta.main) {
   const surface = Deno.args.find((arg, at) =>
     !arg.startsWith("--") && Deno.args[at - 1] !== "--shots"
   );
-  const shots = flag(Deno.args, "--shots") ?? Deno.env.get("NOTORIOUS_MIRO_SHOTS");
+  const shots = flag(Deno.args, "--shots") ?? Deno.env.get("NOTORIOUS_REFERENCE_SHOTS");
   if (surface === undefined || shots === undefined) {
-    printLine("Usage: deno task measure:sheet <surface> --shots <Miro shots folder>");
+    printLine(
+      "Usage: deno task measure:sheet <surface> --shots <the reference whiteboard shots folder>",
+    );
     Deno.exit(2);
   }
   await writeSheet(surface, shots);

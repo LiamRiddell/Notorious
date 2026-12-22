@@ -380,6 +380,9 @@ export const AGENT_ANSWER = object({
     // The code of the typed error a failed turn ended with, which the chat's words are looked up
     // by (ADR-0536); null when the run did not fail, and absent from an older core.
     code: optional(nullable(text({ max: 64 }))),
+    // True when the model's length limit cut the reply short, so the chat can say it is not
+    // finished and offer to go on; absent for a reply that ended by itself, and from an older core.
+    cut: optional(boolean()),
     // What the turn changed on its board, which the chat's summary says and Undo is for (ADR-0542);
     // absent when the turn changed nothing, and from an older core.
     changes: optional(object({

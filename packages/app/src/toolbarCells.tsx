@@ -1,10 +1,10 @@
 /**
  * @module
- * The context toolbar's cells, as Miro draws them (ADR-0076): each composed control as a cell of
- * the kit's ContextToolbar, drawn with the kit's own cell classes (40 square, 24 glyphs): the
- * typeface's name and a chevron, the type size with its two steppers, the alignment's glyph and a
- * chevron, an A over a bar for a text color, a pen over a bar for a highlight (#211), a colored
- * donut ring for a border, a filled circle
+ * The context toolbar's cells, as the reference whiteboard draws them (ADR-0076): each composed
+ * control as a cell of the kit's ContextToolbar, drawn with the kit's own cell classes (40 square,
+ * 24 glyphs): the typeface's name and a chevron, the type size with its two steppers, the
+ * alignment's glyph and a chevron, an A over a bar for a text color, a pen over a bar for a
+ * highlight (#211), a colored donut ring for a border, a filled circle
  * for a fill (split in two over a selection of two colors), a glyph for a button or a toggle, and
  * More's three dots. Every cell keeps its control's `data-control`, its tooltip with the reason it
  * is dimmed, and runs what the control runs.
@@ -623,9 +623,9 @@ export function choicesOf(entry: ComposedControl): readonly MenuRow[] | undefine
 
 /**
  * A menu of choices: the one the selection has (or Mixed) and a chevron, opening its rows in the
- * kit's Menu, as Miro's frame format cell names the format; or a glyph and a chevron, the
- * control's own for a menu of actions, the chosen choice's for a shape's type (#92), whose
- * library opens as a dialog (#1029).
+ * kit's Menu, as the reference whiteboard's frame format cell names the format; or a glyph and a
+ * chevron, the control's own for a menu of actions, the chosen choice's for a shape's type (#92),
+ * whose library opens as a dialog (#1029).
  */
 function choiceCell(
   section: ComposedSection,

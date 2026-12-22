@@ -2,7 +2,7 @@
  * @module
  * The Frames panel (#104): every frame on the board in one list at the right of the board, the
  * frames inside a frame indented under it and each level in the board's order of frames
- * (the core's `frameRows`, #139), as Miro's Frames panel lists them. A click on a row selects the frame and
+ * (the core's `frameRows`, #139), as the reference whiteboard's Frames panel lists them. A click on a row selects the frame and
  * fits the view to it; Ctrl or Shift with the click adds it to the selection or takes it out; a
  * double click or F2 renames it in place; the row's More menu hides or shows its content, adds a
  * frame after it, exports it, copies a link to it (#1309) or deletes it, and closes when its frame

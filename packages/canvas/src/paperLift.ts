@@ -1,12 +1,13 @@
 /**
  * @module
  * The lift a block that sits on the board as paper casts (a sticky, fiveStars 54): one soft
- * shadow, the `sticky-shadow` token measured from Miro, drawn on the GPU as one pre-blurred
- * picture per shadow and radius, stretched under each block as a nine-slice sprite. The corners
- * keep their size and the edges stretch, so 10,000 stickies of any size share one small texture,
- * and nothing is blurred while the board pans or zooms. The sprite lives in the block's own
- * container, in board units, so the lift scales with the zoom as the paper does. A far tile casts
- * none: the lift is a few pixels on screen there, and dropping it keeps the far form one tile.
+ * shadow, the `sticky-shadow` token measured from the reference whiteboard, drawn on the GPU as one
+ * pre-blurred picture per shadow and radius, stretched under each block as a nine-slice sprite. The
+ * corners keep their size and the edges stretch, so 10,000 stickies of any size share one small
+ * texture, and nothing is blurred while the board pans or zooms. The sprite lives in the block's
+ * own container, in board units, so the lift scales with the zoom as the paper does. A far tile
+ * casts none: the lift is a few pixels on screen there, and dropping it keeps the far form one
+ * tile.
  *
  * ```mermaid
  * flowchart LR

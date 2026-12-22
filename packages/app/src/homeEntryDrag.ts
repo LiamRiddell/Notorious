@@ -47,6 +47,11 @@ const CONTROL_SELECTOR =
   "button, a[href], input, select, textarea, summary, [role='button'], [role='menuitem'], [role='checkbox'], [role='switch']";
 
 /**
+ * The link the kit stretches over a board's card (`homeBoards.tsx`, #3923).
+ */
+const CARD_LINK = ".nui-board-card__link";
+
+/**
  * Whether a press at `target` is on a control inside the board's card or row (the More and Star
  * buttons), which acts on its own and never starts a drag. The card or row itself being a button
  * does not count; only a control within it does.
@@ -55,7 +60,18 @@ export function pressIsOnInnerControl(target: EventTarget | null): boolean {
   if (typeof Element === "undefined" || !(target instanceof Element)) return false;
   const control = target.closest(CONTROL_SELECTOR);
   const entry = target.closest(`[${ENTRY_ATTRIBUTE}]`);
+  // The name's link, stretched over a grid card so the card is a Tab stop (#3923), is the card.
+  if (control?.matches(CARD_LINK) === true) return false;
   return control !== null && entry !== null && control !== entry && entry.contains(control);
+}
+
+/**
+ * Whether a native drag would start on the card's link: the browser drags a link by its address,
+ * which would end the pointer drag of the board to a project, so the page stops it.
+ */
+export function dragStartsOnCardLink(target: EventTarget | null): boolean {
+  if (typeof Element === "undefined" || !(target instanceof Element)) return false;
+  return target.closest(CARD_LINK) !== null;
 }
 
 /**

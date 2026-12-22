@@ -28,8 +28,8 @@ export const OPACITY_TEXT: NumberDeclaration = Object.freeze({
 });
 
 /**
- * The border widths the Thickness slider steps through, in board units (#216): Miro's slider
- * stops, from a hairline to a heavy rule. A stored width between them (an agent's 5) is kept as
- * it is and shown at the nearest stop.
+ * The border widths the Thickness slider steps through, in board units (#216): the reference
+ * whiteboard's slider stops, from a hairline to a heavy rule. A stored width between them (an
+ * agent's 5) is kept as it is and shown at the nearest stop.
  */
 export const BORDER_WIDTHS: readonly number[] = Object.freeze([1, 2, 3, 4, 6, 8, 12, 16, 24]);

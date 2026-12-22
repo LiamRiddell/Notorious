@@ -44,7 +44,7 @@ interface LockRecord {
   readonly block: string;
   readonly kind: LockKind;
   readonly holder: Peer;
-  readonly takenAt: number;
+  takenAt: number;
   /**
    * When it ends unless renewed; null for a person's held lock.
    */
@@ -360,12 +360,26 @@ export class LockTable {
   expire(now: number): boolean {
     let changed = false;
     for (const [block, lock] of this.#locks) {
+      this.#followClock(lock, now);
       if (lock.expires !== null && lock.expires <= now) {
         this.#drop(block);
         changed = true;
       }
     }
     return changed;
+  }
+
+  /**
+   * Brings a lock back within its own lease when the clock was set back since it was taken or
+   * renewed, so it ends one lease from now and not as long after as the clock was set back
+   * (#3934). No lock is ever granted a longer wait than its lease, so a lock whose end is further
+   * off than that was timed on a clock that has since moved.
+   */
+  #followClock(lock: LockRecord, now: number): void {
+    if (lock.takenAt > now) lock.takenAt = now;
+    if (lock.expires === null) return;
+    const lease = lock.kind === "editing" ? EDITING_IDLE_MS : AGENT_LEASE_MS;
+    if (lock.expires - now > lease) lock.expires = now + lease;
   }
 
   /**

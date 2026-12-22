@@ -67,7 +67,7 @@ export function drawSelection(
   const width = style.lineWidth === 2 ? 2 : 1;
   const marks = marksOf(style);
   // No inner line (ADR-0418): only More contrast's 2 px lines keep the halo inside them. A
-  // locked selection is drawn in the muted color, as Miro's gray outline.
+  // locked selection is drawn in the muted color, as the reference whiteboard's gray outline.
   const paint = {
     width,
     line: cssColor(frame.locked === true ? style.lockInk : style.selection),

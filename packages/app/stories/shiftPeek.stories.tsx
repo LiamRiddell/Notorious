@@ -1,9 +1,10 @@
 /**
  * @module
- * Holding Shift hides the context toolbar, as in Miro (#101), in both themes: Shift held alone
- * hides it until released; Shift and a click on another sticky adds it and hides nothing. Every
- * story runs in the light and the dark theme (storybook/scripts/interactionTests.ts). Story files
- * import only the harness (tools/boundaries.ts, ADR-0020).
+ * Holding Shift hides the context toolbar, as in the reference whiteboard (#101), in both themes:
+ * Shift held alone hides it until released; Shift and a click on another sticky adds it and hides
+ * nothing. Every story runs in the light and the dark theme
+ * (storybook/scripts/interactionTests.ts). Story files import only the harness
+ * (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

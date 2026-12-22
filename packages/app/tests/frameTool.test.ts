@@ -53,7 +53,7 @@ Deno.test("frame tool: F only arms the tool, a preset picked is kept, and F uses
   store.reset();
   const controller = recordingController();
   pickTool(controller, "frame");
-  // As Miro's F, a key arms the tool and opens nothing over the board (#1859).
+  // As the reference whiteboard's F, a key arms the tool and opens nothing over the board (#1859).
   assertEquals(useBoardStore.getState().flyout, null, "F opens no flyout");
   pickTool(controller, "frame", "a4");
   assertEquals(useBoardStore.getState().railChoices["frame"], "a4");

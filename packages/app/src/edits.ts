@@ -362,8 +362,9 @@ export function addBlock(
 
 /**
  * Moves blocks as one change. Each moved card whose frame stays where it is joins the
- * stationary frame its middle lands in, or leaves the one it left, as in Miro; a card moving
- * with its frame stays in it, a member of a group stays in it, and a frame never joins another.
+ * stationary frame its middle lands in, or leaves the one it left, as in the reference whiteboard;
+ * a card moving with its frame stays in it, a member of a group stays in it, and a frame never
+ * joins another.
  */
 export function moveBlocks(
   requested: readonly { id: string; x: number; y: number }[],

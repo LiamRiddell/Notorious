@@ -179,8 +179,9 @@ const ROWS = {
   drawings: { group: "blocks", codePackage: "@notorious/plugin-drawings" },
   images: { group: "blocks", codePackage: "@notorious/plugin-images" },
   groups: { group: "blocks", codePackage: "@notorious/plugin-groups" },
-  // Held back until its own release, rebuilt to a spec measured against Miro (ADR-0403), as the
-  // owner chose for the public alpha (releases.md, "The public alpha's contents").
+  // Held back until its own release, rebuilt to a spec measured against the reference whiteboard
+  // (ADR-0403), as the owner chose for the public alpha (releases.md, "The public alpha's
+  // contents").
   stamps: { group: "blocks", codePackage: "@notorious/plugin-stamps", unreleased: true },
   tables: { group: "blocks", codePackage: "@notorious/plugin-tables", unreleased: true },
   // Held back for quality (ADR-0549, quality-plan.md section 4): the UI is not good enough yet.

@@ -5,10 +5,10 @@
  * `board.connector.style` writes as `patch.flow`, Delete and reconnect, which
  * `board.block.remove` runs with `reconnect`, and putting a block into the middle of a line,
  * which `board.connector.insert_block` does with `place` `along` or none (ADR-0459: its `end`,
- * Miro's Add object at the end, ships), and the mind map's root mark (ADR-0549), which a block
- * added or a style patch may not set while mind maps are held, so nothing starts a new map; a paste,
- * a template or a copy of a stored map places blocks that exist and is never refused. While a
- * feature is held, an edit that writes the
+ * the reference whiteboard's Add object at the end, ships), and the mind map's root mark
+ * (ADR-0549), which a block added or a style patch may not set while mind maps are held, so nothing
+ * starts a new map; a paste, a template or a copy of a stored map places blocks that exist and is
+ * never refused. While a feature is held, an edit that writes the
  * value is refused by name, for the person's page and an agent alike; a line that already flows
  * keeps its flow, drawn, exported and kept byte for byte. Each check reads own fields only, so a
  * getter or a prototype name reads as nothing.

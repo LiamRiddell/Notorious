@@ -39,8 +39,8 @@ const TEXT_NOUN = Object.freeze({
 });
 
 /**
- * What a text block's text takes of rich text (ADR-0121): every mark, and lists, as Miro's text
- * does.
+ * What a text block's text takes of rich text (ADR-0121): every mark, and lists, as the reference
+ * whiteboard's text does.
  */
 export const TEXT_RICH: RichTextRule = Object.freeze({
   marks: INLINE_MARKS,
@@ -80,9 +80,9 @@ export const MAX_TEXT_FONT_SIZE = STYLE_LIMITS.fontSize.max;
 
 /**
  * The text block's style: its text's color, typeface, size and alignment, how its width is set,
- * and its background (#1794, as Miro's text bar offers). Its color follows the theme's foreground
- * (`auto`) until one is chosen. The background is `none` by default, so a text block stored before
- * it existed reads as it did and nothing is migrated.
+ * and its background (#1794, as the reference whiteboard's text bar offers). Its color follows the
+ * theme's foreground (`auto`) until one is chosen. The background is `none` by default, so a text
+ * block stored before it existed reads as it did and nothing is migrated.
  */
 const TEXT_STYLE: StyleDeclarations = Object.freeze<StyleDeclarations>({
   textColor: {

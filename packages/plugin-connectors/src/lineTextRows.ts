@@ -1,10 +1,11 @@
 /**
  * @module
- * The rows of the line toolbar's Add text popover (#1901, Miro's Text cell): Add text first, which
- * opens a new label on the one selected line for typing where it sits, then Text direction, Text
- * size and Text color, each a submenu of the choices every label of the selected lines can take.
- * They are plain data: the popover draws them in the kit's Menu (`lineTextPopover.tsx`), More
- * lists them when the bar folds the cell, and the tests read the same rows. Each choice is one
+ * The rows of the line toolbar's Add text popover (#1901, the reference whiteboard's Text cell):
+ * Add text first, which opens a new label on the one selected line for typing where it sits, then
+ * Text direction, Text size and Text color, each a submenu of the choices every label of the
+ * selected lines can take. They are plain data: the popover draws them in the kit's Menu
+ * (`lineTextPopover.tsx`), More lists them when the bar folds the cell, and the tests read the same
+ * rows. Each choice is one
  * `board.connector.label` for each label it changes, run together as one change and one undo
  * step; Add text is the view command `app.line.label`, which writes nothing until the label is
  * typed. Direction, size and color wait for a label, and say so.

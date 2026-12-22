@@ -1,11 +1,11 @@
 /**
  * @module
  * What each stamp looks like in the interface (#1310, ADR-0330): its words, as a message, and its
- * glyph in the rail's flyout and the toolbar's Stamp menu, grouped as Miro groups them: votes,
- * marks and numbers. The glyphs are Material Symbols from the app's own map (`packages/ui/icons`),
- * registered with the kit as `ms:` symbols once, when this module loads, as the text controls'
- * glyphs are (shared/textIcons.ts). The board draws the stamp itself as its emoji or its label on
- * a disc (`stampFace` in the model); the glyph only names it in a list.
+ * glyph in the rail's flyout and the toolbar's Stamp menu, grouped as the reference whiteboard
+ * groups them: votes, marks and numbers. The glyphs are Material Symbols from the app's own map
+ * (`packages/ui/icons`), registered with the kit as `ms:` symbols once, when this module loads, as
+ * the text controls' glyphs are (shared/textIcons.ts). The board draws the stamp itself as its
+ * emoji or its label on a disc (`stampFace` in the model); the glyph only names it in a list.
  */
 import { type Stamp, STAMPS } from "@notorious/model/blocks";
 import { iconPath } from "@notorious/ui";

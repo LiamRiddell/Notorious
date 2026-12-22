@@ -1,11 +1,11 @@
 /**
  * @module
  * The reactions a block shows (#232, ADR-0184): a row of pills under its bottom left corner, one
- * per emoji, reading the emoji and how many people and agents reacted with it, as Miro draws them
- * under a sticky. A pill with the viewer's own reaction is drawn in the selection color; a press
- * on any pill toggles the viewer's own reaction with that emoji; and the pointer resting on one
- * lists who reacted. Pills are drawn in screen pixels, the same size at every zoom, and only on a
- * block wide enough on screen to carry them.
+ * per emoji, reading the emoji and how many people and agents reacted with it, as the reference
+ * whiteboard draws them under a sticky. A pill with the viewer's own reaction is drawn in the
+ * selection color; a press on any pill toggles the viewer's own reaction with that emoji; and the
+ * pointer resting on one lists who reacted. Pills are drawn in screen pixels, the same size at
+ * every zoom, and only on a block wide enough on screen to carry them.
  *
  * ```mermaid
  * flowchart TB

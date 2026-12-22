@@ -63,7 +63,8 @@ export async function selectToolCursors(): Promise<void> {
     card.x,
     "the note under the pointer outlined",
   );
-  // Miro keeps the arrow while a card is dragged; only a frame's name and border show `move`.
+  // The reference whiteboard keeps the arrow while a card is dragged; only a frame's name and
+  // border show `move`.
   const moving = await cursorsThrough(state, sticky, { x: sticky.x + 40, y: sticky.y + 30 });
   expectTrue(
     moving.every((cursor) => cursor === "default"),

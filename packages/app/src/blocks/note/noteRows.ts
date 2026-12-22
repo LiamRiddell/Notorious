@@ -10,7 +10,6 @@ import {
   type MarkdownLine,
   markdownPlainText,
   parseMarkdownLine,
-  readsAsExpression,
 } from "@notorious/model/blocks";
 import type { LineResult } from "../shared/contract.ts";
 
@@ -85,10 +84,10 @@ export function listedLine(line: string): string {
 /**
  * The row of note line `index`, `line`, given the result Solve worked out for it, if any: a blank
  * line keeps its row, so the card and the canvas's middle drawing agree line for line; a heading;
- * prose; or an expression with its answer. A line that reads as a sum keeps the expression look
- * with no answer yet (a currency the engine cannot convert offline, a reference still being worked
- * out), as in the editor. A list item's marker is no operator: the line reads as a sum by what
- * follows it (#170), and a line with a mark in it (`**10:40**`) is prose (#1742).
+ * prose; or an expression with its answer. A line is an expression only when Solve calculated
+ * it (#3938): digits, quotation marks or an operator never make one, so prose is drawn as prose
+ * whether or not Solve has answered yet. A list item's marker is no operator, and a line with a
+ * mark in it (`**10:40**`) is prose (#1742).
  */
 function rowOf(line: string, index: number, result: LineResult | undefined): NoteRow {
   const parsed = parseMarkdownLine(line);
@@ -96,7 +95,9 @@ function rowOf(line: string, index: number, result: LineResult | undefined): Not
   if (parsed.kind === "heading") {
     return { kind: "heading", text: markdownPlainText(parsed), line: index, parsed };
   }
-  if (result === undefined && !readsAsExpression(line)) {
+  // Only what Solve calculated is a sum (#3938): a line with digits, quotation marks or an
+  // operator and no result is prose, as the canvas and the editor read it.
+  if (result === undefined) {
     return { kind: "text", text: listedLine(line), line: index, parsed };
   }
   return {

@@ -59,6 +59,7 @@ import {
   object,
   oneOf,
   optional,
+  refine,
   text,
   unknownValue,
   type ValidationResult,
@@ -66,7 +67,9 @@ import {
 } from "@notorious/validation";
 import {
   EMBED_PROVIDERS,
+  MAX_HREF,
   MAX_STORAGE_REASON,
+  readHref,
   SECRET_TARGET,
   SECRET_TEXT,
   STORAGE_BACKEND_ID,
@@ -115,6 +118,12 @@ const START = object({
    * Whether the host can show Windows' folder dialog.
    */
   folderDialog: boolean(),
+  /**
+   * Whether the host can open a web page or an email address in the person's own program, with
+   * the system's own library, which macOS and Linux have without a folder dialog (ADR-0676);
+   * absent from an older host.
+   */
+  links: optional(boolean()),
   /**
    * Whether the host can fetch exchange rates (ADR-0073); absent from an older host.
    */
@@ -313,6 +322,16 @@ const WORKER_MESSAGE = variant("type", [
     startIn: nullable(text({ max: MAX_PATH })),
   }),
   object({ type: literal("dialog.show"), id: REQUEST_ID, path: text({ min: 1, max: MAX_PATH }) }),
+  // A web page or an email address to open in the person's own program (#226, ADR-0676).
+  object({
+    type: literal("dialog.open"),
+    id: REQUEST_ID,
+    url: refine(
+      text({ min: 1, max: MAX_HREF }),
+      (url) => readHref(url) === url && !url.startsWith("notorious:"),
+      "is not a web or email address",
+    ),
+  }),
   // The free space of an export folder's drive, asked before the export writes (#1381).
   object({
     type: literal("dialog.space"),

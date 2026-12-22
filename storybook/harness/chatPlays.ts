@@ -13,6 +13,7 @@ import { useScreenFrameStore } from "../../packages/app/src/screenFrame.ts";
 import { runChatCommand } from "../../packages/plugin-ai-agent/src/chatRun.ts";
 import { chatStore } from "../../packages/plugin-ai-agent/src/chatStore.ts";
 import { boardToScreen } from "@notorious/canvas";
+import { boxesSettled } from "./boxesSettled.ts";
 import { expectEqual, expectNear, expectTrue } from "./assertions.ts";
 import { expectFocusKept } from "./focusKept.ts";
 import { waitForSteadyCamera } from "./gestures.ts";
@@ -57,11 +58,22 @@ export function shapeOf(context: Context): string | null {
 }
 
 /**
- * Waits for the chat to be in `shape` and its transition to be over.
+ * How long the board around the chat has to hear of its new shape before its boxes are watched, in
+ * milliseconds: on a big board the toolbar has not begun to move in the first frames, and boxes
+ * that have not begun look like boxes that have stopped.
+ */
+const SHAPE_HEARD_MS = 450;
+
+/**
+ * Waits for the chat to be in `shape`, for the board to hear of it, and then for the page's boxes to
+ * stop moving: the same boxes, two frames in a row, within a limit, since a slow machine outran the
+ * fixed time alone (#3936). Answers whether the chat is in `shape`.
  */
 export async function settledIn(context: Context, shape: string): Promise<boolean> {
   const there = await until(() => shapeOf(context) === shape);
-  await new Promise((resolve) => setTimeout(resolve, 450));
+  await new Promise((resolve) => setTimeout(resolve, SHAPE_HEARD_MS));
+  // A box that never stops ends the wait at its limit; the checks after the play judge it then.
+  await boxesSettled();
   return there && shapeOf(context) === shape;
 }
 
@@ -303,6 +315,8 @@ export async function pillsDockAndFloat(context: Context): Promise<void> {
   expectEqual(shapeOf(context), "floating", "pressing the canvas leaves the panel open");
   // A person presses a pill with a pointer, so what is at its middle must be the pill itself.
   for (const pill of context.canvasElement.querySelectorAll("[data-chat-pill]")) {
+    // The kit takes pointer events off a disabled button (New chat on an empty chat), by design.
+    if (pill instanceof HTMLButtonElement && pill.disabled) continue;
     const box = pill.getBoundingClientRect();
     const hit = pill.ownerDocument.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     expectTrue(
@@ -310,12 +324,20 @@ export async function pillsDockAndFloat(context: Context): Promise<void> {
       `nothing covers the ${pill.getAttribute("data-chat-pill")} pill`,
     );
   }
-  const group = context.canvasElement.querySelector("[data-pill-group]");
-  expectEqual(group?.getAttribute("aria-label"), "Chat layout", "the group's name");
+  const groups = [...context.canvasElement.querySelectorAll("[data-pill-group]")];
+  expectEqual(
+    groups.map((group) => group.getAttribute("aria-label")).join(", "),
+    "Chat, Chat layout",
+    "the groups' names",
+  );
   const names = [...context.canvasElement.querySelectorAll("[data-chat-pill]")].map((one) =>
     one.getAttribute("aria-label")
   );
-  expectEqual(names.join(", "), "Dock to the side, Full screen, Collapse", "the panel's buttons");
+  expectEqual(
+    names.join(", "),
+    "New chat, Dock to the side, Full screen, Collapse",
+    "the panel's buttons",
+  );
   // Escape on a focused pill leaves the chat as it does from the field.
   const collapse = context.canvasElement.querySelector<HTMLElement>("[data-chat-pill='collapse']");
   collapse?.focus();
@@ -330,7 +352,7 @@ export async function pillsDockAndFloat(context: Context): Promise<void> {
   );
   expectEqual(
     names2.join(", "),
-    "Float over the board, Full screen, Close",
+    "New chat, Float over the board, Full screen, Close",
     "the column's buttons",
   );
   context.canvasElement.querySelector<HTMLElement>("[data-chat-pill='float']")?.click();

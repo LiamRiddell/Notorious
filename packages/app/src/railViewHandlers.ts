@@ -2,9 +2,10 @@
  * @module
  * What the rail's view commands do on the board's screen (#207, fiveStars 02): pin, unpin and
  * reorder the person's tools, reset the layout, show or hide the More tools panel, and pick the
- * tool in a place of the rail, as Miro's number keys do. Each reads its input through the
- * command's own schema; a refused layout change, or a place with no tool, is a `PageCommandError`
- * naming why. `pageCommands.ts` holds them with every other view command's handler.
+ * tool in a place of the rail, as the reference whiteboard's number keys do. Each reads its input
+ * through the command's own schema; a refused layout change, or a place with no tool, is a
+ * `PageCommandError` naming why. `pageCommands.ts` holds them with every other view command's
+ * handler.
  */
 import { check } from "@notorious/validation";
 import {

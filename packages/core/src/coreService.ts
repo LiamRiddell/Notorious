@@ -46,14 +46,8 @@ import {
   reportFence,
   type WorkerMessage,
 } from "./coreMessages.ts";
-import {
-  DIALOG_TIMEOUT_MS,
-  type FolderChoice,
-  type FolderDialogPort,
-  type SaveChoice,
-  SHOW_TIMEOUT_MS,
-  SPACE_TIMEOUT_MS,
-} from "./folderDialogPort.ts";
+import type { FolderDialogPort } from "./folderDialogPort.ts";
+import { HostDialog } from "./hostDialog.ts";
 import { MAIN_WINDOW, SessionRefusal } from "./windowSession.ts";
 import {
   RENDER_OPEN_OUTCOME,
@@ -225,73 +219,6 @@ interface Asked {
   readonly resolve: (value: unknown) => void;
   readonly reject: (error: Error) => void;
   readonly timer: ReturnType<typeof setTimeout>;
-}
-
-/**
- * The folder dialog as the core worker sees it: each request goes to the host.
- */
-class HostDialog implements FolderDialogPort {
-  readonly available: boolean;
-  readonly #ask: (message: WorkerMessage, id: number, timeoutMs: number) => Promise<unknown>;
-  readonly #nextId: () => number;
-
-  constructor(
-    available: boolean,
-    ask: (message: WorkerMessage, id: number, timeoutMs: number) => Promise<unknown>,
-    nextId: () => number,
-  ) {
-    this.available = available;
-    this.#ask = ask;
-    this.#nextId = nextId;
-  }
-
-  async show(path: string, timeoutMs: number = SHOW_TIMEOUT_MS): Promise<boolean> {
-    const id = this.#nextId();
-    const shown = await this.#ask({ type: "dialog.show", id, path }, id, timeoutMs);
-    return shown === true;
-  }
-
-  async choose(
-    request: FolderChoice,
-    timeoutMs: number = DIALOG_TIMEOUT_MS,
-  ): Promise<string | null> {
-    const id = this.#nextId();
-    const message: WorkerMessage = {
-      type: "dialog.choose",
-      id,
-      title: request.title.slice(0, 200),
-      startIn: request.startIn,
-    };
-    const folder = await this.#ask(message, id, timeoutMs);
-    return typeof folder === "string" && folder !== "" ? folder : null;
-  }
-
-  /**
-   * Asks the host for the free space of the drive that holds `folder` (#1381); null where the
-   * host has no dialog to ask it with.
-   */
-  async freeSpace(folder: string, timeoutMs: number = SPACE_TIMEOUT_MS): Promise<number | null> {
-    if (!this.available) return null;
-    const id = this.#nextId();
-    const free = await this.#ask({ type: "dialog.space", id, folder }, id, timeoutMs);
-    // Anything but a count of bytes reads as not known, so the export goes on without it.
-    return typeof free === "number" && Number.isSafeInteger(free) && free >= 0 ? free : null;
-  }
-
-  async save(request: SaveChoice, timeoutMs: number = DIALOG_TIMEOUT_MS): Promise<string | null> {
-    const id = this.#nextId();
-    const message: WorkerMessage = {
-      type: "dialog.save",
-      id,
-      title: request.title.slice(0, 200),
-      startIn: request.startIn,
-      fileName: request.fileName,
-      extension: request.extension,
-      typeName: request.typeName,
-    };
-    const file = await this.#ask(message, id, timeoutMs);
-    return typeof file === "string" && file !== "" ? file : null;
-  }
 }
 
 /**
@@ -713,7 +640,7 @@ export class CoreService {
       transfer: readonly Transferable[] = [],
     ) => this.#ask(message, id, timeoutMs, transfer);
     const nextId = () => this.#nextId++;
-    const dialog = new HostDialog(start.folderDialog, ask, nextId);
+    const dialog = new HostDialog(start.folderDialog, ask, nextId, start.links === true);
     const rates = new HostRates(start.exchangeRates === true, ask, nextId);
     const turns = new HostTurns(start.models === true, (message) => this.#post(message), nextId);
     this.#turns = turns;

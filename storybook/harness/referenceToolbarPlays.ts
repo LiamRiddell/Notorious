@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /**
  * @module
- * The context toolbar and its style popover against Miro's (ADR-0076), on the real board with the
- * app's toolbar: the bar 48 high, its groups in the settled order split by gray rules that run its
- * full height, a sticky's color as a filled circle, a note's border as a colored ring and its fill
- * as a filled circle, each its own button; the style popover in Miro's shape (line styles,
- * Thickness, Opacity at 100%, Brand colors with + Add colors, All colors four to a row with a
- * check on the color now, no hex field); and every cell bound to its registered command: a style
- * popover's session is one `board.block.style` when it closes (#1708), a stepper one, a menu row
- * one, from the pointer and the keyboard.
+ * The context toolbar and its style popover against the reference whiteboard's (ADR-0076), on the
+ * real board with the app's toolbar: the bar 48 high, its groups in the settled order split by gray
+ * rules that run its full height, a sticky's color as a filled circle, a note's border as a colored
+ * ring and its fill as a filled circle, each its own button; the style popover in the reference
+ * whiteboard's shape (line styles, Thickness, Opacity at 100%, Brand colors with + Add colors, All
+ * colors four to a row with a check on the color now, no hex field); and every cell bound to its
+ * registered command: a style popover's session is one `board.block.style` when it closes (#1708),
+ * a stepper one, a menu row one, from the pointer and the keyboard.
  * Escape closes a popup and gives the keyboard back to its cell; a press outside closes it.
  */
 import { expectDefined, expectEqual, expectSameList, expectTrue } from "./assertions.ts";
@@ -27,9 +27,9 @@ import {
 } from "./toolbarPlays.ts";
 
 /**
- * Miro's bar height, and the kit ContextToolbar's.
+ * The reference whiteboard's bar height, and the kit ContextToolbar's.
  */
-export const MIRO_BAR_HEIGHT = 48;
+export const REFERENCE_BAR_HEIGHT = 48;
 
 /**
  * The bar's own row (the kit's `role="toolbar"` part).
@@ -51,13 +51,14 @@ function cellsAndRules(): string[] {
 }
 
 /**
- * Checks the bar is Miro's height and each rule runs its full height, edge to edge, in gray.
+ * Checks the bar is the reference whiteboard's height and each rule runs its full height, edge to
+ * edge, in gray.
  */
-function expectMiroBar(): void {
-  // The bar's own height first, within a pixel of Miro's.
+function expectReferenceBar(): void {
+  // The bar's own height first, within a pixel of the reference whiteboard's.
   const bar = barRow().getBoundingClientRect();
   expectTrue(
-    Math.abs(bar.height - MIRO_BAR_HEIGHT) <= 1,
+    Math.abs(bar.height - REFERENCE_BAR_HEIGHT) <= 1,
     `the bar 48 high, not ${bar.height}`,
   );
   const rules = [...barRow().querySelectorAll(".nui-context-toolbar__rule")];
@@ -98,12 +99,12 @@ function tokenColor(token: string): string {
 }
 
 /**
- * The sticky's bar cells in Miro's order, a `|` where a rule separates the groups, as the bar
- * draws them at its width cap (#1794): Switch type, bold, align and Link to, Size and Fill, Show
- * author with Add tag and React, Comment, Lock, More. Edit and Shape are not cells of the bar
- * (`docs/product/blocks/sticky.md` section 6), and Font style, Auto size, Italic, Underline and
- * Strikethrough wait in More beside the cap of 672 (`docs/product/blocks/README.md`, #1794). The
- * order is the one every kind shares (ADR-0461, `barOrder.test.ts`).
+ * The sticky's bar cells in the reference whiteboard's order, a `|` where a rule separates the
+ * groups, as the bar draws them at its width cap (#1794): Switch type, bold, align and Link to,
+ * Size and Fill, Show author with Add tag and React, Comment, Lock, More. Edit and Shape are not
+ * cells of the bar (`docs/product/blocks/sticky.md` section 6), and Font style, Auto size, Italic,
+ * Underline and Strikethrough wait in More beside the cap of 672 (`docs/product/blocks/README.md`,
+ * #1794). The order is the one every kind shares (ADR-0461, `barOrder.test.ts`).
  */
 const STICKY_CELLS = [
   "switch-type.switch-type",
@@ -127,10 +128,10 @@ const STICKY_CELLS = [
 ];
 
 /**
- * A sticky's bar, as Miro's: the font and its size, the alignment, the color as a filled circle,
- * then Lock and More, each group between full-height rules.
+ * A sticky's bar, as the reference whiteboard's: the font and its size, the alignment, the color as
+ * a filled circle, then Lock and More, each group between full-height rules.
  */
-export async function stickyBarAsMiro(id: string): Promise<void> {
+export async function stickyBarAsReference(id: string): Promise<void> {
   const state = await settledHarness();
   await selectAndSeeToolbar(state, id);
   expectSameList(
@@ -142,9 +143,9 @@ export async function stickyBarAsMiro(id: string): Promise<void> {
   expectSameList(
     cellsAndRules(),
     STICKY_CELLS,
-    "Miro's groups: Switch type, bold and align with Link to, Size and Fill, Show author with Tags and React, Comment, Lock, More",
+    "The reference whiteboard's groups: Switch type, bold and align with Link to, Size and Fill, Show author with Tags and React, Comment, Lock, More",
   );
-  expectMiroBar();
+  expectReferenceBar();
   const circle = toolbarControl("style.fill.sticky.custom.style").querySelector(
     ".nui-context-toolbar__swatch",
   );
@@ -256,11 +257,12 @@ const NOTE_FILL = FILL;
 const NOTE_TEXT_COLOR = "style.textColor.board.custom.textOpacity.style";
 
 /**
- * Gives the note Miro's look from its own bar: a light yellow fill and an orange border, each one
+ * Gives the note the reference whiteboard's look from its own bar: a light yellow fill and an
+ * orange border, each one
  * `board.block.style` as its popover closes, the fill's when the border's replaces it and the
  * border's on Escape, the keyboard back on its cell.
  */
-async function styleNoteLikeMiro(
+async function styleNoteLikeReference(
   state: HarnessState,
   id: string,
 ): Promise<void> {
@@ -310,8 +312,8 @@ function escape(): KeyboardEvent {
 }
 
 /**
- * A note's cells and the rules between them, as Miro groups them, with the border and the fill
- * side by side, then React, Comment and Lock in the one order of ADR-0461.
+ * A note's cells and the rules between them, as the reference whiteboard groups them, with the
+ * border and the fill side by side, then React, Comment and Lock in the one order of ADR-0461.
  */
 const NOTE_CELLS = [
   "edit.edit",
@@ -338,17 +340,17 @@ const NOTE_CELLS = [
 ];
 
 /**
- * A note's bar as a shape's on Miro: font and size, alignment, then text color, the border as a
- * colored donut ring and the fill as a filled circle, each its own button in one group, folding
- * it, then More; the ring and the circle in the colors chosen from them.
+ * A note's bar as a shape's on the reference whiteboard: font and size, alignment, then text color,
+ * the border as a colored donut ring and the fill as a filled circle, each its own button in one
+ * group, folding it, then More; the ring and the circle in the colors chosen from them.
  */
-export async function noteBarAsMiro(id: string): Promise<void> {
+export async function noteBarAsReference(id: string): Promise<void> {
   const state = await settledHarness();
   await selectAndSeeToolbar(state, id);
   // The groups first, with no rule between the text color, the border and the fill.
-  expectSameList(cellsAndRules(), NOTE_CELLS, "Miro's groups for a note");
-  expectMiroBar();
-  await styleNoteLikeMiro(state, id);
+  expectSameList(cellsAndRules(), NOTE_CELLS, "The reference whiteboard's groups for a note");
+  expectReferenceBar();
+  await styleNoteLikeReference(state, id);
   // Then the ring and the circle drawn in the colors chosen from them.
   const ring = toolbarControl(NOTE_BORDER).querySelector(
     ".nui-context-toolbar__ring",
@@ -379,14 +381,14 @@ export async function noteBarAsMiro(id: string): Promise<void> {
 }
 
 /**
- * The border's popover open over a note styled like Miro's diamond: line styles, Thickness,
- * Opacity at 100%, Brand colors with + Add colors, All colors four to a row with the orange
- * checked, and no hex field; the keyboard on the color now. Left open for the picture.
+ * The border's popover open over a note styled like the reference whiteboard's diamond: line
+ * styles, Thickness, Opacity at 100%, Brand colors with + Add colors, All colors four to a row with
+ * the orange checked, and no hex field; the keyboard on the color now. Left open for the picture.
  */
-export async function borderPopoverAsMiro(id: string): Promise<void> {
+export async function borderPopoverAsReference(id: string): Promise<void> {
   const state = await settledHarness();
   await selectAndSeeToolbar(state, id);
-  await styleNoteLikeMiro(state, id);
+  await styleNoteLikeReference(state, id);
   // Opened from the keyboard, so the keyboard goes into it (#70).
   const popup = await openPopupByKeyboard(NOTE_BORDER);
   const text = popup.textContent ?? "";
@@ -605,7 +607,7 @@ export async function fontByKeyboard(id: string): Promise<void> {
  * (the shape group), its border and fill as a filled circle, then React, Lock and More. Hide
  * contents, Clip content, Fit to contents, Select contents and Comment wait in More.
  */
-export async function frameBarAsMiro(id: string): Promise<void> {
+export async function frameBarAsReference(id: string): Promise<void> {
   const state = await settledHarness();
   await selectAndSeeToolbar(state, id);
   expectSameList(cellsAndRules(), [
@@ -621,6 +623,6 @@ export async function frameBarAsMiro(id: string): Promise<void> {
     "|",
     "more",
   ], "the frame's groups at its 440 cap");
-  expectMiroBar();
+  expectReferenceBar();
   await toolbarAtRest();
 }

@@ -1,9 +1,10 @@
 /**
  * @module
- * Which of a note's lines read as sums (#1875): a line with digits, an operator or a currency
- * sign is an expression row, set in the mono face so its numbers line up, and any other line is
- * prose, set in the note's own face. The card, the canvas's middle drawing and the inline editor
- * all ask here, so a line keeps its face at every zoom and while it is edited.
+ * Which of a note's lines may be sums (#1875). A line is a sum only when Solve calculated it
+ * (#3938): the card, the canvas, the pictures and the exports draw as a sum only a line with a
+ * result, and every other line is prose, set in the note's own face. Only the editor asks here,
+ * for a line being typed that Solve has not worked out yet: digits, an operator or a currency sign
+ * keep it in the mono face until Solve answers, so a sum does not change face as it is typed.
  */
 import { markdownItem } from "./markdownLists.ts";
 import { parseMarkdownLine } from "./markdownLine.ts";
@@ -21,7 +22,30 @@ export function looksLikeExpression(text: string): boolean {
 }
 
 /**
- * Whether a note's line reads as a sum by what follows its list marker, so the `-` of a list item
+ * A character a sum cannot end with: an operator that takes a second part, `=` or an opening bracket.
+ */
+const OPEN_ENDING = /[+\-*/^=(]\s*$/;
+
+/**
+ * Whether a line that may be a sum stops short, as one being typed does (`12 *`, `price =`,
+ * `sqrt(2`). The editor keeps such a line looking like a sum after Solve has worked it out and
+ * given it no result, so the line does not change its face between two keystrokes (#3938).
+ */
+export function readsAsUnfinished(line: string): boolean {
+  if (!readsAsExpression(line)) return false;
+  const body = line.slice(markdownItem(line)?.text ?? 0);
+  return OPEN_ENDING.test(body) || count(body, "(") > count(body, ")");
+}
+
+/**
+ * How many times `mark` stands in `text`.
+ */
+function count(text: string, mark: string): number {
+  return text.split(mark).length - 1;
+}
+
+/**
+ * Whether a note's line may be a sum, by what follows its list marker, so the `-` of a list item
  * or the digits of its number are never taken for one (#170).
  */
 export function readsAsExpression(line: string): boolean {

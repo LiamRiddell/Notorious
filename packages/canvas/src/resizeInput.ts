@@ -175,9 +175,9 @@ function edgeSnap(
  * Sizes the selection for the pointer at `screen`. One block follows its handle (Shift keeps
  * its proportions, Alt resizes about its center), and one whose kind keeps its proportions (a
  * sticky, ADR-0086) keeps them whatever is held; several blocks scale together from a corner,
- * always keeping their proportions, as Miro scales a group (ADR-0023). Edges snap unless Ctrl
- * is held; a box that keeps its proportions snaps its dragged corner on one axis and follows
- * on the other.
+ * always keeping their proportions, as the reference whiteboard scales a group (ADR-0023). Edges
+ * snap unless Ctrl is held; a box that keeps its proportions snaps its dragged corner on one axis
+ * and follows on the other.
  */
 export function updateResize(context: InputContext, gesture: ResizeGesture, screen: Point): void {
   // The box the handle asks for, held to the minimum size and the proportions asked for. A turned

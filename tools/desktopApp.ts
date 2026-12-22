@@ -144,14 +144,28 @@ export const WINDOWS_FFI_LIBRARIES: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The system frameworks the macOS app loads by full path: the Keychain's three (#1462, ADR-0352).
- * tools/tests/desktopApp.test.ts holds them to `KEYCHAIN_LIBRARIES` in `@notorious/shell`, which
- * the code that loads them uses.
+ * The system frameworks the macOS app loads by full path: the Keychain's three (#1462, ADR-0352)
+ * and Core Services, which opens a link (ADR-0676). tools/tests/desktopApp.test.ts holds them to
+ * `KEYCHAIN_LIBRARIES` and `MAC_LINK_LIBRARIES` in `@notorious/shell`, which the code that loads
+ * them uses.
  */
 export const MACOS_FFI_LIBRARIES: readonly string[] = Object.freeze([
   "/System/Library/Frameworks/Security.framework/Security",
   "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
   "/usr/lib/libSystem.B.dylib",
+  "/System/Library/Frameworks/CoreServices.framework/CoreServices",
+]);
+
+/**
+ * The one library the Linux app loads, in each place a distribution keeps it: GIO, which opens a
+ * link (ADR-0676). tools/tests/desktopApp.test.ts holds them to `GIO_LIBRARIES` in
+ * `@notorious/shell`, which the code that loads it uses.
+ */
+export const LINUX_FFI_LIBRARIES: readonly string[] = Object.freeze([
+  "/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0",
+  "/usr/lib64/libgio-2.0.so.0",
+  "/usr/lib/libgio-2.0.so.0",
+  "/lib/x86_64-linux-gnu/libgio-2.0.so.0",
 ]);
 
 /**
@@ -199,15 +213,15 @@ export const MACOS_TARGETS: Readonly<Record<MacArchitecture, string>> = Object.f
  * one executable it was started from, ADR-0490), the network to any host for the models a person
  * adds (ADR-0213), the one system reading `hostname` that the AI SDK's `ai` package makes when it
  * loads and that only the chat's stream worker is handed on (ADR-0532), on Windows only the seven
- * libraries above, and on macOS only the Keychain's three. On Linux the credential worker runs only
- * `secret-tool`.
+ * libraries above, on macOS only the Keychain's three and Core Services, and on Linux only GIO, in each
+ * place a distribution keeps it (ADR-0676). On Linux the credential worker runs only `secret-tool`.
  */
 export function desktopPermissions(platform: DesktopPlatform): string[] {
   const system = platform === "windows"
     ? [`--allow-ffi=${WINDOWS_FFI_LIBRARIES.join(",")}`]
     : platform === "macos"
     ? [`--allow-ffi=${MACOS_FFI_LIBRARIES.join(",")}`]
-    : [];
+    : [`--allow-ffi=${LINUX_FFI_LIBRARIES.join(",")}`];
   return [
     "--allow-read",
     "--allow-write",

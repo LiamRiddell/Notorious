@@ -61,7 +61,7 @@ export interface Roster {
 
 /**
  * Everyone, people before agents, each kind in the order presence lists them (the order they
- * arrived), as Miro lists collaborators before integrations.
+ * arrived), as the reference whiteboard lists collaborators before integrations.
  */
 export function peopleFirst(peers: readonly PresenceEntry[]): PresenceEntry[] {
   return [

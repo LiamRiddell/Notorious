@@ -166,6 +166,8 @@ export function ModelMenu(props: ModelMenuProps): ReactNode {
     return rows.map((row) => row.kind === "model" ? ++count : 0);
   }, [rows]);
   const total = ordinals.reduce((most, one) => Math.max(most, one), 0);
+  // The models the providers list, once each: the favorites and recent rows repeat some of them.
+  const listed = rows.filter((row) => row.kind === "model" && row.section === "provider").length;
   const visible = rows.slice(range.start, range.end).map((row, offset) => ({
     row,
     index: range.start + offset,
@@ -279,7 +281,11 @@ export function ModelMenu(props: ModelMenuProps): ReactNode {
       </div>
       {rows.length === 0 || (state.shown !== "" && total === 0)
         ? <EmptyLine text={translate("agentChat.model.noMatch")} />
-        : null}
+        : (
+          <CountLine
+            text={listed === 0 ? "" : translate("agentChat.model.count", { count: listed })}
+          />
+        )}
       <Footer onManage={props.onManage} />
       <span role="status" className="sr-only" data-model-live="">
         {props.notice ?? translate("agentChat.model.count", { count: total })}
@@ -394,6 +400,29 @@ function EmptyLine(props: { readonly text: string }): ReactNode {
         padding: "0 var(--row-padding-x)",
         fontSize: "var(--text-small-size)",
         lineHeight: "var(--text-small-line)",
+      }}
+    >
+      {props.text}
+    </p>
+  );
+}
+
+/**
+ * How many models the list holds, said where the eye is, so a list longer than the rows in view
+ * does not read as the whole list; nothing while there are none. The same words are said once to a
+ * screen reader by the live region, so this line is hidden from it.
+ */
+function CountLine(props: { readonly text: string }): ReactNode {
+  if (props.text === "") return null;
+  return (
+    <p
+      data-model-count=""
+      aria-hidden="true"
+      className="m-0 text-muted-foreground"
+      style={{
+        padding: "0 var(--row-padding-x)",
+        fontSize: "var(--text-caption-size)",
+        lineHeight: "var(--text-caption-line)",
       }}
     >
       {props.text}

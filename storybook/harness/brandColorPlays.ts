@@ -11,7 +11,7 @@ import { settledHarness } from "./boardPlays.ts";
 import { typeInto } from "./canvasControlsPlays.ts";
 import { waitUntil } from "./editSteps.ts";
 import { harnessBrandColors, seedBrandColors } from "./fakeBrand.ts";
-import { openPopup } from "./miroToolbarPlays.ts";
+import { openPopup } from "./referenceToolbarPlays.ts";
 import { closeStylePopover } from "./popoverPlays.ts";
 import { FILL, selectShapes } from "./shapeToolbarPlays.ts";
 import { runsSince } from "./toolbarPlays.ts";

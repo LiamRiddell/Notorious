@@ -170,10 +170,10 @@ export function cardSide(
 }
 
 /**
- * How long ago a message was written, as Miro says it: "Just now" under a minute, then
- * "5 min ago", "3 hr ago", "2 days ago", and the day and month for a week or more (#208). A time
- * in the future or that is not a number reads as "Just now". `timeZone` is for tests; the page
- * leaves it to the device.
+ * How long ago a message was written, as the reference whiteboard says it: "Just now" under a
+ * minute, then "5 min ago", "3 hr ago", "2 days ago", and the day and month for a week or more
+ * (#208). A time in the future or that is not a number reads as "Just now". `timeZone` is for
+ * tests; the page leaves it to the device.
  */
 export function relativeTime(then: number, now: number, timeZone?: string): string {
   const seconds = Number.isFinite(then) && Number.isFinite(now) ? (now - then) / 1000 : 0;

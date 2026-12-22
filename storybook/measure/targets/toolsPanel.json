@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "toolsPanel",
-  "description": "The More tools panel against Miro's (parity/rail/moreTools.md): 450 wide, rows with a 32 tile edged 1 px, 14/600 titles and 16/600 group headings.",
+  "description": "The More tools panel against the reference whiteboard's (parity/rail/moreTools.md): 450 wide, rows with a 32 tile edged 1 px, 14/600 titles and 16/600 group headings.",
   "stories": [
     {
       "id": "board-toolrail-layout--panel-at-rest"

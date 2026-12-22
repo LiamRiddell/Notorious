@@ -1,10 +1,10 @@
 /**
  * @module
- * The board's shortcuts and tool rail on the real board (#156, #145), run in both themes: Miro's
- * tool letters; a sticky placed with N; Undo and Redo under the rail following the history; an
- * undo off screen offering Show; "Single-key shortcuts" off; the Escape order; keys paused in a
- * menu; other keyboard layouts; and letters left to the editor while a note is edited. Story
- * files import only the harness (tools/boundaries.ts, ADR-0020).
+ * The board's shortcuts and tool rail on the real board (#156, #145), run in both themes: the
+ * reference whiteboard's tool letters; a sticky placed with N; Undo and Redo under the rail
+ * following the history; an undo off screen offering Show; "Single-key shortcuts" off; the Escape
+ * order; keys paused in a menu; other keyboard layouts; and letters left to the editor while a note
+ * is edited. Story files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

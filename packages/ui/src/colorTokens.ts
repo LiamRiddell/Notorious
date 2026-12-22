@@ -39,7 +39,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "tooltip-foreground": /* @__PURE__ */ Object.freeze({ light: "#ffffff", dark: "#f4f4f1" }),
     /**
-     * The fill of a key cap inside a tooltip. Miro's key chip is #4c4b44 on its black bubble (parity/rail/common.md).
+     * The fill of a key cap inside a tooltip. The reference whiteboard's key chip is #4c4b44 on its black bubble (parity/rail/common.md).
      */
     "tooltip-inset": /* @__PURE__ */ Object.freeze({ light: "#4c4b44", dark: "#45454c" }),
     /**
@@ -120,7 +120,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "subtle-foreground": /* @__PURE__ */ Object.freeze({ light: "#73716c", dark: "#8a8884" }),
     /**
-     * Hover and active fill for ghost buttons, menu items and list rows inside a panel, a popover or a card (shadcn semantics: not the brand color). On the app ground use accent-on-ground instead: in light, accent is about 1.01:1 against background and its hover cannot be seen there. Light is #f1f0ed, one step quieter than #ecebe8 and next to Miro's hover #f4f4f1, with accent-pressed the pressed step (ADR-0419, V81). shadcn `accent`.
+     * Hover and active fill for ghost buttons, menu items and list rows inside a panel, a popover or a card (shadcn semantics: not the brand color). On the app ground use accent-on-ground instead: in light, accent is about 1.01:1 against background and its hover cannot be seen there. Light is #f1f0ed, one step quieter than #ecebe8 and next to the reference whiteboard's hover #f4f4f1, with accent-pressed the pressed step (ADR-0419, V81). shadcn `accent`.
      */
     "accent": /* @__PURE__ */ Object.freeze({ light: "#f1f0ed", dark: "#232327" }),
     /**
@@ -178,7 +178,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "input": /* @__PURE__ */ Object.freeze({ light: "#e2e0dc", dark: "#2f2f34" }),
     /**
-     * Focus rings: keyboard focus on every control, drawn as a focus-ring-gap of card and then a focus-ring-width of this color. An alias of selection, so focus and selection read the same, as in Figma. 3:1 or better on every surface a focused control sits on (card, popover, background, canvas, muted, secondary, accent, sidebar-accent) in both themes. shadcn `ring`. Not part of the brand accent set since drop 4: retune it through selection.
+     * Focus rings: keyboard focus on every control, drawn as a focus-ring-gap of card and then a focus-ring-width of this color. An alias of selection, so focus and selection read the same, as in a design tool. 3:1 or better on every surface a focused control sits on (card, popover, background, canvas, muted, secondary, accent, sidebar-accent) in both themes. shadcn `ring`. Not part of the brand accent set since drop 4: retune it through selection.
      */
     "ring": "{selection}",
     /**
@@ -186,11 +186,11 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "ring-more": /* @__PURE__ */ Object.freeze({ light: "#005ea8", dark: "#5cb8ff" }),
     /**
-     * The selection blue (Miro's measured edge, #3859FF in light and #6B84FF in dark, ADR-0418): the 1px edge around a selected item, the marquee edge, the selected-row marker, the connection dots, the editing frame, and keyboard focus through ring. Light holds 5.2:1 on white and 4.4:1 on selection-soft, and dark holds 5.7:1 on canvas and 4.6:1 on selection-soft, so every surface a selection or a focus ring sits on keeps the 3:1 a line that marks state needs. Never orange: signal is the brand, primary action, live and attention, and a selection drawn in it reads as an error. Kept apart from a person's blue tone (tone-blue-fg): the audit holds every person tone 0.15 or more from it in OKLab.
+     * The selection blue (the reference whiteboard's measured edge, #3859FF in light and #6B84FF in dark, ADR-0418): the 1px edge around a selected item, the marquee edge, the selected-row marker, the connection dots, the editing frame, and keyboard focus through ring. Light holds 5.2:1 on white and 4.4:1 on selection-soft, and dark holds 5.7:1 on canvas and 4.6:1 on selection-soft, so every surface a selection or a focus ring sits on keeps the 3:1 a line that marks state needs. Never orange: signal is the brand, primary action, live and attention, and a selection drawn in it reads as an error. Kept apart from a person's blue tone (tone-blue-fg): the audit holds every person tone 0.15 or more from it in OKLab.
      */
     "selection": /* @__PURE__ */ Object.freeze({ light: "#3859ff", dark: "#6b84ff" }),
     /**
-     * Text and icons on a selection fill, such as the size label under a selected item (5.2:1 light, 6.0:1 dark). White on the light selection, as Miro draws it, and ink on the lighter dark selection, where white would hold only 3.0:1.
+     * Text and icons on a selection fill, such as the size label under a selected item (5.2:1 light, 6.0:1 dark). White on the light selection, as the reference whiteboard draws it, and ink on the lighter dark selection, where white would hold only 3.0:1.
      */
     "selection-foreground": /* @__PURE__ */ Object.freeze({ light: "#ffffff", dark: "#0a0a0b" }),
     /**
@@ -209,7 +209,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
       dark: "rgba(107, 132, 255, 0.22)",
     }),
     /**
-     * The fill of a selection handle (the corner circles of a selected item and the rotate handle's disc): white in light and near white in dark, as Miro draws them in both themes, with a handle-stroke edge, so a handle reads on any block fill and on the dark canvas (ADR-0418).
+     * The fill of a selection handle (the corner circles of a selected item and the rotate handle's disc): white in light and near white in dark, as the reference whiteboard draws them in both themes, with a handle-stroke edge, so a handle reads on any block fill and on the dark canvas (ADR-0418).
      */
     "selection-handle": /* @__PURE__ */ Object.freeze({ light: "#ffffff", dark: "#f4f4f1" }),
     /**
@@ -234,18 +234,18 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
       dark: "rgba(0, 0, 0, 0.5)",
     }),
     /**
-     * The light wash over the lower half of a sticky's paper, clear at the middle and this color at its foot, as Miro's paper lightens toward the foot (ADR-0442).
+     * The light wash over the lower half of a sticky's paper, clear at the middle and this color at its foot, as the reference whiteboard's paper lightens toward the foot (ADR-0442).
      */
     "sticky-wash": /* @__PURE__ */ Object.freeze({
       light: "rgba(255, 255, 255, 0.07)",
       dark: "rgba(255, 255, 255, 0.07)",
     }),
     /**
-     * Alignment and spacing guides while a block moves or resizes, and the equal gap marks: red, as Miro draws its guides (#1818). Its own value, apart from any person's tone, so a guide never reads as someone's mark.
+     * Alignment and spacing guides while a block moves or resizes, and the equal gap marks: red, as the reference whiteboard draws its guides (#1818). Its own value, apart from any person's tone, so a guide never reads as someone's mark.
      */
     "guide": /* @__PURE__ */ Object.freeze({ light: "#e5383b", dark: "#ff6b6b" }),
     /**
-     * The neutral edge of a selection handle (on a selection-handle fill), as on Miro's board: 3.58:1 on the light handle and 3.46:1 on canvas, 3.21:1 on the dark handle and 5.33:1 on the dark canvas. Neutral rather than blue, so the 1px selection edge stays the one blue line around the item.
+     * The neutral edge of a selection handle (on a selection-handle fill), as on the reference whiteboard's board: 3.58:1 on the light handle and 3.46:1 on canvas, 3.21:1 on the dark handle and 5.33:1 on the dark canvas. Neutral rather than blue, so the 1px selection edge stays the one blue line around the item.
      */
     "handle-stroke": /* @__PURE__ */ Object.freeze({ light: "#8a8782", dark: "#8a8884" }),
     /**
@@ -327,7 +327,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "canvas": /* @__PURE__ */ Object.freeze({ light: "#fbfbfa", dark: "#111113" }),
     /**
-     * Dot grid on canvas, 1.5 px dots at about 1.3 to 1 on canvas in both themes, as Miro's grid reads (visual pass V2, #1872). Decorative.
+     * Dot grid on canvas, 1.5 px dots at about 1.3 to 1 on canvas in both themes, as the reference whiteboard's grid reads (visual pass V2, #1872). Decorative.
      */
     "canvas-dot": /* @__PURE__ */ Object.freeze({ light: "#d4d3cf", dark: "#2b2b30" }),
     /**
@@ -335,7 +335,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "canvas-frame": /* @__PURE__ */ Object.freeze({ light: "#f3f2ef", dark: "#18181b" }),
     /**
-     * The board's surface in the floating chrome (BoardView chrome="floating", the default from drop 4): full bleed under the title bar, a light gray so the white control panels and the white items read as objects on it, as on Miro. The lightest gray that keeps subtle-foreground at 4.5:1 (4.51 in light); a selection edge holds 3.6:1 and a handle edge 3.3:1 on it. The lifted chrome keeps canvas.
+     * The board's surface in the floating chrome (BoardView chrome="floating", the default from drop 4): full bleed under the title bar, a light gray so the white control panels and the white items read as objects on it, as on the reference whiteboard. The lightest gray that keeps subtle-foreground at 4.5:1 (4.51 in light); a selection edge holds 3.6:1 and a handle edge 3.3:1 on it. The lifted chrome keeps canvas.
      */
     "canvas-floating": /* @__PURE__ */ Object.freeze({ light: "#f6f6f4", dark: "#0e0e10" }),
     /**
@@ -571,7 +571,7 @@ export const COLOR_TOKENS = /* @__PURE__ */ Object.freeze(
       dark: "rgba(0, 0, 0, 0.5)",
     }),
     /**
-     * Behind a dialog and a sheet, with no blur. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * Behind a dialog and a sheet, with no blur. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "scrim-dialog": /* @__PURE__ */ Object.freeze({
       light: "rgba(0, 0, 0, 0.4)",
@@ -859,14 +859,14 @@ export const SHADOW_TOKENS = /* @__PURE__ */ Object.freeze(
         "0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 64px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3)",
     }),
     /**
-     * The one lift a sticky casts on the board: a soft drop below its paper and none above, Miro's measured 0 4 11 in board units at 16% warm black, deeper in dark so it reads on the dark board. Drawn in board units, so it scales with the zoom; the canvas draws it as one shared pre-blurred texture (ADR-0442).
+     * The one lift a sticky casts on the board: a soft drop below its paper and none above, the reference whiteboard's measured 0 4 11 in board units at 16% warm black, deeper in dark so it reads on the dark board. Drawn in board units, so it scales with the zoom; the canvas draws it as one shared pre-blurred texture (ADR-0442).
      */
     "shadow-sticky": /* @__PURE__ */ Object.freeze({
       light: "0 4px 11px rgba(30, 28, 20, 0.16)",
       dark: "0 4px 11px rgba(0, 0, 0, 0.5)",
     }),
     /**
-     * A dialog's one soft shadow, 0 4 16 at 12%. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * A dialog's one soft shadow, 0 4 16 at 12%. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "shadow-dialog": /* @__PURE__ */ Object.freeze({
       light: "0 4px 16px rgba(5, 0, 56, 0.12)",

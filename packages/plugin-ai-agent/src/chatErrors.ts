@@ -48,6 +48,8 @@ const FAILURE_WORDS: ReadonlyMap<string, FailureWords> = new Map<string, Failure
   ["agent.disabled", { id: "agentChat.error.agentDisabled", settings: false }],
   ["chat.core", { id: "agentChat.error.core", settings: false }],
   ["chat.refused", { id: "agentChat.error.refused", settings: true }],
+  // A turn that had not ended when the window reloaded, read back from the vault (ADR-0670).
+  ["chat.interrupted", { id: "agentChat.error.interrupted", settings: false }],
 ]);
 
 /**

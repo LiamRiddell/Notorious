@@ -8,10 +8,11 @@
  * sits at that side's middle, an exact end at its fractions of the block, a free end where it is
  * given, and an `auto` end where the line toward the other end leaves its block: toward the
  * other end's point when that end is fixed, toward the other block's middle when both are
- * `auto` (Miro's center to center connection). Every end sits on its block's outline
- * (shapeGeometry.ts, #53): a side's middle is where the line from the block's middle towards
- * that side leaves the outline, and an exact point is moved to the nearest point of the outline. A path with no length, or two `auto` ends on
- * blocks that overlap so the line would run backwards, is no path, and nothing is drawn.
+ * `auto` (the reference whiteboard's center to center connection). Every end sits on its block's
+ * outline (shapeGeometry.ts, #53): a side's middle is where the line from the block's middle
+ * towards that side leaves the outline, and an exact point is moved to the nearest point of the
+ * outline. A path with no length, or two `auto` ends on blocks that overlap so the line would run
+ * backwards, is no path, and nothing is drawn.
  *
  * ```mermaid
  * flowchart LR
@@ -60,8 +61,8 @@ export type PathEnd =
   | { readonly point: PathPoint };
 
 /**
- * The caps on a connector's two ends, by Miro's names (ADR-0100), and how its line is drawn:
- * solid when left out, dashed or dotted (#96).
+ * The caps on a connector's two ends, by the reference whiteboard's names (ADR-0100), and how its
+ * line is drawn: solid when left out, dashed or dotted (#96).
  */
 export interface PathCaps {
   readonly startCap: ConnectorCap;

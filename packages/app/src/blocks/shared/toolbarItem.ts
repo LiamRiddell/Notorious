@@ -4,9 +4,10 @@
  * each control bound to one registered command or to an edit, so the same data draws the
  * toolbar, fills its More menu when space runs short and can be listed for an agent. A section
  * id names one meaning across kinds: a section every selected kind offers shows once, and its
- * controls read the whole selection, `mixed` when the blocks disagree, as Miro and FigJam show a
- * mixed selection. Sections are declared by the kind's view and checked when the registry loads
- * (toolbarRegistry.ts); the kind's instance offers them while it is mounted.
+ * controls read the whole selection, `mixed` when the blocks disagree, as the reference whiteboard
+ * and a design tool show a mixed selection. Sections are declared by the kind's view and checked
+ * when the registry loads (toolbarRegistry.ts); the kind's instance offers them while it is
+ * mounted.
  *
  * ```mermaid
  * flowchart LR
@@ -342,10 +343,11 @@ export interface ChoiceSubmenu {
 }
 
 /**
- * What a style item is on the bar, as Miro draws it (#202, #214, ADR-0076): `color` a fill (a
- * filled circle) or a text color (an A over a bar) opening the style popover's colors; `stroke` a
- * border (a ring) opening its line style, thickness, opacity and colors; `font` the typeface's
- * name opening a menu of typefaces; `size` the type size with steppers, opening a menu of sizes;
+ * What a style item is on the bar, as the reference whiteboard draws it (#202, #214, ADR-0076):
+ * `color` a fill (a filled circle) or a text color (an A over a bar) opening the style popover's
+ * colors; `stroke` a border (a ring) opening its line style, thickness, opacity and colors; `font`
+ * the typeface's name opening a menu of typefaces; `size` the type size with steppers, opening a
+ * menu of sizes;
  * `align` the alignment's icon opening a menu of alignments across and down.
  */
 export type StylePanel = "color" | "stroke" | "corners" | "font" | "size" | "align";
@@ -373,7 +375,8 @@ export interface StyleItem {
   readonly allowNone: boolean;
   readonly allowCustom: boolean;
   /**
-   * Whether the type size may be `auto`, the kind's own (a sticky's, as in Miro).
+   * Whether the type size may be `auto`, the kind's own (a sticky's, as in the reference
+   * whiteboard).
    */
   readonly autoSize: boolean;
   /**
@@ -464,8 +467,8 @@ export interface ToolbarSection {
   readonly priority: number;
   /**
    * The group it is drawn in: sections of one group next to each other sit between the same two
-   * full-height rules, as Miro groups a border and a fill. A section with none is a group of its
-   * own.
+   * full-height rules, as the reference whiteboard groups a border and a fill. A section with none
+   * is a group of its own.
    */
   readonly group?: string;
   readonly mode: SectionMode;

@@ -35,7 +35,8 @@ export interface OverlayConnectors {
 }
 
 /**
- * The radius of a selected connector's end handle, in screen pixels: Miro's 10 pixel circle.
+ * The radius of a selected connector's end handle, in screen pixels: the reference whiteboard's 10
+ * pixel circle.
  */
 export const END_HANDLE_RADIUS = 5;
 

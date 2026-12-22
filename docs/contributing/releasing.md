@@ -27,7 +27,14 @@ one the workflow checks), deletes the folded changesets and prints the release n
 section again: `deno run --allow-read tools/release.ts --notes 0.35.3`.
 
 If a hand written page `docs/launch/release-notes-<version>.md` exists, the workflow publishes that as the
-release notes instead of the changelog section. A release below 1.0 is marked a prerelease.
+release notes instead of the changelog section. A release is never marked a prerelease, whatever its version: GitHub's latest
+release leaves those out, and the app's update check and the download links read it (ADR-0669). The app's "What's new" sheet
+shows the newest section of the `CHANGELOG.md` the build ships, which in the public tree is
+`tools/publicExport/templates/changelog.md.template`, so a release adds its section there by hand too; a test fails when the
+newest section there is not the app's version.
+
+A fix that has to reach people within the hour follows
+the hotfix page, with the commands and the time each takes.
 
 Commit the result, open the pull request, and merge it to the branch the tag will be pushed from.
 

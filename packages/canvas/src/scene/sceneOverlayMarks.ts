@@ -294,7 +294,7 @@ export abstract class BoardSceneOverlay extends BoardSceneConnectors {
    * Draws the overlay over everything: the selection with its handles, the gesture's
    * decorations, and the locks others hold. While blocks are moved the selection is not drawn,
    * while they are resized only the box's line is, and while a marquee grows only the blocks it
-   * takes are outlined, as Miro does (#99).
+   * takes are outlined, as the reference whiteboard does (#99).
    */
   protected override drawOverlay(): void {
     this.internalOverlayFrames++;

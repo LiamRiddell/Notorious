@@ -1,9 +1,9 @@
 /**
  * @module
- * Why a selection cannot be grouped (#188, ADR-0126), in Miro's words: the selection's right-click
- * menu dims its Group row with the reason, and the groups plugin's Ctrl+G and Group say it before
- * anything is sent (ADR-0392). It stays the core's because the shared selection menu reads it; it
- * reads only the selection as drawn, never a plugin.
+ * Why a selection cannot be grouped (#188, ADR-0126), in the reference whiteboard's words: the
+ * selection's right-click menu dims its Group row with the reason, and the groups plugin's Ctrl+G
+ * and Group say it before anything is sent (ADR-0392). It stays the core's because the shared
+ * selection menu reads it; it reads only the selection as drawn, never a plugin.
  *
  * ```mermaid
  * flowchart LR

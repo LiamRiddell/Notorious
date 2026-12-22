@@ -1405,7 +1405,7 @@ Deno.test("scene input: a click inside a frame holding nothing clears the select
   ]);
   scene.state.selection = ["a"];
   click(scene.input, { x: 250, y: 200 });
-  assertEquals(scene.state.selection, [], "the inside is board, as in Miro");
+  assertEquals(scene.state.selection, [], "the inside is board, as in the reference whiteboard");
   // The frame is reached by its name or its border, so it is never out of reach.
   click(scene.input, { x: 200, y: 90 });
   assertEquals(scene.state.selection, ["empty"]);
@@ -2111,7 +2111,8 @@ Deno.test("scene input: a double click after a click stopped by Escape adds noth
   input.cancel();
   input.up({ x: 600, y: 400 }, NO_MODIFIERS);
   input.doubleClick({ x: 600, y: 400 });
-  // A real double click right after still adds nothing on the empty board, as in Miro (#1887).
+  // A real double click right after still adds nothing on the empty board, as in the reference
+  // whiteboard (#1887).
   doubleClick(input, { x: 700, y: 500 });
   assertEquals(intents(scene), []);
 });
@@ -2212,7 +2213,7 @@ Deno.test("scene input: the line tool joins the card pressed to the card release
   input.up({ x: 120, y: 10 }, NO_MODIFIERS);
   assertEquals(scene.connectorPreviews.at(-1), null);
   assertEquals(connected(scene), ['connect a>b "auto">"top"']);
-  // The tool is one-time, as Miro's: back to Select once a line is drawn.
+  // The tool is one-time, as the reference whiteboard's: back to Select once a line is drawn.
   assertEquals(scene.state.tool, "select");
 });
 
@@ -2345,7 +2346,8 @@ Deno.test("scene input: a locked line tool draws line after line (#175)", () => 
 Deno.test("scene input: only one-time tools lock (#175)", () => {
   assertFalse(lockableTool("select"));
   assertFalse(lockableTool("hand"));
-  // The pen and the stamp tool stay on their own, as in Miro, so there is nothing to lock (#167,
+  // The pen and the stamp tool stay on their own, as in the reference whiteboard, so there is
+  // nothing to lock (#167,
   // #1310).
   for (const tool of ["connect", ...addTools()] as const) {
     const fields = isBlockKind(tool) ? definitionOf(tool).fields : undefined;
@@ -2361,7 +2363,7 @@ Deno.test("scene input: the wheel pans, zooms a notch smoothly and pinches at on
   input.wheel({ x: 400, y: 300 }, wheelInput({ deltaX: 10, deltaY: 20, time: 0 }));
   assertEquals(scene.state.camera, { x: 10, y: 20, zoom: 1 });
 
-  // A whole mouse notch, after a pause, scrolls the board down, as in Miro.
+  // A whole mouse notch, after a pause, scrolls the board down, as in the reference whiteboard.
   input.wheel({ x: 400, y: 300 }, wheelInput({ deltaY: 100, time: 1000 }));
   assertEquals(scene.state.camera, { x: 10, y: 120, zoom: 1 });
   // With Ctrl, a notch eases a fixed zoom step about the pointer.

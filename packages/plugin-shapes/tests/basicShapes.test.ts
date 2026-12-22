@@ -1,10 +1,11 @@
 /**
  * @module
- * The outlines the public alpha offers (fiveStars 30, ADR-0421): exactly Miro's nine basic shapes,
- * every other outline's rail choice and Switch type choice marked with the held feature, and the
- * registry's check refusing a switch, a restyle or a pasted style into a held outline while the
- * feature is held, and nothing else. Hostile: prototype names, getters, look-alike outlines and a
- * connector's route, which is named `shape` too. Adapted from the alpha list lane's tests.
+ * The outlines the public alpha offers (fiveStars 30, ADR-0421): exactly the reference whiteboard's
+ * nine basic shapes, every other outline's rail choice and Switch type choice marked with the held
+ * feature, and the registry's check refusing a switch, a restyle or a pasted style into a held
+ * outline while the feature is held, and nothing else. Hostile: prototype names, getters,
+ * look-alike outlines and a connector's route, which is named `shape` too. Adapted from the alpha
+ * list lane's tests.
  */
 import "#plugin-words";
 import { assert, assertEquals } from "@std/assert";
@@ -23,7 +24,7 @@ import {
 import { SHAPE_CHOICES } from "../src/shapeToolChoices.ts";
 import { SHAPE_TYPE_CHOICES } from "../src/shapeToolbar.ts";
 
-Deno.test("the alpha's outlines are Miro's nine basic shapes", () => {
+Deno.test("the alpha's outlines are the reference whiteboard's nine basic shapes", () => {
   assertEquals([...BASIC_SHAPE_TYPES].sort(), [
     "circle",
     "parallelogram",

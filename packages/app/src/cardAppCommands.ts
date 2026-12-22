@@ -9,6 +9,7 @@ import { APP_SNAPSHOT } from "@notorious/protocol";
 import { unknownValue } from "@notorious/validation";
 import type { Bridge } from "./bridge.ts";
 import type { CardAppCommand } from "./blocks/shared/cardActions.ts";
+import { sayUpdateRefusal } from "./linkOpening.ts";
 import { sayRefusal } from "./navigation.ts";
 import { useAppStore } from "./store/appStore.ts";
 
@@ -23,5 +24,7 @@ export function runAppCommand(bridge: Bridge, command: CardAppCommand, input: un
       useAppStore.getState().setApp(app)
     )
     : bridge.command(command, object, unknownValue()).then(() => {});
-  void done.catch(sayRefusal);
+  // Getting the update opens a page in the browser: if that cannot be done the notice offers the
+  // address (ADR-0676).
+  void done.catch(command === "app.update.install" ? sayUpdateRefusal : sayRefusal);
 }

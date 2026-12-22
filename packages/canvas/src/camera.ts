@@ -34,8 +34,8 @@ export interface Rect {
 }
 
 /**
- * The furthest out the camera goes: 1%, as in Miro, so a board of 10,000 blocks fits on one
- * screen (#159).
+ * The furthest out the camera goes: 1%, as in the reference whiteboard, so a board of 10,000 blocks
+ * fits on one screen (#159).
  */
 export const MIN_ZOOM = 0.01;
 

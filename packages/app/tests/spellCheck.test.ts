@@ -51,10 +51,16 @@ Deno.test("spell check: a note's expressions are never checked, its prose and he
   assertEquals(LINE_DECORATIONS.expression.spec.attributes, { spellcheck: "false" });
   assertEquals(LINE_DECORATIONS.prose.spec.attributes, undefined);
   assertEquals(LINE_DECORATIONS.heading.spec.attributes, undefined);
-  // Each line's look picks its decoration: words are prose, a calculation is an expression.
-  const looks = ["Packing list", "rent = 1200 GBP", "# Trip", "2 * 640 GBP", "Teh quick fox"].map(
-    (line) => lineLook(line, false),
-  );
-  assertEquals(looks, ["prose", "expression", "heading", "expression", "prose"]);
+  // Each line's look picks its decoration: words are prose, a line Solve answered is an
+  // expression (#3938), so prose with digits in it is spell checked.
+  const looks = [
+    ["Packing list", false],
+    ["rent = 1200 GBP", true],
+    ["# Trip", false],
+    ["2 * 640 GBP", true],
+    ["Teh quick fox", false],
+    ["Teh 3 quick foxes", false],
+  ].map(([line, answered]) => lineLook(String(line), answered === true));
+  assertEquals(looks, ["prose", "expression", "heading", "expression", "prose", "prose"]);
   assertEquals(LINE_DECORATIONS[lineLook("Lisbon", true)], LINE_DECORATIONS.expression);
 });

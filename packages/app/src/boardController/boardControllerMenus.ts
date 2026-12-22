@@ -34,6 +34,7 @@ import { keyboardMenuPoint } from "../toolbarWiring.ts";
 import { type HeaderKeys, headerKeys, moreAnchor } from "../headerKeys.ts";
 import { unlessCoreFailed } from "../bridge.ts";
 import { lockedMessage } from "@notorious/protocol";
+import { isBlankText } from "@notorious/commands";
 import { addBlock, type CommandCall, newItemId } from "../edits.ts";
 import { type FrameCapture } from "../frameCapture.ts";
 import { startingCalls, type StartingPoint } from "../startingPoints.ts";
@@ -41,7 +42,7 @@ import type { BoardImport } from "@notorious/model/import";
 import { importCalls } from "../importBoard.ts";
 import type { EditController } from "../editing/editController/editController.ts";
 import { holdCreationKeys } from "../editing/creationKeys.ts";
-import type { PendingKeys } from "../editing/pendingKeys.ts";
+import { type PastedClipboard, PendingKeys } from "../editing/pendingKeys.ts";
 import {
   activationAt,
   addPlacement,
@@ -478,7 +479,7 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
 
   /**
    * Whether a printable key typed now opens an edit: one block selected, whose kind replaces
-   * its text with what is typed (a sticky, as in Miro).
+   * its text with what is typed (a sticky, as in the reference whiteboard).
    */
   canTypeInto(): boolean {
     const [only, second] = this.selection;
@@ -498,6 +499,25 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     if (only === undefined || request === null) return false;
     this.boardEditor.release();
     return this.internalEdits.enter({ item: "block", id: only }, request);
+  }
+
+  /**
+   * Opens an edit of the one selected block with a paste of text kept for it (#3921), as typing on
+   * it opens one: for a block that is empty, takes typed text and is neither locked nor held by
+   * someone else (a sticky just placed). False, changing nothing, for any other selection, which
+   * leaves the paste to make a note.
+   */
+  protected override pasteIntoSelected(clipboard: PastedClipboard): boolean {
+    const [only, second] = this.selection;
+    const block = only === undefined || second !== undefined ? undefined : this.scene?.block(only);
+    const free = this.internalReadOnly === null && this.internalEdits.phase === "idle";
+    if (block === undefined || !free || block.locked || !isBlankText(block.text)) return false;
+    if (this.scene?.lockedBy(block.id) !== undefined) return false;
+    const request = typedRequest(block, "");
+    const typed = new PendingKeys();
+    if (request === null || !typed.addPaste(clipboard)) return false;
+    this.boardEditor.release();
+    return this.internalEdits.enter({ item: "block", id: block.id }, request, typed);
   }
 
   /**
@@ -531,8 +551,8 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
   }
 
   /**
-   * The right-click menu for the selection, in Miro's order: the rows its kinds offer and the
-   * shared ones, and a line naming who holds part of it.
+   * The right-click menu for the selection, in the reference whiteboard's order: the rows its kinds
+   * offer and the shared ones, and a line naming who holds part of it.
    */
   menuForSelection(): SelectionMenu {
     this.internalInstances.flush();

@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 /**
  * @module
- * Play steps for the sticky tool's pack (#150, ADR-0461), as Miro draws it: the Sticky note slot's
- * flyout holds the sixteen sticky colors as swatches in Miro's order and Bulk mode last (#655), and
- * no Shape or Size rows, which are the bar's and the menu's; a swatch kept is the slot's choice; a
- * click on the empty board places a sticky of that color, small and square, selected and not
- * editing, as Miro's click does.
+ * Play steps for the sticky tool's pack (#150, ADR-0461), as the reference whiteboard draws it: the
+ * Sticky note slot's flyout holds the sixteen sticky colors as swatches in the reference
+ * whiteboard's order and Bulk mode last (#655), and no Shape or Size rows, which are the bar's and
+ * the menu's; a swatch kept is the slot's choice; a click on the empty board places a sticky of
+ * that color, small and square, selected and not editing, as the reference whiteboard's click does.
  */
 import { STICKY } from "@notorious/plugin-stickies/model";
 import { STICKY_FLYOUT_ORDER } from "../../packages/plugin-stickies/src/stickyToolChoices.ts";
@@ -28,8 +28,8 @@ async function openPack(): Promise<HTMLElement[]> {
 }
 
 /**
- * The pack left open for the picture: the sixteen colors as swatches in Miro's order, each at the
- * size and shape now (small, square), then Bulk mode, and no Shape or Size row.
+ * The pack left open for the picture: the sixteen colors as swatches in the reference whiteboard's
+ * order, each at the size and shape now (small, square), then Bulk mode, and no Shape or Size row.
  */
 export async function stickyPackOpen(): Promise<void> {
   await settledHarness();
@@ -39,7 +39,7 @@ export async function stickyPackOpen(): Promise<void> {
   expectSameList(
     ids.slice(0, -1),
     STICKY_FLYOUT_ORDER.map((color) => `${color}-s`),
-    "the sixteen colors in Miro's order, small and square",
+    "the sixteen colors in the reference whiteboard's order, small and square",
   );
   expectTrue(
     ids.every((id) => !id.startsWith("size-") && !id.startsWith("shape-")),
@@ -79,7 +79,7 @@ export async function pinkSticky(): Promise<void> {
     [STICKY.kind, 200, 200, "pink"],
     "a small square pink sticky",
   );
-  // Selected, as Miro's click leaves it, and not open for typing.
+  // Selected, as the reference whiteboard's click leaves it, and not open for typing.
   expectSameList(state.selection(), [sticky.id], "the new sticky selected");
   expectTrue(!editorOpen(sticky.id), "not editing: typing replaces its text");
 }

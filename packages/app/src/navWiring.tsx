@@ -114,7 +114,14 @@ function useNavHost(wiring: NavWiring): void {
 export function NavNotice(): ReactNode {
   const t = useTranslate();
   const notice = useNavStore((state) => state.notice);
-  useToastHold(notice !== null, false, () => useNavStore.getState().setNotice(null), notice);
+  const action = useNavStore((state) => state.noticeAction);
+  // A notice that offers something stays twice as long, as the board's messages do.
+  useToastHold(
+    notice !== null,
+    action !== null,
+    () => useNavStore.getState().setNotice(null),
+    notice,
+  );
   if (notice === null) return null;
   return (
     <Nui.Toast
@@ -122,6 +129,7 @@ export function NavNotice(): ReactNode {
       title={notice}
       dismissLabel={t("nav.notice.dismiss")}
       onDismiss={() => useNavStore.getState().setNotice(null)}
+      {...(action === null ? {} : { action: action.label, onAction: action.run })}
     />
   );
 }

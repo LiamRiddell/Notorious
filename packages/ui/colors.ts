@@ -1,7 +1,8 @@
 /**
  * @module
- * @notorious/ui/colors: the style popover every color control on the board opens, in Miro's
- * shape (#202, ADR-0076), and its parts, made of the kit's own parts and classes. Kept apart from
+ * @notorious/ui/colors: the style popover every color control on the board opens, in the reference
+ * whiteboard's shape (#202, ADR-0076), and its parts, made of the kit's own parts and classes. Kept
+ * apart from
  * `@notorious/ui/react`, whose components wrap the shadcn base, so a page that draws only the kit
  * never loads that base.
  */

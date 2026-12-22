@@ -24,7 +24,7 @@ import {
 } from "../commands.ts";
 import { AI_AGENT_MODEL } from "../model.ts";
 
-Deno.test("the chat commands: ten shape commands, send, stop, the approval, turn and asking commands and Show, and four context commands, each the AI agent plugin's view command, in the app.chat. prefix", () => {
+Deno.test("the chat commands: ten shape commands, send, stop, New chat, the approval, turn and asking commands and Show, and four context commands, each the AI agent plugin's view command, in the app.chat. prefix", () => {
   // The registry lists the commands in the order the tool list shows them.
   assertEquals(CHAT_COMMAND_NAMES, [
     "app.chat.toggle",
@@ -38,6 +38,7 @@ Deno.test("the chat commands: ten shape commands, send, stop, the approval, turn
     "app.chat.full_screen",
     "app.chat.send",
     "app.chat.stop",
+    "app.chat.new",
     "app.chat.approve",
     "app.chat.deny",
     "app.chat.turn.undo",

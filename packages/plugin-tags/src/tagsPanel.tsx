@@ -1,13 +1,14 @@
 /**
  * @module
- * The sticky toolbar's tags popover (#231, ADR-0123), as Miro's: a field to search the board's
- * tags or make a new one, over the board's tags as a checklist, each checked when every selected
- * sticky carries it and marked Some when only part of them do. Checking a tag puts it on every
- * selected sticky as one change (`board.block.tag`), unchecking takes it off (`board.block.untag`),
- * and Enter on a name no tag has makes the tag in the next color and puts it on them. Edit tags
- * turns the list into one field per tag, to rename it (`board.tag.rename`) or remove it from the
- * board (`board.tag.remove`). Every change is a registered command, and so an agent's tool too.
- * The context toolbar draws it for a sticky's Tags row while the tags plugin is on (ADR-0364).
+ * The sticky toolbar's tags popover (#231, ADR-0123), as the reference whiteboard's: a field to
+ * search the board's tags or make a new one, over the board's tags as a checklist, each checked
+ * when every selected sticky carries it and marked Some when only part of them do. Checking a tag
+ * puts it on every selected sticky as one change (`board.block.tag`), unchecking takes it off
+ * (`board.block.untag`), and Enter on a name no tag has makes the tag in the next color and puts it
+ * on them. Edit tags turns the list into one field per tag, to rename it (`board.tag.rename`) or
+ * remove it from the board (`board.tag.remove`). Every change is a registered command, and so an
+ * agent's tool too. The context toolbar draws it for a sticky's Tags row while the tags plugin is
+ * on (ADR-0364).
  *
  * ```mermaid
  * flowchart LR
@@ -35,7 +36,7 @@ import {
 import { translate, useTranslate } from "./tagsWords.ts";
 
 /**
- * The colors new tags take in turn, as Miro's tags cycle theirs.
+ * The colors new tags take in turn, as the reference whiteboard's tags cycle theirs.
  */
 export const TAG_COLOR_CYCLE: readonly BoardColor[] = Object.freeze([
   "gray",

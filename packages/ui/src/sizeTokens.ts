@@ -23,19 +23,19 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "control-xl": 48,
     /**
-     * The short side of every floating island: the rail's width, and the height of the context toolbar, the zoom card, the people bar and the find bar. island-control plus island-padding on each side. Miro measures 48 on every island.
+     * The short side of every floating island: the rail's width, and the height of the context toolbar, the zoom card, the people bar and the find bar. island-control plus island-padding on each side. The reference whiteboard measures 48 on every island.
      */
     "island-size": 48,
     /**
-     * A button inside a floating island, square, at radius-island-item: the rail's tools, the context toolbar's cells, the zoom card's buttons and the people bar's. Miro measures 40 at radius 12.
+     * A button inside a floating island, square, at radius-island-item: the rail's tools, the context toolbar's cells, the zoom card's buttons and the people bar's. The reference whiteboard measures 40 at radius 12.
      */
     "island-control": 40,
     /**
-     * A list row in a tool flyout (the Shapes and Line flyouts, the Sticky note tool's sizes), at radius-lg, and a swatch cell in one. Miro's flyout rows measure 40.
+     * A list row in a tool flyout (the Shapes and Line flyouts, the Sticky note tool's sizes), at radius-lg, and a swatch cell in one. The reference whiteboard's flyout rows measure 40.
      */
     "flyout-row": 40,
     /**
-     * A list flyout beside the tool rail (Shapes and lines, the Sticky note tool's sizes): 240 wide, so its rows are 216 inside flyout-padding 12. Miro's list flyouts measure 240; a grid or a strip keeps its own width.
+     * A list flyout beside the tool rail (Shapes and lines, the Sticky note tool's sizes): 240 wide, so its rows are 216 inside flyout-padding 12. The reference whiteboard's list flyouts measure 240; a grid or a strip keeps its own width.
      */
     "flyout-width": 240,
     /**
@@ -43,19 +43,20 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "media-panel-size": 480,
     /**
-     * The width of a compact tile in a rail flyout, three to a row in a flyout-tiles-width grid: the Frame presets. Miro's frame cells are 44 wide.
+     * The width of a compact tile in a rail flyout, three to a row in a flyout-tiles-width grid: the Frame presets. The reference whiteboard's frame cells are 44 wide.
      */
     "tile-compact-width": 44,
     /**
-     * The height of a compact tile: its icon over a 14 px label. Miro's frame cells are 46 tall.
+     * The height of a compact tile: its icon over a 14 px label. The reference whiteboard's frame
+     * cells are 46 tall.
      */
     "tile-compact-height": 46,
     /**
-     * A rail flyout of compact tiles (the Frame presets): 184 wide, three tiles of tile-compact-width across flyout-padding 12. Miro's frame flyout is 184.
+     * A rail flyout of compact tiles (the Frame presets): 184 wide, three tiles of tile-compact-width across flyout-padding 12. The reference whiteboard's frame flyout is 184.
      */
     "flyout-tiles-width": 184,
     /**
-     * A one-line menu row, at radius-menu-row with text-small words. Miro's rows measure 32 (ADR-0429). A row with a description stays control-xl.
+     * A one-line menu row, at radius-menu-row with text-small words. The reference whiteboard's rows measure 32 (ADR-0429). A row with a description stays control-xl.
      */
     "menu-row": 32,
     /**
@@ -99,7 +100,7 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "dock-min-window": 800,
     /**
-     * Width of the zoom card at the board's bottom end (ADR-0462, Miro's measured 238): Fit to screen, Zoom out, the level, Zoom in and Help in one island of island-size, the level taking what the four 40 px tools leave. The minimap, when shown, is as wide and sits above it.
+     * Width of the zoom card at the board's bottom end (ADR-0462, the reference whiteboard's measured 238): Fit to screen, Zoom out, the level, Zoom in and Help in one island of island-size, the level taking what the four 40 px tools leave. The minimap, when shown, is as wide and sits above it.
      */
     "zoom-card-width": 238,
     /**
@@ -175,15 +176,15 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "inspector-width-max": 560,
     /**
-     * A small dialog: a confirmation, an error with its next steps, a follow-up after the system's file dialog. Miro's small, 400 (#1713).
+     * A small dialog: a confirmation, an error with its next steps, a follow-up after the system's file dialog. The reference whiteboard's small, 400 (#1713).
      */
     "dialog-width-sm": 400,
     /**
-     * A form or list dialog (create a vault, an agent asking to work, export), and the onboarding steps' column, so the vault form reads the same in both. Miro's medium, 520 (#1713).
+     * A form or list dialog (create a vault, an agent asking to work, export), and the onboarding steps' column, so the vault form reads the same in both. The reference whiteboard's medium, 520 (#1713).
      */
     "dialog-width-md": 520,
     /**
-     * A dialog that shows a record or several groups of fields (a board's details). Miro's large, 600 (#1713).
+     * A dialog that shows a record or several groups of fields (a board's details). The reference whiteboard's large, 600 (#1713).
      */
     "dialog-width-lg": 600,
     /**
@@ -223,7 +224,7 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "chat-panel-width": 536,
     /**
-     * The tallest the agent chat's floating panel grows before its messages scroll, Miro's measured 600. On a short window it is the canvas less space-16.
+     * The tallest the agent chat's floating panel grows before its messages scroll, the reference whiteboard's measured 600. On a short window it is the canvas less space-16.
      */
     "chat-panel-max-height": 600,
     /**
@@ -247,11 +248,11 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "comment-card-max-height": 360,
     /**
-     * A one row composer: the comment composer beside its pin and the chat at the cursor. Miro's comment composer measures 340 (parity/composer.md, ADR-0485).
+     * A one row composer: the comment composer beside its pin and the chat at the cursor. The reference whiteboard's comment composer measures 340 (parity/composer.md, ADR-0485).
      */
     "composer-width": 340,
     /**
-     * A one row composer's height: its field, and its send inside it, on one line. Miro's comment composer measures 48 (parity/composer.md, ADR-0485).
+     * A one row composer's height: its field, and its send inside it, on one line. The reference whiteboard's comment composer measures 48 (parity/composer.md, ADR-0485).
      */
     "composer-height": 48,
     /**
@@ -359,11 +360,11 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "chip-lg": 36,
     /**
-     * A sticky color in the Sticky note tool's flyout: a square, so it previews the note, three to a row space-2 apart. Miro's sticky swatches measure 50 (ADR-0425).
+     * A sticky color in the Sticky note tool's flyout: a square, so it previews the note, three to a row space-2 apart. The reference whiteboard's sticky swatches measure 50 (ADR-0425).
      */
     "swatch-sticky": 50,
     /**
-     * A color swatch in StylePopover's grids (Brand colors and All colors): four to a row space-3 apart in a space-4 inset, so the popover is 196 wide, as Miro's is. The No color swatch and the + under the grid are the same size.
+     * A color swatch in StylePopover's grids (Brand colors and All colors): four to a row space-3 apart in a space-4 inset, so the popover is 196 wide, as the reference whiteboard's is. The No color swatch and the + under the grid are the same size.
      */
     "swatch-lg": 32,
     /**
@@ -407,7 +408,8 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "comment-pin-size": 28,
     /**
-     * A selection handle's diameter on screen: 11, Miro's measured handle (ADR-0418).
+     * A selection handle's diameter on screen: 11, the reference whiteboard's measured handle
+     * (ADR-0418).
      */
     "handle-size": 11,
     /**
@@ -423,19 +425,19 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "connection-dot-hover-size": 20,
     /**
-     * From a block's selection line to the center of one of its connection dots: 20, Miro's measured 19 rounded onto the 4 px grid (#1872).
+     * From a block's selection line to the center of one of its connection dots: 20, the reference whiteboard's measured 19 rounded onto the 4 px grid (#1872).
      */
     "connection-dot-offset": 20,
     /**
-     * How far outside its edge a card's selection line sits: on the edge, as a card's border turns blue in Miro (note, text, link card, board link, diagram, frame, group, table) (ADR-0418).
+     * How far outside its edge a card's selection line sits: on the edge, as a card's border turns blue in the reference whiteboard (note, text, link card, board link, diagram, frame, group, table) (ADR-0418).
      */
     "selection-offset-inset": 0,
     /**
-     * How far outside its edge the selection line of a sticky, a shape, a picture or a drawing sits, and the box of several blocks with one of them: Miro's measured 16 to 18 (ADR-0418).
+     * How far outside its edge the selection line of a sticky, a shape, a picture or a drawing sits, and the box of several blocks with one of them: the reference whiteboard's measured 16 to 18 (ADR-0418).
      */
     "selection-offset-outset": 16,
     /**
-     * The rotate handle's disc on screen (icon-lg), in selection-handle with a handle-stroke edge, holding the icon set's clockwise arrow at icon-xs in foreground (ADR-0418, ADR-0473). Miro draws the arrow about 14 by 16 with no disc; a 16px disc could not hold 14.
+     * The rotate handle's disc on screen (icon-lg), in selection-handle with a handle-stroke edge, holding the icon set's clockwise arrow at icon-xs in foreground (ADR-0418, ADR-0473). The reference whiteboard draws the arrow about 14 by 16 with no disc; a 16px disc could not hold 14.
      */
     "rotate-handle-size": 20,
     /**

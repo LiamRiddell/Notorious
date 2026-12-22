@@ -24,7 +24,8 @@ import { writeCommitMessage } from "../src/commitMessage.ts";
 import { applyOperations } from "../src/applyOperations.ts";
 import { ReplayIndex } from "../src/replayIndex.ts";
 import { planRun } from "../src/run.ts";
-import { MAX_RESTORED_REACTIONS, planDiscard } from "../src/threadDiscard.ts";
+import { MAX_RESTORED_REACTIONS } from "../src/discardPlan.ts";
+import { planDiscard } from "../src/threadDiscard.ts";
 import { ReplayHost } from "../module.ts";
 
 const AGENT = "t-agent-1";

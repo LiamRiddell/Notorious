@@ -92,6 +92,11 @@ export interface BoardIslandState {
    * The board is being renamed in its own place on the path.
    */
   readonly renaming: boolean;
+  /**
+   * The name being typed over was offered by the app (a new board's), not chosen by the person,
+   * so the first paste goes to the board (#3922). Left out, it was chosen.
+   */
+  readonly nameOffered?: boolean;
   readonly menu: {
     readonly open: boolean;
     readonly items: readonly NuiMenuItem[];
@@ -257,6 +262,7 @@ export function BoardIslandBody(
       back={state.back}
       working={state.working}
       renaming={state.renaming}
+      nameOffered={state.nameOffered === true}
       boardMenuOpen={state.menu.open}
       boardMenu={state.menu.open ? boardMenuElement(state, t("boardMenu.label")) : null}
       onSwitch={() => actions.goTo()}

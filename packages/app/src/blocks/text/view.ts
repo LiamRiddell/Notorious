@@ -4,8 +4,8 @@
  * at every zoom. The T tool adds one where the board is clicked, its caret where the click was,
  * or at the width a drag draws; a double click or a click on it selected puts the caret where
  * it was clicked, Enter and adding one open its text with the caret at the end, and a key typed
- * with it selected alone replaces its text, as in Miro. Its toolbar is its typeface, size,
- * alignment and color.
+ * with it selected alone replaces its text, as in the reference whiteboard. Its toolbar is its
+ * typeface, size, alignment and color.
  */
 import { resolveStyle, TEXT, TEXT_INSET } from "@notorious/model/blocks";
 import type { AddTool, BlockKindView, EditRequest, SceneBlock } from "../shared/contract.ts";
@@ -125,7 +125,7 @@ export const TEXT_VIEW: BlockKindView<"textBlock"> = Object.freeze({
   opens: null,
   makes: Object.freeze([]),
   toolbar: TEXT_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's text bar is 774 (docs/research/miro/text.md); 10% more is 851.
+  // The most its bar is wide (#1794): the reference whiteboard's text bar is 774; 10% more is 851.
   toolbarWidth: 851,
   mount: (context: BlockContext<"textBlock">) => textInstance(context),
 });

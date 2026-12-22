@@ -39,7 +39,7 @@ import {
 /**
  * Board messages a run may not send: each would change the board outside the run's one change.
  */
-const OUTSIDE_THE_RUN: ReadonlySet<string> = new Set([
+export const OUTSIDE_THE_RUN: ReadonlySet<string> = new Set([
   "command",
   "history",
   "lock",
@@ -47,6 +47,22 @@ const OUTSIDE_THE_RUN: ReadonlySet<string> = new Set([
   "edit",
   "break",
 ]);
+
+/**
+ * What a run is told when it sends one of those messages: what it cannot do, why, and what is true
+ * for the person to do. A session in Code Mode is offered no tool outside its runs for any of
+ * them, so the words never send the agent looking for one.
+ */
+export const OUTSIDE_THE_RUN_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  history: "a run cannot undo or redo: its own changes are one step that lands when it ends. " +
+    "To take this agent's work back, ask the person to press Discard in Activity",
+  lock: "a run cannot take a lock: it changes the board in one step when it ends. " +
+    "A block someone else locked refuses the run until they let go",
+  unlock: "a run cannot release a lock: it holds none of its own",
+  break: "a run cannot break another writer's lock",
+  edit: "a run cannot hold an edit lease: it changes the board in one step when it ends",
+  command: "a run cannot send that board message: the script's calls are its only way to the board",
+});
 
 /**
  * The most locks a refusal's details carry to the script.
@@ -202,7 +218,8 @@ export class GatewayRunTransaction implements RunTransaction {
     // A call still in the bindings when the run ended must not open a transaction nobody ends.
     if (this.#over) return refused("not_allowed", "this run has ended");
     if (OUTSIDE_THE_RUN.has(message.type)) {
-      return refused("not_allowed", `a run cannot ${message.type} a board; do it outside the run`);
+      const words = OUTSIDE_THE_RUN_WORDS[message.type] ?? `a run cannot send a ${message.type}`;
+      return refused("not_allowed", words);
     }
     if (message.type === "run") {
       this.#board ??= board;

@@ -54,7 +54,7 @@ function card(fields: Partial<SceneBlock> = {}): SceneBlock {
   };
 }
 
-Deno.test("link card view: a double click and Enter zoom to the card, as Miro's do", () => {
+Deno.test("link card view: a double click and Enter zoom to the card, as the reference whiteboard's do", () => {
   assertEquals(LINK_CARD_VIEW.kind, "linkCard");
   assertEquals(LINK_CARD_VIEW.tool, null);
   // Its name edits in place on the header, and nothing but the title.
@@ -125,7 +125,7 @@ Deno.test("link card view: Play acts on one video card and says why it cannot ot
   assertEquals(ids.slice(0, 2), ["open-link", "play-video"]);
 });
 
-Deno.test("link card card: Miro's card, its site row, title, description and open button", () => {
+Deno.test("link card card: the reference whiteboard's card, its site row, title, description and open button", () => {
   for (const theme of ["light", "dark"]) {
     const titled = renderToStaticMarkup(
       <div data-theme={theme}>
@@ -405,7 +405,8 @@ Deno.test("link card preview: loading only while previews are on for a listed vi
 });
 
 Deno.test("link card card: a card saved before keeps its stored size, its text inside it", () => {
-  // A board saved before Miro's card: 320 by 80, never grown, so it overlaps nothing below it.
+  // A board saved before the reference whiteboard's card: 320 by 80, never grown, so it overlaps
+  // nothing below it.
   const old = card({ w: 320, h: 80, href: "https://youtu.be/dQw4w9WgXcQ", title: "Kickoff" });
   for (const preview of [null, "loading" as const, { title: "", picture: "blob:test/2" }]) {
     const html = renderToStaticMarkup(<LinkCardView block={old} preview={preview} />);

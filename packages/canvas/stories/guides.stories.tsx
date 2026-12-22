@@ -1,9 +1,10 @@
 /**
  * @module
- * Alignment guides and snapping as the Miro audit asks (#21, docs/features/canvas-interactions.md,
- * Snapping and alignment guides), on the real board in both themes (#1377): guides while moving
- * and resizing, Ctrl turning them off, only blocks on screen lined up with, Snap to grid and
- * "Align objects" off. Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * Alignment guides and snapping as the reference whiteboard audit asks (#21,
+ * docs/features/canvas-interactions.md, Snapping and alignment guides), on the real board in both
+ * themes (#1377): guides while moving and resizing, Ctrl turning them off, only blocks on screen
+ * lined up with, Snap to grid and "Align objects" off. Story files import only the harness
+ * (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

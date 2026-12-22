@@ -213,7 +213,7 @@ export const EnterOnFrame: Story<BoardStoryArgs> = {
 };
 
 /**
- * Typing with a sticky selected replaces its text, as in Miro.
+ * Typing with a sticky selected replaces its text, as in the reference whiteboard.
  */
 export const TypingOverSticky: Story<BoardStoryArgs> = {
   name: "Typing over a sticky",

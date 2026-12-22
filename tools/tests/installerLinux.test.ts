@@ -70,7 +70,7 @@ Deno.test("the repository's menu entry passes desktopEntryProblems, and a damage
   }
 });
 
-Deno.test("debControl: the fields dpkg needs, dependencies on GTK and WebKitGTK, and a checked size", () => {
+Deno.test("debControl: the fields dpkg needs, dependencies on GTK, WebKitGTK and the library versions the program needs, and a checked size", () => {
   const control = debControl("0.35.3", 197_000);
   const lines = control.split("\n");
   for (
@@ -79,7 +79,7 @@ Deno.test("debControl: the fields dpkg needs, dependencies on GTK and WebKitGTK,
       "Version: 0.35.3",
       "Architecture: amd64",
       "Installed-Size: 197000",
-      "Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0",
+      "Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libc6 (>= 2.34), libstdc++6 (>= 12)",
     ]
   ) {
     assert(lines.includes(line), line);

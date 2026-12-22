@@ -11,6 +11,10 @@
  * - the archive's `notorious` (`apps/desktop/linux/notorious`, which `archiveLauncherScript`
  *   must equal), which the person runs directly and `install.sh` points the menu entry at.
  *
+ * Each launcher also checks, before it starts the program, that the system's libraries can load
+ * it, and says in plain words which package to install when WebKitGTK or GTK is missing
+ * (`libraryCheckLines`).
+ *
  * A value the person already set wins, so someone who tunes the allocator keeps their setting.
  * The core benchmark's task in `deno.json` sets the same value, so the reading is of what people
  * run; `tools/tests/linuxLauncher.test.ts` fails when the launchers and the task disagree.
@@ -48,6 +52,87 @@ function allocatorLines(): string[] {
 }
 
 /**
+ * What a launcher says when the C library or the C++ library is older than the build needs. The
+ * build needs glibc 2.34 and `GLIBCXX_3.4.30` (GCC 12), so Ubuntu 22.04 and Debian 12 are the
+ * oldest systems that carry them.
+ */
+const TOO_OLD_MESSAGE = [
+  "Notorious cannot start because this system is too old.",
+  "It needs the C library 2.34 and the C++ library of GCC 12, which come with Ubuntu 22.04",
+  "and Debian 12 or newer. Your vaults and boards are not changed.",
+].join("\n");
+
+/**
+ * What a launcher says when some other library is missing.
+ */
+const OTHER_MESSAGE = [
+  "Notorious cannot start because a library it needs is missing.",
+  "Run ldd on the notorious program in a terminal to see which one, install it with your",
+  "package manager, and start Notorious again. Your vaults and boards are not changed.",
+].join("\n");
+
+/**
+ * What a launcher says when WebKitGTK or GTK is missing: the library, and the package for apt and
+ * dnf. The arguments are fixed words in this file; they never come from the system.
+ */
+function libraryMessage(library: string, aptPackage: string, dnfPackage: string): string {
+  return [
+    `Notorious cannot start because ${library} is not installed.`,
+    "Install it, then start Notorious again.",
+    `  Debian, Ubuntu: sudo apt install ${aptPackage}`,
+    `  Fedora: sudo dnf install ${dnfPackage}`,
+    "Your vaults and boards are not changed.",
+  ].join("\n");
+}
+
+/**
+ * The lines every launcher runs before it starts the program: a check that the system's libraries
+ * can load it. `ldd` names what is missing without running the program. A missing WebKitGTK or GTK
+ * gets a plain message that names the package for apt and dnf, and a C library too old for the
+ * build says which systems are new enough. The message goes to the terminal and, when the launcher
+ * was not started from one (a menu entry), to a small dialog through `zenity`, `kdialog` or
+ * `notify-send`, whichever exists. A system without `ldd` skips the check and the loader speaks.
+ * Only fixed words are printed; nothing in a message comes from the system.
+ */
+function libraryCheckLines(program: string): string[] {
+  const webkit = libraryMessage("WebKitGTK 4.1", "libwebkit2gtk-4.1-0", "webkit2gtk4.1");
+  const gtk = libraryMessage("GTK 3", "libgtk-3-0", "gtk3");
+  // First how a message is said: in the terminal, and in a dialog when there is no terminal.
+  return [
+    `notorious_program="${program}"`,
+    "notorious_say() {",
+    "  printf '%s\\n' \"$1\" >&2",
+    '  if [ ! -t 2 ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then',
+    "    if command -v zenity > /dev/null 2>&1; then",
+    '      zenity --error --title=Notorious --text="$1" > /dev/null 2>&1 || true',
+    "    elif command -v kdialog > /dev/null 2>&1; then",
+    '      kdialog --title Notorious --error "$1" > /dev/null 2>&1 || true',
+    "    elif command -v notify-send > /dev/null 2>&1; then",
+    '      notify-send --urgency=critical Notorious "$1" > /dev/null 2>&1 || true',
+    "    fi",
+    "  fi",
+    "}",
+    // Then the check itself: what ldd cannot find picks the message, and nothing starts.
+    "if command -v ldd > /dev/null 2>&1; then",
+    "  notorious_missing=$(ldd \"$notorious_program\" 2>&1 | grep 'not found' || true)",
+    '  if [ -n "$notorious_missing" ]; then',
+    '    case "$notorious_missing" in',
+    "      *GLIBC* | *CXXABI*)",
+    `        notorious_say '${TOO_OLD_MESSAGE}' ;;`,
+    "      *libwebkit2gtk* | *libjavascriptcoregtk*)",
+    `        notorious_say '${webkit}' ;;`,
+    "      *libgtk-3* | *libgdk-3*)",
+    `        notorious_say '${gtk}' ;;`,
+    "      *)",
+    `        notorious_say '${OTHER_MESSAGE}' ;;`,
+    "    esac",
+    "    exit 1",
+    "  fi",
+    "fi",
+  ];
+}
+
+/**
  * A launcher that finds its own folder through any link, then starts the program at
  * `relativeProgram` under it with the arguments it was given. The path is checked: it holds only
  * letters, digits and the characters `/ . _ -`, so it cannot change the script.
@@ -61,6 +146,7 @@ export function folderLauncherScript(relativeProgram: string): string {
     "#!/bin/sh",
     ...allocatorLines(),
     'here=$(dirname "$(readlink -f "$0")")',
+    ...libraryCheckLines(`$here/${relativeProgram}`),
     `exec "$here/${relativeProgram}" "$@"`,
     "",
   ].join("\n");
@@ -84,7 +170,13 @@ export function archiveLauncherScript(): string {
  * The `.deb`'s `/usr/bin/notorious`: sets the limit and starts the program in `/opt/notorious`.
  */
 export function debLauncherScript(): string {
-  return ["#!/bin/sh", ...allocatorLines(), 'exec /opt/notorious/notorious "$@"', ""].join("\n");
+  return [
+    "#!/bin/sh",
+    ...allocatorLines(),
+    ...libraryCheckLines("/opt/notorious/notorious"),
+    'exec /opt/notorious/notorious "$@"',
+    "",
+  ].join("\n");
 }
 
 /**

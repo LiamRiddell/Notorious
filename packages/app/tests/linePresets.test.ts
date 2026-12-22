@@ -22,7 +22,7 @@ import { pickTool } from "../src/boardPort.ts";
 import type { Tool } from "@notorious/canvas";
 import { connectBlocks } from "../src/edits.ts";
 
-Deno.test("line presets: Miro's own, each its own geometry and heads, valid, with Shift's angle", () => {
+Deno.test("line presets: the reference whiteboard's own, each its own geometry and heads, valid, with Shift's angle", () => {
   assertEquals(LINE_PRESETS.map((preset) => preset.label), [
     "Line",
     "Arrow",
@@ -87,7 +87,7 @@ Deno.test("line slot: its flyout holds the presets, it shows the last picked, a 
     command: TOOL_COMMAND,
     input: { tool: "connect", variant: "elbow" },
   });
-  // L draws a Line, as Miro's L does, and a press on the slot picks the tool.
+  // L draws a Line, as the reference whiteboard's L does, and a press on the slot picks the tool.
   assertEquals(LINE_SLOT.keys.map((key) => [key.keys, key.input]), [
     ["L", { tool: "connect", variant: "line" }],
   ]);

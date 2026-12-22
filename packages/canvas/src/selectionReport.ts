@@ -1,11 +1,11 @@
 /**
  * @module
  * What the scene tells the app about the selection and the gestures (#177), for the context
- * toolbar, which sits above the selection and hides while a gesture runs, as in Miro. The scene
- * hands the selection's rectangle on screen to `SelectionFrameReporter` once a frame, after the
- * camera, and the reporter sends it on only when it changed; the gestures report their start and
- * end through `SceneInput`. Neither is board data: the selection is app state, so nothing here is
- * a command or a format change.
+ * toolbar, which sits above the selection and hides while a gesture runs, as in the reference
+ * whiteboard. The scene hands the selection's rectangle on screen to `SelectionFrameReporter` once
+ * a frame, after the camera, and the reporter sends it on only when it changed; the gestures report
+ * their start and end through `SceneInput`. Neither is board data: the selection is app state, so
+ * nothing here is a command or a format change.
  *
  * The rectangle is the selection as it is drawn: the union of the selected blocks' rectangles,
  * raised over a frame's name where that name is drawn above it. The handles are centered on

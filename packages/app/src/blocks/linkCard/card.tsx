@@ -1,11 +1,11 @@
 /**
  * @module
- * A link card's card close up (#181, ADR-0120), laid out as Miro's (fiveStars parity/linkCard.md):
- * a picture at its top when it has one, its site row, its name (its title, or else its site) in
- * two lines and its address without the scheme in four, in its fill, with an open button in its
- * top end corner. The name and the address are plain text in their own direction, never markup.
- * Only the open button takes the pointer, and it opens the address through `app.link.follow` and
- * the core; a press anywhere else reaches the board, which selects the card.
+ * A link card's card close up (#181, ADR-0120), laid out as the reference whiteboard's (fiveStars
+ * parity/linkCard.md): a picture at its top when it has one, its site row, its name (its title, or
+ * else its site) in two lines and its address without the scheme in four, in its fill, with an open
+ * button in its top end corner. The name and the address are plain text in their own direction,
+ * never markup. Only the open button takes the pointer, and it opens the address through
+ * `app.link.follow` and the core; a press anywhere else reaches the board, which selects the card.
  *
  * A card whose address is a YouTube, Vimeo or Loom video (#182, ADR-0268) also shows the
  * provider's thumbnail at its top and, while the card has no title of its own, the
@@ -161,8 +161,9 @@ function EmbedCardView(
 }
 
 /**
- * The parts of a plain link card laid out as Miro's (fiveStars parity/linkCard.md), each value a
- * kit token: the card at `radius-md` with a 1 px `border` edge and no shadow, the picture inset
+ * The parts of a plain link card laid out as the reference whiteboard's (fiveStars
+ * parity/linkCard.md), each value a kit token: the card at `radius-md` with a 1 px `border` edge
+ * and no shadow, the picture inset
  * `space-2` inside the edge at `radius-xs`, the text `space-unit` times 7 in, the site row's mark
  * `space-6` square, and the open button `control-md` square at `radius-md`.
  */
@@ -265,7 +266,8 @@ export function siteLetter(site: string): string {
 }
 
 /**
- * The open button inside the card's top end corner (Miro's 36 px button): it runs
+ * The open button inside the card's top end corner (the reference whiteboard's 36 px button): it
+ * runs
  * `app.link.follow` through the card actions, which asks before a site's first visit. Out of the
  * Tab order, as every card control is: the toolbar and the menu offer the same.
  */
@@ -294,7 +296,8 @@ function OpenButton(props: { readonly block: SceneBlock }): ReactNode {
 }
 
 /**
- * Miro's 12 px site name and 18 px semibold title, between the kit's type steps, made from its
+ * The reference whiteboard's 12 px site name and 18 px semibold title, between the kit's type
+ * steps, made from its
  * `space-unit` and its sans (fiveStars parity/linkCard.md).
  */
 const SITE_TYPE: CSSProperties = Object.freeze({
@@ -348,11 +351,11 @@ function CardPicture(
 }
 
 /**
- * A plain link card as Miro draws it (fiveStars parity/linkCard.md), its header drawn above it by
- * the board's one shared block header: the card at the size it is stored at, the page's picture at its top when the card has room for one,
- * its site row, its title clamped to two lines and its description clamped to four, with the open
- * button in the top end corner. A card saved before keeps its size and its text fits inside it;
- * hover changes nothing.
+ * A plain link card as the reference whiteboard draws it (fiveStars parity/linkCard.md), its header
+ * drawn above it by the board's one shared block header: the card at the size it is stored at, the
+ * page's picture at its top when the card has room for one, its site row, its title clamped to two
+ * lines and its description clamped to four, with the open button in the top end corner. A card
+ * saved before keeps its size and its text fits inside it; hover changes nothing.
  */
 function PlainCardView(
   props: {

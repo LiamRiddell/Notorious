@@ -1,12 +1,12 @@
 /**
  * @module
- * The rest of Miro's flowchart outlines (#994, ADR-0241), under Miro's names so a board imported
- * from Miro keeps each one: connectors (a circle, or, summing junction), storage (direct access,
- * internal and stored data), display, manual operation, merge, multiple documents, an annotation
- * bracket and the second predefined process. Each is a polygon in a block's own coordinates, the
- * lines drawn inside it, and the box its text sits in, as the basic outlines are
- * (shapeOutlines.ts, which also gives a database the can's outline and the curly notes the
- * braces').
+ * The rest of the reference whiteboard's flowchart outlines (#994, ADR-0241), under the reference
+ * whiteboard's names so a board imported from the reference whiteboard keeps each one: connectors
+ * (a circle, or, summing junction), storage (direct access, internal and stored data), display,
+ * manual operation, merge, multiple documents, an annotation bracket and the second predefined
+ * process. Each is a polygon in a block's own coordinates, the lines drawn inside it, and the box
+ * its text sits in, as the basic outlines are (shapeOutlines.ts, which also gives a database the
+ * can's outline and the curly notes the braces').
  *
  * ```mermaid
  * flowchart LR

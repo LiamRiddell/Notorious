@@ -302,7 +302,7 @@ function shapeRing(block: SceneBlock): OutlineRing | null {
  */
 export const SHAPE_DRAWING: BlockDrawing = Object.freeze({
   kind: "shape",
-  // Its selection line sits outside its edge, as Miro draws it (ADR-0418).
+  // Its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418).
   selectionOffset: "outset",
   grip: null,
   nameLabel: null,

@@ -138,6 +138,7 @@ function reportOf(id: number, event: TurnEvent) {
     id,
     outcome: event.outcome,
     ...(event.error === undefined ? {} : { code: event.error.code }),
+    ...(event.truncated === undefined ? {} : { truncated: event.truncated }),
   };
 }
 

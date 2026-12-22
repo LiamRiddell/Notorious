@@ -1,12 +1,12 @@
 /**
  * @module
- * The image's own toolbar section (#180, ADR-0124, #1896), in Miro's order: Replace, a menu of the
- * picture's two sources, From this computer (Windows' Open dialog) and From the clipboard
- * (Ctrl+Shift+R); Download, which saves the original file through Windows' Save dialog; Alt text,
- * which opens the field that describes it (Ctrl+Alt+A); Crop, which enters crop mode (Enter); and
- * Size, a menu that sets the images to their original size or half of it. Replace, Alt text and
- * Crop act on one image and none on an image locked in place; Download reads one image, locked
- * or not; Size acts on every selected image.
+ * The image's own toolbar section (#180, ADR-0124, #1896), in the reference whiteboard's order:
+ * Replace, a menu of the picture's two sources, From this computer (Windows' Open dialog) and From
+ * the clipboard (Ctrl+Shift+R); Download, which saves the original file through Windows' Save
+ * dialog; Alt text, which opens the field that describes it (Ctrl+Alt+A); Crop, which enters crop
+ * mode (Enter); and Size, a menu that sets the images to their original size or half of it.
+ * Replace, Alt text and Crop act on one image and none on an image locked in place; Download reads
+ * one image, locked or not; Size acts on every selected image.
  */
 import {
   type CommandCallOf,
@@ -99,7 +99,8 @@ function sizeInput(size: "original" | "half") {
 }
 
 /**
- * Size's two choices (#1896): Miro's Original size at 1x and Half of original size at 0.5x.
+ * Size's two choices (#1896): the reference whiteboard's Original size at 1x and Half of original
+ * size at 0.5x.
  */
 const SIZE_CHOICES: readonly ControlChoice[] = Object.freeze([
   worded<ControlChoice>("image.sizeOriginal", {

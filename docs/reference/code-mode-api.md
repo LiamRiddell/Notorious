@@ -2004,7 +2004,7 @@ interface BoardApi {
   };
   readonly image: {
     /**
-     * Add an image. Adds an image showing a picture already in the vault (`image`, as vault.image.store answers it), centered on `x` and `y`. Its width is `w` and its height follows the picture's proportions; without `w` it is the picture's own size, at most 1,000 board units on its long side, and neither side is ever under 16. `text` is its alt text (at most 1,000 characters), which screen readers and search read; `title` its caption, shown under it. It may go inside a frame (`parent`) and turn (`rotation`, degrees clockwise about its center).
+     * Add an image. Adds an image showing a picture already in the vault (`image`, as vault.image.store answers it), centered on `x` and `y`. Its width is `w` and its height follows the picture's proportions; without `w` it is the picture's own size, at most 1,000 board units on its long side, and neither side is ever under 16. `text` is its alt text (at most 1,000 characters), which screen readers and search read; `title` its caption, shown under it. It may go inside a frame (`parent`) and turn (`rotation`, degrees clockwise about its center). One call, or one board_batch, may name at most 64 different pictures or files; place more in more than one call.
      * Writes; part of this run's one change and one undo step. Tool: board_image_add.
      * @example await notorious.board(boardId).image.add({ id: "block1", image: { asset: "abababababababababababababababababababababababababababababababab.png", width: 1, height: 1 }, x: 0, y: 0 });
      */

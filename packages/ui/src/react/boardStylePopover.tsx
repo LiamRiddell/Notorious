@@ -1,14 +1,14 @@
 /**
  * @module
- * The style popover every color control on the board opens (#202, ADR-0076), in Miro's shape and
- * drawn with the kit StylePopover's classes, so it is the kit's card at `radius-island`: first
- * "Brand colors" (the vault's, named in their tooltips, #221, ADR-0182, the top row whenever the
- * vault has any, #1708) with "+ Add colors" (styleBrand.tsx), then "All colors", large round
- * swatches opening with No color where the field takes none, the person's My colors after the
- * palette (#219, Remove on a right-click), and a + that opens the custom color picker
- * (colorPicker.tsx); then Opacity, the line styles and Thickness (a slider, a field and presets
- * 1, 2, 4 and 8) and Corners, as design specification 4.4.2 orders them. There is no hex field
- * until a + is pressed.
+ * The style popover every color control on the board opens (#202, ADR-0076), in the reference
+ * whiteboard's shape and drawn with the kit StylePopover's classes, so it is the kit's card at
+ * `radius-island`: first "Brand colors" (the vault's, named in their tooltips, #221, ADR-0182, the
+ * top row whenever the vault has any, #1708) with "+ Add colors" (styleBrand.tsx), then "All
+ * colors", large round swatches opening with No color where the field takes none, the person's My
+ * colors after the palette (#219, Remove on a right-click), and a + that opens the custom color
+ * picker (colorPicker.tsx); then Opacity, the line styles and Thickness (a slider, a field and
+ * presets 1, 2, 4 and 8) and Corners, as design specification 4.4.2 orders them. There is no hex
+ * field until a + is pressed.
  *
  * It stands in for the kit's StylePopover until the kit draws the board's own palette (its
  * colors are the board's names, `var(--board-color-pink)`, which follow the theme), a field that

@@ -1,9 +1,9 @@
 /**
  * @module
- * Resizing as the Miro audit asks (#21, docs/features/canvas-interactions.md, Resize), on the
- * real board in both themes (#1377): Shift, Alt, several blocks at once, the smallest size, a
- * collapsed note and a note's height at both levels of detail. Story files import only the
- * harness (tools/boundaries.ts, ADR-0020).
+ * Resizing as the reference whiteboard audit asks (#21, docs/features/canvas-interactions.md,
+ * Resize), on the real board in both themes (#1377): Shift, Alt, several blocks at once, the
+ * smallest size, a collapsed note and a note's height at both levels of detail. Story files import
+ * only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

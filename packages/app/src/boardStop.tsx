@@ -2,10 +2,10 @@
  * @module
  * The board's own stop in the keyboard's order (#186): a ring round the canvas, drawn only while
  * the keyboard is on it, named by the board for assistive technology. It sits after who is here
- * and before the canvas controls, as Miro's board does, and the pointer passes through it. Board
- * keys work while it has the keyboard, and "Skip to the board", B and F6 bring the keyboard here
- * (boardFocus.ts). Inside it a screen reader finds the blocks round the selection, and beside it
- * a live region says what changes (#229, boardReader.tsx).
+ * and before the canvas controls, as the reference whiteboard's board does, and the pointer passes
+ * through it. Board keys work while it has the keyboard, and "Skip to the board", B and F6 bring
+ * the keyboard here (boardFocus.ts). Inside it a screen reader finds the blocks round the
+ * selection, and beside it a live region says what changes (#229, boardReader.tsx).
  */
 import { memo, type ReactNode, useEffect, useRef } from "react";
 import { BOARD_CONTRAST_CSS } from "./boardContrast.ts";

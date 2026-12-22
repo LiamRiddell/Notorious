@@ -78,7 +78,7 @@ Deno.test("keys while editing: Ctrl+E writes a note's code, and no Ctrl+Alt key 
   const board = keyBoard({ selection: ["n1"], editing: true });
   assertEquals(board.press("e", { ctrlKey: true }), "handled");
   assertEquals(board.log, ["markdown code"]);
-  // Figma's Ctrl+Alt+L, T and R are never bound: Windows reports AltGr as Ctrl+Alt (#203).
+  // A design tool's Ctrl+Alt+L, T and R are never bound: Windows reports AltGr as Ctrl+Alt (#203).
   for (const key of ["l", "t", "r"]) {
     assertEquals(board.press(key, { ctrlKey: true, altKey: true }), "ignored", key);
   }

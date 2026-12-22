@@ -1,11 +1,12 @@
 /**
  * @module
  * Where a connector end dragged over a block attaches (#48, and the line drawn from a connection
- * dot, #113), as Miro snaps it: within 12 screen pixels of a side's middle it takes that side;
- * within 8 pixels of the outline elsewhere it takes that exact point; anywhere else inside the
- * block it attaches `auto`, center to center. Holding Ctrl (Cmd on a Mac) turns snapping off: the
- * end takes the exact point of the outline nearest the pointer. The block's five snap points (its
- * middle and its sides' middles) are what the overlay shows over the block under the pointer.
+ * dot, #113), as the reference whiteboard snaps it: within 12 screen pixels of a side's middle it
+ * takes that side; within 8 pixels of the outline elsewhere it takes that exact point; anywhere
+ * else inside the block it attaches `auto`, center to center. Holding Ctrl (Cmd on a Mac) turns
+ * snapping off: the end takes the exact point of the outline nearest the pointer. The block's five
+ * snap points (its middle and its sides' middles) are what the overlay shows over the block under
+ * the pointer.
  *
  * Over the empty board the end is free (ADR-0089), at the pointer. Holding Shift holds the line
  * to the nearest 45 degree step from its other end; a line so held that ends over a block attaches
@@ -155,11 +156,11 @@ const STEPS: readonly PathPoint[] = [
 ];
 
 /**
- * Where a line from `origin` towards `point` ends with Shift held, as Miro holds it: on the
- * nearest of the eight 45 degree directions, as far along it as the pointer reaches (22 degrees
- * from level stays level, 23 degrees goes to 45); with `degrees` 90, on the nearest of the four
- * level and upright ones, as a divider is held (#73). The point itself when it is the origin or
- * a number is not finite.
+ * Where a line from `origin` towards `point` ends with Shift held, as the reference whiteboard
+ * holds it: on the nearest of the eight 45 degree directions, as far along it as the pointer
+ * reaches (22 degrees from level stays level, 23 degrees goes to 45); with `degrees` 90, on the
+ * nearest of the four level and upright ones, as a divider is held (#73). The point itself when it
+ * is the origin or a number is not finite.
  */
 export function snapAngle(origin: PathPoint, point: PathPoint, degrees: 45 | 90 = 45): PathPoint {
   const dx = point.x - origin.x;

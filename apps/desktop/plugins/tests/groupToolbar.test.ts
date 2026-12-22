@@ -2,8 +2,8 @@
  * @module
  * A group's context toolbar is its members' bar (#1794, fiveStars 59, parity kinds/group.md): the
  * sections every kind among its members shares, acting on the members, beside the group's own
- * Ungroup, Select contents and Lock, as Miro's group bar is. Mixed members share less; an open
- * edit, or several blocks selected, add no member sections.
+ * Ungroup, Select contents and Lock, as the reference whiteboard's group bar is. Mixed members
+ * share less; an open edit, or several blocks selected, add no member sections.
  */
 import "#plugin-words";
 import "../modelJoin.ts";
@@ -79,7 +79,8 @@ Deno.test("group toolbar: a group of stickies offers the stickies' bar with Ungr
   const ids = groupBar({ sticky: 2 });
   for (const id of ["ungroup", "select", "lock"]) assert(ids.includes(id), id);
   // The stickies' own controls act on the members.
-  // Shape is the menu's row, not a cell of the sticky's bar, as Miro's has none (#2250); Size is.
+  // Shape is the menu's row, not a cell of the sticky's bar, as the reference whiteboard's has none
+  // (#2250); Size is.
   assert(ids.includes("size"), ids.join(" "));
   assertFalse(ids.includes("shape"), ids.join(" "));
   assert(ids.includes("bold"), ids.join(" "));

@@ -16,6 +16,7 @@ import { ToastLayer } from "./toastLayer.tsx";
 import { readOnlyWords } from "./boardAccess.ts";
 import { type Translate, translate, useTranslate } from "./language.ts";
 import { inVaultMessages } from "./vaultMessages.tsx";
+import { shortenHome } from "./crashFacts.ts";
 
 /**
  * The banner's title and line for a failing save, or null when saves go through.
@@ -34,7 +35,9 @@ export function saveBanner(
     }
     : {
       title: say("vaultHealth.saveFailedTitle", { vault }),
-      description: say("vaultHealth.saveFailedDescription", { problem: health.saveProblem }),
+      description: say("vaultHealth.saveFailedDescription", {
+        problem: shortenHome(health.saveProblem),
+      }),
     };
 }
 

@@ -214,7 +214,7 @@ export function imagePicture(block: SceneBlock, height: number): PicturePlace | 
  */
 export const IMAGE_DRAWING: BlockDrawing = Object.freeze({
   kind: "image",
-  // Its selection line sits outside its edge, as Miro draws it (ADR-0418).
+  // Its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418).
   selectionOffset: "outset",
   grip: null,
   // Its header, drawn only while it is selected or hovered: its name, else the alt text.

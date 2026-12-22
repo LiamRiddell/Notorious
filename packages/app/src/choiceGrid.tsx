@@ -1,9 +1,10 @@
 /**
  * @module
- * A menu control's choices as a grid of their glyphs (#90), as Miro's cap pickers lay them out:
- * four to a row, each a radio item named for a screen reader and shown in its tooltip, the one the
- * selection has checked. The arrows move the keyboard through it, wrapping, Home and End go to the
- * first and last, Enter or Space chooses, and Escape closes it, the keyboard going back to its cell.
+ * A menu control's choices as a grid of their glyphs (#90), as the reference whiteboard's cap
+ * pickers lay them out: four to a row, each a radio item named for a screen reader and shown in its
+ * tooltip, the one the selection has checked. The arrows move the keyboard through it, wrapping,
+ * Home and End go to the first and last, Enter or Space chooses, and Escape closes it, the keyboard
+ * going back to its cell.
  *
  * Choices that are emoji (the reaction picker, #232) are drawn as the emoji, six to a row, with a
  * search field above: until something is typed only the first QUICK_CHOICES show, as a short row;

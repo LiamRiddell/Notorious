@@ -156,6 +156,11 @@ export type ChatLine =
      * What the turn changed and where its Undo stands, when it changed a board.
      */
     readonly turn?: TurnSummaryState;
+    /**
+     * True when the model's length limit cut the reply short, so the line says so and offers to go
+     * on; absent for a reply that ended by itself.
+     */
+    readonly cut?: true;
   }
   | {
     readonly kind: "system";
@@ -241,6 +246,10 @@ export interface TurnOutcome {
    * What the turn changed, from the core's answer.
    */
   readonly changes?: TurnChangeState;
+  /**
+   * True when the core said the model's length limit cut the reply short.
+   */
+  readonly cut?: boolean;
 }
 
 /**
@@ -359,6 +368,7 @@ function endLine(next: number, turn: ChatTurn, outcome: TurnOutcome): ChatLine {
       steps,
       ...(approval === undefined ? {} : { approval }),
       ...summaryOf(outcome.changes),
+      ...(outcome.cut === true ? { cut: true as const } : {}),
     };
   }
   // The core ends a run the person stopped with no code, and a stop the person pressed wins over

@@ -9,7 +9,9 @@
  *
  * - `dist/notorious-<version>-linux-x64.deb`, made by `dpkg-deb`: the program and its runtime
  *   library under `/opt/notorious`, a launcher `/usr/bin/notorious`, the menu entry, the icon, and the
- *   license and notices under `/usr/share/doc/notorious`. It depends on GTK 3 and WebKitGTK 4.1.
+ *   license and notices under `/usr/share/doc/notorious`. It depends on GTK 3 and WebKitGTK 4.1, and
+ *   on the C library 2.34 and the C++ library of GCC 12 (Ubuntu 22.04, Debian 12), which the program
+ *   is built against.
  * - `dist/notorious-<version>-linux-x64.AppImage`, made by `appimagetool`, a single file that
  *   runs where it is saved. The tool is pinned by version and checksum (`APPIMAGETOOL_VERSION`,
  *   `APPIMAGETOOL_SHA256`), and its file is checked against that checksum before it is run.
@@ -121,7 +123,8 @@ export function desktopEntryProblems(entry: string): string[] {
 /**
  * The `.deb`'s control file. `installedSize` is in kibibytes. The version is checked, so no line
  * of the file can be started by it. Dependencies name GTK 3 and WebKitGTK 4.1, under the names
- * Debian and Ubuntu use before and after the 64-bit time change (`t64`).
+ * Debian and Ubuntu use before and after the 64-bit time change (`t64`), and the two libraries whose
+ * versions the program needs: `GLIBC_2.34` and `GLIBCXX_3.4.30` (found with `objdump -T`).
  */
 export function debControl(version: string, installedSize: number): string {
   if (!Number.isInteger(installedSize) || installedSize < 1 || installedSize > 10_000_000) {
@@ -133,7 +136,7 @@ export function debControl(version: string, installedSize: number): string {
     "Architecture: amd64",
     "Maintainer: Notorious <noreply@users.noreply.github.com>",
     `Installed-Size: ${installedSize}`,
-    "Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0",
+    "Depends: libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libc6 (>= 2.34), libstdc++6 (>= 12)",
     "Recommends: libsecret-tools",
     "Section: graphics",
     "Priority: optional",

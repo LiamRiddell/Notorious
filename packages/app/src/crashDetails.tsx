@@ -48,10 +48,42 @@ import {
 } from "./crashFacts.ts";
 
 /**
- * Opens a web address in the browser (`app.link.open`); a refusal is ignored, since a crash
- * screen has nowhere better to say it, and a throw goes to the page's watchdog.
+ * Opens a web address in the browser (`app.link.open`); a refusal is ignored here, and a throw
+ * goes to the page's watchdog. The crash screen wraps its opener with `trackUnopened`, so an
+ * address that was not opened is shown to copy (ADR-0676).
  */
 export type LinkOpener = (address: string) => unknown;
+
+/**
+ * True when the core's answer to `app.link.open` says the system did not open the address.
+ */
+function isUnopenedAnswer(answer: unknown): boolean {
+  return typeof answer === "object" && answer !== null && Reflect.get(answer, "shown") === false;
+}
+
+/**
+ * `open`, told when an address was not opened (ADR-0676): the system declined it, or the core
+ * refused or did not answer. `unopened` hears the address, so the screen can show it to copy
+ * instead of ending a press in silence; any failure that is not the core's own is thrown on, to
+ * `openIssue`'s watchdog. Absent where there is no opener.
+ */
+export function trackUnopened(
+  open: LinkOpener | undefined,
+  unopened: (address: string) => void,
+): LinkOpener | undefined {
+  if (open === undefined) return undefined;
+  return (address) =>
+    Promise.resolve(open(address)).then(
+      (answer) => {
+        if (isUnopenedAnswer(answer)) unopened(address);
+        return answer;
+      },
+      (error: unknown) => {
+        if (!isCoreFailure(error)) throw error;
+        unopened(address);
+      },
+    );
+}
 
 /**
  * Opens a new issue for `version` through `open`, never throwing.

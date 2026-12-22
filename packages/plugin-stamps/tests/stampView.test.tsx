@@ -60,7 +60,10 @@ Deno.test("stamp view: the Stamp slot after the core tools, K, whose choice is w
   assert(tool !== null);
   assertEquals([tool.key, tool.railPlace, tool.icon, tool.label], ["K", 10, "sticker", "Stamp"]);
   assertEquals(STAMP_RAIL_PLACE, 10);
-  assert(tool.railPlace > 8, "after Miro's core tools and the note (fiveStars 02)");
+  assert(
+    tool.railPlace > 8,
+    "after the reference whiteboard's core tools and the note (fiveStars 02)",
+  );
   assertEquals(tool.addStyle?.("heart"), { stamp: "heart" });
   assertEquals(stampStyleFor(undefined), { stamp: "thumbs_up" });
 });

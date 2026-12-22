@@ -2,10 +2,10 @@
 /**
  * @module
  * Play steps for the shape stories (`Blocks/Shape`, #49, #63, #131): every one of the 124 outlines
- * (Miro's 21 basic and nine flowchart ones) is on the board, each card drawn by the shape's view
- * with its outline named and its text shown as text, a shape dragged moves by the distance
- * dragged, the rail's Shapes flyout lists Miro's five and More shapes, the library it opens
- * finds the hexagon by "hex" and adds one, and O adds an oval.
+ * (the reference whiteboard's 21 basic and nine flowchart ones) is on the board, each card drawn by
+ * the shape's view with its outline named and its text shown as text, a shape dragged moves by the
+ * distance dragged, the rail's Shapes flyout lists the reference whiteboard's five and More shapes,
+ * the library it opens finds the hexagon by "hex" and adds one, and O adds an oval.
  */
 import { SHAPE_TYPES } from "@notorious/model/blocks";
 import { SHAPE, shapeTypeOf } from "@notorious/plugin-shapes/model";
@@ -123,8 +123,9 @@ export async function dragMovesAShape(): Promise<void> {
 }
 
 /**
- * Checks the Shapes slot keeps the tool's own name whatever it shows (`named`, #2310, as Miro's
- * rail does) and keeps the preset `choice` picked, which the next click on the board places.
+ * Checks the Shapes slot keeps the tool's own name whatever it shows (`named`, #2310, as the
+ * reference whiteboard's rail does) and keeps the preset `choice` picked, which the next click on
+ * the board places.
  */
 function expectShapeSlotKeeps(choice: string): void {
   expectEqual(
@@ -181,7 +182,8 @@ export function flyoutLabels(menu: HTMLElement): string[] {
 }
 
 /**
- * Opens the Shapes flyout from its slot and checks its rows: Miro's five, then More shapes.
+ * Opens the Shapes flyout from its slot and checks its rows: the reference whiteboard's five, then
+ * More shapes.
  */
 export async function shapesFlyoutOpens(): Promise<void> {
   await settledHarness();
@@ -287,13 +289,14 @@ export async function shapeLibraryOpens(): Promise<void> {
 }
 
 /**
- * How many outlines are in the Basic category: Miro's 21 basic shapes, but the predefined process,
- * which is listed with the flowchart.
+ * How many outlines are in the Basic category: the reference whiteboard's 21 basic shapes, but the
+ * predefined process, which is listed with the flowchart.
  */
 export const BASIC_OUTLINES = 20;
 
 /**
- * How many outlines are in the Flowchart category: Miro's 24, and the predefined process.
+ * How many outlines are in the Flowchart category: the reference whiteboard's 24, and the
+ * predefined process.
  */
 const FLOWCHART_OUTLINES = 25;
 

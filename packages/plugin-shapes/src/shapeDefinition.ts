@@ -1,15 +1,15 @@
 /**
  * @module
- * The shape (#49, #131, #994, ADR-0082, ADR-0241): a block drawn as one of 86 outlines, Miro's 21
- * basic ones (a rectangle, a circle, a rhombus, an arrow), its 24 flowchart ones (a decision, a
- * terminator, a document, a database), nine basic UML ones (a class, an actor, a package)
- * eight network ones (a server, a router, a laptop) twelve BPMN basics (an event, a gateway, a
- * pool) and twelve wireframe shapes (a browser, a button, a toggle), with text inside it and no
- * title. Its outline is the style field
+ * The shape (#49, #131, #994, ADR-0082, ADR-0241): a block drawn as one of 86 outlines, the
+ * reference whiteboard's 21 basic ones (a rectangle, a circle, a rhombus, an arrow), its 24
+ * flowchart ones (a decision, a terminator, a document, a database), nine basic UML ones (a class,
+ * an actor, a package) eight network ones (a server, a router, a laptop) twelve BPMN basics (an
+ * event, a gateway, a pool) and twelve wireframe shapes (a browser, a button, a toggle), with text
+ * inside it and no title. Its outline is the style field
  * `shape`, so it travels, copies, undoes and exports as every other style field does, and an
  * outline this build does not know (one a newer build wrote) is kept as stored and read as a
- * rectangle. Its text holds at most 6,000 characters, as Miro's does. It resizes freely down to
- * 8 by 8 board units.
+ * rectangle. Its text holds at most 6,000 characters, as the reference whiteboard's does. It
+ * resizes freely down to 8 by 8 board units.
  *
  * It is written to JSON Canvas as a text node holding its text, in its fill's color, with its
  * kind and style under `notorious`, so an import reads it back as the same shape; to Markdown as
@@ -54,7 +54,7 @@ import {
 } from "@notorious/model/blocks";
 
 /**
- * The most characters a shape's text holds, as Miro's.
+ * The most characters a shape's text holds, as the reference whiteboard's.
  */
 export const MAX_SHAPE_TEXT = 6_000;
 
@@ -77,8 +77,8 @@ const SHAPE_NOUN = Object.freeze({ bare: "shape", indefinite: "a shape", plural:
 /**
  * The shape's style (ADR-0082): its outline; a white fill and a border in the theme's text color,
  * 2 units wide, each with its opacity and the border's dash; square corners, which a rounded
- * rectangle draws rounded; and its text in the sans, sized to fit, centered both ways, as Miro
- * draws a shape's text.
+ * rectangle draws rounded; and its text in the sans, sized to fit, centered both ways, as the
+ * reference whiteboard draws a shape's text.
  */
 const SHAPE_STYLE: StyleDeclarations = Object.freeze<StyleDeclarations>({
   shape: { type: "choice", group: "shape", choices: SHAPE_TYPES, default: DEFAULT_SHAPE },
@@ -190,14 +190,15 @@ function markdownEntry(block: Block): string {
 }
 
 /**
- * The size a shape starts at, and goes back to with Scale to original size (#78): Miro's default
- * basic shape, 120 by 120 on screen at 100% (ADR-0432, fiveStars parity/kinds/shape.md).
+ * The size a shape starts at, and goes back to with Scale to original size (#78): the reference
+ * whiteboard's default basic shape, 120 by 120 on screen at 100% (ADR-0432, fiveStars
+ * parity/kinds/shape.md).
  */
 export const SHAPE_SIZE: Size = Object.freeze({ w: 120, h: 120 });
 
 /**
  * What a shape's text takes of rich text (ADR-0121): bold, italic, underline, strikethrough, color
- * and highlight, as Miro's shapes do; no links and no lists.
+ * and highlight, as the reference whiteboard's shapes do; no links and no lists.
  */
 export const SHAPE_RICH: RichTextRule = Object.freeze({
   marks: Object.freeze(["bold", "italic", "underline", "strike", "color", "highlight"] as const),

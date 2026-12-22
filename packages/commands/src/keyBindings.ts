@@ -10,11 +10,11 @@
  * Ctrl stands for the platform's main modifier: Ctrl on Windows and Linux, Cmd on macOS; Alt is
  * Option on macOS. Ctrl and Alt together are refused, because Windows reports AltGr as Ctrl+Alt
  * and such a binding would steal characters on many keyboard layouts (app-flows.md, section 13),
- * but for Ctrl+Alt+C, V, M and T, Miro's copy and paste of a style (#127, ADR-0183) and its comment
- * and timer keys (#1907, #1908, ADR-0183's addendum), Ctrl+Alt+A, Miro's alt text key for an image
- * (#1898, ADR-0483), and Ctrl+Alt+1 to 7, Miro's doc block types
- * (#1839, ADR-0467), which the page reads by the key's place and never while AltGr is held (a digit
- * key also only where it types its own digit).
+ * but for Ctrl+Alt+C, V, M and T, the reference whiteboard's copy and paste of a style (#127,
+ * ADR-0183) and its comment and timer keys (#1907, #1908, ADR-0183's addendum), Ctrl+Alt+A, the
+ * reference whiteboard's alt text key for an image (#1898, ADR-0483), and Ctrl+Alt+1 to 7, the
+ * reference whiteboard's doc block types (#1839, ADR-0467), which the page reads by the key's place
+ * and never while AltGr is held (a digit key also only where it types its own digit).
  *
  * ```mermaid
  * flowchart LR
@@ -191,10 +191,10 @@ export const SHIFTED_SYMBOL_KEYS: ReadonlySet<string> = new Set(["[", "]", ".", 
 const MAX_CHORD_LENGTH = 32;
 
 /**
- * The keys a chord may hold with Ctrl and Alt together, as Miro's: C and V, the copy and paste of
- * a style (#127, ADR-0183), M, which adds a comment (#1907), and T, which sets the timer (#1908),
- * the last two by the addendum to ADR-0183, A, which opens an image's alt text (#1898, ADR-0483),
- * and 1 to 7, the doc block types (#1839, ADR-0467). Each
+ * The keys a chord may hold with Ctrl and Alt together, as the reference whiteboard's: C and V, the
+ * copy and paste of a style (#127, ADR-0183), M, which adds a comment (#1907), and T, which sets
+ * the timer (#1908), the last two by the addendum to ADR-0183, A, which opens an image's alt text
+ * (#1898, ADR-0483), and 1 to 7, the doc block types (#1839, ADR-0467). Each
  * is read by the key's place and never while AltGr is held, so the µ, < or § that AltGr+M types on a
  * German, Hungarian or Croatian layout still types; a digit is a command only where its key types
  * that digit, so the ~, #, {, [, |, ` and @ that AltGr+2 to 7 type on French, Belgian, Spanish,

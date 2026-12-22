@@ -71,8 +71,8 @@ export const UNGROUP_SECTION: ToolbarSection = Object.freeze({
 });
 
 /**
- * Selecting the group's members (#1794, fiveStars 59), as Miro's group bar offers, through the
- * same `app.selection.contents` a frame's Select contents runs.
+ * Selecting the group's members (#1794, fiveStars 59), as the reference whiteboard's group bar
+ * offers, through the same `app.selection.contents` a frame's Select contents runs.
  */
 export const GROUP_SELECT_SECTION: ToolbarSection = Object.freeze({
   id: "group.select",

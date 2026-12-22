@@ -168,11 +168,11 @@ Deno.test("stroke drawing: its gesture rules are a card's, touched, kept to its 
   });
 });
 
-Deno.test("stroke drawing: its selection line sits outside its edge, as Miro draws it (ADR-0418)", () => {
+Deno.test("stroke drawing: its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418)", () => {
   assertEquals(STROKE_DRAWING.selectionOffset, "outset");
 });
 
-Deno.test("stroke drawing: a pen stroke turns about its middle, as Miro turns one (#1818)", () => {
+Deno.test("stroke drawing: a pen stroke turns about its middle, as the reference whiteboard turns one (#1818)", () => {
   assertEquals(STROKE.rotatable, true);
 });
 

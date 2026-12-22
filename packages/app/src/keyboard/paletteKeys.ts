@@ -45,7 +45,7 @@ export function opensPalette(press: PalettePress, focus: KeyFocus): boolean {
   if (press.defaultPrevented || press.isComposing) return false;
   if (focus === "text" || focus === "layer") return false;
   if (!(press.ctrlKey || press.metaKey) || press.altKey) return false;
-  // Ctrl+/ (ADR-0445): Ctrl+K is the link key, as in Miro.
+  // Ctrl+/ (ADR-0445): Ctrl+K is the link key, as in the reference whiteboard.
   return press.key === "/";
 }
 

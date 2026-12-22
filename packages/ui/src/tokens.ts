@@ -130,31 +130,32 @@ export const SPACING_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "chrome-gap": 8,
     /**
-     * The inside of every floating island, between its edge and its controls: the rail, the context toolbar, the zoom card, the people bar and the find bar. radius-island less this is radius-island-item, so the corners nest. Miro measures 4 (2 on its rail plus a 2 px wrapper).
+     * The inside of every floating island, between its edge and its controls: the rail, the context toolbar, the zoom card, the people bar and the find bar. radius-island less this is radius-island-item, so the corners nest. The reference whiteboard measures 4 (2 on its rail plus a 2 px wrapper).
      */
     "island-padding": 4,
     /**
-     * The inside of a tool flyout, between its edge and its rows, tiles and swatches. Miro's flyouts measure 12.
+     * The inside of a tool flyout, between its edge and its rows, tiles and swatches. The reference whiteboard's flyouts measure 12.
      */
     "flyout-padding": 12,
     /**
-     * The inside of every menu, between its edge and its rows: the right-click menu, the main menu, the zoom menu, a header's More and the switcher's. Miro's menus measure 6 (ADR-0429).
+     * The inside of every menu, between its edge and its rows: the right-click menu, the main menu, the zoom menu, a header's More and the switcher's. The reference whiteboard's menus measure 6 (ADR-0429).
      */
     "menu-padding": 6,
     /**
-     * The room round a sticky's text inside its paper: Miro's measured 24 on each side, the text box 151 of a 199 sticky (ADR-0442).
+     * The room round a sticky's text inside its paper: the reference whiteboard's measured 24 on each side, the text box 151 of a 199 sticky (ADR-0442).
      */
     "sticky-padding": 24,
     /**
-     * The room inside a dialog on its sides and at its bottom. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * The room inside a dialog on its sides and at its bottom. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-padding": 40,
     /**
-     * The room above a dialog's title. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * The room above a dialog's title. The reference whiteboard's dialog measures it
+     * (parity/dialogs.md, #1713).
      */
     "dialog-padding-top": 32,
     /**
-     * How far a dialog's close button sits from its top and end corner. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * How far a dialog's close button sits from its top and end corner. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-close-inset": 24,
   } as const,
@@ -198,23 +199,23 @@ export const RADIUS_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "radius-island": 16,
     /**
-     * A control-lg button inside a control-xl island with space-1 padding: radius-island less the padding, so the corners nest. Also a tool flyout's list row, as Miro's are (ADR-0425).
+     * A control-lg button inside a control-xl island with space-1 padding: radius-island less the padding, so the corners nest. Also a tool flyout's list row, as the reference whiteboard's are (ADR-0425).
      */
     "radius-island-item": 12,
     /**
-     * Every menu's shell: the right-click menu, submenus, the main menu, the zoom menu, a header's More. Miro's menus measure 20 (ADR-0429).
+     * Every menu's shell: the right-click menu, submenus, the main menu, the zoom menu, a header's More. The reference whiteboard's menus measure 20 (ADR-0429).
      */
     "radius-menu": 20,
     /**
-     * A menu row, highlighted or pressed, inside a radius-menu shell padded menu-padding. Miro's rows measure 12 (ADR-0429).
+     * A menu row, highlighted or pressed, inside a radius-menu shell padded menu-padding. The reference whiteboard's rows measure 12 (ADR-0429).
      */
     "radius-menu-row": 12,
     /**
-     * A one row composer: the comment composer and the chat at the cursor. Miro's comment composer measures 20 (parity/composer.md, ADR-0485).
+     * A one row composer: the comment composer and the chat at the cursor. The reference whiteboard's comment composer measures 20 (parity/composer.md, ADR-0485).
      */
     "radius-composer": 20,
     /**
-     * A control whose hit area is a square, not a pill: a dialog's close button, as Miro's measures (parity/dialogs.md, ADR-0485).
+     * A control whose hit area is a square, not a pill: a dialog's close button, as the reference whiteboard's measures (parity/dialogs.md, ADR-0485).
      */
     "radius-square": 0,
     /**
@@ -222,11 +223,12 @@ export const RADIUS_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "radius-panel-large": 24,
     /**
-     * A sticky's corners: square, as Miro's paper measures (ADR-0442).
+     * A sticky's corners: square, as the reference whiteboard's paper measures (ADR-0442).
      */
     "radius-sticky": 0,
     /**
-     * Every dialog's corners. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * Every dialog's corners. The reference whiteboard's dialog measures it (parity/dialogs.md,
+     * #1713).
      */
     "radius-dialog": 16,
     /**
@@ -266,7 +268,7 @@ export const STROKE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "stroke-emphasis": 2,
     /**
-     * The ring of ContextToolbar's border color button: a hollow disc (a donut) icon-lg wide, drawn in the current border color, as Miro draws it beside the solid fill disc.
+     * The ring of ContextToolbar's border color button: a hollow disc (a donut) icon-lg wide, drawn in the current border color, as the reference whiteboard draws it beside the solid fill disc.
      */
     "stroke-ring": 4,
     /**
@@ -286,7 +288,7 @@ export const BLUR_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "blur-glass": 18,
     /**
-     * The backdrop blur of every floating surface, with material-float-fill. 8, Miro's, by the rule's tie: panning 10,000 blocks under every floating part, a blur of 0, 8 or 18 read the same, so none costs a frame (design specification 2.1.4, ADR-0496).
+     * The backdrop blur of every floating surface, with material-float-fill. 8, the reference whiteboard's, by the rule's tie: panning 10,000 blocks under every floating part, a blur of 0, 8 or 18 read the same, so none costs a frame (design specification 2.1.4, ADR-0496).
      */
     "material-float-blur": 8,
     /**
@@ -414,31 +416,32 @@ export const TOKEN_EXPRESSIONS = /* @__PURE__ */ Object.freeze(
      */
     "space-16": "calc(var(--space-unit) * 16)",
     /**
-     * The inside of every floating island, between its edge and its controls: the rail, the context toolbar, the zoom card, the people bar and the find bar. radius-island less this is radius-island-item, so the corners nest. Miro measures 4 (2 on its rail plus a 2 px wrapper).
+     * The inside of every floating island, between its edge and its controls: the rail, the context toolbar, the zoom card, the people bar and the find bar. radius-island less this is radius-island-item, so the corners nest. The reference whiteboard measures 4 (2 on its rail plus a 2 px wrapper).
      */
     "island-padding": "calc(var(--space-unit) * 1)",
     /**
-     * The inside of a tool flyout, between its edge and its rows, tiles and swatches. Miro's flyouts measure 12.
+     * The inside of a tool flyout, between its edge and its rows, tiles and swatches. The reference whiteboard's flyouts measure 12.
      */
     "flyout-padding": "calc(var(--space-unit) * 3)",
     /**
-     * The inside of every menu, between its edge and its rows: the right-click menu, the main menu, the zoom menu, a header's More and the switcher's. Miro's menus measure 6 (ADR-0429).
+     * The inside of every menu, between its edge and its rows: the right-click menu, the main menu, the zoom menu, a header's More and the switcher's. The reference whiteboard's menus measure 6 (ADR-0429).
      */
     "menu-padding": "calc(var(--space-unit) * 1.5)",
     /**
-     * The room round a sticky's text inside its paper: Miro's measured 24 on each side, the text box 151 of a 199 sticky (ADR-0442).
+     * The room round a sticky's text inside its paper: the reference whiteboard's measured 24 on each side, the text box 151 of a 199 sticky (ADR-0442).
      */
     "sticky-padding": "calc(var(--space-unit) * 6)",
     /**
-     * The room inside a dialog on its sides and at its bottom. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * The room inside a dialog on its sides and at its bottom. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-padding": "calc(var(--space-unit) * 10)",
     /**
-     * The room above a dialog's title. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * The room above a dialog's title. The reference whiteboard's dialog measures it
+     * (parity/dialogs.md, #1713).
      */
     "dialog-padding-top": "calc(var(--space-unit) * 8)",
     /**
-     * How far a dialog's close button sits from its top and end corner. Miro's dialog measures it (parity/dialogs.md, #1713).
+     * How far a dialog's close button sits from its top and end corner. The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "dialog-close-inset": "calc(var(--space-unit) * 6)",
     /**
@@ -458,19 +461,19 @@ export const TOKEN_EXPRESSIONS = /* @__PURE__ */ Object.freeze(
      */
     "control-xl": "calc(var(--space-unit) * 12)",
     /**
-     * The short side of every floating island: the rail's width, and the height of the context toolbar, the zoom card, the people bar and the find bar. island-control plus island-padding on each side. Miro measures 48 on every island.
+     * The short side of every floating island: the rail's width, and the height of the context toolbar, the zoom card, the people bar and the find bar. island-control plus island-padding on each side. The reference whiteboard measures 48 on every island.
      */
     "island-size": "calc(var(--space-unit) * 12)",
     /**
-     * A button inside a floating island, square, at radius-island-item: the rail's tools, the context toolbar's cells, the zoom card's buttons and the people bar's. Miro measures 40 at radius 12.
+     * A button inside a floating island, square, at radius-island-item: the rail's tools, the context toolbar's cells, the zoom card's buttons and the people bar's. The reference whiteboard measures 40 at radius 12.
      */
     "island-control": "calc(var(--space-unit) * 10)",
     /**
-     * A list row in a tool flyout (the Shapes and Line flyouts, the Sticky note tool's sizes), at radius-lg, and a swatch cell in one. Miro's flyout rows measure 40.
+     * A list row in a tool flyout (the Shapes and Line flyouts, the Sticky note tool's sizes), at radius-lg, and a swatch cell in one. The reference whiteboard's flyout rows measure 40.
      */
     "flyout-row": "calc(var(--space-unit) * 10)",
     /**
-     * A list flyout beside the tool rail (Shapes and lines, the Sticky note tool's sizes): 240 wide, so its rows are 216 inside flyout-padding 12. Miro's list flyouts measure 240; a grid or a strip keeps its own width.
+     * A list flyout beside the tool rail (Shapes and lines, the Sticky note tool's sizes): 240 wide, so its rows are 216 inside flyout-padding 12. The reference whiteboard's list flyouts measure 240; a grid or a strip keeps its own width.
      */
     "flyout-width": "calc(var(--space-unit) * 60)",
     /**
@@ -478,15 +481,15 @@ export const TOKEN_EXPRESSIONS = /* @__PURE__ */ Object.freeze(
      */
     "media-panel-size": "calc(var(--space-unit) * 120)",
     /**
-     * The width of a compact tile in a rail flyout, three to a row in a flyout-tiles-width grid: the Frame presets. Miro's frame cells are 44 wide.
+     * The width of a compact tile in a rail flyout, three to a row in a flyout-tiles-width grid: the Frame presets. The reference whiteboard's frame cells are 44 wide.
      */
     "tile-compact-width": "calc(var(--space-unit) * 11)",
     /**
-     * A rail flyout of compact tiles (the Frame presets): 184 wide, three tiles of tile-compact-width across flyout-padding 12. Miro's frame flyout is 184.
+     * A rail flyout of compact tiles (the Frame presets): 184 wide, three tiles of tile-compact-width across flyout-padding 12. The reference whiteboard's frame flyout is 184.
      */
     "flyout-tiles-width": "calc(var(--space-unit) * 46)",
     /**
-     * A one-line menu row, at radius-menu-row with text-small words. Miro's rows measure 32 (ADR-0429). A row with a description stays control-xl.
+     * A one-line menu row, at radius-menu-row with text-small words. The reference whiteboard's rows measure 32 (ADR-0429). A row with a description stays control-xl.
      */
     "menu-row": "calc(var(--space-unit) * 8)",
     /**

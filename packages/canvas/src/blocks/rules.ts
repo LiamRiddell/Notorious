@@ -68,7 +68,7 @@ export interface BlockRules {
   readonly hoverOutline: boolean;
   /**
    * Whether the block, selected alone, shows only its resize rule's corners (rule R1): a note, a
-   * link card and a frame, as Miro draws them.
+   * link card and a frame, as the reference whiteboard draws them.
    */
   readonly cornersOnly: boolean;
   /**

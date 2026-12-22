@@ -1,10 +1,10 @@
 /**
  * @module
- * Holding Shift hides the context toolbar, as in Miro (#101), so the person can see what it
- * covers. Shift alone, held for PEEK_DELAY_MS with no editor open, hides it; releasing Shift, the
- * window losing focus or Escape shows it again. Shift used as a modifier hides nothing: another
- * key or a pointer press before the delay cancels the peek, so Shift and a click, a marquee or a
- * resize never makes the toolbar blink.
+ * Holding Shift hides the context toolbar, as in the reference whiteboard (#101), so the person can
+ * see what it covers. Shift alone, held for PEEK_DELAY_MS with no editor open, hides it; releasing
+ * Shift, the window losing focus or Escape shows it again. Shift used as a modifier hides nothing:
+ * another key or a pointer press before the delay cancels the peek, so Shift and a click, a marquee
+ * or a resize never makes the toolbar blink.
  *
  * ```mermaid
  * stateDiagram-v2

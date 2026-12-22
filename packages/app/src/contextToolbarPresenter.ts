@@ -3,13 +3,13 @@
  * When the context toolbar shows and where (#178), outside React: the scene's selection
  * rectangle (once a frame, only when it changed), its gestures, the camera and the tool come in
  * here, and the toolbar's element is moved and shown by writing its style directly, so a pan or
- * a zoom never draws React and the bar does no layout work while the view moves. As in Miro, it
- * hides at once when a drag, a resize, a marquee, a connector, a pan, a zoom or a camera glide
- * starts, and comes back 150 ms after the last of them, placed once, fading in over 100 ms
- * (instantly with reduced motion). A change to the selection while nothing moves (someone else
- * moving the block, text growing) places it again on that frame. It shows only for the local
- * person's selection with the select tool. Holding Shift alone hides it until Shift comes up
- * (#101, `shiftPeek.ts`). With the device set to show it only from the keyboard (#101), it stays
+ * a zoom never draws React and the bar does no layout work while the view moves. As in the
+ * reference whiteboard, it hides at once when a drag, a resize, a marquee, a connector, a pan, a
+ * zoom or a camera glide starts, and comes back 150 ms after the last of them, placed once, fading
+ * in over 100 ms (instantly with reduced motion). A change to the selection while nothing moves
+ * (someone else moving the block, text growing) places it again on that frame. It shows only for
+ * the local person's selection with the select tool. Holding Shift alone hides it until Shift comes
+ * up (#101, `shiftPeek.ts`). With the device set to show it only from the keyboard (#101), it stays
  * away until the keyboard goes to it, and goes again when the selection changes.
  *
  * ```mermaid

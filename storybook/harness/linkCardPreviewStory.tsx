@@ -6,7 +6,8 @@
  * address (the page shows the core's checked bytes from a `blob:` address). Shown beside the
  * plain card, a card with a script-shaped title, a card with a title of its own, a card whose
  * picture is still being read (a skeleton in its final size) and a page's card with no picture,
- * laid out as Miro's (fiveStars parity/linkCard.md), in whichever theme the story runs.
+ * laid out as the reference whiteboard's (fiveStars parity/linkCard.md), in whichever theme the
+ * story runs.
  */
 import type { ReactNode } from "react";
 import type { SceneBlock } from "@notorious/canvas";

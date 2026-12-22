@@ -32,6 +32,7 @@ import { FORMAT, readFormatFile } from "./formatFile.ts";
 import { ID_PATTERN } from "./ids.ts";
 import {
   chunkName,
+  type ChunkWriting,
   type Coverage,
   encodeChunk,
   encodeSnapshot,
@@ -69,6 +70,7 @@ import {
 import type { WaitingChunk } from "./dependencyGate.ts";
 import { type Rebuild, rebuildHere } from "./compactionSupervisor.ts";
 import { trustOf, type VaultTrust } from "./trust.ts";
+import { MOST_PASSED_OVER, ownChunkHeld } from "./ownChunkHeld.ts";
 import { latestSeen, writeSeen } from "./seen.ts";
 import {
   createText,
@@ -597,14 +599,11 @@ export class DocumentStore {
       inventory: this.inventory,
     };
     for (const slice of slices) {
-      const number = this.#nextChunk;
-      path = `${this.folder}/changes/${this.replica}/${chunkName(number)}`;
       // The first chunk written names the held chunks it takes the place of (ADR-0449 §4).
       const withdrawn = this.#withdrawing;
-      await this.storage.create(
-        path,
-        await encodeChunk(this.replica, number, slice.update, { ...writing, withdrawn }),
-      );
+      const written = await this.#writeChunk(slice.update, { ...writing, withdrawn });
+      const { number } = written;
+      path = written.path;
       this.#withdrawing = [];
       this.#nextChunk = number + 1;
       this.#saved = slice.version;
@@ -613,6 +612,34 @@ export class DocumentStore {
       }
     }
     return path;
+  }
+
+  /**
+   * Writes `update` as this replica's next chunk and answers where it went. A number already taken
+   * by this replica's own whole chunk, whose edits the document holds, is passed over: the disk
+   * kept a file it reported as failed, and the pending edits, a superset of it, go in the next
+   * number (#3934). Any other file under the number is refused as it always was.
+   */
+  async #writeChunk(
+    update: Uint8Array,
+    writing: ChunkWriting,
+  ): Promise<{ readonly path: string; readonly number: number }> {
+    for (let passed = 0;; passed++) {
+      const number = this.#nextChunk;
+      const path = `${this.folder}/changes/${this.replica}/${chunkName(number)}`;
+      try {
+        await this.storage.create(path, await encodeChunk(this.replica, number, update, writing));
+        return { path, number };
+      } catch (error) {
+        const taken = error instanceof StorageExistsError && passed < MOST_PASSED_OVER &&
+          await ownChunkHeld(this.storage, this.document, path, { replica: this.replica, number });
+        if (!taken) throw error;
+        if ((this.#contiguous.get(this.replica) ?? 0) === number - 1) {
+          this.#contiguous.set(this.replica, number);
+        }
+        this.#nextChunk = number + 1;
+      }
+    }
   }
 
   /**
@@ -971,30 +998,3 @@ async function readManifest(
 }
 
 const MANIFEST_DECODER = new TextDecoder("utf-8", { ignoreBOM: true });
-
-/**
- * A snapshot on disk: its file name and the chunks it covers, per replica.
- */
-export interface SnapshotOnDisk {
-  readonly name: string;
-  readonly coverage: Coverage;
-  /**
-   * True for a thinned snapshot, which keeps its history only after a cut (ADR-0064).
-   */
-  readonly thinned: boolean;
-}
-
-/**
- * Every readable snapshot of a document, best first as opening picks (`compareSnapshots`).
- * Damaged ones are left out.
- */
-export async function listSnapshots(
-  storage: VaultStorage,
-  folder: string,
-): Promise<SnapshotOnDisk[]> {
-  return (await readSnapshots(storage, folder, null)).map(({ name, coverage, thinned }) => ({
-    name,
-    coverage,
-    thinned,
-  }));
-}

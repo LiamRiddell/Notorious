@@ -13,7 +13,12 @@ import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
 import type { SceneBlock } from "@notorious/canvas";
 import { NoteCard } from "../src/blocks/note/card.tsx";
 import { lineLook } from "../src/blocks/note/noteDecorations.ts";
-import { changedRows } from "../src/blocks/note/noteLineStates.tsx";
+import {
+  CHANGED_LINE_MS,
+  ChangedLines,
+  changedRows,
+  OWN_TEXT_MS,
+} from "../src/blocks/note/noteLineStates.tsx";
 import { type NoteRow, noteRows } from "../src/blocks/note/noteRows.ts";
 import {
   type FindMarks,
@@ -132,6 +137,74 @@ Deno.test("changed rows: an answer that only came is no change", () => {
   });
 });
 
+/**
+ * A card's changed lines on a clock the test moves: what was shown, and the time.
+ */
+function watched(): { lines: ChangedLines; shown: number[][]; pass: (ms: number) => void } {
+  let time = 0;
+  let timers: { at: number; run: () => void }[] = [];
+  const shown: number[][] = [];
+  const lines = new ChangedLines((changed) => shown.push([...changed]), {
+    now: () => time,
+    schedule: (run, delayMs) => {
+      const timer = { at: time + delayMs, run };
+      timers.push(timer);
+      return () => void (timers = timers.filter((each) => each !== timer));
+    },
+  });
+  const pass = (ms: number) => {
+    time += ms;
+    const due = timers.filter((each) => each.at <= time);
+    timers = timers.filter((each) => each.at > time);
+    for (const each of due) each.run();
+  };
+  return { lines, shown, pass };
+}
+
+Deno.test("changed lines: an answer that comes never leaves the fill on for good", () => {
+  const { lines, shown, pass } = watched();
+  lines.read(prose("rent"));
+  pass(OWN_TEXT_MS);
+  lines.read(noteRows("rent\nrent * 12", []).rows);
+  assertEquals(shown, [[1]]);
+  pass(100);
+  // The same lines with the answer in: the rows are new objects, the time runs on.
+  lines.read(noteRows("rent\nrent * 12", [{ line: 1, text: "9,600", error: false }]).rows);
+  assertEquals(shown, [[1]]);
+  pass(CHANGED_LINE_MS);
+  assertEquals(shown, [[1], []]);
+});
+
+Deno.test("changed lines: the last words typed reach the card as the editor closes, and are no change", () => {
+  const { lines, shown, pass } = watched();
+  lines.read(prose("First"));
+  pass(200);
+  lines.read(prose("First", "rent = 800", "rent * 12"));
+  pass(CHANGED_LINE_MS * 2);
+  assertEquals(shown, []);
+  // Someone else's line after that is one.
+  lines.read(prose("First", "rent = 800", "rent * 12", "from an agent"));
+  assertEquals(shown, [[3]]);
+});
+
+Deno.test("changed lines: a change within the time starts it again, one that moves lines takes it off", () => {
+  const { lines, shown, pass } = watched();
+  lines.read(prose("a", "b"));
+  pass(OWN_TEXT_MS);
+  lines.read(prose("a", "b", "c"));
+  pass(CHANGED_LINE_MS - 1);
+  lines.read(prose("a", "b", "c", "d"));
+  pass(CHANGED_LINE_MS - 1);
+  assertEquals(shown, [[2], [], [3]]);
+  // A line taken away moves the others, so no mark may stay on a line that did not change.
+  lines.read(prose("b", "c", "d"));
+  assertEquals(shown.at(-1), []);
+  lines.read(prose("b", "c", "d", "e"));
+  lines.stop();
+  pass(CHANGED_LINE_MS * 2);
+  assertEquals(shown.at(-1), [3], "a card that went tells nothing more");
+});
+
 Deno.test("the card marks the lines a find matched, prose, headings and sums alike", () => {
   const block = note("# Hotel\nhotel = 5 * 80\nBook the hotel\nFlights");
   const marks = findMarksOf({ query: "hotel", matches: [{ id: "n1" }], current: 0 });
@@ -154,11 +227,37 @@ Deno.test("the card draws a result in its swapping slot, and headings in the bod
   assert(!/nui-note-heading[^"]*text-mono/.test(html), "and not in the mono face");
 });
 
-Deno.test("line look in the editor: the same rule as the card and the canvas", () => {
-  assertEquals(lineLook("Pay $ later", false), "expression", "a currency sign reads as a sum");
-  assertEquals(lineLook("- Pack the passport", false), "prose", "a list marker is no operator");
-  assertEquals(lineLook("1. Pack", false), "prose", "a list number is no sum");
-  assertEquals(lineLook("1. 2 + 2", false), "expression");
+Deno.test("line look in the editor: the same rule as the card and the canvas (#3938)", () => {
+  // A line Solve has worked out is a sum only with a result, as the card and the canvas draw it.
+  assertEquals(lineLook("Pay $ later", false), "prose", "a currency sign alone is no sum");
+  assertEquals(lineLook("Public alpha, version 0.35.3", false), "prose");
+  assertEquals(lineLook('Say "hello" 3 times', false), "prose");
+  assertEquals(lineLook("1. 2 + 2", true), "expression", "a line Solve answered");
+  assertEquals(lineLook("# 2 + 2", true), "heading");
+});
+
+Deno.test("line look in the editor: a line typed since Solve answered keeps the look of a sum", () => {
+  // Not settled: most likely a sum being typed, so its face does not change as it is typed.
+  assertEquals(
+    lineLook("Pay $ later", false, false),
+    "expression",
+    "a currency sign reads as a sum",
+  );
+  assertEquals(lineLook("12 * 4", false, false), "expression");
+  assertEquals(
+    lineLook("- Pack the passport", false, false),
+    "prose",
+    "a list marker is no operator",
+  );
+  assertEquals(lineLook("1. Pack", false, false), "prose", "a list number is no sum");
+  assertEquals(lineLook("1. 2 + 2", false, false), "expression");
+  assertEquals(lineLook("We land early", false, false), "prose");
+  // Settled with no result: prose, unless it stops short as a sum being typed does.
+  assertEquals(lineLook("12 *", false, true), "expression");
+  assertEquals(lineLook("price =", false, true), "expression");
+  assertEquals(lineLook("sqrt(2", false, true), "expression");
+  assertEquals(lineLook("It was 100%", false, true), "prose", "a percent sign ends a sum");
+  assertEquals(lineLook("Pros: fast, small, 3 of them", false, true), "prose");
 });
 
 Deno.test("the peek grows from its header, and only fades when motion is reduced", () => {

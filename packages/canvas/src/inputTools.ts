@@ -26,7 +26,7 @@ export const LASSO_TOOL: Tool = "lasso";
 
 /**
  * The comment tool (#208, ADR-0192): a click pins a comment on the empty board, on the block under
- * it or on the connector under it. A persistent tool, as Miro's.
+ * it or on the connector under it. A persistent tool, as the reference whiteboard's.
  */
 export const COMMENT_TOOL: Tool = "comment";
 
@@ -52,8 +52,8 @@ export function lockableTool(tool: Tool): boolean {
     return false;
   }
   if (!isBlockKind(tool)) return true;
-  // A tool that draws freehand (the pen, #167) stays until another is picked, as in Miro, and so
-  // does the stamp tool, so each click places another stamp (#1310).
+  // A tool that draws freehand (the pen, #167) stays until another is picked, as in the reference
+  // whiteboard, and so does the stamp tool, so each click places another stamp (#1310).
   const fields = blockDefinition(tool)?.fields;
   return fields?.points !== true && fields?.stamp !== true;
 }

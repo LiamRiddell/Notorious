@@ -1,8 +1,8 @@
 /**
  * @module
- * The right-click menu of a selection of connectors (#31), in Miro's order: Add label (a new
- * label on the one selected line, typed where it sits, `app.line.label`, #67, dimmed for several),
- * Line type (straight or
+ * The right-click menu of a selection of connectors (#31), in the reference whiteboard's order: Add
+ * label (a new label on the one selected line, typed where it sits, `app.line.label`, #67, dimmed
+ * for several), Line type (straight or
  * elbowed), Start of line and End of line (each cap), Reverse direction, Reset path (a bent line
  * alone), then Delete. Each row runs
  * a registered command once for every selected connector, as one change and one undo step: the

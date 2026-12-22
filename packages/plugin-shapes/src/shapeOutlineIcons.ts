@@ -35,9 +35,9 @@ const BOX = 960;
 export { ICON_LINE };
 
 /**
- * Each outline's proportions in its icon, as Miro's flyout draws them: wide for the boxes, the
- * arrows and the flowchart shapes (so a decision is not a rhombus), tall for a can and the
- * braces, square for the rest.
+ * Each outline's proportions in its icon, as the reference whiteboard's flyout draws them: wide for
+ * the boxes, the arrows and the flowchart shapes (so a decision is not a rhombus), tall for a can
+ * and the braces, square for the rest.
  */
 const WIDE: ReadonlySet<ShapeType> = new Set<ShapeType>([
   "rectangle",

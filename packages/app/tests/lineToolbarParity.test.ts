@@ -1,12 +1,13 @@
 /**
  * @module
- * The selected line's toolbar against Miro's connector bar (#1901, ADR-0459): a parity table that
- * walks Miro's ten controls and finds each cell with its command, one test for each cell this
- * change adds that names the exact call it runs (`apps/desktop/tests/lineToolbarUndo.test.ts` runs
- * the same calls on a real board and takes one undo step each), Copy style from a dashed red
- * elbowed line pasted onto three lines as one call, and the hostile paths a person or an agent
- * takes: a style pasted onto the wrong kind, onto locked lines, from a copy that names a
- * prototype word, before anything is copied, and a comment pinned to a line.
+ * The selected line's toolbar against the reference whiteboard's connector bar (#1901, ADR-0459): a
+ * parity table that walks the reference whiteboard's ten controls and finds each cell with its
+ * command, one test for each cell this change adds that names the exact call it runs
+ * (`apps/desktop/tests/lineToolbarUndo.test.ts` runs the same calls on a real board and takes one
+ * undo step each), Copy style from a dashed red elbowed line pasted onto three lines as one call,
+ * and the hostile paths a person or an agent takes: a style pasted onto the wrong kind, onto locked
+ * lines, from a copy that names a prototype word, before anything is copied, and a comment pinned
+ * to a line.
  */
 import { messageText } from "../src/boardMessage.ts";
 import { assert, assertEquals, assertFalse } from "@std/assert";
@@ -108,38 +109,39 @@ function cell(sections: readonly ComposedSection[], path: string) {
 }
 
 /**
- * Miro's connector bar, in its order, each control with the cell that stands for it, the
- * commands that cell runs and the way it is built (measured live, docs/research/miro/lines-and-pen.md).
+ * The reference whiteboard's connector bar, in its order, each control with the cell that stands
+ * for it, the commands that cell runs and the way it is built (measured live).
  */
-const MIRO_BAR = [
+const REFERENCE_BAR = [
   {
-    miro: "Start arrowhead",
+    reference: "Start arrowhead",
     cell: "lineCaps.start",
     commands: ["board.connector.style"],
   },
-  { miro: "Swap line ends", cell: "lineCaps.reverse", commands: ["board.connector.reverse"] },
-  { miro: "End arrowhead", cell: "lineCaps.end", commands: ["board.connector.style"] },
+  { reference: "Swap line ends", cell: "lineCaps.reverse", commands: ["board.connector.reverse"] },
+  { reference: "End arrowhead", cell: "lineCaps.end", commands: ["board.connector.style"] },
   {
-    miro: "Line style",
+    reference: "Line style",
     cell: "lineStroke.line",
     commands: ["board.connector.style"],
   },
-  { miro: "Color", cell: "lineColor.color", commands: ["board.connector.style"] },
+  { reference: "Color", cell: "lineColor.color", commands: ["board.connector.style"] },
   {
-    miro: "Add object at the end",
+    reference: "Add object at the end",
     cell: "lineInsert.end",
     commands: ["board.connector.insert_block"],
   },
   {
-    miro: "Text",
+    reference: "Text",
     cell: "lineText.text",
     commands: ["app.line.label", "board.connector.label"],
   },
-  // Miro converts a line to a shape; the cut back leaves it out (fiveStars 30, cutBack.md).
-  { miro: "Convert to", cell: null, commands: [] },
-  { miro: "Lock", cell: "lock.lock", commands: ["board.block.lock"] },
+  // The reference whiteboard converts a line to a shape; the cut back leaves it out (fiveStars 30,
+  // cutBack.md).
+  { reference: "Convert to", cell: null, commands: [] },
+  { reference: "Lock", cell: "lock.lock", commands: ["board.block.lock"] },
   // More is the bar's own last cell, opening the line's right-click menu.
-  { miro: "More", cell: "more", commands: ["app.selection.copy_style"] },
+  { reference: "More", cell: "more", commands: ["app.selection.copy_style"] },
 ] as const;
 
 /**
@@ -158,15 +160,15 @@ function commandsOfCell(path: string, lines: readonly SceneConnector[]): string[
   if ("style" in action) return ["board.connector.style"];
   return [...new Set(entry.does && "command" in entry.does ? [entry.does.command] : [])];
 }
-Deno.test("parity: Miro's ten connector controls each have a cell, with its command, on the line's bar (#1901)", () => {
+Deno.test("parity: the reference whiteboard's ten connector controls each have a cell, with its command, on the line's bar (#1901)", () => {
   const lines = [lineOf("c1")];
   const registry = CONNECTORS_REGISTRY;
   const sections = barOf(lines);
   const found: string[] = [];
-  for (const entry of MIRO_BAR) {
+  for (const entry of REFERENCE_BAR) {
     if (entry.cell === null) {
       // Convert to is not built; no cell stands for it.
-      assertEquals(entry.commands, [], entry.miro);
+      assertEquals(entry.commands, [], entry.reference);
       continue;
     }
     if (entry.cell === "more") {
@@ -178,18 +180,25 @@ Deno.test("parity: Miro's ten connector controls each have a cell, with its comm
       const copy = rows.find((row) => row.id === "copy-style");
       assert(copy !== undefined && "command" in copy.does);
       assertEquals(copy.does.command, "app.selection.copy_style");
-      found.push(entry.miro);
+      found.push(entry.reference);
       continue;
     }
     const commands = commandsOfCell(entry.cell, lines);
     for (const name of entry.commands) {
-      assert(commands.includes(name), `${entry.miro}: ${entry.cell} runs ${name}, not ${commands}`);
+      assert(
+        commands.includes(name),
+        `${entry.reference}: ${entry.cell} runs ${name}, not ${commands}`,
+      );
     }
     // Every command a cell runs is one the registry holds, so each is an MCP tool as well.
     for (const name of commands) assert(registry.get(name) !== undefined, `${name} is registered`);
-    found.push(entry.miro);
+    found.push(entry.reference);
   }
-  assertEquals(found.length, 9, "nine of Miro's ten have a cell; Convert to is cut back");
+  assertEquals(
+    found.length,
+    9,
+    "nine of the reference whiteboard's ten have a cell; Convert to is cut back",
+  );
   // The one slot order (K2): the kind's controls, text, color and line style, Comment, Lock.
   assertEquals(sections.map((section) => section.id), [
     CONNECTOR_SECTION_IDS.caps,
@@ -201,7 +210,8 @@ Deno.test("parity: Miro's ten connector controls each have a cell, with its comm
     "comment",
     "lock",
   ]);
-  // The cells beyond Miro's: Line type, Insert into the line, Look, Flow and Comment.
+  // The cells beyond the reference whiteboard's: Line type, Insert into the line, Look, Flow and
+  // Comment.
   for (const extra of ["lineCaps.shape", "lineInsert.along", "lineStyle.look", "comment.comment"]) {
     cell(sections, extra);
   }

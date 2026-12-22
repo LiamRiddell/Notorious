@@ -1,10 +1,11 @@
 /**
  * @module
- * Ctrl+/ opens the command palette (#493; parity pass 8 gave Ctrl+K to links, as in Miro). These
- * tests hold the whole path: the registry binds the key on the board, the dispatcher runs it, the
- * window listener opens it where the board's keys do not reach (Home, Settings, a focused control)
- * and never from a text field or a dialog, and the title bar's Search button asks for the same
- * thing. Ctrl+K links: the selected text in an edit, the selected blocks on the board.
+ * Ctrl+/ opens the command palette (#493; parity pass 8 gave Ctrl+K to links, as in the reference
+ * whiteboard). These tests hold the whole path: the registry binds the key on the board, the
+ * dispatcher runs it, the window listener opens it where the board's keys do not reach (Home,
+ * Settings, a focused control) and never from a text field or a dialog, and the title bar's Search
+ * button asks for the same thing. Ctrl+K links: the selected text in an edit, the selected blocks
+ * on the board.
  */
 import { assertEquals } from "@std/assert";
 import { PROTOTYPE_WORDS } from "#test-kit";
@@ -67,7 +68,7 @@ Deno.test("Ctrl+/: on the board the dispatcher runs it, with and without a selec
   assertEquals(mac.log, ["command bar"]);
 });
 
-Deno.test("Ctrl+K: links, as in Miro: the selected text in an edit, the selected blocks on the board", () => {
+Deno.test("Ctrl+K: links, as in the reference whiteboard: the selected text in an edit, the selected blocks on the board", () => {
   const editing = keyBoard({ selection: ["n1"], editing: true });
   assertEquals(editing.press("k", { ctrlKey: true }), "handled");
   assertEquals(editing.log, ["link"]);

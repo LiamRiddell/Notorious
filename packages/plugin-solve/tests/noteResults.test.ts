@@ -14,6 +14,7 @@ import {
   ResultWidget,
   shownResults,
   solveLines,
+  solveNoteLines,
 } from "../src/noteEditing.ts";
 
 /**
@@ -202,4 +203,17 @@ Deno.test("note results: results only beside the lines they are for", () => {
   const shown = shownResults(["a = 1", "b = 2"], ["a = 1", "b = 3"], results);
   assertEquals([...shown.keys()], [0], "a changed line drops its old result; a gone line too");
   assertEquals(shownResults([], [], results).size, 0);
+});
+
+Deno.test("note results: a line is settled while it reads as the text Solve worked out (#3938)", () => {
+  const live = new LiveResults("x = 4\nHello 3 times", [answer(0, "4")]);
+  const lines = solveNoteLines(live)(() => {});
+  assertEquals(lines.settled?.(0, "x = 4"), true);
+  assertEquals(lines.settled?.(1, "Hello 3 times"), true, "worked out, and no result");
+  assertEquals(lines.settled?.(1, "Hello 3 times a"), false, "typed since");
+  assertEquals(lines.settled?.(5, "past the last line"), false);
+  // A new answer settles the line that was typed.
+  live.update("x = 4\nHello 3 times a", [answer(0, "4")]);
+  assertEquals(lines.settled?.(1, "Hello 3 times a"), true);
+  lines.close?.();
 });

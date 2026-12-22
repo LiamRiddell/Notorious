@@ -1,7 +1,8 @@
 /**
  * @module
- * The sticky's own toolbar sections (#116, ADR-0116): its shape first, as Miro's sticky bar
- * starts, a menu naming the shape the selection has (Square, Rectangle, Mixed) whose choices run
+ * The sticky's own toolbar sections (#116, ADR-0116): its shape first, as the reference
+ * whiteboard's sticky bar starts, a menu naming the shape the selection has (Square, Rectangle,
+ * Mixed) whose choices run
  * `board.sticky.shape` on every selected sticky as one change, each keeping its height and its
  * middle. Then its size (#43), a menu naming the letter every selected sticky is, S, M or L,
  * and nothing when they differ or one was resized by hand, whose choices run `board.sticky.size`
@@ -177,8 +178,8 @@ export function stickyAuthorState(selection: SelectionView): ControlState {
 
 /**
  * Show author: a toggle turning the name at every selected sticky's foot on, or off while all
- * show it. Over a mixed selection a press turns it on for all, as Miro's toggles set every block
- * to the same value.
+ * show it. Over a mixed selection a press turns it on for all, as the reference whiteboard's
+ * toggles set every block to the same value.
  */
 export const STICKY_AUTHOR_SECTION: ToolbarSection = Object.freeze({
   id: "sticky.author",
@@ -228,10 +229,10 @@ function handwrittenInputs(on: boolean): (selection: SelectionView) => readonly 
 }
 
 /**
- * Aa: Miro's sticky has two font styles, regular and handwritten, and this switch gives every
- * selected sticky the one it is not (#125). It is on while the text is handwritten; over a mixed
- * selection a press makes every sticky handwritten. The full list stays with the other text
- * blocks' Font dropdown, and with `board.block.style` for an agent.
+ * Aa: the reference whiteboard's sticky has two font styles, regular and handwritten, and this
+ * switch gives every selected sticky the one it is not (#125). It is on while the text is
+ * handwritten; over a mixed selection a press makes every sticky handwritten. The full list stays
+ * with the other text blocks' Font dropdown, and with `board.block.style` for an agent.
  */
 export const STICKY_FONT_STYLE_SECTION: ToolbarSection = Object.freeze({
   id: "sticky.fontStyle",

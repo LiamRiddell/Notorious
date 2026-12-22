@@ -135,8 +135,8 @@ Deno.test("block views: every kind edits where it sits, and what each way in ope
     addedRequest(view.kind) !== null,
   ]);
   assertEquals(facts, [
-    // Miro's letters (the owner's choice): D the note card, N the sticky note. F the frame's is
-    // the frames plugin's (its view's test).
+    // The reference whiteboard's letters (the owner's choice): D the note card, N the sticky note.
+    // F the frame's is the frames plugin's (its view's test).
     [
       "note",
       {
@@ -160,7 +160,8 @@ Deno.test("block views: every kind edits where it sits, and what each way in ope
         label: "Sticky note",
         description: "A colored note for a quick idea",
         kitFlyout: "sticky",
-        // Miro's pack: the sixteen colors and S, M and L, its own flyout (#150).
+        // The reference whiteboard's pack: the sixteen colors and S, M and L, its own flyout
+        // (#150).
         variants: STICKY_CHOICES,
         flyout: stickyFlyout,
         flyoutValue: stickyFlyoutValue,

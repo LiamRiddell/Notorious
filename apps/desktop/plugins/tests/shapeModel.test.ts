@@ -149,7 +149,7 @@ Deno.test("shape: the definition resizes freely from 8 by 8 and starts at 120 by
   assertEquals(textLimitOf("__proto__"), 1_000_000);
 });
 
-Deno.test("shape: Miro's basic and flowchart outlines, then our own libraries, kept", () => {
+Deno.test("shape: the reference whiteboard's basic and flowchart outlines, then our own libraries, kept", () => {
   assertEquals(SHAPE_TYPES.length, 124);
   assertEquals(new Set(SHAPE_TYPES).size, 124);
   // The flowchart outlines come after the basic ones, so the basic order is as it was (#131).
@@ -164,7 +164,8 @@ Deno.test("shape: Miro's basic and flowchart outlines, then our own libraries, k
     "flow_chart_delay",
     "flow_chart_offpage_connector",
   ]);
-  // The rest of Miro's flowchart set comes after them, in Miro's order (#994).
+  // The rest of the reference whiteboard's flowchart set comes after them, in the reference
+  // whiteboard's order (#994).
   assertEquals(SHAPE_TYPES.slice(30, 45), [
     "flow_chart_connector",
     "flow_chart_magnetic_disk",

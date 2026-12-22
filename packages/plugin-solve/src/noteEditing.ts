@@ -211,7 +211,7 @@ export function unasked(
     // The cheap refusals first: most lines on screen were asked about already.
     if (text.length > MAX_ASKED_TEXT || book.get(text) !== undefined || asking.has(text)) continue;
     const answered = resultBeside(lines, number - 1, text) !== undefined;
-    if (lineLook(text, answered) !== "expression") continue;
+    if (lineLook(text, answered, lines.worked[number - 1] === text) !== "expression") continue;
     wanted.push({ line: number - 1, text });
     if (wanted.length === MAX_ASKED_LINES) break;
   }
@@ -245,6 +245,7 @@ export function solveNoteLines(live: LiveResults, ask: AskTokens | null = null):
           ? undefined
           : Decoration.widget({ widget: new ResultWidget(result), side: 1 });
       },
+      settled: (index, text) => live.lines.worked[index] === text,
       colorsOf: (text) => book.colorsOf(text),
       shown: (screen) => {
         if (ask === null) return;

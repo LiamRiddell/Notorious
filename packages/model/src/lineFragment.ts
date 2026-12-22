@@ -1,9 +1,9 @@
 /**
  * @module
  * A copy of lines alone (ADR-0447, rule C1 of ADR-0417): lines copied without the blocks they
- * join paste as free lines, as Miro's do. Each end on a block becomes a free end where it was
- * drawn, so the copy means the same on any board, and the fragment holds no blocks. Its bounds
- * are those of its ends and bends, which a paste centers on the point asked for.
+ * join paste as free lines, as the reference whiteboard's do. Each end on a block becomes a free
+ * end where it was drawn, so the copy means the same on any board, and the fragment holds no
+ * blocks. Its bounds are those of its ends and bends, which a paste centers on the point asked for.
  *
  * ```mermaid
  * flowchart LR

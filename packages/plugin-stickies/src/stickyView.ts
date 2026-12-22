@@ -3,8 +3,8 @@
  * The sticky's view: its card is the kit's Sticky, edited inside the sticky itself at every
  * zoom. A double click or a click on it selected puts the caret where it was clicked, Enter and
  * adding one open its text with the caret at the end, and a key typed with it selected alone
- * replaces its text, as in Miro. The stickies plugin hands it to the page with the sticky's drawing
- * (`stickiesPage.ts`, #1544).
+ * replaces its text, as in the reference whiteboard. The stickies plugin hands it to the page with
+ * the sticky's drawing (`stickiesPage.ts`, #1544).
  */
 import {
   type AddTool,
@@ -90,12 +90,12 @@ function stickyInstance(context: BlockContext<"sticky">): KindInstance {
 const FONT_SECTION_ID = "style.font.fontFamily";
 
 /**
- * Where the sticky's own bar sections sit, as Miro's bar orders them (parity/rail/sticky.md): Font
- * style beside Switch type, Size just before Fill, and Show author in a group of its own after
- * them. Only the sticky's own sections move: a section another kind declares by the same id must
- * agree with it (kindComposition.ts), so Switch type, Align, Fill and Lock keep the shared bar's
- * places. Edit and the Shape cell are gone from the bar: Enter and the menu's Edit row edit, and
- * the menu's Shape row, the flyout and the command set the shape.
+ * Where the sticky's own bar sections sit, as the reference whiteboard's bar orders them
+ * (parity/rail/sticky.md): Font style beside Switch type, Size just before Fill, and Show author in
+ * a group of its own after them. Only the sticky's own sections move: a section another kind
+ * declares by the same id must agree with it (kindComposition.ts), so Switch type, Align, Fill and
+ * Lock keep the shared bar's places. Edit and the Shape cell are gone from the bar: Enter and the
+ * menu's Edit row edit, and the menu's Shape row, the flyout and the command set the shape.
  */
 const BAR_PLACES: Readonly<Record<string, { readonly order: number; readonly group: string }>> =
   Object.freeze({
@@ -106,8 +106,8 @@ const BAR_PLACES: Readonly<Record<string, { readonly order: number; readonly gro
   });
 
 /**
- * The sticky's bar with its own sections placed as Miro's bar orders them, the Shape and Edit
- * cells left out.
+ * The sticky's bar with its own sections placed as the reference whiteboard's bar orders them, the
+ * Shape and Edit cells left out.
  */
 function stickyBar(sections: readonly ToolbarSection[]): readonly ToolbarSection[] {
   return Object.freeze(
@@ -168,7 +168,8 @@ export const STICKY_VIEW: BlockKindView<"sticky"> = Object.freeze({
     railPlace: 2,
     icon: "sticky-note",
     kitFlyout: "sticky",
-    // Miro's pack: the sixteen colors and S, M and L, the pair kept as the slot's choice (#150).
+    // The reference whiteboard's pack: the sixteen colors and S, M and L, the pair kept as the
+    // slot's choice (#150).
     variants: STICKY_CHOICES,
     flyout: stickyFlyout,
     flyoutValue: stickyFlyoutValue,
@@ -178,7 +179,7 @@ export const STICKY_VIEW: BlockKindView<"sticky"> = Object.freeze({
     pasted: stickyPastedOf,
     // A sticky in one of the vault's brand colors, which no fixed list holds (#1708).
     accepts: stickyTakes,
-    // Miro's Bulk mode: one sticky for each line typed (#655).
+    // The reference whiteboard's Bulk mode: one sticky for each line typed (#655).
     get bulk() {
       return translate("sticky.bulk");
     },
@@ -195,7 +196,7 @@ export const STICKY_VIEW: BlockKindView<"sticky"> = Object.freeze({
   opens: null,
   makes: Object.freeze([]),
   toolbar: STICKY_TOOLBAR,
-  // The most its bar is wide (#1794): the sticky's bar is held to 672, Miro's measured sticky bar (fiveStars parity contextToolbar.md).
+  // The most its bar is wide (#1794): the sticky's bar is held to 672, the reference whiteboard's measured sticky bar (fiveStars parity contextToolbar.md).
   toolbarWidth: 672,
   // A sticky keeps its size, so a type size its text would outgrow is dimmed (#217).
   fitsAtSize: (block: SceneBlock, size: number) =>

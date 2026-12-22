@@ -1,13 +1,13 @@
 /**
  * @module
  * The stamp's view (#1310, ADR-0330): a small round mark placed anywhere on the board, over a card
- * or on the empty board. Its add tool is the rail's Stamp slot (K), after Comment as Miro places
- * it, whose flyout picks the stamp; each click places one, by `board.block.add` with the stamp in
- * its style, and the tool stays in use so the next click places another, until Escape or another
- * tool goes back. It has no text, so a double click and Enter do nothing. Its toolbar is its Stamp
- * menu, its alignment, Group, and Lock, or Unlock alone on a stamp locked in place. Select
- * similar's row names the stamp the selection is. The stamps plugin hands it to the page with the
- * stamp's drawing (`stampsPage.ts`, ADR-0364 addendum).
+ * or on the empty board. Its add tool is the rail's Stamp slot (K), after Comment as the reference
+ * whiteboard places it, whose flyout picks the stamp; each click places one, by `board.block.add`
+ * with the stamp in its style, and the tool stays in use so the next click places another, until
+ * Escape or another tool goes back. It has no text, so a double click and Enter do nothing. Its
+ * toolbar is its Stamp menu, its alignment, Group, and Lock, or Unlock alone on a stamp locked in
+ * place. Select similar's row names the stamp the selection is. The stamps plugin hands it to the
+ * page with the stamp's drawing (`stampsPage.ts`, ADR-0364 addendum).
  */
 import { STAMP } from "./stampDefinition.ts";
 import {
@@ -26,8 +26,8 @@ import { STAMP_SECTION } from "./stampToolbar.ts";
 import { STAMP_CHOICES, stampStyleFor } from "./stampToolChoices.ts";
 
 /**
- * Where the Stamp slot sits on the rail: after Miro's core tools and the note (8), as fiveStars 02
- * orders them.
+ * Where the Stamp slot sits on the rail: after the reference whiteboard's core tools and the note
+ * (8), as fiveStars 02 orders them.
  */
 export const STAMP_RAIL_PLACE = 10;
 

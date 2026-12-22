@@ -28,7 +28,8 @@ import {
   shortenHome,
   technicalText,
 } from "../src/crashFacts.ts";
-import { CrashDetails, openIssue } from "../src/crashDetails.tsx";
+import { CrashDetails, openIssue, trackUnopened } from "../src/crashDetails.tsx";
+import { CrashLinkNotice } from "../src/crashLinkNotice.tsx";
 import { CrashScreen } from "../src/crashScreen.tsx";
 import { copyText } from "../src/clipboardText.ts";
 
@@ -296,4 +297,89 @@ Deno.test("issue: an opener that refuses, throws or is missing never throws back
     "no binding",
     "a bug",
   ]);
+});
+
+Deno.test("trackUnopened: an address the system declined, or the core refused, is handed back to show (ADR-0676)", async () => {
+  const unopened: string[] = [];
+  const hear = (address: string) => unopened.push(address);
+  // Opened, or an opener that answers nothing the page can read as declined: nothing to show.
+  for (const answer of [{ shown: true }, undefined, null, "yes", 7, {}, { shown: "false" }]) {
+    await trackUnopened(() => Promise.resolve(answer), hear)?.("https://a.co/");
+  }
+  assertEquals(unopened, []);
+  // The system declined it.
+  await trackUnopened(() => Promise.resolve({ shown: false }), hear)?.("https://a.co/declined");
+  // The core refused it, or did not answer.
+  await trackUnopened(() => Promise.reject(new BridgeError("no links here")), hear)?.(
+    "https://a.co/refused",
+  );
+  assertEquals(unopened, ["https://a.co/declined", "https://a.co/refused"]);
+  // No opener, no tracking.
+  assertEquals(trackUnopened(undefined, hear), undefined);
+});
+
+Deno.test("trackUnopened: a failure of the page's own is thrown on, not shown as an address", async () => {
+  const unopened: string[] = [];
+  const failures = await reported(() => {
+    openIssue(
+      trackUnopened(() => Promise.reject(new TypeError("a bug")), (a) => unopened.push(a)),
+      "0.7.0",
+      translate,
+    );
+  });
+  assertEquals(unopened, []);
+  assertEquals(failures.map((failure) => failure instanceof Error ? failure.message : failure), [
+    "a bug",
+  ]);
+  // Through openIssue, a declined press is told and reports nothing.
+  const quiet = await reported(() => {
+    openIssue(
+      trackUnopened(() => Promise.resolve({ shown: false }), (a) => unopened.push(a)),
+      "0.7.0",
+      translate,
+    );
+  });
+  assertEquals(quiet, []);
+  assertEquals(unopened.length, 1);
+  assertStringIncludes(unopened[0] ?? "", ISSUE_ADDRESS);
+});
+
+Deno.test("crash screen: an address that was not opened is shown whole to copy, in plain words", () => {
+  const address = issueAddress("0.7.0", translate);
+  const html = renderToStaticMarkup(
+    <CrashScreen
+      words={WORDS}
+      facts={FULL}
+      done={{ saved: true }}
+      onReload={() => {}}
+      unopened={address}
+    />,
+  );
+  assertStringIncludes(html, "Couldn&#x27;t open your browser. You can copy the address instead.");
+  assertStringIncludes(html, ISSUE_ADDRESS);
+  assertStringIncludes(html, "Copy address");
+  // Nothing of the kind before a press.
+  const calm = renderToStaticMarkup(
+    <CrashScreen words={WORDS} facts={FULL} done={{ saved: true }} onReload={() => {}} />,
+  );
+  assertFalse(calm.includes("Copy address"));
+  assertFalse(calm.includes("Couldn&#x27;t open your browser"));
+});
+
+Deno.test("crash screen: hostile: the address is text, never markup, and the outcome words follow the clipboard", () => {
+  const hostile = `https://a.co/"><img src=x onerror=alert(1)>`;
+  const html = renderToStaticMarkup(
+    <CrashLinkNotice address={hostile} say={translate} />,
+  );
+  assertFalse(html.includes("<img"));
+  assertStringIncludes(html, "&lt;img");
+  const copied = renderToStaticMarkup(
+    <CrashLinkNotice address="https://a.co/" say={translate} outcome="copied" />,
+  );
+  assertStringIncludes(copied, "Copied to the clipboard.");
+  const refused = renderToStaticMarkup(
+    <CrashLinkNotice address="https://a.co/" say={translate} outcome="failed" />,
+  );
+  assertStringIncludes(refused, "Select the address and press Ctrl+C instead.");
+  assertFalse(refused.includes("Copied to the clipboard."));
 });

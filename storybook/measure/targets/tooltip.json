@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "tooltip",
-  "description": "The one tooltip bubble against Miro's (visual pass V46 and V47, ADR-0430, #1799).",
+  "description": "The one tooltip bubble against the reference whiteboard's (visual pass V46 and V47, ADR-0430, #1799).",
   "stories": [
     {
       "id": "board-toolrail--tooltip-shown"
@@ -63,7 +63,7 @@
       "property": "width",
       "expect": 6,
       "token": "space-1-5",
-      "source": "rail parity measurement: Miro's arrow is 6 out by 8 along the bubble"
+      "source": "rail parity measurement: the reference whiteboard's arrow is 6 out by 8 along the bubble"
     },
     {
       "name": "Arrow height on the rail's tooltip",
@@ -71,7 +71,7 @@
       "property": "height",
       "expect": 8,
       "token": "space-2",
-      "source": "rail parity measurement: Miro's arrow is 6 out by 8 along the bubble"
+      "source": "rail parity measurement: the reference whiteboard's arrow is 6 out by 8 along the bubble"
     },
     {
       "name": "Key cap radius",

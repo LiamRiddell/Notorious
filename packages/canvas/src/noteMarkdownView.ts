@@ -4,14 +4,13 @@
  * ADR-0463): each line the card draws as prose is read by the model's one parser, its markers taken
  * out, its bold, italic, strike, code and link as the marks the canvas already draws, its list
  * items as list lines, its checklist boxes as ballot box characters, so the lines below 35% match
- * the card's above it, row for row. A line Solve answered or that reads as a sum is left as typed.
+ * the card's above it, row for row. A line Solve answered is a sum and is left as typed (#3938); every other line is prose.
  * The block's own text is never changed; this is the copy that is drawn.
  */
 import {
   type LineFormat,
   markdownRuns,
   parseMarkdownLine,
-  readsAsExpression,
   type TextMark,
 } from "@notorious/model/blocks";
 import type { SceneBlock } from "./blockSprite/spriteTypes.ts";
@@ -62,7 +61,7 @@ export function noteMarkdownView(block: SceneBlock, results: readonly LineResult
   let text = "";
   source.forEach((line, index) => {
     if (index > 0) text += "\n";
-    if (answered.has(index) || readsAsExpression(line)) {
+    if (answered.has(index)) {
       text += line;
       return;
     }

@@ -2,7 +2,8 @@
  * @module
  * Aligning and distributing the selection from the keyboard (#1307), run by the arranging
  * plugin's handlers on the board's port (ADR-0376), in the app and the story harness alike.
- * Miro's and Figma's keys run `app.selection.align` (Alt+A, D, W, S, H and V) and
+ * The reference whiteboard's and a design tool's keys run `app.selection.align` (Alt+A, D, W, S, H
+ * and V) and
  * `app.selection.distribute` (Alt+Shift+H and V), which send the toolbar Align menu's own `board.block.align` and `board.block.distribute`
  * for the blocks that may move, as one change and one undo step. A block locked in place stays
  * and the others line up to it (#1737); for distribute it is left out and the status line says

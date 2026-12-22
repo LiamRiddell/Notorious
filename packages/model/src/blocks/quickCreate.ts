@@ -1,10 +1,11 @@
 /**
  * @module
  * Where a quick-created block goes (#79): beside its source block on one side, a gap of
- * QUICK_GAP board units between them, as Miro and FigJam place the copy a connection dot's click
- * makes. A spot another block takes moves the copy further out by its own size and the gap, at
- * most QUICK_STEPS times; when every spot is taken, the last one is used anyway. Pure, so the
- * command that agents run, the app's ghost preview and the story harness place it the same way.
+ * QUICK_GAP board units between them, as the reference whiteboard and a design tool place the copy
+ * a connection dot's click makes. A spot another block takes moves the copy further out by its own
+ * size and the gap, at most QUICK_STEPS times; when every spot is taken, the last one is used
+ * anyway. Pure, so the command that agents run, the app's ghost preview and the story harness place
+ * it the same way.
  *
  * The next sticky Tab makes while a sticky is edited (#205) is placed the same way, closer and
  * further: NEXT_STICKY_GAP from it, to the right top-aligned or below left-aligned, and up to
@@ -41,8 +42,8 @@ export const NEXT_STICKY_GAP = 20;
 export const NEXT_STICKY_STEPS = 50;
 
 /**
- * Where the next sticky goes from the one edited (#205): to its right, as Miro's Tab places it,
- * or below it.
+ * Where the next sticky goes from the one edited (#205): to its right, as the reference
+ * whiteboard's Tab places it, or below it.
  */
 export const NEXT_STICKY_DIRECTIONS = Object.freeze(["right", "below"] as const);
 

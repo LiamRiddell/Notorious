@@ -63,7 +63,8 @@ function ownLook(theme: SceneTheme): OwnLook {
     fill: theme.card,
     border: theme.border,
     borderWidth: tokens.hairline,
-    // The kit's `radius-md`, as the close card and Miro's card (fiveStars parity/linkCard.md).
+    // The kit's `radius-md`, as the close card and the reference whiteboard's card (fiveStars
+    // parity/linkCard.md).
     radius: tokens.radiusMd,
     foreground: theme.cardForeground,
     font: "sans",
@@ -134,10 +135,10 @@ function plainTitleStart(tokens: LinkTokens): number {
 export const LINK_TITLE_WEIGHT = "600";
 
 /**
- * The link card's header on the board's one shared block header, as Miro's widget header: the
- * site's initial as its mark, the card's name (its title, a video's title, or its site), and its
- * own buttons before More, each a registered command an agent reaches too: View as for a video's
- * card, Open link, and Zoom to the card.
+ * The link card's header on the board's one shared block header, as the reference whiteboard's
+ * widget header: the site's initial as its mark, the card's name (its title, a video's title, or
+ * its site), and its own buttons before More, each a registered command an agent reaches too: View
+ * as for a video's card, Open link, and Zoom to the card.
  */
 export function linkCardHeader(): NameLabel | null {
   const label = headerLabel(LINK_CARD, (block) => linkCardCaption(block).text);
@@ -184,8 +185,9 @@ export function linkCardButtons(block: SceneBlock): readonly HeaderButton[] {
 
 /**
  * Where a plain card's title starts down on a card `height` tall: under its site row, as the close
- * card draws it, or higher on a card stored shorter than that (one saved before Miro's card, or
- * resized down to the smallest), so the line always ends inside the card (#1880).
+ * card draws it, or higher on a card stored shorter than that (one saved before the reference
+ * whiteboard's card, or resized down to the smallest), so the line always ends inside the card
+ * (#1880).
  */
 export function plainTitleTop(height: number, tokens: LinkTokens = FALLBACK_LINK_TOKENS): number {
   const start = plainTitleStart(tokens);

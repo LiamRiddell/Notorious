@@ -1,11 +1,11 @@
 /**
  * @module
  * The target tables the measurement harness checks the chrome against (fiveStars 05): one JSON
- * file per surface in `targets/`, each row naming a part, a property, the value Miro's research
- * gives it, the token that should draw it and the source of the number. A table is read through
- * its schema, so a file with a prototype name, an oversized file, a part name or selector with
- * script-shaped text, or an unknown property is refused with a `ValidationError` naming the
- * place, before anything opens a browser.
+ * file per surface in `targets/`, each row naming a part, a property, the value the reference
+ * whiteboard's research gives it, the token that should draw it and the source of the number. A
+ * table is read through its schema, so a file with a prototype name, an oversized file, a part name
+ * or selector with script-shaped text, or an unknown property is refused with a `ValidationError`
+ * naming the place, before anything opens a browser.
  */
 import {
   check,
@@ -172,10 +172,10 @@ const TARGET_FILE = object({
   description: text({ max: 500, pattern: /^[^<>`{}]+$/ }),
   stories: list(STORY, { max: 32, min: 1 }),
   /**
-   * The Miro shot the side by side sheet sets beside the first story: a file name in the
-   * research's shots folder, which stays outside the repository.
+   * The reference whiteboard shot the side by side sheet sets beside the first story: a file name
+   * in the research's shots folder, which stays outside the repository.
    */
-  miroShot: optional(text({ max: 120, pattern: /^[A-Za-z0-9][A-Za-z0-9._-]*\.png$/ })),
+  referenceShot: optional(text({ max: 120, pattern: /^[A-Za-z0-9][A-Za-z0-9._-]*\.png$/ })),
   rows: list(ROW, { max: 1000, min: 1 }),
 });
 

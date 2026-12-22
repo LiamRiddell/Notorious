@@ -202,7 +202,7 @@ export function simplifyStroke(
 
 /**
  * The end of a straight stroke from `from` towards `to`, turned to the nearest 45 degree step
- * and as long as the pointer's reach along it, as Shift holds a line (FigJam's rule).
+ * and as long as the pointer's reach along it, as Shift holds a line (a design tool's rule).
  */
 export function straightEnd(from: StrokePoint, to: StrokePoint): StrokePoint {
   const dx = to.x - from.x;

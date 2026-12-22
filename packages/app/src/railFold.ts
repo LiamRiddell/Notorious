@@ -14,7 +14,7 @@ import { MORE_PLACE, type RailSlot, SELECT_SLOT } from "./toolSlots.ts";
 
 /**
  * How far apart two rail buttons are when the rail cannot be measured: `island-control` 40 and a
- * `space-1` gap, Miro's 44.
+ * `space-1` gap, the reference whiteboard's 44.
  */
 export const FALLBACK_PITCH = 44;
 

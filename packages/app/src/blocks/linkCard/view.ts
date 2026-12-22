@@ -3,11 +3,11 @@
  * The link card's view (#181, ADR-0120): a card that stands for a web page or an email address. It
  * has no add tool of its own, since a card needs its address: a lone address pasted onto the board
  * makes one, and an agent adds one with `board.block.add`. It has no text to edit where it sits, so
- * a double click and Enter zoom the view to fit it, as Miro's do; its address opens from the open
- * button inside it and from Open link, through `app.link.follow`, which asks before a site's first
- * visit. A card shown as a YouTube, Vimeo or Loom embed (#182, ADR-0259) plays in place instead on
- * a double click, through `app.embed.activate`, and Play does the same; Open link still opens the
- * page. Its toolbar is Open link, Play, View as (Card or Embed, ADR-0270,
+ * a double click and Enter zoom the view to fit it, as the reference whiteboard's do; its address
+ * opens from the open button inside it and from Open link, through `app.link.follow`, which asks
+ * before a site's first visit. A card shown as a YouTube, Vimeo or Loom embed (#182, ADR-0259)
+ * plays in place instead on a double click, through `app.embed.activate`, and Play does the same;
+ * Open link still opens the page. Its toolbar is Open link, Play, View as (Card or Embed, ADR-0270,
  * which runs `board.link.convert`), its fill, Link to, which changes its address, and Lock, or
  * Unlock alone on a card locked in place.
  */
@@ -58,8 +58,9 @@ export function followCall(block: SceneBlock): CommandCallOf {
 
 /**
  * What a double click on a link card, or Enter with it selected alone, runs: a card shown as an
- * embed plays its video in place, as Miro's embed does; any other card zooms the view to fit it,
- * as Miro's link card does (fiveStars parity/linkCard.md), never opening the page.
+ * embed plays its video in place, as the reference whiteboard's embed does; any other card zooms
+ * the view to fit it, as the reference whiteboard's link card does (fiveStars parity/linkCard.md),
+ * never opening the page.
  */
 export function activateCall(block: SceneBlock): CommandCallOf {
   return linkCardView(block) === "embed"
@@ -267,7 +268,8 @@ export const LINK_CARD_VIEW: BlockKindView<"linkCard"> = Object.freeze({
     headerIsToolbar: true,
   }),
   // Its name renames in place on the header, from F2 and a double press on the header's name; a
-  // double click on the card and Enter zoom to it, as Miro's do (link-card.md criterion 2).
+  // double click on the card and Enter zoom to it, as the reference whiteboard's do (link-card.md
+  // criterion 2).
   editing: Object.freeze({
     Editor: EDITOR.Editor,
     preload: EDITOR.preload,
@@ -279,7 +281,7 @@ export const LINK_CARD_VIEW: BlockKindView<"linkCard"> = Object.freeze({
   opens: activateCall,
   makes: [],
   toolbar: LINK_CARD_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's card bar is 465 (docs/research/miro/card.md); 10% more is 511.
+  // The most its bar is wide (#1794): the reference whiteboard's card bar is 465; 10% more is 511.
   toolbarWidth: 511,
   accessibleName: linkCardAccessibleName,
   accessibleSummary: linkCardAccessibleSummary,

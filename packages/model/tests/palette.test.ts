@@ -15,9 +15,9 @@ import {
 } from "../blocks.ts";
 
 /**
- * Miro's sticky note colors, in the order its Sticky Note API lists them.
+ * The reference whiteboard's sticky note colors, in the order its Sticky Note API lists them.
  */
-const MIRO_STICKY_COLORS = [
+const REFERENCE_STICKY_COLORS = [
   "gray",
   "light_yellow",
   "yellow",
@@ -58,10 +58,10 @@ const NOT_COLORS: readonly unknown[] = [
   "<b>red</b>",
 ];
 
-Deno.test("palette: 23 board colors and Miro's 16 sticky colors, each named once", () => {
+Deno.test("palette: 23 board colors and the reference whiteboard's 16 sticky colors, each named once", () => {
   assertEquals(BOARD_COLORS.length, 23);
   assertEquals(new Set(BOARD_COLORS).size, 23, "no board color is listed twice");
-  assertEquals([...STICKY_COLORS], MIRO_STICKY_COLORS);
+  assertEquals([...STICKY_COLORS], REFERENCE_STICKY_COLORS);
   assertEquals(new Set(STICKY_COLORS).size, 16);
   for (const name of STICKY_COLORS) assert(isBoardColor(name), `${name} is a board color too`);
   assertEquals(DEFAULT_STICKY_COLOR, "light_yellow");

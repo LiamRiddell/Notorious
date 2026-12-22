@@ -1,12 +1,12 @@
 /**
  * @module
- * Miro's align and distribute keys (#1307): Alt with A, D, W, S, H and V lines the selection up
- * on its left, right, top and bottom edges and its middles across and down, and Alt+Shift+H and
- * Alt+Shift+V space it evenly, by the letter's key on any layout and macOS's Option, which types
- * a symbol there; never with nothing selected, a line alone, an edit open, a gesture under way,
- * AltGr or Ctrl with Alt, and a lone Alt runs nothing. The Align menu's rows and the shortcuts
- * sheet show the same keys the key map runs. The commands are the arranging plugin's, here as
- * stand-ins with its keys; what each sends is tested in `packages/plugin-arranging`.
+ * the reference whiteboard's align and distribute keys (#1307): Alt with A, D, W, S, H and V lines
+ * the selection up on its left, right, top and bottom edges and its middles across and down, and
+ * Alt+Shift+H and Alt+Shift+V space it evenly, by the letter's key on any layout and macOS's
+ * Option, which types a symbol there; never with nothing selected, a line alone, an edit open, a
+ * gesture under way, AltGr or Ctrl with Alt, and a lone Alt runs nothing. The Align menu's rows and
+ * the shortcuts sheet show the same keys the key map runs. The commands are the arranging plugin's,
+ * here as stand-ins with its keys; what each sends is tested in `packages/plugin-arranging`.
  */
 import "#every-plugin-model";
 import { assert, assertEquals } from "@std/assert";
@@ -158,7 +158,8 @@ Deno.test("align menu: each row shows the key that does what it does", () => {
   const rows = choiceRows(choices, { blocks }, undefined);
   const keyed = rows.filter((row) => row.kbd !== undefined);
   assertEquals(keyed.map((row) => [row.label, row.kbd]), [
-    // Miro's two rows of four (#1737): across, then down, each ending with its distribute.
+    // The reference whiteboard's two rows of four (#1737): across, then down, each ending with its
+    // distribute.
     ["Align left", "Alt A"],
     ["Align center", "Alt H"],
     ["Align right", "Alt D"],

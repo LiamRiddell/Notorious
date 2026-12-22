@@ -1,13 +1,13 @@
 /**
  * @module
- * The frame's own toolbar sections, as Miro's frame bar holds them (#179): its format, a menu
- * naming the preset it has (Custom, A4, 16:9…) whose choices run `board.frame.preset` on every
- * selected frame; Hide contents, a toggle that runs `board.frame.hide`, or `board.frame.show`
- * once every selected frame is hidden; Clip content, a toggle that runs `board.frame.clip` on, or
- * off once every selected frame clips (#134); and Fit to contents, which runs `board.frame.fit` on
- * them all; and Present from here (#1893), which runs `app.view.present` at the selected frame.
- * Each press is one change and one undo step (presenting changes nothing on the board), and each
- * is an agent's tool too.
+ * The frame's own toolbar sections, as the reference whiteboard's frame bar holds them (#179): its
+ * format, a menu naming the preset it has (Custom, A4, 16:9…) whose choices run
+ * `board.frame.preset` on every selected frame; Hide contents, a toggle that runs
+ * `board.frame.hide`, or `board.frame.show` once every selected frame is hidden; Clip content, a
+ * toggle that runs `board.frame.clip` on, or off once every selected frame clips (#134); and Fit to
+ * contents, which runs `board.frame.fit` on them all; and Present from here (#1893), which runs
+ * `app.view.present` at the selected frame. Each press is one change and one undo step (presenting
+ * changes nothing on the board), and each is an agent's tool too.
  */
 import type { SceneBlock } from "@notorious/canvas/plugin";
 import {

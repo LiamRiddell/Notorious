@@ -1,10 +1,10 @@
 /**
  * @module
- * Fitting text inside a fixed box, as Miro fits a sticky's text (#106): the largest type size on
- * a ladder at which the text, wrapped at the box's width, fits the box's height, or, given a range
- * (`FitRange`), the largest whole size in it, as Miro's sticky fits continuously from 64 down to 6
- * (ADR-0442). A word too long for a line is broken inside it only at the smallest size; text that
- * does not fit even there is
+ * Fitting text inside a fixed box, as the reference whiteboard fits a sticky's text (#106): the
+ * largest type size on a ladder at which the text, wrapped at the box's width, fits the box's
+ * height, or, given a range (`FitRange`), the largest whole size in it, as the reference
+ * whiteboard's sticky fits continuously from 64 down to 6 (ADR-0442). A word too long for a line is
+ * broken inside it only at the smallest size; text that does not fit even there is
  * laid out at the smallest size and said not to fit, and the drawing clips it with a fade. Pure,
  * with the measuring handed in, so the kit's cards above 35% and Pixi below draw the same size
  * from the same answer, and it is tested without fonts.
@@ -21,7 +21,8 @@
 import { layoutText, type TextLine } from "./textLayout.ts";
 
 /**
- * The type sizes a fitted text takes, smallest first: the sizes Miro's sticky offers.
+ * The type sizes a fitted text takes, smallest first: the sizes the reference whiteboard's sticky
+ * offers.
  */
 export const FIT_SIZES: readonly number[] = Object.freeze([
   10,

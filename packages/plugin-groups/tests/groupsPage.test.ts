@@ -35,7 +35,8 @@ Deno.test("the groups plugin hands the page the group kind, whole, its commands 
   assertEquals(GROUPS_PAGE.blockKinds, [GROUP_KIND]);
   assert(GROUP_KIND.drawing === GROUP_DRAWING && GROUP_KIND.view === GROUP_VIEW);
   assertEquals([GROUP_KIND.kind, GROUP_DRAWING.kind, GROUP_VIEW.kind], ["group", "group", "group"]);
-  // Its selection box stands off its members, as Miro pads a group's (parity pass 9).
+  // Its selection box stands off its members, as the reference whiteboard pads a group's (parity
+  // pass 9).
   assertEquals(GROUP_DRAWING.selectionOffset, "outset");
   assert(GROUP_VIEW.definition === GROUP, "the core's definition, not a copy");
   assert(blockDefinition("group") === GROUP, "the model knows the group with no part joined");

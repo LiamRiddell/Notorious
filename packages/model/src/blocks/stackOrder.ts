@@ -2,10 +2,10 @@
  * @module
  * The stacking order of a board (#187, ADR-0070): which item draws over which, the same for every
  * person, every agent and after every reload. Items stack in two bands: every frame in the lower
- * band, and every other block and every connector in the upper band, above all frames (Miro's
- * rule). Within a band an item's place is its stored key `z`, ties broken by id, so two replicas
- * that made the same key concurrently still agree. A frame inside another always draws above the
- * frame that holds it, whatever their keys.
+ * band, and every other block and every connector in the upper band, above all frames (the
+ * reference whiteboard's rule). Within a band an item's place is its stored key `z`, ties broken by
+ * id, so two replicas that made the same key concurrently still agree. A frame inside another
+ * always draws above the frame that holds it, whatever their keys.
  *
  * `StackOrder` keeps each band sorted, so the top and the bottom of a band are read at once and
  * one item that changes is put back by binary search rather than by sorting the band again. It

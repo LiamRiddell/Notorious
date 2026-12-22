@@ -8183,7 +8183,7 @@
     return 'none';
   }
 
-  // The block context menu (4f), matched to the Miro brief, with the keys the board binds (repo
+  // The block context menu (4f), matched to the reference whiteboard brief, with the keys the board binds (repo
   // ADR-0077, the source of truth): a row the board binds shows its key, and a row it does not
   // (Copy link, Ask an agent, Link to) shows none. Arrange is on PgUp and PgDn, Shift for one step;
   // the bracket keys still work on the board, but the menu shows these. No shortcut holds Ctrl and
@@ -14741,7 +14741,7 @@
        its height and in its ground colors, with no card, mark, padding or shadow. TitleBar's
        nav="path" draws exactly this after Home, so on a board the title bar carries the path,
        the switcher and the board menu, and the canvas has no board pill (TITLEBAR.md 8.5).
-     - 'canvas' (the default; 'top-start' is its older name) and 'static': Miro's board pill, a
+     - 'canvas' (the default; 'top-start' is its older name) and 'static': the reference whiteboard's board pill, a
        floating card panel at the canvas's top start, space-3 in from its edges, control-lg (40)
        high, kept for hosts that float the path on the canvas. The Clover mark,
      then the path (the vault, the project and the board, each a ghost Button sm with a
@@ -20622,7 +20622,7 @@
    Connector, Minimap, AskBar, AgentCursor, SelectionFrame, ZoomControl, BoardActions, ToolRail, ToolFlyout,
    ContextToolbar, StylePopover, BoardView, PromptBox, FindBar, ReplayTimeline. The board's layout and the controls that float
    over the canvas, and the board agent's presence on it. Drop 4: BoardView floats its controls
-   as card panels on a full-bleed board by default, ToolRail is Miro's rail over Toolbar, and
+   as card panels on a full-bleed board by default, ToolRail is the reference whiteboard's rail over Toolbar, and
    every selection or focus here draws in the selection tokens, never in signal. ToolFlyout is a rail
    tool's flyout, ContextToolbar the bar over a selection and StylePopover its color and line
    popover; ContextToolbar composes 30-surfaces' Menu for its own popups. Every control inside them is a
@@ -21010,7 +21010,7 @@
   // lg (40, control-lg) is the floating rail's tool (decision 4b), default (36) the glass rail's and
   // the zoom group's, sm (32) the small zoom group's.
   var TOOL_SIZES = ['default', 'sm', 'lg'];
-  // card is drop 4's floating panel (decision 4a): a white card on the canvas, as on Miro.
+  // card is drop 4's floating panel (decision 4a): a white card on the canvas, as on the reference whiteboard.
   var TOOLBAR_VARIANTS = ['glass', 'surface', 'ink', 'card'];
   var CONTEXTS = {};
   ['horizontal', 'vertical'].forEach(function (o) {
@@ -21220,7 +21220,7 @@
   var POPUPS = ['menu', 'dialog', 'listbox'];
   var SIDES = ['top', 'bottom', 'left', 'right'];
   // Tools draw their glyph one step above the icon column (DENSITY.md §3): lg (20) in a 36
-  // tool, md (18) in a 32 one, and xl (24) in the floating rail's 40 tool, as on Miro.
+  // tool, md (18) in a 32 one, and xl (24) in the floating rail's 40 tool, as on the reference whiteboard.
   var TOOL_ICON = { 'default': 'lg', sm: 'md', lg: 'xl' };
 
   function ToolbarButton(props) {
@@ -22019,7 +22019,7 @@
     }
     if (rotate) kids.push(h('span', { key: 'rotate', className: 'nui-selection-frame__rotate', 'aria-hidden': true }, h(NS.Icon, { name: 'rotate-ccw', size: 'xs' })));
     if (hasLabel) kids.push(h('span', { key: 'label', className: 'nui-selection-frame__label text-caption', 'aria-hidden': labelText ? true : undefined, title: labelText || undefined }, label));
-    // The width and height under the frame (Figma's and Miro's size pill), read with the frame.
+    // The width and height under the frame (a design tool's and the reference whiteboard's size pill), read with the frame.
     var sizeText = marquee ? '' : sizeWords(props.sizeLabel, width, height);
     if (sizeText) kids.push(h('span', { key: 'size', className: 'nui-selection-frame__size-label text-caption nui-tabular', 'aria-hidden': true }, sizeText));
     if (hasContent) kids.push(h('div', { key: 'content', className: 'nui-selection-frame__content' }, content));
@@ -22044,7 +22044,7 @@
 
   /* ---------- ZoomControl ---------- */
 
-  // The board's zoom: on the floating chrome's card (the default, drop 4's decision 4i, Miro's
+  // The board's zoom: on the floating chrome's card (the default, drop 4's decision 4i, the reference whiteboard's
   // bottom-end zoom) Fit to screen, zoom out, the level as a button that opens the app's zoom menu
   // (zoom in, zoom out, fit), zoom in and Help; on the lifted chrome's surface or glass group zoom
   // out, the level and zoom in; compact shows the level alone. A Toolbar of ToolbarButtons, so
@@ -22052,7 +22052,7 @@
   // (30-surfaces' Menu), placed in the menu slot and drawn under the level while open; a Menu
   // given an anchor places itself instead.
   // The board parts map (drop 4 item 12): minimap true, false or 'empty' draws the Minimap toggle in
-  // the zoom card itself, at its end after a rule (Miro's layout; the separate one-button card was
+  // the zoom card itself, at its end after a rule (the reference whiteboard's layout; the separate one-button card was
   // the screens' workaround), pressed while the minimap shows, and, while it shows, the Minimap
   // above the card, end edges level; 'empty' draws it with an empty board. The map slot draws
   // the host's own minimap content in the default Minimap's place (an import that draws its own).
@@ -22126,7 +22126,7 @@
     var level = zoomLevel(props.level);
     var compact = U.bool(props.compact, false);
     var open = U.bool(props.open, false);
-    // card is the floating chrome's panel (decision 4i, Miro's bottom-end zoom): Fit to screen,
+    // card is the floating chrome's panel (decision 4i, the reference whiteboard's bottom-end zoom): Fit to screen,
     // Zoom out, the level, Zoom in and Help, default tools (36) in a 44 card. surface and glass
     // are the lifted chrome's three-part zoom group of sm tools.
     var variant = U.oneOf(props.variant, ZOOM_VARIANTS, 'card');
@@ -22219,7 +22219,7 @@
   NS.ZoomControl = ZoomControl;
 
   /* ---------- BoardActions (the board parts map, drop 4 item 14) ----------
-     The board's top end group, Miro's top-right cluster in our design, with no invite button: who's
+     The board's top end group, the reference whiteboard's top-right cluster in our design, with no invite button: who's
      here as an AvatarStack, a rule, then the panel toggles, Activity, History, Inspector and
      Thread, the open panel's toggle pressed. One card Toolbar of default (36) tools, 44 high like
      the zoom card. The host names the open panel and hears every press; nothing is held here.
@@ -22321,7 +22321,7 @@
   BoardActions.panels = function (agents) { return panelList(undefined, agents !== false).map(function (x) { return { id: x.id, icon: x.icon, label: x.label }; }); };
   NS.BoardActions = BoardActions;
   /* ---------- ToolRail (drop 4, decision 4b; the board parts map, drop 4 items 9, 10 and 13) ----------
-     Miro's left tool rail in the Notorious design, over Toolbar: a column of separate floating
+     the reference whiteboard's left tool rail in the Notorious design, over Toolbar: a column of separate floating
      card panels at the board's start edge. On top the round 48 Ask an agent button, the assistant's
      mark on signal; then the main tool panel (Select, Note, Sticky note, Text, Shapes, Connector,
      Pen, Frame, Table, Mind map, Comment, then a + for more tools), 40 square tools with 24
@@ -22336,7 +22336,7 @@
 
   var RAIL_OWN = set('tool tools openTool flyout flyoutValue flyoutSections flyoutLabel autoFocus more moreOpen moreLabel ask askLabel askKbd askActive undo canUndo canRedo readOnly compact platform label onTool onAsk onMore onUndo onRedo onFlyoutSelect onFlyoutClose children className style');
   var RAIL_CAP = 24;      // tools read from a host's list
-  // The default tools, in Miro's order. flyout: the tool opens a ToolFlyout of its kinds.
+  // The default tools, in the reference whiteboard's order. flyout: the tool opens a ToolFlyout of its kinds.
   var RAIL_TOOLS = [
     { id: 'select', icon: 'mouse-pointer-2', label: 'Select', kbd: 'V' },
     { id: 'note', icon: 'notepad-text', label: 'Note', kbd: 'D' },
@@ -22666,7 +22666,7 @@
   /* ---------- BoardView (KIT-ADDITIONS.md section 6.9; drop 4, decision 4a) ---------- */
 
   // One layout for every board screen. Two chromes:
-  // - floating (the default from drop 4, Miro's board): the canvas runs full bleed and every control
+  // - floating (the default from drop 4, the reference whiteboard's board): the canvas runs full bleed and every control
   //   floats on it as a small card panel, space-3 in from the edges: the bar slot at the top start
   //   (empty by default: since drop 4b the title bar carries the board's path, TitleBar nav="path",
   //   so the board draws no board pill unless a host floats a BoardBar placement="canvas" there),
@@ -22923,7 +22923,7 @@
     if (hasPrompt) board.push(h('div', { key: 'prompt', className: 'nui-board-view__layer nui-board-view__prompt', 'data-part': 'prompt' }, prompt));
     if (hasEnd) board.push(h('div', { key: 'end', className: 'nui-board-view__layer nui-board-view__end', 'data-part': 'end', ref: endRef }, end));
     if (floating) {
-      // The bottom end: the minimap over the zoom, space-2 apart, as on Miro.
+      // The bottom end: the minimap over the zoom, space-2 apart, as on the reference whiteboard.
       var corner = [layer('minimap', props.minimap), layer('zoom', zoomSlot)].filter(Boolean);
       if (corner.length) board.push(h('div', { key: 'corner', className: 'nui-board-view__layer nui-board-view__corner', 'data-part': 'corner' }, corner));
     } else {
@@ -24115,7 +24115,7 @@
   }
 
   /* ---------- ContextToolbar (decision 4d) ----------
-     The bar over a selection, as on Miro: a white card bar 48 high, its cells control-lg (40), its
+     The bar over a selection, as on the reference whiteboard: a white card bar 48 high, its cells control-lg (40), its
      groups split by full-height rules, centered above the selection's anchor rect space-4 from it,
      flipped below it near the top edge and kept inside the viewport less space-2. role="toolbar"
      with arrow-key roving focus. The app builds each block type as its own module, so the bar takes
@@ -24268,7 +24268,7 @@
   }
 
   // The width of each kind of cell in px (the stylesheet's tokens): control-lg for most (the block
-  // type and a dropdown showing a glyph too, as on Miro), the font menu 112, the font size 64 (a 40
+  // type and a dropdown showing a glyph too, as on the reference whiteboard), the font menu 112, the font size 64 (a 40
   // value and its 24 steppers), the stroke slider 80, a dropdown showing its words about 104.
   // A field is 128 (space-16 twice) and a button showing its words beside its icon about 104 (its
   // icon cell and space-16 of words); both are the layout's estimate, the bar measures them live.
@@ -24278,7 +24278,7 @@
     if (kind === 'font') return px('space-16', 64) + px('space-12', 48);
     if (kind === 'fontSize') return px('space-10', 40) + px('space-6', 24);
     if (kind === 'stroke') return px('space-16', 64) + 2 * px('space-2', 8);
-    // The block type and a dropdown that shows a glyph are plain control-lg cells, as on Miro (no
+    // The block type and a dropdown that shows a glyph are plain control-lg cells, as on the reference whiteboard (no
     // chevron); a dropdown that shows its words keeps its chevron.
     if (kind === 'dropdown' && it && it.words) return cell + px('space-16', 64);
     if (kind === 'field') return 2 * px('space-16', 64);
@@ -24611,11 +24611,11 @@
       var kids = [];
       var extra = Object.assign({}, base, { key: it.id });
       if (k === 'blockType') {
-        // The block type is its glyph alone, as on Miro (4b-12): the cell opens a menu, which
+        // The block type is its glyph alone, as on the reference whiteboard (4b-12): the cell opens a menu, which
         // aria-haspopup says, so no chevron is drawn.
         kids.push(drawIcon(it.icon, 'xl', 'nui-context-toolbar__icon', 'icon'));
       } else if (k === 'dropdown') {
-        // A plain dropdown (Align): the current option's glyph alone, as on Miro, or its words and a
+        // A plain dropdown (Align): the current option's glyph alone, as on the reference whiteboard, or its words and a
         // chevron when there is no glyph; it opens a menu of its options with the current one
         // checked.
         var cur2 = null;
@@ -24632,7 +24632,7 @@
       } else if (k === 'font') {
         extra.className = cx('nui-toolbar-button', 'nui-context-toolbar__btn', 'nui-context-toolbar__font', 'nui-focus', 'nui-hit');
         extra['aria-label'] = it.label + ': ' + it.value;
-        // The font's name alone, as on Miro: the cell opens the font menu (aria-haspopup).
+        // The font's name alone, as on the reference whiteboard: the cell opens the font menu (aria-haspopup).
         kids.push(h('span', { key: 'name', className: 'nui-context-toolbar__font-name text-body', title: fullTitle(it.value) }, it.value));
       } else if (k === 'size') {
         extra['aria-label'] = it.label + ': ' + it.value;
@@ -24645,7 +24645,7 @@
           : drawIcon(it.icon || 'pen-line', 'md', 'nui-context-toolbar__icon', 'icon'));
         kids.push(h('span', { key: 'bar', className: 'nui-context-toolbar__color-bar', 'data-none': it.value.none ? 'true' : undefined, 'aria-hidden': true }));
       } else if (k === 'color' || k === 'borderColor') {
-        // Miro's appearance pair (4b-12): the fill is a solid disc of the current fill, the border a
+        // The reference whiteboard's appearance pair (4b-12): the fill is a solid disc of the current fill, the border a
         // hollow ring (a donut) of the current border color; no color draws the slashed swatch.
         extra['aria-label'] = it.label + ': ' + it.value.label;
         extra.style = swatchStyle(it.value);
@@ -24744,7 +24744,7 @@
       } else if (openItem && (openItem.kind === 'color' || openItem.kind === 'borderColor' || openItem.kind === 'textColor' || openItem.kind === 'highlight')) {
         // A color cell opens the kit's StylePopover at its current color: a fill (color) on its
         // color grid, Opacity and Brand colors over it, a border on its border section (line style,
-        // Thickness, Opacity) over Brand colors and the grid, as Miro's (4b-12), and a text color or
+        // Thickness, Opacity) over Brand colors and the grid, as the reference whiteboard's (4b-12), and a text color or
         // highlight with the colors alone (v23 leftovers item 2). opacity is the bar's, passed through; the whole style is reported as
         // onAction(id, { line, thickness, opacity, color }) and onChange(style, id).
         var colorItem = openItem;
@@ -24890,7 +24890,7 @@
      locked, types (the block types offered under the type item), name (a frame's name), valign ('top',
      'middle' or 'bottom': a sticky's or a shape's text, checked among the Align dropdown's vertical rows),
      agents (true shows Ask an agent where the block takes it; false or absent leaves it out) }.
-     Every preset keeps Miro's group order (4b-12), using only the groups that apply: shape or type |
+     Every preset keeps the reference whiteboard's group order (4b-12), using only the groups that apply: shape or type |
      font and size | text style (bold, align, link, text color, highlight) | appearance (border ring,
      fill disc) | comment | lock | Ask an agent | More. */
   var ALIGNS = [{ value: 'left', label: 'Left', icon: 'align-left' }, { value: 'center', label: 'Center', icon: 'text-align-center' }, { value: 'right', label: 'Right', icon: 'text-align-end' }];
@@ -24926,7 +24926,7 @@
     }
     return out;
   }
-  // The bar's last groups, in Miro's order (4b-12): lock, then Ask an agent in a group of its own
+  // The bar's last groups, in the reference whiteboard's order (4b-12): lock, then Ask an agent in a group of its own
   // (only where the block can take an agent's help, and only when state.agents is true: a board with
   // no agent shows no agent button), then More.
   function tail(st, ai) {
@@ -24984,7 +24984,7 @@
     },
     connector: function (state) {
       var st = pst(state);
-      // The line's type first (arrowheads, line shape), then its appearance, as Miro orders them.
+      // The line's type first (arrowheads, line shape), then its appearance, as the reference whiteboard orders them.
       return [[{ id: 'arrow', kind: 'button', icon: 'arrow-right', label: 'Arrowheads' }, { id: 'curve', kind: 'button', icon: 'spline', label: 'Line shape' }], [{ id: 'stroke', kind: 'stroke', value: pv(st, 'stroke', 2) }, { id: 'color', kind: 'color', value: pv(st, 'color', 'palette-black') }], [{ id: 'comment', kind: 'comment' }]].concat(tail(st, false));
     },
     text: function (state) {
@@ -25008,8 +25008,8 @@
   ContextToolbar.kinds = function () { return CT_KINDS.slice(); };
   NS.ContextToolbar = ContextToolbar;
 
-  /* ---------- StylePopover (decision 4e; Miro parity 4b-12) ----------
-     The color and line popover a color item opens, laid out as Miro's: a card 196 wide (four
+  /* ---------- StylePopover (decision 4e; the reference whiteboard parity 4b-12) ----------
+     The color and line popover a color item opens, laid out as the reference whiteboard's: a card 196 wide (four
      swatch-lg (32) swatches space-3 apart in a space-4 inset), with line style as a segmented row of
      three (solid, dashed, dotted; the current on accent, its line in selection), Thickness and
      Opacity as stepped sliders with their dots and their names under the track on one line (the
@@ -25082,7 +25082,7 @@
             h('path', { d: l === 'dotted' ? 'M3.5 12h17' : 'M3 12h18', stroke: 'currentColor', strokeWidth: l === 'dotted' ? 1.5 : 2, strokeLinecap: l === 'dashed' ? 'butt' : 'round', strokeDasharray: l === 'dashed' ? '4 3' : l === 'dotted' ? '0 3.4' : undefined })));
         })));
     }
-    // A stepped slider as the kit's SliderField, as Miro draws it: the track with a dot at each
+    // A stepped slider as the kit's SliderField, as the reference whiteboard draws it: the track with a dot at each
     // step, its name under the track on one line and the readout (the opacity's "60%") at that
     // line's end, read as the slider's value text. The dots are drawn by the stylesheet from the
     // step count and the value's place (--nui-steps, --nui-at).
@@ -25154,7 +25154,7 @@
         }
       }, items);
     }
-    // Brand colors: the heading, then "+ Add colors" as a link under it (Miro's), then the brand's
+    // Brand colors: the heading, then "+ Add colors" as a link under it (the reference whiteboard's), then the brand's
     // own swatches when it has any.
     if (has('brand')) {
       kids.push(h('div', { key: 'brand-section', className: 'nui-style-popover__section', 'data-part': 'brand-section' },
@@ -25163,7 +25163,7 @@
         brand.length ? grid('brand', brand, null) : null));
     }
     // All colors: the heading, the grid (No color first) scrolling past six rows, and the + for a
-    // custom color under it, outside the scroll, as on Miro.
+    // custom color under it, outside the scroll, as on the reference whiteboard.
     if (has('colors')) {
       kids.push(h('div', { key: 'colors-section', className: 'nui-style-popover__section', 'data-part': 'colors-section' },
         h('span', { key: 'heading', className: 'nui-style-popover__heading text-small' }, 'All colors'),

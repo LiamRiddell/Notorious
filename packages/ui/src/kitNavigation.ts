@@ -88,6 +88,9 @@ export const NAVIGATION_PANEL_CSS: string = [
   // the checks read. The line height is the row's, so the text stays where it was.
   ':root .nui-sidebar-item[data-split="true"] > .nui-sidebar-item__main.nui-sidebar-item__label { align-self: stretch; line-height: var(--control-lg); }',
   ":root .nui-nav-panel { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; }",
+  // The overlay takes the keyboard on itself when it opens (#3924) and Tab then goes to its first
+  // control, which draws the ring; the panel's own box is the whole strip, so it draws none.
+  ":root .nui-nav-panel:focus { outline: none; }",
   ":root .nui-nav-panel__head { flex: none; padding-block: var(--space-2); }",
   ":root .nui-nav-panel__search { flex: none; padding-block: 0 var(--space-2); }",
   ":root .nui-nav-panel__list { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width))); padding: calc(var(--focus-ring-gap) + var(--focus-ring-width)); }",

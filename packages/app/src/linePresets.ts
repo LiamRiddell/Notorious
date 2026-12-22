@@ -1,9 +1,9 @@
 /**
  * @module
- * The line tool's presets (#73), as Miro's Shapes and lines menu lists them: Line (straight, no
- * caps, L), Arrow (straight, an arrow at its end), Elbow arrow (elbowed, an arrow at its end),
- * Curved arrow (curved, an arrow at its end, parity_15) and Divider (straight, no caps, 2 units,
- * Shift holding it level or upright). Each is a choice in the
+ * The line tool's presets (#73), as the reference whiteboard's Shapes and lines menu lists them:
+ * Line (straight, no caps, L), Arrow (straight, an arrow at its end), Elbow arrow (elbowed, an
+ * arrow at its end), Curved arrow (curved, an arrow at its end, parity_15) and Divider (straight,
+ * no caps, 2 units, Shift holding it level or upright). Each is a choice in the
  * Line slot's flyout, the last one picked kept as a slot's choice is; a line drawn with the tool
  * takes the preset's style, and the line being drawn is shown in it. With no preset chosen the
  * tool draws as before: an elbowed line with an arrow at its end. Each preset's icon is drawn

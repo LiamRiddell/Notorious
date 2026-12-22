@@ -1,11 +1,11 @@
 /**
  * @module
- * Tests of the context toolbar in Miro's shape (ADR-0076): the bar's groups and their widths,
- * each style item's cell (a ring for a border, a filled circle for a fill, the typeface's name,
- * the size with its steppers, the alignment's glyph), the parts of the style popover each item
- * opens and the field each choice sets, the menus of typefaces, sizes and alignments and how a
- * row's value is read back (hostile values are no choice), and the bar drawn with full-height
- * rules only where the group changes.
+ * Tests of the context toolbar in the reference whiteboard's shape (ADR-0076): the bar's groups and
+ * their widths, each style item's cell (a ring for a border, a filled circle for a fill, the
+ * typeface's name, the size with its steppers, the alignment's glyph), the parts of the style
+ * popover each item opens and the field each choice sets, the menus of typefaces, sizes and
+ * alignments and how a row's value is read back (hostile values are no choice), and the bar drawn
+ * with full-height rules only where the group changes.
  */
 import { STICKY } from "#sticky-page";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
@@ -95,7 +95,7 @@ function noteTarget(panel: string, color: string | null = null): StyleTarget {
   throw new Error(`no note item ${panel}`);
 }
 
-Deno.test("Miro bar: groups run font, text style, appearance, then each on its own", () => {
+Deno.test("The reference whiteboard bar: groups run font, text style, appearance, then each on its own", () => {
   const runs = groupRuns(composed("note", [block("n1", "note")]));
   assertEquals(runs.map((run) => run.map((section) => section.group)), [
     ["font", "font"],
@@ -110,7 +110,7 @@ Deno.test("Miro bar: groups run font, text style, appearance, then each on its o
   assertEquals(groupRuns([font, align, font]).length, 3);
 });
 
-Deno.test("Miro bar: cells are the kit's widths and the bar adds the rules between groups", () => {
+Deno.test("The reference whiteboard bar: cells are the kit's widths and the bar adds the rules between groups", () => {
   const sticky = composed("sticky", [block("s1", "sticky")]);
   const widths = sticky.flatMap((section) =>
     section.controls.map((entry) => controlWidth(entry.control))
@@ -140,7 +140,7 @@ function fail(): never {
   throw new Error("missing");
 }
 
-Deno.test("style popover: each item shows Miro's parts for what it sets", () => {
+Deno.test("style popover: each item shows the reference whiteboard's parts for what it sets", () => {
   assertEquals(popoverParts(noteTarget("stroke").item), [
     "line",
     "thickness",
@@ -296,10 +296,10 @@ function noteBar(style: SceneBlock["style"]): string {
   );
 }
 
-Deno.test("Miro bar: a note's border is a ring and its fill a circle, each its own button", () => {
+Deno.test("The reference whiteboard bar: a note's border is a ring and its fill a circle, each its own button", () => {
   const html = noteBar({ fill: "light_yellow", border: "orange" });
   // A rule after each group: Edit (#54), font, text style, appearance, folding, the reaction
-  // button, Add comment (#208) and Lock (#136), in Miro's order.
+  // button, Add comment (#208) and Lock (#136), in the reference whiteboard's order.
   assertEquals(html.split('class="nui-context-toolbar__rule"').length - 1, 8, "eight rules");
   assertStringIncludes(html, 'data-ring-button="orange"');
   assertStringIncludes(html, "var(--board-color-orange)");
@@ -315,7 +315,7 @@ Deno.test("Miro bar: a note's border is a ring and its fill a circle, each its o
   assertStringIncludes(html, "data-selection-tools");
 });
 
-Deno.test("Miro bar: no color draws the kit's diagonal, an auto border a strong edge", () => {
+Deno.test("The reference whiteboard bar: no color draws the kit's diagonal, an auto border a strong edge", () => {
   const none = noteBar({ fill: "none" });
   assertStringIncludes(none, 'data-swatch-button="none" data-none="true"');
   const auto = noteBar({});

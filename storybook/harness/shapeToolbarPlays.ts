@@ -2,11 +2,11 @@
 /**
  * @module
  * The shape toolbar's plays (#92), on the board of every outline (fixtures.ts, `shapesBoard`): one
- * shape's bar in Miro's order, its type cell naming the outline; the type menu, a library of one
- * category at a time (#1029), turning a rectangle into an oval in one `board.shape.switch`, and
- * into a decision once Flowchart is picked from its dropdown; two shapes of different outlines and
- * fills showing Mixed; and the fill's popover choosing Blue, one change, then the border's popover
- * left open for the picture.
+ * shape's bar in the reference whiteboard's order, its type cell naming the outline; the type menu,
+ * a library of one category at a time (#1029), turning a rectangle into an oval in one
+ * `board.shape.switch`, and into a decision once Flowchart is picked from its dropdown; two shapes
+ * of different outlines and fills showing Mixed; and the fill's popover choosing Blue, one change,
+ * then the border's popover left open for the picture.
  */
 import { expectDefined, expectEqual, expectSameList, expectTrue } from "./assertions.ts";
 import { settledHarness } from "./boardPlays.ts";
@@ -14,7 +14,7 @@ import { waitUntil } from "./editSteps.ts";
 import type { HarnessState } from "./harnessState.ts";
 import { typeInto } from "./canvasControlsPlays.ts";
 import { animationFrames } from "./gestures.ts";
-import { openPopup } from "./miroToolbarPlays.ts";
+import { openPopup } from "./referenceToolbarPlays.ts";
 import { closeStylePopover } from "./popoverPlays.ts";
 import { BASIC_OUTLINES, categoryLabels, pickCategory } from "./shapePlays.ts";
 import { wordShowsWhole } from "./stickyFitPlays.ts";

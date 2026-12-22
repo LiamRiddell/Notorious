@@ -13,7 +13,7 @@ import { Nui } from "@notorious/ui/kit";
 import { rowActions } from "./buttonRow.tsx";
 import { AGENT_REACHES } from "@notorious/protocol";
 import type { Bridge } from "./bridge.ts";
-import { translate as say, useTranslate } from "./language.ts";
+import { type Translate, translate as say, useTranslate } from "./language.ts";
 import { sayRefusal } from "./navigation.ts";
 import type { ApprovalRequest, TreeEntry } from "./types.ts";
 import { WithMessages } from "./withMessages.tsx";
@@ -210,6 +210,22 @@ export function AgentApproval(props: AgentApprovalProps): ReactNode {
 }
 
 /**
+ * The words under the dialog's title: what the agent can do now, and unless the request expired,
+ * how long the person's answer lasts and how to take it back.
+ */
+export function approvalDescription(
+  translate: Translate,
+  has: Reach | undefined,
+  vault: string,
+  expired: boolean,
+): string {
+  const first = has === undefined
+    ? translate("agentApproval.description")
+    : translate("agentApproval.descriptionMore", { now: reachNow(has, vault) });
+  return expired ? first : `${first} ${translate("agentApproval.lasting")}`;
+}
+
+/**
  * The dialog itself, once its messages are in.
  */
 function AgentApprovalDialog(props: AgentApprovalProps): ReactNode {
@@ -235,9 +251,7 @@ function AgentApprovalDialog(props: AgentApprovalProps): ReactNode {
         has === undefined ? "agentApproval.title" : "agentApproval.titleMore",
         names,
       )}
-      description={has === undefined
-        ? translate("agentApproval.description")
-        : translate("agentApproval.descriptionMore", { now: reachNow(has, place.vault) })}
+      description={approvalDescription(translate, has, place.vault, expired)}
       actions={rowActions(expired ? [close] : [allow, deny])}
       closeLabel={expired ? close : deny}
       onAction={(value) => answer(value === allow)}

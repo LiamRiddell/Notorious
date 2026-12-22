@@ -89,6 +89,28 @@ export function decodeRecords(bytes: Uint8Array): Uint8Array[] {
 }
 
 /**
+ * How many bytes at the start of `bytes` are whole records: where the first record that is cut
+ * short or does not match its checksum begins, or all of `bytes` when every record is whole.
+ */
+export function wholeLength(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 0;
+  while (at + RECORD_HEADER <= bytes.byteLength) {
+    const end = at + RECORD_HEADER + view.getUint32(at, true);
+    if (end > bytes.byteLength) break;
+    if (checksum(bytes.subarray(at + RECORD_HEADER, end)) !== view.getUint32(at + 4, true)) break;
+    at = end;
+  }
+  return at;
+}
+
+/**
+ * Adds bytes to the end of a journal file, making the file if it is not there. Tests stand a
+ * disk that fills up partway in its place.
+ */
+export type AppendBytes = (path: string, bytes: Uint8Array) => Promise<void>;
+
+/**
  * Records joined end to end, as one write.
  */
 function joined(records: readonly Uint8Array[]): Uint8Array {
@@ -138,6 +160,13 @@ export class BoardJournal {
    * goes through.
    */
   #failure: string | null = null;
+  readonly #appendBytes: AppendBytes;
+  /**
+   * Boards whose journal file was checked, since the last failed append, to end in a whole record.
+   * A record cut off by a crash or a full disk would hide every record written after it, because
+   * reading stops at the first one that is cut short (#3934).
+   */
+  readonly #whole = new Set<string>();
 
   /**
    * Why the journal is not protecting every batch: a write that failed (a full disk say), or
@@ -148,8 +177,17 @@ export class BoardJournal {
     return this.#full.size > 0 ? JOURNAL_FULL : null;
   }
 
-  constructor(folder: string) {
+  /**
+   * @param folder The folder of the vault's journals.
+   * @param appendBytes Adds bytes to a file's end; the file system's own append when left out.
+   */
+  constructor(
+    folder: string,
+    appendBytes: AppendBytes = (path, bytes) =>
+      Deno.writeFile(path, bytes, { append: true, create: true }),
+  ) {
     this.folder = folder;
+    this.#appendBytes = appendBytes;
   }
 
   /**
@@ -204,11 +242,14 @@ export class BoardJournal {
       // The folder is made once; a failure makes it again next time, in case it was removed.
       if (!this.#folderMade) await Deno.mkdir(this.folder, { recursive: true });
       this.#folderMade = true;
-      await Deno.writeFile(path, joined(group.records), { append: true, create: true });
+      await this.#cutOffTail(board, path);
+      await this.#appendBytes(path, joined(group.records));
       this.#failure = null;
       return true;
     }).catch((error) => {
       this.#folderMade = false;
+      // Part of the record may be on the disk; the next append looks before it adds more.
+      this.#whole.delete(board);
       // Bytes that were never written do not count toward the cap.
       this.#sizes.set(board, Math.max(0, (this.#sizes.get(board) ?? 0) - group.cost));
       this.#failure = error instanceof Error ? error.message : String(error);
@@ -216,6 +257,27 @@ export class BoardJournal {
     });
     this.#writes.set(board, group.written.then(() => {}));
     return group.written;
+  }
+
+  /**
+   * Cuts a record that a crash or a full disk left half written off the end of a board's journal,
+   * once for each board and again after a failed append, so a record written after it is never
+   * hidden behind it. The whole records before it are not touched.
+   */
+  async #cutOffTail(board: string, path: string): Promise<void> {
+    if (this.#whole.has(board)) return;
+    let bytes: Uint8Array;
+    try {
+      bytes = await Deno.readFile(path);
+    } catch (error) {
+      // No journal yet: nothing to cut off.
+      if (!(error instanceof Deno.errors.NotFound)) throw error;
+      this.#whole.add(board);
+      return;
+    }
+    const whole = wholeLength(bytes);
+    if (whole < bytes.byteLength) await Deno.truncate(path, whole);
+    this.#whole.add(board);
   }
 
   /**

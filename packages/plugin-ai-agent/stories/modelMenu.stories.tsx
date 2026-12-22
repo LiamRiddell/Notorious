@@ -13,6 +13,7 @@ import {
   enterOnAButtonIsTheButtons,
   escapeClosesTheMenuFirst,
   menuChooses,
+  menuListsEveryModel,
   turnedOffAgent,
 } from "../../../storybook/harness/modelMenuPlays.ts";
 import { ChatStory, type ChatStoryArgs } from "../../../storybook/harness/chatStory.tsx";
@@ -57,4 +58,10 @@ export const EnterOnAButtonIsTheButtons: Story<ChatStoryArgs> = {
 export const CtrlDKeepsAFavoriteAndDuplicatesNothing: Story<ChatStoryArgs> = {
   name: "Ctrl D in the menu keeps a favorite and duplicates nothing",
   play: ctrlDKeepsAFavoriteAndDuplicatesNothing,
+};
+
+export const ListsEveryModelOfALongList: Story<ChatStoryArgs> = {
+  name: "A list of forty models says how many there are and scrolls or searches to each",
+  args: { menu: "forty" },
+  play: menuListsEveryModel,
 };

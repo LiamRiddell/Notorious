@@ -6,9 +6,9 @@
  * color, corner and shadow (V9 to V11), a frame's body and hairline (V8) and a note card's body,
  * border and flat edge (V13, V16). A row is read from the pixels the canvas draws, or, where the
  * kit's cards draw (from 100%), from the kit card's computed style, and compared with the token
- * the row names. Where Miro's measurement is the later word than the row's first wording (the
- * sticky's square corner and `shadow-sticky`, the note's flat edge), the row is held to the
- * measured token and the reason is in docs/architecture/ui-check.md.
+ * the row names. Where the reference whiteboard's measurement is the later word than the row's
+ * first wording (the sticky's square corner and `shadow-sticky`, the note's flat edge), the row is
+ * held to the measured token and the reason is in docs/architecture/ui-check.md.
  */
 import { cssColorToNumber, type Point, type Rect } from "@notorious/canvas";
 import { expectDefined, expectEqual, expectNear, expectTrue } from "./assertions.ts";
@@ -55,7 +55,7 @@ const BLOCKS = Object.freeze({
 const KIT_FROM = 0.5;
 
 /**
- * Miro's default sticky, Light Yellow (docs/research/miro/sticky.md).
+ * The reference whiteboard's default sticky, Light Yellow.
  */
 const LIGHT_YELLOW = 0xfff79e;
 
@@ -220,7 +220,8 @@ function noteHolds(state: HarnessState, bounds: Rect, zoom: number): void {
     "--card-radius-board",
     `the note's radius at ${zoom}`,
   );
-  // A card sits flat on the board, Miro's measured value (V13, V16): no shadow at rest.
+  // A card sits flat on the board, the reference whiteboard's measured value (V13, V16): no shadow
+  // at rest.
   expectEqual(style.boxShadow, "none", `the note card's flat edge at ${zoom}`);
 }
 
@@ -303,7 +304,8 @@ function stickyHolds(state: HarnessState, bounds: Rect, zoom: number): number {
     return paper;
   }
   const style = kitCard("kind-sticky");
-  // Miro's measured paper (ADR-0442): square corners and one soft drop, the `shadow-sticky` token.
+  // The reference whiteboard's measured paper (ADR-0442): square corners and one soft drop, the
+  // `shadow-sticky` token.
   expectRadiusToken(
     parseFloat(style.borderTopLeftRadius),
     "--radius-sticky",
@@ -353,8 +355,9 @@ async function readZoom(
  * 400%) and held to the token its row names within a delta E of 2 and a pixel:
  * a note card (V13, V16) is the `card` token inside a 1 pixel `border` token at `card-radius-board`;
  * a frame (V8) has a 1 pixel `border` hairline, its corners at `radius-md` and one fill whichever
- * draws it; a sticky (V9 to V11) is one color whichever draws it, Miro's Light Yellow #FFF79E in
- * light, with a shadow. Published as `notoriousVisualRows` for the probe's readers.
+ * draws it; a sticky (V9 to V11) is one color whichever draws it, the reference whiteboard's Light
+ * Yellow #FFF79E in light, with a shadow. Published as `notoriousVisualRows` for the probe's
+ * readers.
  */
 export async function visualRowsMeasured(): Promise<void> {
   const state = await settledHarness();
@@ -409,7 +412,7 @@ export async function visualRowsMeasured(): Promise<void> {
     expectColor(
       sticky,
       LIGHT_YELLOW,
-      "the light sticky is Miro's Light Yellow",
+      "the light sticky is the reference whiteboard's Light Yellow",
     );
   }
   Reflect.set(globalThis, "notoriousVisualRows", Object.fromEntries(readings));

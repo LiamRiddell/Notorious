@@ -92,7 +92,7 @@ Deno.test("image card: a border rings the picture inset by it, and corners round
 });
 
 Deno.test("image view: its rows and its make row say their words, and name their commands", () => {
-  // Miro's order (#1896): Replace, Download, Alt text, Crop, Size.
+  // The reference whiteboard's order (#1896): Replace, Download, Alt text, Crop, Size.
   assertEquals(PICTURE_SECTION.controls.map((control) => control.label), [
     "Replace image",
     "Download",

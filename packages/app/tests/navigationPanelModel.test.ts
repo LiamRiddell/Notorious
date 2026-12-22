@@ -20,6 +20,7 @@ import {
   menuPointOf,
   openAtStart,
   openOnFirstRun,
+  overlayHoldsScreen,
   overlayShutsForSettings,
   PANEL_WIDTH,
   panelItems,
@@ -405,4 +406,14 @@ Deno.test("scrollTopToShowRing reads hostile numbers as zero and never answers a
   }
   // A window too short for even one row still answers the ring's bottom, never a negative.
   assertEquals(scrollTopToShowRing(2, 40, 4, 0, 0), 2 * 40 + 40 + 8);
+});
+
+Deno.test("the overlay holds the screen behind it while it slides in and stays, and lets go as it leaves (#3924)", () => {
+  assertEquals(overlayHoldsScreen("overlay", "opening", false), true);
+  assertEquals(overlayHoldsScreen("overlay", "open", false), true);
+  assertEquals(overlayHoldsScreen("overlay", "closing", false), false, "free for the mark");
+  assertEquals(overlayHoldsScreen("overlay", "closed", false), false);
+  assertEquals(overlayHoldsScreen("docked", "open", false), false, "a docked panel holds nothing");
+  assertEquals(overlayHoldsScreen("closed", "open", false), false);
+  assertEquals(overlayHoldsScreen("overlay", "open", true), false, "Settings takes the place");
 });

@@ -115,8 +115,8 @@ export interface ToolVariant {
   readonly section?: string;
   /**
    * A flyout section with no name: choices that share a cluster are one section, set apart from
-   * the others by a rule, and no heading is drawn (Miro's Shapes and lines flyout has three of
-   * them, and no words between). Takes the place of `section` when given.
+   * the others by a rule, and no heading is drawn (the reference whiteboard's Shapes and lines
+   * flyout has three of them, and no words between). Takes the place of `section` when given.
    */
   readonly cluster?: string;
   /**
@@ -157,7 +157,8 @@ export interface ToolVariant {
 }
 
 /**
- * The More tools panel's groups, in its order (fiveStars 07, Miro's More tools panel).
+ * The More tools panel's groups, in its order (fiveStars 07, the reference whiteboard's More tools
+ * panel).
  */
 export const TOOL_GROUPS = ["essentials", "formats", "diagramming", "media"] as const;
 
@@ -182,10 +183,10 @@ export interface AddTool {
    */
   readonly keyWhen?: "board" | "canvas";
   /**
-   * The slot's place on the rail in Miro's order (docs/research/canvas-shortcut-map.md, Tools):
-   * 1 Select and Hand, 2 Note, 3 Sticky note, 4 Text, 5 Shapes, 6 Line, 7 Pen, 8 Frame, 9 Table,
-   * 10 Mind map, 11 Image, 12 Link, 13 Comment; the Comment slot sits at 7.5 and the Stamp slot
-   * after it at 7.6 (#1310).
+   * The slot's place on the rail in the reference whiteboard's order
+   * (docs/research/canvas-shortcut-map.md, Tools): 1 Select and Hand, 2 Note, 3 Sticky note, 4
+   * Text, 5 Shapes, 6 Line, 7 Pen, 8 Frame, 9 Table, 10 Mind map, 11 Image, 12 Link, 13 Comment;
+   * the Comment slot sits at 7.5 and the Stamp slot after it at 7.6 (#1310).
    */
   readonly railPlace: number;
   readonly icon: string;
@@ -224,13 +225,13 @@ export interface AddTool {
    */
   readonly kitFlyout?: NonNullable<ToolRailProps["flyout"]>;
   /**
-   * Whether this kind's slot also holds the line tool's presets, as Miro's Shapes and lines does
-   * (fiveStars 02): the rail folds its Line slot into this one.
+   * Whether this kind's slot also holds the line tool's presets, as the reference whiteboard's
+   * Shapes and lines does (fiveStars 02): the rail folds its Line slot into this one.
    */
   readonly holdsLines?: boolean;
   /**
-   * The More tools panel's group this kind's tool is listed under (fiveStars 07, Miro's Formats,
-   * Essentials, Diagramming and Media); Essentials when absent.
+   * The More tools panel's group this kind's tool is listed under (fiveStars 07, the reference
+   * whiteboard's Formats, Essentials, Diagramming and Media); Essentials when absent.
    */
   readonly group?: ToolGroup;
   /**
@@ -301,7 +302,8 @@ export interface AddTool {
   tint?(variant: string | undefined): string;
   /**
    * The slot's tooltip and accessible name stay the tool's own (Shapes and lines, Create freehand
-   * drawings), whatever choice its glyph shows, as Miro's rail names them (parity/rail/shapes.md).
+   * drawings), whatever choice its glyph shows, as the reference whiteboard's rail names them
+   * (parity/rail/shapes.md).
    */
   readonly named?: true;
   /**
@@ -356,9 +358,10 @@ export interface CardPresentation {
    */
   readonly heightIsMinimum?: boolean;
   /**
-   * Whether the card draws a header above it that holds its actions (a link card's, as Miro's
-   * widget header does): a block of the kind selected alone shows no floating toolbar, since its
-   * header is its toolbar. Left out, the floating toolbar shows as for every kind.
+   * Whether the card draws a header above it that holds its actions (a link card's, as the
+   * reference whiteboard's widget header does): a block of the kind selected alone shows no
+   * floating toolbar, since its header is its toolbar. Left out, the floating toolbar shows as for
+   * every kind.
    */
   readonly headerIsToolbar?: boolean;
   /**
@@ -797,9 +800,9 @@ export interface BlockKindView<K extends BlockKind = BlockKind> {
    */
   readonly toolbar: readonly ToolbarSection[];
   /**
-   * The most its context toolbar is wide at 100%, in pixels: Miro's bar for the kind plus at most
-   * 10% (#1794). The bar moves its least wanted sections into More until it fits, so every control
-   * stays a command; left out, the bar is held only by the room it has.
+   * The most its context toolbar is wide at 100%, in pixels: the reference whiteboard's bar for the
+   * kind plus at most 10% (#1794). The bar moves its least wanted sections into More until it fits,
+   * so every control stays a command; left out, the bar is held only by the room it has.
    */
   readonly toolbarWidth?: number;
   /**

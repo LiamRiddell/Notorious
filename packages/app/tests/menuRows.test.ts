@@ -89,7 +89,7 @@ Deno.test("menu rows: the kind's own rows come first, at most four, in its decla
     "export-frame",
     "copy-frame-link",
   ]);
-  // A frame takes no comment, as in Miro.
+  // A frame takes no comment, as in the reference whiteboard.
   assertFalse(frame.sections.flat().some((row) => row.id === "comment"));
   const note = selectionMenu(rows, [block("note")], OPTIONS);
   assertEquals(note.sections[0]?.map((row) => row.id), ["collapse"]);

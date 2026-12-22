@@ -1,8 +1,9 @@
 /**
  * @module
- * Every Miro cap's geometry (#90, ADR-0100): drawn behind its tip and within its length at widths
- * 1 and 24, wider than the line, the line stopping inside it, shrunk whole into a short line's
- * room, turned with the line, and a name no build lists drawn as the default arrowhead.
+ * every reference whiteboard cap's geometry (#90, ADR-0100): drawn behind its tip and within its
+ * length at widths 1 and 24, wider than the line, the line stopping inside it, shrunk whole into a
+ * short line's room, turned with the line, and a name no build lists drawn as the default
+ * arrowhead.
  */
 import { assert, assertEquals } from "@std/assert";
 import { PROTOTYPE_WORDS } from "#test-kit";

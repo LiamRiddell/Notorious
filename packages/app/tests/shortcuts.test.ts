@@ -79,7 +79,7 @@ Deno.test("shortcuts: each key runs the command of its button or row", () => {
   assertEquals(useBoardStore.getState().commentsShown, false);
 });
 
-Deno.test("shortcuts: Miro's tool letters, and the letters of tools not built do nothing", () => {
+Deno.test("shortcuts: the reference whiteboard's tool letters, and the letters of tools not built do nothing", () => {
   const empty = keyBoard({ selection: [] });
   for (const key of ["v", "h", "d", "n", "l", "f", "p", "e", "c"]) {
     assertEquals(empty.press(key), "handled", key);

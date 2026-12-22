@@ -6,7 +6,8 @@
  * gives the inner box the radius of its own size. Each container role is read from the kit's
  * tokens, never from a number written here: island 16 with padding 4 holds 12, palette 18 with a
  * list padding of 8 holds 10, a block header 10 with its title pill inset 4 holds 6, the minimap
- * 16 with padding 6 holds 10. The menu is the one role Miro's measure overrules (ADR-0429, a
+ * 16 with padding 6 holds 10. The menu is the one role the reference whiteboard's measure overrules
+ * (ADR-0429, a
  * `radius-menu` 20 shell padded 6 holds rows at 12, not 14), and it says so with a reason and the
  * exact gap, so a change to any of its numbers is noticed too. The check is a function, tried on
  * fixtures that must fail, and then on the real roles.
@@ -21,7 +22,8 @@ const NESTING_INSET_LIMIT = 8;
 
 /**
  * A container role: its radius, its padding and its inner role's radius, each as the number the
- * kit's tokens give, and the declared departure from the rule when Miro's measure overrules it.
+ * kit's tokens give, and the declared departure from the rule when the reference whiteboard's
+ * measure overrules it.
  */
 interface Role {
   readonly name: string;
@@ -110,7 +112,7 @@ function kitRoles(): readonly Role[] {
       inner: radius("radius-menu-row"),
       measured: {
         reason:
-          "Miro's item menu draws a radius 20 shell with 6 padding around rows at radius 12 (ADR-0429, parity/contextMenu.md).",
+          "The reference whiteboard's item menu draws a radius 20 shell with 6 padding around rows at radius 12 (ADR-0429, parity/contextMenu.md).",
         gap: 2,
       },
     },

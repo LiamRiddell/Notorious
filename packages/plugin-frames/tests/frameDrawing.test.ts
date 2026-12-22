@@ -126,7 +126,11 @@ Deno.test("frame drawing: its rules come from the core's definition and this dra
   assertEquals(FRAME_DRAWING.kind, "frame");
   assertEquals(FRAME_DRAWING.addTool, { cursor: "crosshair" });
   assertEquals(rules.addDrag, "box", "its interaction row draws a box");
-  assertEquals(FRAME_DRAWING.originalSize(frame()), null, "Miro does not scale frames");
+  assertEquals(
+    FRAME_DRAWING.originalSize(frame()),
+    null,
+    "The reference whiteboard does not scale frames",
+  );
   // The header's 40 pixel band above it, and 6 pixels either side of its border.
   assertEquals(FRAME_NAME_BAND, {
     above: 40,

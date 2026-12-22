@@ -3,8 +3,8 @@
  * Align on the context toolbar (#89), run in both themes: three stickies lined up on the left
  * then spaced evenly down, each one change; and Align missing over one sticky, its distribute
  * rows dimmed over two; another menu opened from the keyboard while Align's is open takes the
- * keyboard; and Miro's Alt keys align and distribute, their keys shown on the menu's rows (#1307).
- * Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * keyboard; and the reference whiteboard's Alt keys align and distribute, their keys shown on the
+ * menu's rows (#1307). Story files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import type { Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts";

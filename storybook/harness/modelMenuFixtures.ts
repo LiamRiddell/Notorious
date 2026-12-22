@@ -13,9 +13,10 @@ import type { CoreRoute } from "../../packages/plugin-ai-agent/src/chatLive.ts";
 import type { AppSnapshot } from "../../packages/app/src/types.ts";
 
 /**
- * Which agent the story starts with: one set to a model, one with none, or one turned off.
+ * Which agent the story starts with: one set to a model, one with none, one turned off, or one set
+ * to a model of a provider that lists forty (more than the menu has rows in view).
  */
-export type MenuStart = "ready" | "none" | "off";
+export type MenuStart = "ready" | "none" | "off" | "forty";
 
 /**
  * The provider with five hundred models.
@@ -46,6 +47,18 @@ export const OPEN_ROUTER_MODELS: readonly string[] = [
 ];
 
 /**
+ * How many models the provider lists in the story of a list longer than the rows in view.
+ */
+export const FORTY = 40;
+
+/**
+ * The models the first provider lists for a start: five hundred, or forty.
+ */
+export function listedModels(start: MenuStart | undefined): readonly string[] {
+  return start === "forty" ? OPEN_ROUTER_MODELS.slice(0, FORTY) : OPEN_ROUTER_MODELS;
+}
+
+/**
  * The local provider's models.
  */
 export const LOCAL_MODELS: readonly string[] = ["llama3.2:3b", "qwen2.5:7b", "mistral:7b"];
@@ -68,7 +81,7 @@ export function menuState(start: MenuStart): Partial<AppSnapshot> {
         keyStart: "sk-or-",
         keyEnd: "4f2c",
         status: "reachable",
-        models: OPEN_ROUTER_MODELS.length,
+        models: listedModels(start).length,
       },
       {
         id: LOCAL_SERVER,
@@ -157,7 +170,7 @@ function read<Answer>(schema: Schema<Answer>, value: unknown): Answer {
  * The stand-in core over `inner`: the menu's commands are answered here, every other command goes on
  * to `inner`. Choosing `GONE` is refused as the core refuses a model the provider stopped listing.
  */
-export function menuCore(inner: CoreRoute): CoreRoute {
+export function menuCore(inner: CoreRoute, start?: MenuStart): CoreRoute {
   return {
     ...(inner.follow === undefined ? {} : { follow: inner.follow }),
     command: async <Answer>(
@@ -169,7 +182,7 @@ export function menuCore(inner: CoreRoute): CoreRoute {
         await new Promise((resolve) => setTimeout(resolve, 60));
         return read(schema, {
           lists: [
-            { provider: OPEN_ROUTER, read: Date.now(), cut: false, models: OPEN_ROUTER_MODELS },
+            { provider: OPEN_ROUTER, read: Date.now(), cut: false, models: listedModels(start) },
             { provider: LOCAL_SERVER, read: Date.now(), cut: false, models: LOCAL_MODELS },
           ],
         });

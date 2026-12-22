@@ -183,7 +183,9 @@ export {
   ReplayHost,
 } from "./src/replayHost.ts";
 export { OPEN_TIMEOUT_MS, ReplayClient } from "./src/replayClient.ts";
-export { type DiscardPlan, planDiscard, textCalls, textPieces } from "./src/threadDiscard.ts";
+export { textCalls, textPieces } from "./src/discardCalls.ts";
+export { type DiscardPlan } from "./src/discardPlan.ts";
+export { planDiscard } from "./src/threadDiscard.ts";
 export {
   planRestore,
   type RestoreCounts,

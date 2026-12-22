@@ -279,7 +279,8 @@ const FRAGMENT_CONNECTOR = object({
 /**
  * Where a fragment was copied from: the board, when it is known, the bounds of its blocks, and
  * the top left corner of the frame its top-level blocks sat in, when they all sat in one, so a
- * paste into a selected frame lands at the same offset from that frame's corner (Miro's rule).
+ * paste into a selected frame lands at the same offset from that frame's corner (the reference
+ * whiteboard's rule).
  */
 const FRAGMENT_ORIGIN = object({
   board: nullable(text({ max: 26, pattern: BOARD_ID_PATTERN })),

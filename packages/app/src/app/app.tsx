@@ -9,6 +9,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react
 import { useMoreContrast, useReduceMotion, useTheme } from "../appearancePreferences.ts";
 import { type Bridge, unlessCoreFailed } from "../bridge.ts";
 import { useNavigation } from "../navWiring.tsx";
+import { sayUpdateRefusal } from "../linkOpening.ts";
 import { navActions, sayRefusal } from "../navigation.ts";
 import { CoreFailure, CoreRecovery } from "../coreFailure.tsx";
 import { useAppStore } from "../store/appStore.ts";
@@ -88,6 +89,7 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
   const onboarding = useAppStore((state) => state.onboarding);
   const { openBoard } = useAppStore.getState();
   const renaming = useAppStore((state) => state.renaming);
+  const nameOffered = useAppStore((state) => state.nameOffered);
   const { setRenaming } = useAppStore.getState();
   // The screen's region, for its error boundary (#1275): Settings' section, the board, or Home.
   const region = useAppStore((state) => state.settings) ?? board?.documentId ?? "home";
@@ -152,7 +154,13 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
   const runApp = (command: string) =>
     void bridge.command(command, {}, APP_SNAPSHOT).then(
       (snapshot) => useAppStore.getState().setApp(snapshot),
-      (error) => unlessCoreFailed(error, undefined),
+      // Getting the update opens its release page in the browser: when that cannot be done the
+      // person is told and can copy the address (ADR-0676), never left with a press that did
+      // nothing. A refusal of any other command changes nothing, as before.
+      (error) =>
+        command === "app.update.install"
+          ? sayUpdateRefusal(error)
+          : unlessCoreFailed(error, undefined),
     );
   // A restart stops the core, so it asks first whatever closing the window does. A release to
   // download only opens its page: nothing stops, so nothing is asked.
@@ -277,6 +285,7 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
     working: board?.documentId !== null && board?.documentId !== undefined &&
       (app?.working ?? []).includes(board.documentId),
     renaming: renaming && shown !== null,
+    nameOffered: nameOffered && renaming && shown !== null,
     menu: { open: boardMenu.open, items: boardMenu.items },
     back: backTo === null ? null : {
       // A hop within this board goes back to a view of it, not to another board.

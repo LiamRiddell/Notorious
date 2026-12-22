@@ -37,11 +37,11 @@ import { applyPreset, namePreset } from "./stylePresets.ts";
 import { type DefaultStyleHost, resetDefaultStyle, setDefaultLine } from "./lastStyles.ts";
 
 /**
- * Picks a tool and only arms it, as Miro's single keys do (design 4.3.2, #1859): no flyout opens,
- * so a drag that starts at once draws on the board, never on a flyout over it, and one open for
- * another slot closes. A press on the rail's slot opens its flyout itself. With `variant`, one of
- * the slot's choices (a shape's R and O, #63), it keeps that choice. The board
- * hears the choice in use, the slot's last one when none is given, so the next block the tool
+ * Picks a tool and only arms it, as the reference whiteboard's single keys do (design 4.3.2,
+ * #1859): no flyout opens, so a drag that starts at once draws on the board, never on a flyout over
+ * it, and one open for another slot closes. A press on the rail's slot opens its flyout itself.
+ * With `variant`, one of the slot's choices (a shape's R and O, #63), it keeps that choice. The
+ * board hears the choice in use, the slot's last one when none is given, so the next block the tool
  * adds takes it (a shape's outline). With `locked`, a one-time tool stays after each placement
  * (#175); any pick without it ends a lock. `slots` are the rail's, a test's own when given.
  */

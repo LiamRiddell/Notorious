@@ -102,6 +102,11 @@ export async function sendsAndAnswers(context: Context): Promise<void> {
   expectTrue(await settledIn(context, "floating"), "the panel is open");
   expectEqual(emptyState(context), "ready", "the empty state invites a question");
   const before = field(context);
+  // The line names the context the question goes with, so the composer has to hold it first.
+  expectTrue(
+    await until(() => (context.canvasElement.textContent ?? "").includes("Lisbon")),
+    "the composer shows the context",
+  );
   await send(context, "What is selected?");
   await personLineShows(context, "What is selected?");
   expectTrue(
@@ -339,4 +344,87 @@ export async function logFocusRingIsWhole(context: Context): Promise<void> {
       `the ring is not cut by ${parent.tagName.toLowerCase()}`,
     );
   }
+}
+
+/**
+ * A reply the model's length limit cut: it keeps its words and says calmly it was cut short, with
+ * Continue; Continue asks the agent to go on as an ordinary message, and the note then rests without
+ * the button while the whole reply that follows carries no note.
+ */
+export async function cutReplySaysSo(context: Context): Promise<void> {
+  expectTrue(await settledIn(context, "floating"), "the panel is open");
+  await send(context, "What is selected?");
+  expectTrue(await until(() => lines(context, "cut").length === 1), "the note is there");
+  expectTrue(said(context, "agent").includes("and the days of"), "the words are kept");
+  expectTrue(
+    said(context, "cut").includes("cut short because the model reached its length limit"),
+    "the note says why in calm words",
+  );
+  const button = lines(context, "cut")[0]?.querySelector<HTMLButtonElement>("button");
+  expectEqual(button?.textContent, "Continue", "the way to continue");
+  button?.click();
+  expectTrue(
+    await until(() => lines(context, "agent").length === 2),
+    "the agent goes on in a new reply",
+  );
+  expectEqual(lines(context, "person").length, 2, "Continue is a message of the chat");
+  expectEqual(lines(context, "cut").length, 1, "the whole reply carries no note");
+  expectEqual(
+    lines(context, "cut")[0]?.querySelectorAll("button").length,
+    0,
+    "the older note no longer offers Continue",
+  );
+}
+
+/**
+ * The New chat button in the title row (ADR-0670), or null when the shape draws none.
+ */
+function newChatButton(context: Context): HTMLButtonElement | null {
+  return context.canvasElement.querySelector<HTMLButtonElement>("[data-chat-pill='new-chat']");
+}
+
+/**
+ * New chat is drawn and named but unavailable while nothing is said and while a turn runs; once an
+ * answer has landed it is pressed with a pointer, which empties the transcript, keeps the draft and
+ * puts the keyboard in the composer, and it is unavailable again on the empty chat.
+ */
+export async function newChatStartsAgain(context: Context): Promise<void> {
+  expectTrue(await settledIn(context, "floating"), "the panel is open");
+  // Drawn and named at once, with its tip, but unavailable on an empty chat.
+  const button = newChatButton(context);
+  expectEqual(button?.getAttribute("aria-label"), "New chat", "the button's name");
+  expectEqual(button?.getAttribute("data-tip"), "New chat", "the tip says the same");
+  expectEqual(button?.disabled, true, "nothing said, so nothing to start again from");
+  await send(context, "What is selected?");
+  expectEqual(newChatButton(context)?.disabled, true, "unavailable while the agent answers");
+  expectTrue(
+    await until(() => lines(context, "agent").length === 1),
+    "the reply lands",
+  );
+  expectTrue(await until(() => newChatButton(context)?.disabled === false), "available once said");
+  // Once said, a pointer press must reach the button itself, as the layout pills are checked.
+  const box = newChatButton(context)?.getBoundingClientRect();
+  const hit = context.canvasElement.ownerDocument.elementFromPoint(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  );
+  expectTrue(
+    hit !== null && newChatButton(context)?.contains(hit) === true,
+    "nothing covers the button",
+  );
+  // The press empties the transcript and the id changes, but what is being written stays.
+  const before = chatStore.chat;
+  chatStore.setDraft("kept for the next one");
+  newChatButton(context)?.click();
+  expectTrue(await until(() => lines(context, "person").length === 0), "the transcript is empty");
+  expectEqual(emptyState(context), "ready", "the empty state is back");
+  expectEqual(chatStore.snapshot().draft, "kept for the next one", "the draft is kept");
+  expectTrue(chatStore.chat !== before, "the chat has a new id");
+  expectEqual(field(context)?.value, "kept for the next one", "the field shows the draft");
+  expectEqual(
+    context.canvasElement.ownerDocument.activeElement,
+    field(context),
+    "the keyboard is in the composer",
+  );
+  expectEqual(newChatButton(context)?.disabled, true, "empty again, so unavailable");
 }

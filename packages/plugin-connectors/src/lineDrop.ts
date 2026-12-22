@@ -1,13 +1,14 @@
 /**
  * @module
  * What a line drawn from a block and dropped on the empty board offers (#118): a picker of the
- * kinds of block it can end on, the start block's kind first, as Miro and FigJam offer one.
- * Choosing a kind adds that block, sized and colored as the start block where its kind takes it,
- * placed so the line ends at the middle of its side facing back along the line, and the
- * connector to it, as one change. Dismissing the picker keeps the line with a free end where it
- * was dropped (ADR-0089). The picker is the connectors plugin's (ADR-0397): the board controller
- * and the Storybook harness make one for each board through `PagePlugin.lines.lineDrops`, so both
- * build the same rows and the same commands, and with the plugin off a dropped line is let go.
+ * kinds of block it can end on, the start block's kind first, as the reference whiteboard and a
+ * design tool offer one. Choosing a kind adds that block, sized and colored as the start block
+ * where its kind takes it, placed so the line ends at the middle of its side facing back along the
+ * line, and the connector to it, as one change. Dismissing the picker keeps the line with a free
+ * end where it was dropped (ADR-0089). The picker is the connectors plugin's (ADR-0397): the board
+ * controller and the Storybook harness make one for each board through
+ * `PagePlugin.lines.lineDrops`, so both build the same rows and the same commands, and with the
+ * plugin off a dropped line is let go.
  *
  * ```mermaid
  * flowchart LR
@@ -43,11 +44,11 @@ import {
 
 /**
  * The kinds a dropped line offers, in the board's order after the start block's own: the cards
- * with an add tool of their own, the cards a flow is drawn with. A frame is left out, as Miro
- * leaves out its frames, and so is a kind that links to a board, which needs a board to link, a
- * drawing, which only the pen draws, a stamp, a mark rather than a step of a flow (#1310), a
- * table, which is made with its columns rather than at the end of a flow (ADR-0331), and a
- * Mermaid diagram, a whole diagram of its own rather than a step of one (#1412). Read from the
+ * with an add tool of their own, the cards a flow is drawn with. A frame is left out, as the
+ * reference whiteboard leaves out its frames, and so is a kind that links to a board, which needs a
+ * board to link, a drawing, which only the pen draws, a stamp, a mark rather than a step of a flow
+ * (#1310), a table, which is made with its columns rather than at the end of a flow (ADR-0331), and
+ * a Mermaid diagram, a whole diagram of its own rather than a step of one (#1412). Read from the
  * views when asked, so a kind a plugin package hands in when the page is composed (a shape) is
  * offered too.
  */

@@ -69,14 +69,15 @@ Deno.test("density: box sizes land on the 4 px grid, nothing reads below 12 px",
   for (const [name, value] of Object.entries(SIZE)) {
     // Three 46 px Windows caption buttons, and the 10 px glyph inside one.
     if (["titlebar-inset-end", "caption-button-width", "caption-glyph"].includes(name)) continue;
-    // A selection handle is odd on purpose, Miro's measured 11 growing to 13, so its 1 px edge
-    // centers on a pixel (ADR-0418).
+    // A selection handle is odd on purpose, the reference whiteboard's measured 11 growing to 13,
+    // so its 1 px edge centers on a pixel (ADR-0418).
     if (["handle-size", "handle-size-hover"].includes(name)) continue;
-    // Miro's frame cell is 46 tall (parity/rail/frame.md), a measured value off the grid.
+    // The reference whiteboard's frame cell is 46 tall (parity/rail/frame.md), a measured value off
+    // the grid.
     if (name === "tile-compact-height") continue;
-    // Miro's More tools panel is 450 wide (parity/rail/moreTools.md), a measured value off the grid.
+    // The reference whiteboard's More tools panel is 450 wide (parity/rail/moreTools.md), a measured value off the grid.
     if (name === "tools-panel-width") continue;
-    // Miro's zoom card is 238 wide (ADR-0462), a measured value off the grid.
+    // The reference whiteboard's zoom card is 238 wide (ADR-0462), a measured value off the grid.
     if (name === "zoom-card-width") continue;
     // Line widths and the gaps between rings are strokes, not boxes (#1809).
     if (
@@ -87,7 +88,8 @@ Deno.test("density: box sizes land on the 4 px grid, nothing reads below 12 px",
       continue;
     }
     assertEquals(value % 2, 0, `${name} is odd`);
-    // A sticky swatch is Miro's 50, even but off the 4 px grid, as ADR-0425 records.
+    // A sticky swatch is the reference whiteboard's 50, even but off the 4 px grid, as ADR-0425
+    // records.
     if (!name.startsWith("icon-") && !["chip-md", "swatch-sticky"].includes(name)) {
       assertEquals(value % 4, 0, `${name} is off the grid`);
     }

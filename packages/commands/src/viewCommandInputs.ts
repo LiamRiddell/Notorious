@@ -149,8 +149,8 @@ export const EYEDROPPER_INPUT = object({
 });
 
 /**
- * The keys that step the selection's type size (#217), Figma's: Ctrl with Shift and the full
- * stop for a size up, the comma for one down, read by the key's place, so they are the same
+ * The keys that step the selection's type size (#217), a design tool's: Ctrl with Shift and the
+ * full stop for a size up, the comma for one down, read by the key's place, so they are the same
  * keys on every layout. They repeat while held.
  */
 export function fontSizeKeys(): KeyBinding[] {
@@ -210,10 +210,10 @@ export const TEXT_COLOR_INPUT = object({
 });
 
 /**
- * The keys that turn a mark on and off (#170), Miro's and Figma's: Ctrl with B, I and U, and
- * Ctrl with Shift and X for strikethrough. They apply in every scope: while editing to the text
- * being edited, with blocks selected to the whole text of each, and with nothing selected they
- * do nothing, so Ctrl+U never opens the webview's page source.
+ * The keys that turn a mark on and off (#170), the reference whiteboard's and a design tool's: Ctrl
+ * with B, I and U, and Ctrl with Shift and X for strikethrough. They apply in every scope: while
+ * editing to the text being edited, with blocks selected to the whole text of each, and with
+ * nothing selected they do nothing, so Ctrl+U never opens the webview's page source.
  */
 export function textFormatKeys(): KeyBinding[] {
   const keys = [

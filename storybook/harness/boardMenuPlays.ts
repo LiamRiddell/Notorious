@@ -2,10 +2,10 @@
 /**
  * @module
  * The board menu's plays (#148), on the chrome story (chromeStory.tsx): each submenu drawn open
- * with its rows in Miro's order and a dimmed row saying why; the Grid submenu's rows running
- * their view commands; and the menu walked by keys, as a person without a mouse does: Shift F10
- * on the path opens it, the arrows reach View, Right opens it, Space turns the minimap off and
- * keeps the menu open, and Escape closes it with the keyboard back on More.
+ * with its rows in the reference whiteboard's order and a dimmed row saying why; the Grid submenu's
+ * rows running their view commands; and the menu walked by keys, as a person without a mouse does:
+ * Shift F10 on the path opens it, the arrows reach View, Right opens it, Space turns the minimap
+ * off and keeps the menu open, and Escape closes it with the keyboard back on More.
  */
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
 import { expectEqual, expectTrue, StoryCheckError } from "./assertions.ts";
@@ -58,7 +58,7 @@ async function submenuShows(
   expectEqual(
     panelRows(0).join(", "),
     BOARD_MENU_ROWS,
-    "the submenus in Miro's order, after Open project and Open vault home (design 4.1)",
+    "the submenus in the reference whiteboard's order, after Open project and Open vault home (design 4.1)",
   );
   expectEqual(
     panelRows(1).join(", "),
@@ -234,7 +234,7 @@ export async function boardMenuRuns(): Promise<void> {
 
 /**
  * The rows of the board menu, as the chrome story draws them: Open project and Open vault home
- * first, then Miro's submenus, then Main menu.
+ * first, then the reference whiteboard's submenus, then Main menu.
  */
 const BOARD_MENU_ROWS =
   "Open Japan trip 2027, Open My vault home, Board, Edit, View, Preferences, Help, Main menu";

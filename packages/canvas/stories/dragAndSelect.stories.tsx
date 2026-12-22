@@ -1,8 +1,9 @@
 /**
  * @module
- * Dragging and selecting as the Miro audit asks (#21, docs/features/canvas-interactions.md, Drag
- * to move, Multi-select, Marquee selection and Frames), on the real board in both themes (#1377).
- * Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * Dragging and selecting as the reference whiteboard audit asks (#21,
+ * docs/features/canvas-interactions.md, Drag to move, Multi-select, Marquee selection and Frames),
+ * on the real board in both themes (#1377). Story files import only the harness
+ * (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

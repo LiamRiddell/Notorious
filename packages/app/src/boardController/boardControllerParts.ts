@@ -20,6 +20,7 @@ import { currentPlatform } from "../keyboard/keyPress.ts";
 import type { DrawnLine } from "@notorious/model/fragment";
 import { Duplicator } from "../duplicates.ts";
 import { BoardClipboard } from "../boardClipboard.ts";
+import type { PastedClipboard } from "../editing/pendingKeys.ts";
 import { KindInstances } from "../blocks/kindInstances.ts";
 import { pageLater, ShiftPeek } from "../shiftPeek.ts";
 import { keyFocus } from "../keyboard/shortcutDispatcher.ts";
@@ -92,6 +93,7 @@ export abstract class BoardControllerParts extends BoardControllerState {
     arrival: { readonly camera: Camera | null } | null,
     kept: Camera | null,
   ): Camera | null;
+  protected abstract pasteIntoSelected(clipboard: PastedClipboard): boolean;
   protected abstract pictureAdding(): PictureAdding;
   abstract readOnlyRefused(): false;
   protected abstract replaceText(input: ReplaceInput): Promise<ReplaceOutcome | null>;
@@ -416,6 +418,8 @@ export abstract class BoardControllerParts extends BoardControllerState {
       center: () => this.scene?.center() ?? { x: 0, y: 0 },
       ready: () => this.internalEdits.phase === "idle" && !this.busy,
       run: (calls) => this.runForCreated(calls),
+      // A sticky just placed takes a paste of text as typing does (#3921).
+      pasteIntoSelected: (clipboard) => this.pasteIntoSelected(clipboard),
       // Lines selected alone copy, cut and paste as free lines (ADR-0447).
       lines: () => this.drawnLines(),
       runForLines: (calls) => this.internalRunForLines(calls),

@@ -171,7 +171,7 @@ export async function chromeAtRest(): Promise<void> {
 }
 
 /**
- * Each part floats `chrome-inset` (8) pixels in from the board's edges, as Miro's islands sit (ADR-0462).
+ * Each part floats `chrome-inset` (8) pixels in from the board's edges, as the reference whiteboard's islands sit (ADR-0462).
  */
 function expectChromeInset(canvas: HTMLElement, people: HTMLElement): void {
   // Measure each part against the board's edge it floats from.

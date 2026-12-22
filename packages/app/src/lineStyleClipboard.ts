@@ -1,12 +1,12 @@
 /**
  * @module
- * Copy style and Paste style for lines (#1901, Miro's Ctrl+Alt+C and Ctrl+Alt+V on a connector): a
- * copy is the style a line shows, its color, width, pattern, caps, shape, jumps and opacity, each
- * with its default where the line sets none, so pasting onto a line that carries its own values
- * replaces them whole; a paste is one `board.connector.style` for every line it reaches, so one
- * undo step. The flow animation and the route around blocks are not part of a line's look in
- * Miro, and neither is copied. A copy made by another build, naming a field this build does not
- * copy or a value that is no text or number, pastes without it.
+ * Copy style and Paste style for lines (#1901, the reference whiteboard's Ctrl+Alt+C and Ctrl+Alt+V
+ * on a connector): a copy is the style a line shows, its color, width, pattern, caps, shape, jumps
+ * and opacity, each with its default where the line sets none, so pasting onto a line that carries
+ * its own values replaces them whole; a paste is one `board.connector.style` for every line it
+ * reaches, so one undo step. The flow animation and the route around blocks are not part of a
+ * line's look in the reference whiteboard, and neither is copied. A copy made by another build,
+ * naming a field this build does not copy or a value that is no text or number, pastes without it.
  *
  * ```mermaid
  * flowchart LR

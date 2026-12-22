@@ -10,7 +10,7 @@ import { PROTOTYPE_WORDS } from "#test-kit";
 import { createRegistry, InputError, keyConflicts, toolName } from "@notorious/commands";
 import { COMMENT_STEP_INPUT, COMMENTS_COMMANDS } from "../src/commentCommands.ts";
 
-Deno.test("comment steps: both are commands with MCP tools and the keys Miro uses", () => {
+Deno.test("comment steps: both are commands with MCP tools and the keys the reference whiteboard uses", () => {
   const registry = createRegistry([COMMENTS_COMMANDS]);
   assertEquals(toolName("app.comment.next"), "app_comment_next");
   assertEquals(toolName("app.comment.previous"), "app_comment_previous");

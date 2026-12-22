@@ -708,6 +708,27 @@ Command `board.block.resize`, changes the board.
 | `note`        | no       | Why you are making this change, for the activity log.                                                                                                            |
 | `editSession` | no       | An id you choose for one editing session: 1 to 64 letters, digits or hyphens. Consecutive text edits of one session to the same blocks are undone as one change. |
 
+### `board_block_restack`
+
+Restack blocks at exact keys: Puts blocks and connectors back at the exact stacking keys they had
+(`z`), and frames at the exact place they had in the order of frames (`frameOrder`), as one change
+and one undo step: what taking an agent's work back uses to put the stacking order back as it was. A
+key is the text a read gives as `z`; null takes the key away, so the item stacks below every keyed
+one; a field left out is left as it is. Use board.block.arrange to bring items to the front or the
+back. An item already at its key is left as it is; when nothing changes the answer's seq is null.
+Refused whole with missing for an item that is not on the board and too_large for more than 1000
+items. Not the same as board.lock.acquire, which holds blocks for you for a short time.
+
+Command `board.block.restack`, changes the board.
+
+| Field         | Required | Value                                                                                                                                                            |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `board`       | yes      | The board's id, as `board_list` gives it.                                                                                                                        |
+| `blocks`      | no       | list of 1000 (object, fields below). The blocks and the keys they go to.                                                                                         |
+| `connectors`  | no       | list of 1000 (object, fields below). The connectors and the keys they go to.                                                                                     |
+| `note`        | no       | Why you are making this change, for the activity log.                                                                                                            |
+| `editSession` | no       | An id you choose for one editing session: 1 to 64 letters, digits or hyphens. Consecutive text edits of one session to the same blocks are undone as one change. |
+
 ### `board_block_rotate`
 
 Rotate blocks: Turns blocks to an angle in degrees, clockwise about each block's center, as one
@@ -1621,7 +1642,8 @@ answers it), centered on `x` and `y`. Its width is `w` and its height follows th
 proportions; without `w` it is the picture's own size, at most 1,000 board units on its long side,
 and neither side is ever under 16. `text` is its alt text (at most 1,000 characters), which screen
 readers and search read; `title` its caption, shown under it. It may go inside a frame (`parent`)
-and turn (`rotation`, degrees clockwise about its center).
+and turn (`rotation`, degrees clockwise about its center). One call, or one board_batch, may name at
+most 64 different pictures or files; place more in more than one call.
 
 Command `board.image.add`, changes the board.
 
@@ -4531,11 +4553,11 @@ are the person's.
 
 Command `app.device.keep`, changes the board.
 
-| Field   | Required | Value                                                                                                                                                                                  |
-| ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `key`   | yes      | "rail.layout", "rail.rejected", "rail.choices", "rail.recent", "shortcuts.used", "comments.view", "home.choices", "timer.chime", "navigation.panel", "wheel.asked", "comments.drafts". |
-| `board` | no       | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`.                                                                                                                        |
-| `value` | yes      | text, up to 60000 characters.                                                                                                                                                          |
+| Field   | Required | Value                                                                                                                                                                                                |
+| ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`   | yes      | "rail.layout", "rail.rejected", "rail.choices", "rail.recent", "shortcuts.used", "comments.view", "home.choices", "timer.chime", "navigation.panel", "wheel.asked", "chat.turns", "comments.drafts". |
+| `board` | no       | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`.                                                                                                                                      |
+| `value` | yes      | text, up to 60000 characters.                                                                                                                                                                        |
 
 ### `app_device_read`
 
@@ -6084,6 +6106,18 @@ changes no data until a model is chosen. Never offered to agents: the window run
 (ADR-0051).
 
 Command `app.chat.model.menu`, runs in the person's window.
+
+Takes no input.
+
+### `app_chat_new`
+
+New chat: Starts the conversation again: the transcript is emptied, the chat takes a new id (so
+Allow for this chat ends and the earlier conversation is not carried into the next question), and
+the keyboard goes to the composer. The draft stays, and the earlier conversation does not come back
+after a reload. Its messages stay in the vault. Refused by name while a turn is running and while
+the chat has nothing said. Never offered to agents: the window runs it for the person (ADR-0051).
+
+Command `app.chat.new`, runs in the person's window.
 
 Takes no input.
 

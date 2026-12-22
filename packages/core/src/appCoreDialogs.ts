@@ -188,7 +188,8 @@ export abstract class AppCoreDialogs extends AppCoreWindows {
    * Opens a web page or an email address in the default browser or mail program (#226, ADR-0119).
    * Only `https:`, `http:` and `mailto:` addresses in the form `readHref` keeps are opened; a
    * block link, another scheme or anything else is refused by name, as it is where no window can
-   * open links.
+   * open links. Answers `shown: false` when the system could not open it, and refuses by name
+   * where the host has no library to open links with (ADR-0676).
    */
   async openLink(href: string): Promise<{ readonly shown: boolean }> {
     const read = readHref(href);
@@ -197,11 +198,12 @@ export abstract class AppCoreDialogs extends AppCoreWindows {
         message: "Notorious opens only web pages and email addresses in other programs",
       });
     }
-    const open = this.dialog().open;
-    if (open === undefined) {
+    const dialog = this.dialog();
+    const open = dialog.open;
+    if (open === undefined || dialog.linksAvailable === false) {
       throw new NotSupportedError({ message: "links can't be opened from here" });
     }
-    return { shown: await open.call(this.dialog(), read) };
+    return { shown: await open.call(dialog, read) };
   }
 
   /**

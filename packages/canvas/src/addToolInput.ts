@@ -39,8 +39,8 @@ export const MIN_DRAFT_WIDTH = 40;
  * A press with an add tool: a kind added where the board is clicked is added at once; one
  * whose tool draws a width (a text block, #171) waits for the release, a click adding it at the
  * point and a drag at the width drawn. A press with the text tool on a block a click edits (a
- * text block, a sticky, a note) edits that block instead, as in Miro. One whose tool draws a
- * box (a shape or a frame, #58) draws one wherever it is pressed, over blocks too.
+ * text block, a sticky, a note) edits that block instead, as in the reference whiteboard. One whose
+ * tool draws a box (a shape or a frame, #58) draws one wherever it is pressed, over blocks too.
  */
 export function startAdd(
   context: InputContext,

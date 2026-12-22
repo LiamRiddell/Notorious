@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "blockHeader",
-  "description": "The one block header against Miro's node header, constant on screen at every zoom (releases.md 0.26.0, product/blocks/table.md §1).",
+  "description": "The one block header against the reference whiteboard's node header, constant on screen at every zoom (releases.md 0.26.0, product/blocks/table.md §1).",
   "stories": [{ "id": "canvas-card-parts--chevron", "zooms": [25, 100, 400] }],
   "rows": [
     {

@@ -79,6 +79,7 @@ const GOOD_INPUT: Readonly<Record<string, unknown>> = {
   "board.block.rotate": { ids: ["s1"], rotation: 30 },
   "board.block.link": { ids: ["s1"], href: "https://example.com/" },
   "board.block.original_size": { ids: ["n1"] },
+  "board.block.restack": { blocks: [{ id: "n1", z: "V9" }] },
   "board.clipboard.paste": { text: "# Plan\n\n- flights", at: { x: 100, y: 100 } },
   "board.blocks.paste": {
     fragment: {

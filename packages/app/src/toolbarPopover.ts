@@ -2,14 +2,14 @@
  * @module
  * Where a context toolbar popup goes (#70): hung from the cell that opened it, left-aligned with
  * it, 8 pixels below the bar, or 8 above it when the bar sits below the selection (so it opens
- * over the selection, as Miro's do); flipped to the other side when the chosen one is too short
- * and the other has more room; kept 16 pixels inside the canvas's safe area, clear of the chrome
- * along its edges; and no taller than the room on its side, so a long menu scrolls. A popup that
- * names a least height (the style popover keeps two rows of colors, #1320) and finds neither side
- * that tall is slid over the bar, from the side it took, just far enough to be that tall, never
- * out of the safe area. The kit's ContextToolbar hangs its popup under the bar at the cell's
- * start; the bar's popup scope moves it from there to here (contextToolbar.tsx). Everything is in
- * canvas pixels.
+ * over the selection, as the reference whiteboard's do); flipped to the other side when the chosen
+ * one is too short and the other has more room; kept 16 pixels inside the canvas's safe area, clear
+ * of the chrome along its edges; and no taller than the room on its side, so a long menu scrolls. A
+ * popup that names a least height (the style popover keeps two rows of colors, #1320) and finds
+ * neither side that tall is slid over the bar, from the side it took, just far enough to be that
+ * tall, never out of the safe area. The kit's ContextToolbar hangs its popup under the bar at the
+ * cell's start; the bar's popup scope moves it from there to here (contextToolbar.tsx). Everything
+ * is in canvas pixels.
  *
  * ```mermaid
  * flowchart LR

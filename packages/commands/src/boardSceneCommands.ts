@@ -15,7 +15,9 @@ import { boardRemovalSource, planRemoval } from "./removalPlans.ts";
 import { type EditCommand } from "./registry.ts";
 import { planClearStartView, planStartView } from "./startViewPlans.ts";
 import { planBackground } from "./backgroundPlans.ts";
-import { boolean, nullable, object, optional } from "./schema.ts";
+import { MAX_RESTACKED, planRestack } from "./restackPlans.ts";
+import { FRAME_ORDER } from "./frameOrderField.ts";
+import { boolean, list, nullable, object, optional } from "./schema.ts";
 import {
   blankOrMissing,
   edit,
@@ -152,6 +154,33 @@ export const EDIT_SCENE_COMMANDS = [
       "nothing changes the answer's seq is null.",
     object({ ids: ORIGINAL_SIZE_IDS }),
     (input, board) => originalSizeEdits(board, input.ids),
+  ),
+  edit(
+    "board.block.restack",
+    "Restack blocks at exact keys",
+    "Puts blocks and connectors back at the exact stacking keys they had (`z`), and frames at " +
+      "the exact place they had in the order of frames (`frameOrder`), as one change and one " +
+      "undo step: what taking an agent's work back uses to put the stacking order back as it " +
+      "was. A key is the text a read gives as `z`; null takes the key away, so the item stacks " +
+      "below every keyed one; a field left out is left as it is. Use board.block.arrange to " +
+      "bring items to the front or the back. An item already at its key is left as it is; when " +
+      "nothing changes the answer's seq is null. Refused whole with missing for an item that is " +
+      `not on the board and too_large for more than ${MAX_RESTACKED} items. ${NOT_A_HOLD}`,
+    object({
+      blocks: optional(list(
+        object({
+          id: FIELDS.block,
+          z: optional(nullable(FIELDS.z)),
+          frameOrder: optional(nullable(FRAME_ORDER)),
+        }),
+        { max: MAX_RESTACKED, description: "The blocks and the keys they go to" },
+      )),
+      connectors: optional(list(
+        object({ id: FIELDS.connector, z: nullable(FIELDS.z) }),
+        { max: MAX_RESTACKED, description: "The connectors and the keys they go to" },
+      )),
+    }),
+    (input, board) => planRestack(input, board),
   ),
   edit(
     "board.block.reparent",

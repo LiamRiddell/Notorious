@@ -134,8 +134,9 @@ Deno.test("solve: hostile: prototype words, inherited fields and getters are nev
 
 Deno.test("solve: a result cut at 200 characters never ends in half a character", () => {
   const engine = makeEngine();
-  // A long text result whose 200th code unit is the first half of an emoji's surrogate pair.
-  const lines = evaluateNote(engine, `"${"a".repeat(199)}\u{1F600}"`);
+  // A long text result whose 200th code unit is the first half of an emoji's surrogate pair. It is
+  // joined to an empty string, since one quoted string alone is no calculation (#3938).
+  const lines = evaluateNote(engine, `"${"a".repeat(199)}\u{1F600}" + ""`);
   engine.clear();
   assertEquals(lines.length, 1);
   // The half character is replaced rather than left broken, so the pool can read the answer.
@@ -218,8 +219,9 @@ Deno.test("solve: a sum it cannot honestly give is refused by name, never a wron
 
 Deno.test("solve: hostile: look-alike sums, typos and a sum of sums never throw", () => {
   // Cyrillic `ѕ` is not Latin `s`, so the line is prose with no result.
-  assertEquals(resultsOf("10\n20\n\u0455um"), [[0, "10", false], [1, "20", false]]);
-  assertEquals(resultsOf("10\n20\nsumm"), [[0, "10", false], [1, "20", false]]);
+  // A bare number is the line said back, so it has no result either (#3938).
+  assertEquals(resultsOf("10\n20\n\u0455um"), []);
+  assertEquals(resultsOf("10\n20\nsumm"), []);
   for (const text of ["sum\n".repeat(2_000), `${"1\n".repeat(5_000)}sum`, "<b>sum</b>"]) {
     assert(Array.isArray(resultsOf(text)), text.slice(0, 20));
   }

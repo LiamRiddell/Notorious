@@ -44,8 +44,8 @@ export const STICKY_CANVAS_COLOR = "3";
 
 /**
  * What a sticky's text takes of rich text (ADR-0121): bold, italic, underline, strikethrough and
- * links, as Miro's stickies do; no lists, which keeps Tab for making the next sticky, and no color,
- * since a sticky's ink follows its fill.
+ * links, as the reference whiteboard's stickies do; no lists, which keeps Tab for making the next
+ * sticky, and no color, since a sticky's ink follows its fill.
  */
 export const STICKY_TEXT: RichTextRule = Object.freeze({
   marks: Object.freeze(["bold", "italic", "underline", "strike", "link"] as const),
@@ -85,7 +85,7 @@ const STICKY_STYLE: StyleDeclarations = Object.freeze<StyleDeclarations>({
   textAlign: { type: "choice", group: "text", choices: TEXT_ALIGNS, default: "center" },
   verticalAlign: { type: "choice", group: "text", choices: VERTICAL_ALIGNS, default: "middle" },
   stickyShape: { type: "choice", group: "shape", choices: STICKY_SHAPES, default: "square" },
-  // Off unless a person turns it on, as Miro's is (#206, ADR-0185).
+  // Off unless a person turns it on, as the reference whiteboard's is (#206, ADR-0185).
   showAuthor: { type: "toggle", group: "block", default: false },
 });
 
@@ -156,7 +156,8 @@ export const STICKY = defineBlock({
     activation: "edit",
     onCreate: "select",
     drawToAdd: "box-ratio",
-    // Miro outlines no sticky on hover and shows its dots once it is selected (ADR-0442).
+    // The reference whiteboard outlines no sticky on hover and shows its dots once it is selected
+    // (ADR-0442).
     dots: "selected",
     handles: "all",
     hoverOutline: false,

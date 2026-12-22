@@ -1,10 +1,11 @@
 /**
  * @module
- * The rail stays centered in the board's height, as Miro's does, and glides to its new place when
- * its slots change (a tool pinned or unpinned, fiveStars 02): after the draw that moved it, the
- * rail is drawn back where it was and moved to its new place over `duration-base` on
- * `ease-in-out-sharp`, where Miro jumps. A resize of the window moves it at once, and reduced
- * motion jumps.
+ * The rail stays centered in the board's height, as the reference whiteboard's does, and glides to
+ * its new place when its slots change (a tool pinned or unpinned, fiveStars 02): after the draw
+ * that moved it, the rail is drawn back where it was and moved to its new place over
+ * `duration-base` on
+ * `ease-in-out-sharp`, where the reference whiteboard jumps. A resize of the window moves it at
+ * once, and reduced motion jumps.
  */
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { DURATION, EASING } from "@notorious/ui";

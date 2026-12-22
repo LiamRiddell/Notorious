@@ -1,9 +1,9 @@
 /**
  * @module
- * What the pointer, the wheel and the held keys do on the board, the way Miro does it. Gestures
- * are UI input, not commands (docs/architecture/mcp.md): while blocks are dragged or resized
- * only the drawing changes, and the result is handed to the app on release, which runs it as
- * commands. The scene implements `InputHost`, so every gesture is tested with a fake one.
+ * What the pointer, the wheel and the held keys do on the board, the way the reference whiteboard
+ * does it. Gestures are UI input, not commands (docs/architecture/mcp.md): while blocks are dragged
+ * or resized only the drawing changes, and the result is handed to the app on release, which runs
+ * it as commands. The scene implements `InputHost`, so every gesture is tested with a fake one.
  *
  * ```mermaid
  * stateDiagram-v2
@@ -320,8 +320,8 @@ export class SceneInput {
   }
 
   /**
-   * A wheel event: a pan or a zoom, read from the device the way Miro reads it. A drag under
-   * way follows the view.
+   * A wheel event: a pan or a zoom, read from the device the way the reference whiteboard reads it.
+   * A drag under way follows the view.
    */
   wheel(screen: Point, input: WheelInput): void {
     if (!finite(screen)) return;
@@ -739,8 +739,8 @@ export class SceneInput {
   /**
    * A double click edits the label under the pointer (#67), or the block under it where it was
    * clicked (a frame by its name), or adds a label to the line under it at the place clicked; on
-   * the empty board it does nothing, as in Miro (#1887, ADR-0417). Only when both
-   * of its presses were clicks with the select tool: the browser sends a double click after a
+   * the empty board it does nothing, as in the reference whiteboard (#1887, ADR-0417). Only when
+   * both of its presses were clicks with the select tool: the browser sends a double click after a
    * second press that dragged a block, after a click that added a block with its tool, and
    * after presses that panned with the hand tool or Space, none of which edits or adds.
    */
@@ -776,7 +776,7 @@ export class SceneInput {
   }
 
   /**
-   * Space is held or let go: while held, a left drag pans, as in Miro.
+   * Space is held or let go: while held, a left drag pans, as in the reference whiteboard.
    */
   setSpace(held: boolean): void {
     this.#state.space = held;

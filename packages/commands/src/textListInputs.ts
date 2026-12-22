@@ -15,10 +15,11 @@ export const TEXT_LIST_INPUT = object({
 });
 
 /**
- * The keys that make a list while a text block or a note is edited (#170, #1839), FigJam's: Ctrl
- * with Shift and 8 for bullets, Ctrl with Shift and 7 for numbers; and Miro's doc keys, Ctrl+Alt
- * with 4 for bullets, 5 for numbers and 6 for a checklist (ADR-0467); and Ctrl with Shift and 9
- * for a checklist, the last key of the text bar's list run (K4, #1740).
+ * The keys that make a list while a text block or a note is edited (#170, #1839), a design tool's:
+ * Ctrl with Shift and 8 for bullets, Ctrl with Shift and 7 for numbers; and the reference
+ * whiteboard's doc keys, Ctrl+Alt with 4 for bullets, 5 for numbers and 6 for a checklist
+ * (ADR-0467); and Ctrl with Shift and 9 for a checklist, the last key of the text bar's list run
+ * (K4, #1740).
  */
 export const TEXT_LIST_KEYS: readonly KeyBinding[] = [
   { keys: "Ctrl+Shift+8", when: "editing", input: { list: "bullet" } },
@@ -72,9 +73,10 @@ export const TEXT_MARKDOWN_INPUT = object({
 });
 
 /**
- * The keys that write Markdown in a note: inline code (#203), as Figma's and Notion's Ctrl+E, and
- * Miro's doc keys (#1839, ADR-0467), Ctrl+Alt with 1 to 3 for Heading 1 to 3 and 7 for a quote.
- * The lists' Ctrl+Alt+4 to 6 are `app.text.list`'s, which a note writes as Markdown.
+ * The keys that write Markdown in a note: inline code (#203), as a design tool's and a notes app's
+ * Ctrl+E, and the reference whiteboard's doc keys (#1839, ADR-0467), Ctrl+Alt with 1 to 3 for
+ * Heading 1 to 3 and 7 for a quote. The lists' Ctrl+Alt+4 to 6 are `app.text.list`'s, which a note
+ * writes as Markdown.
  */
 export const TEXT_MARKDOWN_KEYS: readonly KeyBinding[] = [
   { keys: "Ctrl+E", when: "editing", input: { format: "code" } },

@@ -67,7 +67,8 @@ export const Hostile: Story<Record<string, never>> = {
 };
 
 /**
- * The card with a picture measured at 100%, in CSS pixels, for the side by side with Miro's.
+ * The card with a picture measured at 100%, in CSS pixels, for the side by side with the reference
+ * whiteboard's.
  */
 export const Measured: Story<Record<string, never>> = {
   name: "Measured at 100%",

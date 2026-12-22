@@ -18,20 +18,20 @@ import { LAYOUT_CHOICES } from "./layoutMenu.ts";
 import { worded } from "./worded.ts";
 
 /**
- * Where the sections sit on the bar, left to right, in Miro's order (ADR-0076): Filter for a
- * selection of several kinds (#56), a table's selected cell's column and row, then how the table
- * is shown and adding to it (#1410), what the block is (a shape's type, a frame's name and
- * format), its font and size, its text's style, bold to strikethrough, the alignment, lists and
+ * Where the sections sit on the bar, left to right, in the reference whiteboard's order (ADR-0076):
+ * Filter for a selection of several kinds (#56), a table's selected cell's column and row, then how
+ * the table is shown and adding to it (#1410), what the block is (a shape's type, a frame's name
+ * and format), its font and size, its text's style, bold to strikethrough, the alignment, lists and
  * Link to, its look (text color, border, fill), then what it holds (a frame's Hide contents and
  * Fit to contents), then folding it, what it says (Show author, Add tag) and the reaction button
  * (#232), Group or Ungroup (#188), Add comment for one block (#208), Lock or Unlock (#136) and
- * Ask an agent (#107), last before More: the one order of every kind's bar, from Miro's sticky bar
- * (parity/rail/sticky.md, ADR-0461 addendum). Kept in one place, and a test holds every kind to
- * it, so two kinds never collide by accident and none places a section ad hoc. While a block is
- * edited (#203) its text sections sit in the same text order, then the text's color and
- * highlight (#211), which join in the appearance group at `textColor` and `highlight`. A line's
- * bar sits in the same order (ADR-0459): its kind's controls (caps, reverse, line type, Add object
- * at the end), its text, its color dot and Line style, Comment, then Lock.
+ * Ask an agent (#107), last before More: the one order of every kind's bar, from the reference
+ * whiteboard's sticky bar (parity/rail/sticky.md, ADR-0461 addendum). Kept in one place, and a test
+ * holds every kind to it, so two kinds never collide by accident and none places a section ad hoc.
+ * While a block is edited (#203) its text sections sit in the same text order, then the text's
+ * color and highlight (#211), which join in the appearance group at `textColor` and `highlight`. A
+ * line's bar sits in the same order (ADR-0459): its kind's controls (caps, reverse, line type, Add
+ * object at the end), its text, its color dot and Line style, Comment, then Lock.
  */
 export const SECTION_ORDER = Object.freeze({
   filter: 5,
@@ -93,8 +93,8 @@ export const SECTION_GROUP = Object.freeze({
   font: "font",
   text: "text",
   appearance: "appearance",
-  // Bold to strikethrough, the alignment, the lists and Link to are one group, as Miro's Bold,
-  // Align and Insert link are (parity/rail/sticky.md, ADR-0461 addendum).
+  // Bold to strikethrough, the alignment, the lists and Link to are one group, as the reference
+  // whiteboard's Bold, Align and Insert link are (parity/rail/sticky.md, ADR-0461 addendum).
   marks: "text",
   // What a block says about itself and its people: Show author, Add tag and the reaction button.
   content: "content",
@@ -118,7 +118,8 @@ export function collapsedState(selection: SelectionView): ControlState {
 
 /**
  * The input that folds the selected blocks not folded yet, as one change: none when every one is
- * folded already. A mixed selection folds, as Miro's toggle sets every block to the same value.
+ * folded already. A mixed selection folds, as the reference whiteboard's toggle sets every block to
+ * the same value.
  */
 export function collapseInputs(
   selection: SelectionView,
@@ -274,11 +275,12 @@ function matchChoice(
 }
 
 /**
- * Lining up two or more selected blocks of any kinds (#89), as Miro's Align and FigJam's Tidy
- * up: the six edges and middles, distributing across and down (each row showing Miro's Alt key
- * that does the same, #1307), Tidy up, or moving apart the blocks that overlap (#554); then
- * Layout, laying them out by their connectors as a flow (#551), a tree or a mind map, each in a
- * submenu of its directions where it has some, or spreading them out (#552) (#1264,
+ * Lining up two or more selected blocks of any kinds (#89), as the reference whiteboard's Align and
+ * a design tool's Tidy up: the six edges and middles, distributing across and down (each row
+ * showing the reference whiteboard's Alt key that does the same, #1307), Tidy up, or moving apart
+ * the blocks that overlap (#554); then Layout, laying them out by their connectors as a flow
+ * (#551), a tree or a mind map, each in a submenu of its directions where it has some, or spreading
+ * them out (#552) (#1264,
  * `layoutMenu.ts`). Each is one change. The Match size choices are held back for the MVP
  * (ADR-0421, `arranging.matchSize`): the page filter drops them while it is held.
  */
@@ -293,9 +295,9 @@ export const ALIGN_SECTION: ToolbarSection = Object.freeze({
       id: "align",
       kind: "menu",
       icon: "align-left",
-      // Miro's two rows of four (#1737, design specification 4.21): start, center, end and
-      // distribute across, then top, middle, bottom and distribute down; under a rule, Tidy up,
-      // Match size and Remove overlaps as labeled rows.
+      // The reference whiteboard's two rows of four (#1737, design specification 4.21): start,
+      // center, end and distribute across, then top, middle, bottom and distribute down; under a
+      // rule, Tidy up, Match size and Remove overlaps as labeled rows.
       action: Object.freeze({
         shows: "tiles",
         choices: Object.freeze([
@@ -405,7 +407,7 @@ export const LOCK_SECTION: ToolbarSection = Object.freeze({
 
 /**
  * Link to (#226, ADR-0119): the link button opens the Link to field above the selection, as the
- * menu's Link to does. Stickies and shapes offer it, as Miro's do.
+ * menu's Link to does. Stickies and shapes offer it, as the reference whiteboard's do.
  */
 export const LINK_SECTION: ToolbarSection = Object.freeze({
   id: "link-to",

@@ -1,8 +1,8 @@
 /**
  * @module
  * What the board shows while the person follows someone's view (#153, ADR-0151): a 2 px border
- * in the leader's color round the canvas, as Figma frames a follower's screen, and at the top
- * middle a pill saying "Following Ayo" with Stop. The border lets the pointer through to the
+ * in the leader's color round the canvas, as a design tool frames a follower's screen, and at the
+ * top middle a pill saying "Following Ayo" with Stop. The border lets the pointer through to the
  * board; the pill takes it. The pill is announced politely when following starts, and nothing is
  * drawn while the person follows nobody.
  */

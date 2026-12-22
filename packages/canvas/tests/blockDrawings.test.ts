@@ -552,7 +552,8 @@ Deno.test("block rules: each kind shows the handle set of its row of the table (
     return [...handlesFor(rules.resize, rules.cornersOnly)].sort();
   };
   const corners = ["ne", "nw", "se", "sw"];
-  // A note, a link card and a frame show four corners, as Miro's do, and keep their resize rule.
+  // A note, a link card and a frame show four corners, as the reference whiteboard's do, and keep
+  // their resize rule.
   assertEquals(shown("note"), corners);
   assertEquals(shown("linkCard"), corners);
   assertEquals(shown("frame"), corners);

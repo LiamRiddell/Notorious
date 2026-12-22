@@ -1,6 +1,6 @@
 /**
  * @module
- * Keys during and around a gesture as the Miro audit asks (#21,
+ * Keys during and around a gesture as the reference whiteboard audit asks (#21,
  * docs/features/canvas-interactions.md, Keyboard), on the real board in both themes (#1377): the
  * arrow nudge, a held one as one change (#1398), Escape and a blur mid-nudge, Escape, Delete and
  * Ctrl+Z mid-drag, and Space with a button focused. Story files import only the harness

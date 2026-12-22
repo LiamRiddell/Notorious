@@ -2,11 +2,11 @@
  * @module
  * One style popover session, one undo step (#1708, design specification 4.4.2): while the popover
  * is open each choice is shown on the board on this screen alone, the choices so far merged into
- * one patch, and the patch is set once, as one change, when the popover closes. Miro commits each
- * change; here a person trying five colors undoes all five with one Undo. The toolbar holds the
- * session open (`StyleSessions`) and ends it as it closes the popover, before it would take the
- * preview back: a session that set something keeps its preview until the board's answer replaces
- * it, so the block never shows its old style for a frame.
+ * one patch, and the patch is set once, as one change, when the popover closes. The reference
+ * whiteboard commits each change; here a person trying five colors undoes all five with one Undo.
+ * The toolbar holds the session open (`StyleSessions`) and ends it as it closes the popover, before
+ * it would take the preview back: a session that set something keeps its preview until the board's
+ * answer replaces it, so the block never shows its old style for a frame.
  *
  * ```mermaid
  * flowchart LR

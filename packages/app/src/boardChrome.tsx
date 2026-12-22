@@ -1,8 +1,8 @@
 /**
  * @module
- * The floating chrome over a board besides the tool rail, as Miro places it and the kit draws it
- * (ADR-0046, ADR-0076): who else is here at the top end (the people bar, `peopleBar.tsx`, #151),
- * and the zoom
+ * The floating chrome over a board besides the tool rail, as the reference whiteboard places it and
+ * the kit draws it (ADR-0046, ADR-0076): who else is here at the top end (the people bar,
+ * `peopleBar.tsx`, #151), and the zoom
  * card at the bottom end (the kit's ZoomControl `card`, named Canvas controls, #133) with Fit to
  * screen, Zoom out, the level opening the zoom menu (zoomMenu.tsx, #137), Zoom in, Help opening
  * the Help menu and the minimap's toggle, the minimap above it. Below 1024 pixels wide the minimap

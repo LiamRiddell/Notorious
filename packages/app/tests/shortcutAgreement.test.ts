@@ -1,11 +1,11 @@
 /**
  * @module
- * One binding table, one set of keys (design specification 4.20.3, B23, #1736): Miro's shortcuts
- * sheet gives Redo one key where its Edit menu gives another. Here the sheet, the command
- * palette, the main menu, the board menu, the zoom menu and the rail's tooltips all read the key
- * map the board runs, so for every command with keys each of them shows keys the sheet shows for
- * it, in the same words, on both platforms. A command whose keys differ anywhere fails here,
- * naming the place.
+ * One binding table, one set of keys (design specification 4.20.3, B23, #1736): the reference
+ * whiteboard's shortcuts sheet gives Redo one key where its Edit menu gives another. Here the
+ * sheet, the command palette, the main menu, the board menu, the zoom menu and the rail's tooltips
+ * all read the key map the board runs, so for every command with keys each of them shows keys the
+ * sheet shows for it, in the same words, on both platforms. A command whose keys differ anywhere
+ * fails here, naming the place.
  */
 import "#sticky-page";
 import { assert, assertEquals } from "@std/assert";

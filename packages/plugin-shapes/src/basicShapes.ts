@@ -1,8 +1,8 @@
 /**
  * @module
- * The outlines the public alpha offers (fiveStars 30, ADR-0421): Miro's basic shapes for basic
- * diagrams, nine of them. Every other outline (the flowchart, BPMN, network, wireframe and UML
- * libraries and the rarer basic outlines) is the shapes plugin's held feature
+ * The outlines the public alpha offers (fiveStars 30, ADR-0421): the reference whiteboard's basic
+ * shapes for basic diagrams, nine of them. Every other outline (the flowchart, BPMN, network,
+ * wireframe and UML libraries and the rarer basic outlines) is the shapes plugin's held feature
  * `shapes.libraryOutlines`, which the developer switch opens, until the shape library release
  * (0.38.0) brings it back.
  *

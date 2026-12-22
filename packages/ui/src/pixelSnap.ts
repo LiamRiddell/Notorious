@@ -1,10 +1,10 @@
 /**
  * @module
  * Floating chrome on whole device pixels (#1790). A part moved by a fractional `translate` puts its
- * 1 px edges and its glyphs' lines between device pixels, so they look soft beside Miro's. Every
- * placement of a floating part (the context toolbar, menus, the block header layer) rounds its
- * point here first: to the nearest multiple of `1 / devicePixelRatio`, so at 100% a whole CSS
- * pixel, at 150% a third of one, and always a whole device pixel.
+ * 1 px edges and its glyphs' lines between device pixels, so they look soft beside the reference
+ * whiteboard's. Every placement of a floating part (the context toolbar, menus, the block header
+ * layer) rounds its point here first: to the nearest multiple of `1 / devicePixelRatio`, so at 100%
+ * a whole CSS pixel, at 150% a third of one, and always a whole device pixel.
  *
  * ```mermaid
  * flowchart LR

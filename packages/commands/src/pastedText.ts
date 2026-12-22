@@ -683,7 +683,7 @@ const MARKDOWN_START = /^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s|```|\|)/;
 
 /**
  * The text of a paste of one plain paragraph (rule C4 of ADR-0417), which becomes a text block as
- * Miro's does: one line of plain text, no Markdown, no lone address, at most
+ * the reference whiteboard's does: one line of plain text, no Markdown, no lone address, at most
  * MOST_PASTED_PARAGRAPH characters. Null for anything else, which is a note, a link card or
  * stickies as before.
  */

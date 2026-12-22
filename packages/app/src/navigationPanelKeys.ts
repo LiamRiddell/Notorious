@@ -100,3 +100,24 @@ export function rowOf(target: EventTarget | null): number | null {
 function wantsToggle(key: string, open: boolean): boolean {
   return (key === "ArrowRight" && !open) || (key === "ArrowLeft" && open);
 }
+
+/**
+ * Where Tab goes in the overlay panel, which holds the keyboard while it is open (#3924): from the
+ * last stop forward it goes to the first, and from the first stop (or the panel itself, which takes
+ * the keyboard when the overlay opens) backward it goes to the last. Anywhere else it is left to the
+ * browser, so the order inside the panel is the page's own. `at` is the index of the stop the
+ * keyboard is on among `count` stops, or -1 when it is on none (the panel itself). Answers the index
+ * to give the keyboard to, or null to leave the key alone; a panel with no stops, a count or place
+ * that is not a whole number, and a key that is not Tab are left alone.
+ */
+export function overlayTabTarget(
+  key: string,
+  shiftKey: boolean,
+  at: number,
+  count: number,
+): number | null {
+  if (key !== "Tab" || !Number.isInteger(count) || count < 1 || !Number.isInteger(at)) return null;
+  if (at < -1 || at >= count) return null;
+  if (shiftKey) return at <= 0 ? count - 1 : null;
+  return at === count - 1 ? 0 : null;
+}

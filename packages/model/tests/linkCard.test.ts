@@ -57,7 +57,7 @@ Deno.test("link card: a kind of its own that needs and keeps its address", () =>
   assertEquals(blockDefinition("linkCard"), LINK_CARD);
   assertEquals(LINK_CARD.fields.linkCard, true);
   assertEquals(LINK_CARD.noun.indefinite, "a link card");
-  // Miro's link card with no picture (fiveStars parity/linkCard.md).
+  // The reference whiteboard's link card with no picture (fiveStars parity/linkCard.md).
   assertEquals(LINK_CARD.defaultSize, { w: 322, h: 258 });
   assertEquals(LINK_CARD.rotatable, false);
   const board = cardBoard();

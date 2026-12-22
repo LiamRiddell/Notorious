@@ -79,7 +79,7 @@ Deno.test("selection: the active tool's icon on its soft ground is 3:1 or better
   }
 });
 
-Deno.test("selection: the blue is Miro's measured blue, never the kit's signal orange", () => {
+Deno.test("selection: the blue is the reference whiteboard's measured blue, never the kit's signal orange", () => {
   assertEquals(color("selection", "light"), "#3859ff");
   assertEquals(color("selection", "dark"), "#6b84ff");
   for (const theme of THEMES) {
@@ -92,7 +92,7 @@ Deno.test("selection: the blue is Miro's measured blue, never the kit's signal o
   }
 });
 
-Deno.test("selection: Miro's blue holds 5:1 on white in light and on the dark canvas in dark", () => {
+Deno.test("selection: the reference whiteboard's blue holds 5:1 on white in light and on the dark canvas in dark", () => {
   assert(contrastRatio(color("selection", "light"), "#ffffff") >= 5);
   assert(contrastRatio(color("selection", "dark"), color("canvas", "dark")) >= 5);
 });
@@ -295,7 +295,8 @@ Deno.test("selection css: a selected or edited board card keeps one 1 px edge (A
   assertStringIncludes(BOARD_ITEM_EDGE, `[${SELECTION_SCOPE}] .nui-item[data-selected="true"]`);
   assertStringIncludes(BOARD_ITEM_EDGE, `[${SELECTION_SCOPE}] .nui-item[data-editing="true"]`);
   assertStringIncludes(BOARD_ITEM_EDGE, "box-shadow: none;");
-  // Every card on the board, selected or not, sits flat with no shadow, as Miro's measured cards.
+  // Every card on the board, selected or not, sits flat with no shadow, as the reference
+  // whiteboard's measured cards.
   assertStringIncludes(BOARD_ITEM_EDGE, `[${SELECTION_SCOPE}] .nui-item,`);
   assertEquals(BOARD_ITEM_EDGE.includes("selection-halo"), false, "no halo outside the edge");
 });

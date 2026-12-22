@@ -1,11 +1,11 @@
 /**
  * @module
  * The style popover's swatches (#202, ADR-0076), drawn with the kit StylePopover's own classes so
- * they look as the kit's do and as Miro's do: 28 pixel circles four to a row, 20 apart, the color
- * now carrying a check on a card disc and a ring, No color a card with a red diagonal, and a +
- * after them that opens the custom color field. Each grid is a radio group with roving focus:
- * the arrows move through it and wrap, Home and End go to its ends, Enter or Space chooses.
- * Hovering or focusing a swatch previews it; a click, Enter or Space commits it.
+ * they look as the kit's do and as the reference whiteboard's do: 28 pixel circles four to a row,
+ * 20 apart, the color now carrying a check on a card disc and a ring, No color a card with a red
+ * diagonal, and a + after them that opens the custom color field. Each grid is a radio group with
+ * roving focus: the arrows move through it and wrap, Home and End go to its ends, Enter or Space
+ * chooses. Hovering or focusing a swatch previews it; a click, Enter or Space commits it.
  *
  * ```mermaid
  * flowchart LR
@@ -350,7 +350,8 @@ export interface SwatchScrollProps {
 
 /**
  * The swatches' scroll: it reaches into the card's right padding, so a classic scrollbar sits
- * there, as Miro's does, and never narrows the four columns into a sideways scroll.
+ * there, as the reference whiteboard's does, and never narrows the four columns into a sideways
+ * scroll.
  */
 const SCROLL_STYLE: CSSProperties = Object.freeze({
   overflowX: "hidden",

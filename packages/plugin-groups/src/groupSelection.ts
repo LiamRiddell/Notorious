@@ -8,8 +8,9 @@
  * selected blocks as one change and one undo step, and the new group is selected. Ctrl+Shift+G,
  * Ungroup in a group's menu and the toolbar's Ungroup run `app.selection.ungroup`:
  * `board.block.ungroup` takes each selected group apart one level, and what they held is
- * selected; with only frames selected they unwrap the frames instead, as Miro's do. What the
- * board would refuse is said in Miro's words before anything is sent.
+ * selected; with only frames selected they unwrap the frames instead, as the reference whiteboard's
+ * do. What the board would refuse is said in the reference whiteboard's words before anything is
+ * sent.
  *
  * ```mermaid
  * flowchart LR
@@ -66,8 +67,8 @@ export async function groupSelection(
 
 /**
  * What Ctrl+Shift+G and Ungroup do with selection `ids`: take apart the groups among them, or,
- * with only frames selected, remove the frames and keep what they hold, as Miro's Ungroup does
- * (ADR-0132); null for anything else.
+ * with only frames selected, remove the frames and keep what they hold, as the reference
+ * whiteboard's Ungroup does (ADR-0132); null for anything else.
  */
 export function ungroupAction(
   ids: readonly string[],

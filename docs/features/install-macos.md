@@ -24,7 +24,10 @@ flowchart LR
 ## What you need
 
 - macOS 12 or later, and a Mac that matches the zip you chose: Apple silicon for `arm64`, Intel for `x64`. The menu
-  Apple, About This Mac says which you have.
+  Apple, About This Mac says which you have. The number is the highest minimum the app's own programs state in their
+  Mach-O headers (`libruntime.dylib` says 12.0, the launcher 11.0 on Apple silicon and 10.15 on Intel), and the packager
+  writes it into the bundle's `LSMinimumSystemVersion` (`tools/packageMac.ts`). The app has been started only by an
+  automated check on a hosted Mac, not by a person on a Mac running macOS 12.
 - About 500 MB of disk for the app.
 
 ## Install

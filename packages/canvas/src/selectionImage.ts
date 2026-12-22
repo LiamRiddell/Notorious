@@ -61,7 +61,7 @@ import { type PaintedNote, paintNote } from "./notePicture.ts";
 export const IMAGE_PADDING = 16;
 
 /**
- * The scale an image is painted at: two pixels a board unit, as Figma copies.
+ * The scale an image is painted at: two pixels a board unit, as a design tool copies.
  */
 export const IMAGE_SCALE = 2;
 

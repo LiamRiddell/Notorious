@@ -106,6 +106,28 @@ export {
   SPACE_ANSWER,
 } from "./src/dialogMessages.ts";
 export { driveFreeSpace, readByteCount, spaceQueryPath } from "./src/win32Space.ts";
+export { isOpenableAddress, LINK_REFUSED, linkAddressBytes } from "./src/linkAddress.ts";
+export {
+  GIO_LIBRARIES,
+  type LinuxLinkSymbols,
+  loadLinuxLinkCalls,
+  openOnLinux,
+} from "./src/linuxLinks.ts";
+export {
+  CF_STRING_ENCODING_UTF8,
+  loadMacLinkCalls,
+  LS_NO_ERROR,
+  MAC_LINK_LIBRARIES,
+  type MacLinkSymbols,
+  openOnMac,
+} from "./src/macLinks.ts";
+export {
+  linkLibraries,
+  linkLibrariesGranted,
+  type LinkPlatform,
+  linkPlatform,
+  openLinkOnThisSystem,
+} from "./src/linkPlatform.ts";
 export {
   CANCELED,
   canChooseFolders,

@@ -1,11 +1,12 @@
 /**
  * @module
- * The text a connector carries along its line (#67, ADR-0176), as Miro's connector captions: each
- * label has an id, its text (1 to MAX_LABEL_TEXT characters, line breaks kept), where it sits as a
- * share of the line's length from its start (0 to 1, 0.5 its middle), whether its text stays
- * level (`horizontal`, the default) or turns with the line (`aligned`), and its type size and text
- * color (#108, ADR-0211), each left out at its default. A connector carries at most
- * MAX_CONNECTOR_LABELS. A `label` edit sets one label's fields or, with empty text, removes it.
+ * The text a connector carries along its line (#67, ADR-0176), as the reference whiteboard's
+ * connector captions: each label has an id, its text (1 to MAX_LABEL_TEXT characters, line breaks
+ * kept), where it sits as a share of the line's length from its start (0 to 1, 0.5 its middle),
+ * whether its text stays level (`horizontal`, the default) or turns with the line (`aligned`), and
+ * its type size and text color (#108, ADR-0211), each left out at its default. A connector carries
+ * at most MAX_CONNECTOR_LABELS. A `label` edit sets one label's fields or, with empty text, removes
+ * it.
  *
  * ```mermaid
  * flowchart LR

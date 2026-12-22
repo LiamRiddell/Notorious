@@ -5,9 +5,9 @@
  * Align, whose menu lines them up on their left edges in one change and then spaces them evenly
  * down in another, the positions checked; one sticky selected shows no Align, and two show its
  * distribute rows dimmed; the sticky shape menu opened from the keyboard while Align's is open
- * takes the keyboard; and Miro's keys (#1307): Alt+A lines three stickies up on the left and
- * Alt+Shift+V spaces them down, each one change that one Ctrl+Z takes back, the menu's rows show
- * the keys, and Alt+A over one sticky says to select two or more and moves nothing.
+ * takes the keyboard; and the reference whiteboard's keys (#1307): Alt+A lines three stickies up on
+ * the left and Alt+Shift+V spaces them down, each one change that one Ctrl+Z takes back, the menu's
+ * rows show the keys, and Alt+A over one sticky says to select two or more and moves nothing.
  */
 import { expectDefined, expectEqual, expectSameList, expectTrue } from "./assertions.ts";
 import { settledHarness } from "./boardPlays.ts";
@@ -218,9 +218,10 @@ function openRow(label: string): HTMLElement {
 }
 
 /**
- * Miro's keys (#1307): the Align menu's rows show Alt A and Alt Shift V; Alt+A lines three
- * stickies up on the left and Alt+Shift+V spaces them down, each one change, and one Ctrl+Z
- * takes the spacing back; Alt+A over one sticky says to select two or more and moves nothing.
+ * The reference whiteboard's keys (#1307): the Align menu's rows show Alt A and Alt Shift V; Alt+A
+ * lines three stickies up on the left and Alt+Shift+V spaces them down, each one change, and one
+ * Ctrl+Z takes the spacing back; Alt+A over one sticky says to select two or more and moves
+ * nothing.
  */
 export async function alignByKeys(): Promise<void> {
   const state = await settledHarness();

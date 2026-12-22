@@ -1,12 +1,12 @@
 /**
  * @module
  * The sticky papers' tokens (ADR-0442): each of the 16 sticky colors as the paper a sticky is
- * drawn on and the ink written on it, with a light and a dark value. Light is Miro's measured
- * pastels; dark keeps each paper a paper, the same hue at 85% of its light value with the same
- * dark ink, so a sticky still reads as a sticky on the dark board rather than as a dark tile, and
- * Black is a dark gray paper with light ink. `boardPaletteCss()` declares them beside the board
- * palette as `--board-sticky-<name>` and `--board-sticky-<name>-ink`. Only a sticky reads them; a
- * shape or a line of the same name keeps the board palette.
+ * drawn on and the ink written on it, with a light and a dark value. Light is the reference
+ * whiteboard's measured pastels; dark keeps each paper a paper, the same hue at 85% of its light
+ * value with the same dark ink, so a sticky still reads as a sticky on the dark board rather than
+ * as a dark tile, and Black is a dark gray paper with light ink. `boardPaletteCss()` declares them
+ * beside the board palette as `--board-sticky-<name>` and `--board-sticky-<name>-ink`. Only a
+ * sticky reads them; a shape or a line of the same name keeps the board palette.
  */
 import type { PaletteSwatch, StickyPaletteName } from "./boardPalette.ts";
 import type { ThemeName } from "./theme.ts";
@@ -19,7 +19,7 @@ function paper(fill: string, ink: string): PaletteSwatch {
 }
 
 /**
- * Miro's measured ink on every light paper.
+ * The reference whiteboard's measured ink on every light paper.
  */
 const INK = "#1a1a1a";
 
@@ -85,9 +85,9 @@ export function stickyPaperInkToken(name: StickyPaletteName): string {
 }
 
 /**
- * The 1 px edge each sticky paper's flyout swatch is drawn with (ADR-0461): in light, Miro's
- * measured edge of each swatch (a darker hue of the paper); in dark, the dark paper at 70%, so
- * each swatch keeps an edge of its own hue on the dark flyout.
+ * The 1 px edge each sticky paper's flyout swatch is drawn with (ADR-0461): in light, the reference
+ * whiteboard's measured edge of each swatch (a darker hue of the paper); in dark, the dark paper at
+ * 70%, so each swatch keeps an edge of its own hue on the dark flyout.
  */
 export const STICKY_EDGE: Readonly<
   Record<ThemeName, Readonly<Record<StickyPaletteName, string>>>

@@ -2,11 +2,11 @@
  * @module
  * Filter, for a selection of two or more kinds (#56): one row per kind with how many of it the
  * selection holds ("Stickies 12"), each running `board.selection.filter` to keep only that kind,
- * as Miro's Filter does. The same rows open from the context toolbar's Filter cell, which sits
- * first on the bar, and from the selection's menu. The names are the plurals each kind's
- * definition gives, "Lines" for connectors. Filtering changes only the selection, never the board,
- * so it is no undo step. Tags add a row each (#231, ADR-0123), "Tagged Risk 3", for every tag
- * some but not all of the selected blocks carry, keeping the blocks carrying it.
+ * as the reference whiteboard's Filter does. The same rows open from the context toolbar's Filter
+ * cell, which sits first on the bar, and from the selection's menu. The names are the plurals each
+ * kind's definition gives, "Lines" for connectors. Filtering changes only the selection, never the
+ * board, so it is no undo step. Tags add a row each (#231, ADR-0123), "Tagged Risk 3", for every
+ * tag some but not all of the selected blocks carry, keeping the blocks carrying it.
  *
  * ```mermaid
  * flowchart LR

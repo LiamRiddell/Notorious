@@ -1,10 +1,10 @@
 /**
- * The rail in Miro's order with its Shapes and lines slot (fiveStars 02): `app.tool.slot` picks
- * the tool in a place of the person's own rail, 1 to 9 as Miro's number keys, and a place past the
- * rail's end or a slot with no tool is refused, as is any input that is not a place; the key
- * map binds 1 to 9 to it on the board; and the line's presets fold into the Shapes
- * slot, L still arming the line, a preset arming it with its own id, and a rail without a Shapes
- * slot keeping its Line slot.
+ * The rail in the reference whiteboard's order with its Shapes and lines slot (fiveStars 02):
+ * `app.tool.slot` picks the tool in a place of the person's own rail, 1 to 9 as the reference
+ * whiteboard's number keys, and a place past the rail's end or a slot with no tool is refused, as
+ * is any input that is not a place; the key map binds 1 to 9 to it on the board; and the line's
+ * presets fold into the Shapes slot, L still arming the line, a preset arming it with its own id,
+ * and a rail without a Shapes slot keeping its Line slot.
  */
 import "#sticky-page";
 import "./frameStandIns.ts";
@@ -21,7 +21,7 @@ Deno.test("rail numbers: 1 to 9 pick the tool in that place of the person's rail
   const { port, log } = recordingPort();
   const commands = new PageCommands(port);
   // The recording rail: Select and Hand, the sticky and the frame; the line is left to the panel
-  // until it is pinned (a fresh rail pins Miro's tools).
+  // until it is pinned (a fresh rail pins the reference whiteboard's tools).
   commands.run("app.tool.slot", { place: 2 });
   commands.run("app.tool.slot", { place: 3 });
   commands.run("app.tool.slot", { place: 1 });
@@ -96,7 +96,8 @@ Deno.test("shapes and lines: the line's presets join the Shapes slot after its o
     "L still arms the line",
   );
   const ids = merged.variants.map((variant) => variant.id);
-  // Miro's first group: the three lines the flyout lists open it, then the shapes follow.
+  // The reference whiteboard's first group: the three lines the flyout lists open it, then the
+  // shapes follow.
   assertEquals(ids.slice(0, 4), ["line-line", "line-arrow", "line-elbow", "rectangle"]);
   assert(
     ids.filter((id) => id !== "rectangle").every((id) => id.startsWith("line-")),

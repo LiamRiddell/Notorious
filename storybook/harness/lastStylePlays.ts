@@ -100,7 +100,7 @@ async function addSticky(state: HarnessState, at: Point): Promise<string> {
 
 /**
  * Runs Reset default style on block `id`: the right-click menu no longer lists it (the rows beyond
- * Miro's core are hidden for the alpha, ADR-0417 N1), so the registered command runs, as the command
+ * the reference whiteboard's core are hidden for the alpha, ADR-0417 N1), so the registered command runs, as the command
  * palette and an agent run it.
  */
 function resetDefaultStyle(state: HarnessState, id: string): void {

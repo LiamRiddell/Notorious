@@ -1,9 +1,10 @@
 /**
  * @module
  * Align's popover (#1737, design specification 4.21): an island of glyph tiles, two rows of four as
- * Miro lays them out (start, center, end, distribute across; top, middle, bottom, distribute
- * down), then a rule and the choices that are `listed` as labeled rows (Tidy up, Match width,
- * height and size, Remove overlaps). The island is `radius-island` with `space-1` padding and a
+ * the reference whiteboard lays them out (start, center, end, distribute across; top, middle,
+ * bottom, distribute down), then a rule and the choices that are `listed` as labeled rows (Tidy up,
+ * Match width, height and size, Remove overlaps). The island is `radius-island` with `space-1`
+ * padding and a
  * `space-0-5` gap; each tile is `control-lg` 40 at `radius-island-item` with an `icon-md` glyph;
  * each row is `control-md` 36. A choice the selection cannot take (distribute with fewer than
  * three blocks) stays in its place, dimmed, its reason in its tooltip and read with its name, and

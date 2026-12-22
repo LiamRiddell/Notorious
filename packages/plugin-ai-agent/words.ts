@@ -77,6 +77,8 @@ export const AI_AGENT_WORDS = {
     "agentChat.bar.chooseModel": "Choose a model to start",
     "agentChat.composer.field": "Ask the board agent",
     "agentChat.title": "New chat",
+    "agentChat.pill.chat": "Chat",
+    "agentChat.pill.new": "New chat",
     "agentChat.pill.layout": "Chat layout",
     "agentChat.pill.dock": "Dock to the side",
     "agentChat.pill.float": "Float over the board",
@@ -126,6 +128,9 @@ export const AI_AGENT_WORDS = {
     "agentChat.context.sentWith": "Sent with {chips}",
     "agentChat.context.none": "Sent with no context",
     "agentChat.stopped": "Stopped. What the agent did is kept.",
+    "agentChat.cut": "This reply was cut short because the model reached its length limit.",
+    "agentChat.cut.ask": "Please continue from where you stopped.",
+    "agentChat.action.continue": "Continue",
     "agentChat.steps.group": "Steps the agent took",
     "agentChat.steps.folded": "{count, plural, one {# step} other {# steps}}",
     "agentChat.steps.open": "Show the steps",
@@ -236,6 +241,8 @@ export const AI_AGENT_WORDS = {
       "The app could not send the question. Your work is safe; try again in a moment.",
     "agentChat.error.refused":
       "The agent could not take that question. Check the model in Settings, Agents, then try again.",
+    "agentChat.error.interrupted":
+      "This reply did not finish before the window reloaded. Your question is kept here. Ask again if you still need it.",
     "agentChat.error.unexpected":
       "Something went wrong while the agent was answering. Your work is safe. Try again.",
     "agentChat.limit.left": "{count, plural, one {# character left} other {# characters left}}",

@@ -8,7 +8,13 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HOME_DEFAULTS } from "@notorious/protocol";
-import { Boards, homeOrder, keptChoice, useHomeChoice } from "../src/homeBoards.tsx";
+import {
+  boardCardAddress,
+  Boards,
+  homeOrder,
+  keptChoice,
+  useHomeChoice,
+} from "../src/homeBoards.tsx";
 import { entryMenu } from "../src/vaultHome/homeEntryMenu.tsx";
 import { WithMessages } from "../src/withMessages.tsx";
 import { VAULT_MESSAGES } from "../src/messages/lazy/vault.ts";
@@ -179,4 +185,25 @@ Deno.test("home boards: no control on Home carries an upgrade mark or names a pl
   const words = Object.entries(VAULT_MESSAGES);
   assert(words.length > 60, "the whole catalog is read");
   for (const [id, text] of words) assert(!plan.test(text), `${id}: ${text}`);
+});
+
+Deno.test("home boards: each grid card is a Tab stop of its own, its link before its More button (#3923)", () => {
+  const html = drawn("grid");
+  for (const name of ["Budget", "Agenda", "Trip"]) {
+    const link = html.indexOf(`<a class="nui-board-card__link" href="#board-`);
+    assert(link >= 0, `${name}: some card's name is a link`);
+    const named = html.indexOf(`">${name}</a>`);
+    assert(named >= 0, `${name}: the card's name is a link`);
+    const more = html.indexOf(`aria-label="More actions for ${name}"`, named);
+    assert(more > named, `${name}: the link comes before More in the Tab order`);
+  }
+});
+
+Deno.test("home boards: a card's address is its id in a fragment, whatever the id holds (#3923)", () => {
+  assertEquals(boardCardAddress({ id: "b0@1" }), "#board-b0%401");
+  for (const hostile of ['"><script>alert(1)</script>', "javascript:alert(1)", "a b\u202e", ""]) {
+    const address = boardCardAddress({ id: hostile });
+    assert(address.startsWith("#board-"), address);
+    assert(!/[\s"'<>:\u202e]/.test(address.slice(1)), `${hostile} is encoded: ${address}`);
+  }
 });

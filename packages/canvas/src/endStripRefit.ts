@@ -6,11 +6,11 @@
  *
  * The refit keeps what the person was looking at in the room that is left. When the view is bound
  * by its width the zoom becomes the old zoom times the new width over the old, so the content
- * that fitted still fits (Miro's 67% became 48%); when it is bound by its height the zoom stays.
- * The board point at the middle of the room that was shown goes to the middle of the room that is
- * left, so a board centered in the view stays centered, then the blocks that were in view are
- * moved sideways the least that keeps them in the room, the selection on screen is kept in view
- * first, and the zoom never goes below the board's minimum.
+ * that fitted still fits (the reference whiteboard's 67% became 48%); when it is bound by its
+ * height the zoom stays. The board point at the middle of the room that was shown goes to the
+ * middle of the room that is left, so a board centered in the view stays centered, then the blocks
+ * that were in view are moved sideways the least that keeps them in the room, the selection on
+ * screen is kept in view first, and the zoom never goes below the board's minimum.
  *
  * ```mermaid
  * flowchart LR

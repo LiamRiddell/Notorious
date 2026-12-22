@@ -196,6 +196,63 @@ Deno.test("core service: the folder dialog asks the host, and a refusal reaches 
   await assertRejects(() => showing, Error, "no Explorer");
 });
 
+Deno.test("core service: a link asks the host to open it, and only a plain yes is opened (ADR-0676)", async () => {
+  const stand = standIns();
+  const { core, posted, settle } = service(stand.starter);
+  core.receive({ ...START, links: true });
+  await settle();
+  const dialog = stand.dialog();
+  assert(dialog !== null && dialog.open !== undefined && dialog.linksAvailable === true);
+  const answers: unknown[] = [true, false, null, 1, "true", { shown: true }, undefined];
+  const expected = [true, false, false, false, false, false, false];
+  for (const [index, answer] of answers.entries()) {
+    const opening = dialog.open("https://example.com/");
+    const asked = posted.filter((message) => message.type === "dialog.open").at(-1);
+    assert(asked !== undefined && asked.type === "dialog.open");
+    assertEquals(asked.url, "https://example.com/");
+    core.receive({ type: "reply", id: asked.id, ok: true, value: answer, message: "" });
+    assertEquals(await opening, expected[index], `answer ${index}`);
+  }
+  // A host that could not open it says why, and the core hears an error.
+  const failing = dialog.open("mailto:sam@example.com");
+  const asked = posted.filter((message) => message.type === "dialog.open").at(-1);
+  assert(asked !== undefined && asked.type === "dialog.open");
+  core.receive({ type: "reply", id: asked.id, ok: false, value: null, message: "no browser" });
+  await assertRejects(() => failing, Error, "no browser");
+});
+
+Deno.test("core service: a host with no link library is never asked to open a link", async () => {
+  for (const start of [START, { ...START, links: false }, { ...START, folderDialog: false }]) {
+    const stand = standIns();
+    const { core, posted, settle } = service(stand.starter);
+    core.receive(start);
+    await settle();
+    const dialog = stand.dialog();
+    assert(dialog !== null && dialog.open !== undefined);
+    assertEquals(dialog.linksAvailable, false);
+    await assertRejects(
+      () => dialog.open?.("https://example.com/") ?? Promise.resolve(true),
+      Error,
+    );
+    assertEquals(posted.some((message) => message.type === "dialog.open"), false);
+  }
+});
+
+Deno.test("core service: macOS and Linux open links with no folder dialog (ADR-0676)", async () => {
+  const stand = standIns();
+  const { core, posted, settle } = service(stand.starter);
+  core.receive({ ...START, folderDialog: false, links: true });
+  await settle();
+  const dialog = stand.dialog();
+  assert(dialog !== null && dialog.open !== undefined);
+  assertEquals([dialog.available, dialog.linksAvailable], [false, true]);
+  const opening = dialog.open("https://example.com/");
+  const asked = posted.find((message) => message.type === "dialog.open");
+  assert(asked !== undefined && asked.type === "dialog.open");
+  core.receive({ type: "reply", id: asked.id, ok: true, value: true, message: "" });
+  assertEquals(await opening, true);
+});
+
 Deno.test("core service: the free space of an export folder's drive asks the host; an odd answer is not known (#1381)", async () => {
   const stand = standIns();
   const { core, posted, settle } = service(stand.starter);

@@ -80,7 +80,7 @@ export async function pasteAndOpen(): Promise<void> {
   // Only its open button takes the pointer; a press anywhere else reaches the board.
   expectEqual(getComputedStyle(card).pointerEvents, "none", "the card takes no pointer");
   // The card's open button asks before the site opens, and Open opens it; a double click only
-  // zooms to the card, as Miro's does.
+  // zooms to the card, as the reference whiteboard's does.
   const middle = expectDefined(state.blockOnScreen(id), "the card on screen");
   await doubleClickOnCanvas(state.canvas, middle);
   await animationFrames(4);

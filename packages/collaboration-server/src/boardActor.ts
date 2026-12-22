@@ -398,6 +398,9 @@ export class BoardActor extends BoardActorChanges {
     const now = this.clock.now();
     for (const member of this.members.values()) {
       const { peer } = member.client;
+      // A clock set back since the agent's last request counts from now, so its leases still stop
+      // being renewed five minutes after the agent went quiet and not an hour later (#3934).
+      if (member.lastActivity > now) member.lastActivity = now;
       if (peer.kind === "agent" && now - member.lastActivity < AGENT_IDLE_MS) {
         this.internalLocks.renew(peer.session, now);
       }
@@ -434,7 +437,12 @@ export class BoardActor extends BoardActorChanges {
    */
   protected override scheduleFlush(): void {
     if (this.cancelFlush !== null) return;
-    const wait = Math.max(0, this.lastFlush + this.batchMs - this.clock.now());
+    // The wait is never longer than a frame: a clock set back since the last flush would otherwise
+    // hold every client's view of the board for as long as the step (#3934).
+    const wait = Math.min(
+      this.batchMs,
+      Math.max(0, this.lastFlush + this.batchMs - this.clock.now()),
+    );
     this.cancelFlush = this.clock.schedule(() => {
       this.cancelFlush = null;
       this.flush();

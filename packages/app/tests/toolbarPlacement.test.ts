@@ -60,8 +60,9 @@ Deno.test("toolbar placement: 46 pixels above a block in the middle, 16 clear of
   assert(placed !== null);
   assertEquals(placed.side, "above");
   assertEquals(placed.y + BAR.height, block.y - ANCHOR_GROWTH - ANCHOR_CLEARANCE);
-  // Miro's distance: the top dot's center 20 out, its 20 pixel hover circle to 30, and 16 clear,
-  // 46 in all, as Miro's bar sits 46 above the top dot's line (#1872).
+  // The reference whiteboard's distance: the top dot's center 20 out, its 20 pixel hover circle to
+  // 30, and 16 clear, 46 in all, as the reference whiteboard's bar sits 46 above the top dot's line
+  // (#1872).
   assertEquals(block.y - (placed.y + BAR.height), 46);
   const dotOuterEdge = block.y - 20 - 20 / 2;
   assert(dotOuterEdge - (placed.y + BAR.height) >= 16, "16 clear of the top dot at its hover size");
@@ -193,7 +194,7 @@ Deno.test("toolbar placement: a canvas of 0 by 0 and numbers that are not number
   assertEquals(place({ x: Number.NaN, y: 0, w: 10, h: 10 }), null);
 });
 
-Deno.test("toolbar placement: it stays above over another block, as Miro's does (#1794)", () => {
+Deno.test("toolbar placement: it stays above over another block, as the reference whiteboard's does (#1794)", () => {
   const block = { x: 500, y: 400, w: 220, h: 200 };
   const above = { x: 480, y: 300, w: 260, h: 80 };
   // Room above in the view: above, though it covers the block there; it flips only for no room.

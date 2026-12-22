@@ -103,8 +103,8 @@ export async function paletteRunsACommand(): Promise<void> {
     "the commands that can run are listed",
   );
   // A row's title is the kit's body-medium class set at text-small, 14 on 20 at 400, the one size of
-  // every list row (kitAmendments.ts, Miro's rows), and its help the muted text-caption hint beside
-  // it (#1183, #1211).
+  // every list row (kitAmendments.ts, the reference whiteboard's rows), and its help the muted
+  // text-caption hint beside it (#1183, #1211).
   expectTypeStyle(
     document.querySelector("[data-command] .nui-command-palette__label"),
     "small",

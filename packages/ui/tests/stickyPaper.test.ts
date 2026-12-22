@@ -1,9 +1,9 @@
 /**
  * @module
- * Tests for the sticky papers (ADR-0442, ../src/stickyPaper.ts, ../src/kitSticky.ts): Miro's
- * sixteen measured pastels in light, the same hues as papers in dark, every ink readable on its
- * paper, the tokens declared beside the board palette in both themes, and the kit's Sticky drawn
- * as paper in every state from tokens alone.
+ * Tests for the sticky papers (ADR-0442, ../src/stickyPaper.ts, ../src/kitSticky.ts): the reference
+ * whiteboard's sixteen measured pastels in light, the same hues as papers in dark, every ink
+ * readable on its paper, the tokens declared beside the board palette in both themes, and the kit's
+ * Sticky drawn as paper in every state from tokens alone.
  */
 import { contrastRatio } from "@notorious/common";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
@@ -20,7 +20,7 @@ import {
 } from "../module.ts";
 import { STICKY_PAPER_CSS, STICKY_SWATCH_EDGE_CSS } from "../src/kitSticky.ts";
 
-Deno.test("sticky paper: Miro's measured pastels in light, light yellow #fff79e first among them", () => {
+Deno.test("sticky paper: the reference whiteboard's measured pastels in light, light yellow #fff79e first among them", () => {
   assertEquals(STICKY_PAPER.light.light_yellow.fill, "#fff79e");
   assertEquals(STICKY_PAPER.light.yellow.fill, "#ffe86d");
   assertEquals(STICKY_PAPER.light.black, { fill: "#151515", ink: "#ffffff" });
@@ -76,7 +76,8 @@ Deno.test("sticky paper: the kit's Sticky is paper in every state, from tokens a
 });
 
 Deno.test("sticky paper: each flyout swatch has an edge of its own hue in both themes (ADR-0461)", () => {
-  // Light: Miro's measured edges; each is darker than its paper, so the swatch reads as paper.
+  // Light: the reference whiteboard's measured edges; each is darker than its paper, so the swatch
+  // reads as paper.
   for (const name of STICKY_PALETTE_NAMES) {
     for (const theme of ["light", "dark"] as const) {
       const edge = STICKY_EDGE[theme][name];

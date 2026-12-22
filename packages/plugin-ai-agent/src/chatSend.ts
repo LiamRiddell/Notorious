@@ -250,6 +250,7 @@ async function finish(
       text: answer.text,
       code: answer.code ?? null,
       ...(answer.changes === undefined ? {} : { changes: answer.changes }),
+      ...(answer.cut === true ? { cut: true } : {}),
     };
   } catch (error) {
     // The chat says its calm line for every failure; one the core's call is expected to end in (a
@@ -286,7 +287,7 @@ async function waitFor(promise: Promise<void>, milliseconds: number): Promise<vo
  * a refusal, a request the core never answered and an answer that does not read are the chat's own
  * lines and report nothing.
  */
-function reportUnexpected(error: unknown): void {
+export function reportUnexpected(error: unknown): void {
   try {
     unlessCoreFailed(error, undefined);
   } catch (unexpected) {

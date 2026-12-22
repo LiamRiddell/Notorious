@@ -1,10 +1,11 @@
 /**
  * @module
  * The shape tool (#63, #131), as the shapes plugin's view hands it to the rail: the Shapes
- * flyout's choices in Miro's layout, Rectangle and Oval with R and O, every other outline in the
- * library alone under its category, More shapes opening it, S picking the tool, the outline chosen
- * given to the blocks the tool adds, and names from outside that are no outline. The rail's slot,
- * keys and an added block through the composed page are `apps/desktop/plugins/tests/shapeRail.test.ts`.
+ * flyout's choices in the reference whiteboard's layout, Rectangle and Oval with R and O, every
+ * other outline in the library alone under its category, More shapes opening it, S picking the
+ * tool, the outline chosen given to the blocks the tool adds, and names from outside that are no
+ * outline. The rail's slot, keys and an added block through the composed page are
+ * `apps/desktop/plugins/tests/shapeRail.test.ts`.
  */
 import "#plugin-words";
 import { assert, assertEquals, assertThrows } from "@std/assert";
@@ -21,7 +22,7 @@ import { SHAPE, SHAPE_SIZE } from "../src/shapeDefinition.ts";
 import { SHAPE_VIEW } from "../src/shapeView.ts";
 import { MIND_MAP_CHOICES } from "../src/mindMapRootTool.ts";
 
-Deno.test("shape tool: the flyout lists Block arrow, then four shapes in Miro's order, then More shapes (parity/rail/shapes.md)", () => {
+Deno.test("shape tool: the flyout lists Block arrow, then four shapes in the reference whiteboard's order, then More shapes (parity/rail/shapes.md)", () => {
   assertEquals(SHAPE_CHOICES.map((choice) => choice.id).sort(), [...SHAPE_TYPES].sort());
   assertEquals(SHAPE_CHOICES.slice(0, 5).map((choice) => choice.id), [
     "right_arrow",
@@ -79,7 +80,7 @@ Deno.test("shape tool: the outline chosen is the style the tool adds, with no fi
   assertEquals(NEW_SHAPE_LOOK, { fill: "none" });
 });
 
-Deno.test("shape tool: a new shape is Miro's default, 120 square, no fill, the strong 2 unit border", () => {
+Deno.test("shape tool: a new shape is the reference whiteboard's default, 120 square, no fill, the strong 2 unit border", () => {
   assertEquals(SHAPE.defaultSize, { w: 120, h: 120 });
   assertEquals(SHAPE_SIZE, { w: 120, h: 120 });
   // The border is the declaration's: auto, drawn in the kit's strongest ink, 2 wide and solid.

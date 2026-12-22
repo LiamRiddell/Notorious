@@ -1,9 +1,9 @@
 /**
  * @module
- * The draw order as the Miro audit asks (#21, docs/features/canvas-interactions.md, Z-order and
- * layering), on the real board in both themes (#1377): frames under their cards, one order for
- * the scene and the kit's cards, and a dragged card over the rest. Story files import only the
- * harness (tools/boundaries.ts, ADR-0020).
+ * The draw order as the reference whiteboard audit asks (#21, docs/features/canvas-interactions.md,
+ * Z-order and layering), on the real board in both themes (#1377): frames under their cards, one
+ * order for the scene and the kit's cards, and a dragged card over the rest. Story files import
+ * only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

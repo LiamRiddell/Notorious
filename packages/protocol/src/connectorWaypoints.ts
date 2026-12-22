@@ -1,11 +1,12 @@
 /**
  * @module
- * The points a connector's line is bent through (#102, #529, ADR-0198), as Miro's bend points and
- * FigJam's segment handles: an ordered list of board points between the line's two ends, at most
- * MAX_WAYPOINTS. A straight line runs through them point to point, a curved one as a smooth spline,
- * an elbowed one at right angles. A `waypoints` edit replaces the whole list, so one drag is one
- * edit and one undo step; an empty list straightens the line again. A connector that stores none
- * reads as having none, so a board from before waypoints draws as it did.
+ * The points a connector's line is bent through (#102, #529, ADR-0198), as the reference
+ * whiteboard's bend points and a design tool's segment handles: an ordered list of board points
+ * between the line's two ends, at most MAX_WAYPOINTS. A straight line runs through them point to
+ * point, a curved one as a smooth spline, an elbowed one at right angles. A `waypoints` edit
+ * replaces the whole list, so one drag is one edit and one undo step; an empty list straightens the
+ * line again. A connector that stores none reads as having none, so a board from before waypoints
+ * draws as it did.
  *
  * ```mermaid
  * flowchart LR

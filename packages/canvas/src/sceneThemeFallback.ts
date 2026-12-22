@@ -25,13 +25,13 @@ import type {
 import { readShadow } from "./paperLift.ts";
 
 /**
- * The light value of `shadow-sticky`: Miro's measured lift under a sticky, a soft drop in board
- * units and none above (ADR-0442).
+ * The light value of `shadow-sticky`: the reference whiteboard's measured lift under a sticky, a
+ * soft drop in board units and none above (ADR-0442).
  */
 export const STICKY_SHADOW_LIGHT = "0 4px 11px rgba(30, 28, 20, 0.16)";
 
 /**
- * The value of `radius-sticky` in board units: Miro's square paper.
+ * The value of `radius-sticky` in board units: the reference whiteboard's square paper.
  */
 export const STICKY_RADIUS = 0;
 

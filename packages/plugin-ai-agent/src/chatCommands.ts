@@ -248,6 +248,16 @@ export const CHAT_VIEW_COMMANDS: readonly ViewCommand[] = Object.freeze([
     NOTHING,
   ),
   view(
+    "app.chat.new",
+    "New chat",
+    "Starts the conversation again: the transcript is emptied, the chat takes a new id (so Allow " +
+      "for this chat ends and the earlier conversation is not carried into the next question), and " +
+      "the keyboard goes to the composer. The draft stays, and the earlier conversation does not " +
+      "come back after a reload. Its messages stay in the vault. Refused by name while a turn is " +
+      "running and while the chat has nothing said.",
+    NOTHING,
+  ),
+  view(
     "app.chat.approve",
     "Allow the agent's changes",
     "Answers the approval card of the turn that waits: `once` lets this turn's changes run, `chat` " +

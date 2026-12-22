@@ -3,9 +3,11 @@
  * The keys pressed between asking for an edit and its field taking the keyboard (#1862), kept in
  * order and played into the field once its caret is in place, so a fast typist loses and reorders
  * none: a double click, then Ctrl+A, "one two", Enter and "three" at once gives "one two" and
- * "three" on two lines, as Miro does. Text goes into the field as typed; every other key the field
- * answers (Enter, Backspace, Delete, Tab, the arrows, Home, End and Ctrl or Cmd chords such as
- * Ctrl+A or Ctrl+B) is sent to the field's editor as the key it was, where its own keymap runs it.
+ * "three" on two lines, as the reference whiteboard does. Text goes into the field as typed; every
+ * other key the field answers (Enter, Backspace, Delete, Tab, the arrows, Home, End and Ctrl or Cmd
+ * chords such as Ctrl+A or Ctrl+B) is sent to the field's editor as the key it was, where its own
+ * keymap runs it. A paste of text onto a block that waits selected (#3921) is kept in the same
+ * order and made in the field as a paste event of its own, so the field's paste rules read it.
  *
  * ```mermaid
  * flowchart LR
@@ -13,6 +15,7 @@
  *   KEPT -->|"caret in place"| FIELD["text typed, presses sent to the field's keymap"]
  * ```
  */
+import { MAX_PASTED_HTML } from "@notorious/commands";
 import type { FieldView } from "../blocks/shared/contract.ts";
 import { foreignEvent } from "../keyboard/eventOrigin.ts";
 
@@ -40,6 +43,11 @@ export const MOST_PENDING_KEYS = 1_000;
 export const MOST_PENDING_TEXT = 100_000;
 
 /**
+ * The most HTML kept with a paste while an edit opens: what a paste reads at most (ADR-0121).
+ */
+export const MOST_PENDING_HTML = MAX_PASTED_HTML;
+
+/**
  * The keys with no character the field answers, which are kept and sent to it as presses.
  */
 const FIELD_KEYS: ReadonlySet<string> = new Set([
@@ -56,9 +64,20 @@ const FIELD_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * One kept key: text to type, or a press to send.
+ * What a paste carried: its plain text and its HTML, each empty when the clipboard held none.
  */
-type PendingKey = { readonly text: string } | { readonly press: PressedKey };
+export interface PastedClipboard {
+  readonly plain: string;
+  readonly html: string;
+}
+
+/**
+ * One kept key: text to type, a press to send, or a paste to make.
+ */
+type PendingKey =
+  | { readonly text: string }
+  | { readonly press: PressedKey }
+  | { readonly paste: PastedClipboard };
 
 /**
  * Whether a key types its character: one character, with no Ctrl, Cmd or Alt held.
@@ -112,6 +131,24 @@ export class PendingKeys {
   }
 
   /**
+   * Keeps a paste made on a block that waits selected (a sticky just placed), to make it in the
+   * field once its caret is in place, in order with the keys: the field reads it as it reads any
+   * paste, so its marks, lines and limits apply. False for a clipboard with no text, text past
+   * MOST_PENDING_TEXT, HTML past MOST_PENDING_HTML, or a full list.
+   */
+  addPaste(clipboard: PastedClipboard): boolean {
+    const { plain, html } = clipboard;
+    if (typeof plain !== "string" || typeof html !== "string") return false;
+    if (plain === "" || plain.length > MOST_PENDING_TEXT || html.length > MOST_PENDING_HTML) {
+      return false;
+    }
+    if (this.#count >= MOST_PENDING_KEYS) return false;
+    this.#count++;
+    this.#keys.push({ paste: { plain, html } });
+    return true;
+  }
+
+  /**
    * The text kept before the first press, taken off the list: what a key typed on a selected
    * block opens with, after the key itself.
    */
@@ -131,6 +168,8 @@ export class PendingKeys {
     for (const key of keys) {
       if ("text" in key) {
         view.dispatch(view.state.replaceSelection(key.text), { userEvent: "input.type" });
+      } else if ("paste" in key) {
+        sendPaste(view, key.paste);
       } else {
         sendPress(view, key.press);
       }
@@ -160,6 +199,30 @@ function sendPress(view: FieldView, press: PressedKey): void {
   target.dispatchEvent(
     new globalThis.KeyboardEvent("keydown", { ...press, bubbles: true, cancelable: true }),
   );
+}
+
+/**
+ * Makes a paste in the field's editor as the page's paste event would, so the field's own paste
+ * rules read it (marks and lines from HTML, a one line field's joining and cutting, its limits,
+ * one step of its undo). Where the page has no clipboard events, or the editor leaves the event
+ * unhandled, the plain text is typed in as one change instead.
+ */
+function sendPaste(view: FieldView, paste: PastedClipboard): void {
+  const target = view.contentDOM;
+  const { ClipboardEvent: PasteEvent, DataTransfer: Transfer } = globalThis;
+  if (target !== undefined && typeof PasteEvent === "function" && typeof Transfer === "function") {
+    const transfer = new Transfer();
+    transfer.setData("text/plain", paste.plain);
+    if (paste.html !== "") transfer.setData("text/html", paste.html);
+    const event = new PasteEvent("paste", {
+      clipboardData: transfer,
+      bubbles: true,
+      cancelable: true,
+    });
+    // The field's handler takes the paste and prevents its default: dispatching answers false.
+    if (!target.dispatchEvent(event)) return;
+  }
+  view.dispatch(view.state.replaceSelection(paste.plain), { userEvent: "input.paste" });
 }
 
 /**

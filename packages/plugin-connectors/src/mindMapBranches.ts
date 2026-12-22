@@ -33,7 +33,7 @@ export type MapLayout = (typeof MAP_LAYOUTS)[number];
 
 /**
  * The colors a map's first level branches take in turn: the palette's eight hues, gray left out,
- * violet first as Miro's first branch is purple.
+ * violet first as the reference whiteboard's first branch is purple.
  */
 export const MAP_BRANCH_COLORS: readonly string[] = Object.freeze([
   "violet",

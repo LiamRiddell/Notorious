@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "findBar",
-  "description": "The board's find bar against Miro's (visual pass V67, #1799).",
+  "description": "The board's find bar against the reference whiteboard's (visual pass V67, #1799).",
   "stories": [
     {
       "id": "board-find--with-results"

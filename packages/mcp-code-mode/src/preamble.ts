@@ -50,12 +50,42 @@ const OPENING_END =
   "there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).\n\n";
 
 /**
- * How to find a command before writing the script.
+ * One line of the finding block: a call and what it does, the words lined up under the first line's.
  */
-const FINDING = "Find what you need before you write the script:\n" +
-  '  notorious_api_search({ query: "move blocks into a frame" })  ranked commands, one line each\n' +
-  '  notorious_api_search({ query: "board.table.*" })             one namespace\n' +
-  '  notorious_api_describe({ names: ["board.frame.wrap"] })      declarations and an example\n\n';
+function finding(call: string, words: string): string {
+  const widest = '  notorious_api_search({ query: "move blocks into a frame" })'.length + 2;
+  return `${`  ${call}`.padEnd(widest)}${words}\n`;
+}
+
+/**
+ * How to find a command before writing the script. `namespace` and `command` are ones the catalog
+ * has, shown as the examples of a namespace search and of describing, so an example never names a
+ * command a held feature or a read only key keeps out; null (an empty catalog) leaves that line out.
+ */
+function findingOf(namespace: string | null, command: string | null): string {
+  const search = finding(
+    'notorious_api_search({ query: "move blocks into a frame" })',
+    "ranked commands, one line each",
+  );
+  const one = namespace === null
+    ? ""
+    : finding(`notorious_api_search({ query: "${namespace}.*" })`, "one namespace");
+  const describe = command === null
+    ? ""
+    : finding(`notorious_api_describe({ names: ["${command}"] })`, "declarations and an example");
+  return `Find what you need before you write the script:\n${search}${one}${describe}\n`;
+}
+
+/**
+ * The namespace the preamble shows as its example: a board one when the catalog has any, so the
+ * example is a place an agent works in, else the first.
+ */
+function exampleNamespace(
+  namespaces: readonly { readonly namespace: string }[],
+): string | null {
+  const board = namespaces.find(({ namespace }) => namespace.startsWith("board."));
+  return (board ?? namespaces[0])?.namespace ?? null;
+}
 
 /**
  * The preamble for a catalog of `size` commands in `namespaces`, given in the catalog's fixed
@@ -65,9 +95,12 @@ export function preambleOf(
   size: number,
   namespaces: readonly { readonly namespace: string; readonly count: number }[],
   layoutEngines = true,
+  describeExample: string | null = "board.frame.wrap",
 ): string {
   const opening = OPENING_START + (layoutEngines ? LAYOUT_WITH_ENGINES : LAYOUT_STACK_ONLY) +
     OPENING_END;
   const listed = namespaces.map(({ namespace, count }) => `${namespace} (${count})`).join(", ");
-  return `${opening}The API has ${size} commands. ${FINDING}Namespaces: ${listed}.\n`;
+  return `${opening}The API has ${size} commands. ${
+    findingOf(exampleNamespace(namespaces), describeExample)
+  }Namespaces: ${listed}.\n`;
 }

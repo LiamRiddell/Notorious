@@ -28,7 +28,10 @@ import {
   type NoteTokens,
   type SuggestionKind,
 } from "@notorious/protocol";
+import { definedName } from "./calculation.ts";
 import { makeEngine } from "./evaluate.ts";
+
+export { definedName };
 
 /**
  * The end of a word: letters, digits and underscores, as Solve's names are spelled.
@@ -50,33 +53,6 @@ export function wordStart(text: string, at: number): number {
   const caret = caretOf(text, at);
   const word = WORD_END.exec(text.slice(0, caret));
   return word === null ? caret : caret - word[0].length;
-}
-
-/**
- * A token as the engine's lexer gives it.
- */
-interface LexedToken {
-  readonly type: unknown;
-  readonly value: unknown;
-}
-
-/**
- * The token types that make the word before them a name the line defines.
- */
-const ASSIGNS: ReadonlySet<unknown> = new Set(["EQUALS", "PLUS_EQUALS", "MINUS_EQUALS"]);
-
-/**
- * The name a line defines, from its tokens: `name = ...`, `name += ...` and `name -= ...` define
- * a name, `name(x, y) = ...` a function; any other line defines none.
- */
-export function definedName(tokens: readonly LexedToken[]): string | null {
-  const [first, second] = tokens;
-  if (first?.type !== "IDENT" || typeof first.value !== "string") return null;
-  if (ASSIGNS.has(second?.type)) return first.value;
-  if (second?.type !== "LPAREN") return null;
-  // A function: the brackets close, and `=` follows them.
-  const closes = tokens.findIndex((token) => token.type === "RPAREN");
-  return closes > 1 && tokens[closes + 1]?.type === "EQUALS" ? first.value : null;
 }
 
 /**

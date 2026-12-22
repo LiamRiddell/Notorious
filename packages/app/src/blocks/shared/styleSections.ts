@@ -1,18 +1,18 @@
 /**
  * @module
  * A kind's style items on the context toolbar, made from its style declaration (#199, #214,
- * ADR-0076), drawn as Miro draws its bar: the typeface's name and the type size with steppers
- * (the font group), the alignment (the text style group), then the text color, the border's ring
- * and the fill's circle (the appearance group), each where the kind declares the fields. Two
- * kinds that declare a field alike make the same section, which the toolbar then shows once for a
- * selection of both; a field declared differently (a sticky's sixteen colors, a note's 23 with a
- * custom color) makes its own section, so a mixed selection offers only what every kind takes
- * alike.
+ * ADR-0076), drawn as the reference whiteboard draws its bar: the typeface's name and the type size
+ * with steppers (the font group), the alignment (the text style group), then the text color, the
+ * border's ring and the fill's circle (the appearance group), each where the kind declares the
+ * fields. Two kinds that declare a field alike make the same section, which the toolbar then shows
+ * once for a selection of both; a field declared differently (a sticky's sixteen colors, a note's
+ * 23 with a custom color) makes its own section, so a mixed selection offers only what every kind
+ * takes alike.
  *
  * ```mermaid
  * flowchart LR
  *   DECLARED["A kind's style declaration"] --> ITEMS["Style items: font, size, align, colors"]
- *   ITEMS --> SECTIONS["Toolbar sections: ids from the declaration, Miro's groups"]
+ *   ITEMS --> SECTIONS["Toolbar sections: ids from the declaration, the reference whiteboard's groups"]
  *   SECTIONS --> BAR["The bar: a menu or the style popover per item"]
  *   BAR -->|"board.block.style { ids, patch }"| CHANGE["One change, one undo"]
  * ```
@@ -52,8 +52,8 @@ import { SECTION_GROUP, SECTION_ORDER } from "./sections.ts";
 import { worded } from "./worded.ts";
 
 /**
- * The type sizes the steppers and the size menu offer, as Miro's and the kit's font size cell
- * step through them.
+ * The type sizes the steppers and the size menu offer, as the reference whiteboard's and the kit's
+ * font size cell step through them.
  */
 export const FONT_SIZE_STEPS = Object.freeze([10, 12, 14, 18, 24, 36, 48, 64, 80, 144, 288]);
 

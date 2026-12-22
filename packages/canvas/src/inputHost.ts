@@ -300,7 +300,8 @@ export interface InputHost {
   erase?(ids: readonly string[], path: readonly Point[], reach: number): void;
   /**
    * The block a press at a board point acts on: the topmost card, or a frame by its name or
-   * its border. The inside of a frame is board, as in Miro, so a drag there draws a marquee.
+   * its border. The inside of a frame is board, as in the reference whiteboard, so a drag there
+   * draws a marquee.
    */
   target(point: Point): string | undefined;
   /**

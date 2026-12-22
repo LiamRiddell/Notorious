@@ -1,12 +1,12 @@
 /**
  * @module
- * Editing a shape's text where it sits, as Miro does (#68): the caret goes inside the shape's own
- * text box, over its outline, in its type and alignment, with no extra border or Done button. The
- * shape keeps its size while it is typed into, and its text is fitted again on every keystroke
- * with the same `shapeFit` its card and the canvas draw with, so the size seen while editing is
- * the size drawn after; text too long for the shape scrolls inside its text box rather than being
- * clipped. The field takes at most 6,000 characters, the most a shape holds (ADR-0082); more is
- * refused by name.
+ * Editing a shape's text where it sits, as the reference whiteboard does (#68): the caret goes
+ * inside the shape's own text box, over its outline, in its type and alignment, with no extra
+ * border or Done button. The shape keeps its size while it is typed into, and its text is fitted
+ * again on every keystroke with the same `shapeFit` its card and the canvas draw with, so the size
+ * seen while editing is the size drawn after; text too long for the shape scrolls inside its text
+ * box rather than being clipped. The field takes at most 6,000 characters, the most a shape holds
+ * (ADR-0082); more is refused by name.
  */
 import { memo, type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import {

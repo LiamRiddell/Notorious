@@ -5,7 +5,8 @@
  * selected for the keys to type into and they would reach the board and be lost. The board
  * keeps every key a field answers, in order, and hands them to the new block's edit: the edit it
  * opens on create, or for a kind that waits selected, the edit typing opens, so R, a click and
- * "ab" typed at once leave a rectangle holding "ab", as Miro's hidden editor does.
+ * "ab" typed at once leave a rectangle holding "ab", as the reference whiteboard's hidden editor
+ * does.
  *
  * ```mermaid
  * flowchart LR

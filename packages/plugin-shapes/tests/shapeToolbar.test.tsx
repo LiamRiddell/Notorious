@@ -1,14 +1,14 @@
 /**
  * @module
- * Tests of the shape's toolbar (#92): its sections in Miro's order, text then shape (its type, the
- * typeface, size and alignment, the text color, border and fill, then Lock); the type menu naming
- * the outline, Mixed over two, its 62 choices each one `board.shape.switch` for every shape in one
- * change, drawn as their outlines and each under its library category (#1029); a held shape
- * dimming it and a shape locked in place offering Unlock alone; the type folding into More as a
- * submenu of categories, each a submenu of its outlines; and the outline icons, drawn from the
- * model's geometry within the kit's limits, registered once. The bar drawn on the board, its type
- * cell named and drawn as the outline and opening the library, is the `Board/ContextToolbar/Shape`
- * stories' (`storybook/harness/shapeToolbarPlays.ts`), in both themes.
+ * Tests of the shape's toolbar (#92): its sections in the reference whiteboard's order, text then
+ * shape (its type, the typeface, size and alignment, the text color, border and fill, then Lock);
+ * the type menu naming the outline, Mixed over two, its 62 choices each one `board.shape.switch`
+ * for every shape in one change, drawn as their outlines and each under its library category
+ * (#1029); a held shape dimming it and a shape locked in place offering Unlock alone; the type
+ * folding into More as a submenu of categories, each a submenu of its outlines; and the outline
+ * icons, drawn from the model's geometry within the kit's limits, registered once. The bar drawn on
+ * the board, its type cell named and drawn as the outline and opening the library, is the
+ * `Board/ContextToolbar/Shape` stories' (`storybook/harness/shapeToolbarPlays.ts`), in both themes.
  */
 import "#plugin-words";
 import { assert, assertEquals } from "@std/assert";
@@ -104,13 +104,14 @@ Deno.test("shape toolbar: its type, then font, size, the marks, alignment, Link 
     "shape.type",
     "style.font",
     "style.size",
-    // Bold, as Miro's shape bar shows it, then the marks that fold first (#1794).
+    // Bold, as the reference whiteboard's shape bar shows it, then the marks that fold first
+    // (#1794).
     "text.marks",
     "text.italic",
     "text.underline",
     "text.strike",
     "style.align",
-    // Link to sits beside Align, as Miro's Insert link does (ADR-0461).
+    // Link to sits beside Align, as the reference whiteboard's Insert link does (ADR-0461).
     "link-to",
     "style.textColor",
     "style.border",
@@ -277,7 +278,7 @@ Deno.test("outline icons: each outline drawn within the kit's limits, from its g
 });
 
 Deno.test("shape toolbar: its text takes no link and no lists, and the text color and highlight", () => {
-  // As in Miro (#211).
+  // As in the reference whiteboard (#211).
   const ids = textSections(SHAPE).map((section) => section.id);
   assert(!ids.includes("edit.link") && !ids.includes("edit.lists"));
   assert(ids.includes("edit.textColor") && ids.includes("edit.highlight"));
@@ -285,7 +286,7 @@ Deno.test("shape toolbar: its text takes no link and no lists, and the text colo
 
 Deno.test("shape toolbar: its Corners are the shared section, and its border a note's", () => {
   // So a shape selected with an image or a note keeps one section for each; the image's Corners
-  // are the same shared section (the app's Miro toolbar test).
+  // are the same shared section (the app's the reference whiteboard toolbar test).
   const ids = (style: typeof SHAPE.style) => styleSections(style).map((section) => section.id);
   assert(ids(SHAPE.style).some((id) => id.startsWith("style.corners")));
   const noteBorder = ids(NOTE.style).find((id) => id.startsWith("style.border"));

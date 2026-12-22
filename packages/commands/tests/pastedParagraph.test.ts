@@ -22,7 +22,7 @@ function kinds(text: string): string[] {
   );
 }
 
-Deno.test("pasted paragraph: one plain paragraph is a text block, as Miro's paste (ADR-0417 C4)", () => {
+Deno.test("pasted paragraph: one plain paragraph is a text block, as the reference whiteboard's paste (ADR-0417 C4)", () => {
   assertEquals(kinds("Ship the alpha on Friday"), ["textBlock"]);
   assertEquals(kinds("  padded words  "), ["textBlock"]);
   assertEquals(pastedParagraph("  padded words  "), "padded words");

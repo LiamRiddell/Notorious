@@ -45,8 +45,10 @@ import {
 } from "./exportThread.ts";
 import type { ExportBoardAt } from "@notorious/model";
 import type { AgentQuestion, AgentRunSession, ContextBlock } from "./agentRun.ts";
+import { type ChatTurnLinks, tellChatTurn } from "./chatTurnLinks.ts";
 import { builtInName, builtInScope, BuiltInSession } from "./builtInAgent.ts";
 import { boardMissing, type ThreadPost } from "./appCoreTypes.ts";
+import { deviceStateOf } from "./deviceState.ts";
 import { AppCoreTree } from "./appCoreTree.ts";
 
 /**
@@ -71,7 +73,7 @@ export abstract class AppCoreExports extends AppCoreTree {
     let reference: ModelReference | null = null;
     // The run's parts are the core's own: the model's key, the blocks, the agent session, the
     // thread, and the progress the page follows.
-    return await this.agentRuns.ask(
+    const answer = await this.agentRuns.ask(
       {
         credentials: async (model, agent) => {
           const target = await models.runTarget(agent, model);
@@ -85,12 +87,36 @@ export abstract class AppCoreExports extends AppCoreTree {
         blocks: (board, ids) => this.contextBlocks(board, ids, window),
         turns: this.options.models?.turns,
         open: (model, board) => this.openBuiltIn(model, board, window),
-        keep: (thread, text, kind, author) => this.keepRun(thread, text, kind, author, window),
+        keep: async (thread, text, kind, author) => {
+          await this.keepRun(thread, text, kind, author, window);
+          // The question is the thread's first message: from here a reload can read the turn back.
+          if (kind === "request") await this.rememberChatTurn("begin", input, thread);
+        },
         progress: (run, event) => this.emit({ type: "run.event", run, window, event }),
       },
       input,
       window,
     );
+    await this.rememberChatTurn("end", input, answer.thread);
+    return answer;
+  }
+
+  /**
+   * Tells the device state that the turn of `input` in vault thread `thread` began or ended, so the
+   * chat's last conversation on a board is read back after a reload (ADR-0670). A turn with no board
+   * or no chat named, or a device state that cannot be written, is not remembered and the run goes on.
+   */
+  protected rememberChatTurn(
+    which: "begin" | "end",
+    input: AgentQuestion,
+    thread: string | null,
+  ): Promise<boolean> {
+    const device = deviceStateOf(this.options.appState);
+    const links: ChatTurnLinks = {
+      begin: (turn) => device.linkChatTurn(turn.board, turn.chat, turn.thread),
+      end: (turn) => device.endChatTurn(turn.board, turn.chat, turn.thread),
+    };
+    return tellChatTurn(links, which, { board: input.board, chat: input.chat, thread });
   }
 
   /**
@@ -183,7 +209,7 @@ export abstract class AppCoreExports extends AppCoreTree {
    * vault (boardPictures.ts, ADR-0179, ADR-0513). The window showing the board paints it: with
    * none this is refused `no_board`. The folder is confirmed in the system's dialog like every
    * export's. `ask` names an area, a width in pixels and the file type (#1735); the comment pins
-   * are painted only when `look` asks for them (#208), as Miro's export does.
+   * are painted only when `look` asks for them (#208), as the reference whiteboard's export does.
    */
   async exportBoardPicture(
     board: string,

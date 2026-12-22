@@ -2,7 +2,8 @@
  * @module
  * Grouping and ungrouping the selection from the app (#188, ADR-0126): Ctrl+G and Group run
  * `board.block.group` with the selection and the new group's id, then select the group; what the
- * board would refuse is said in Miro's words and runs nothing; Ctrl+Shift+G and Ungroup run
+ * board would refuse is said in the reference whiteboard's words and runs nothing; Ctrl+Shift+G and
+ * Ungroup run
  * `board.block.ungroup` with the selected groups and select what they held.
  */
 import { assertEquals } from "@std/assert";
@@ -163,7 +164,7 @@ Deno.test("ungroup action: groups come apart; only frames unwrap; anything else 
   assertEquals(ungroupAction(["missing"], read), null);
 });
 
-Deno.test("ungroup or unwrap: Ctrl+Shift+G on frames alone unwraps them, as Miro's does", async () => {
+Deno.test("ungroup or unwrap: Ctrl+Shift+G on frames alone unwraps them, as the reference whiteboard's does", async () => {
   const frames = recordingHost([block("f", "frame"), block("a", "sticky", "f")], ["f"]);
   let unwrapped = 0;
   const unwrap = () => Promise.resolve(void unwrapped++);

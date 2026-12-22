@@ -31,6 +31,7 @@ import {
   lockedNoteHasNoHandles,
   markdownRendersAtRest,
   multiSelectionShowsTheSharedBar,
+  proseWithNumbersIsText,
 } from "../../../storybook/harness/noteBlockStates.ts";
 import {
   changedLineIsAtOnceWhenReduced,
@@ -337,6 +338,16 @@ export const MarkdownAtRest: Story<BoardStoryArgs> = {
   name: "Markdown at rest",
   tags: ["pixel-ratios"],
   play: markdownRendersAtRest,
+};
+
+/**
+ * Prose with a version, a license, quoted words and a web address is drawn as plain text: no
+ * mono face, no code colors and no results column, as it was on the launch board (#3938).
+ */
+export const ProseWithNumbers: Story<BoardStoryArgs> = {
+  name: "Prose with numbers and quotes",
+  tags: ["pixel-ratios"],
+  play: proseWithNumbersIsText,
 };
 
 /**

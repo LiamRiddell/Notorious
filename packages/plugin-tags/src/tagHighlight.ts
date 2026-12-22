@@ -1,11 +1,11 @@
 /**
  * @module
- * Highlighting the stickies of one or more tags (#987, ADR-0236), as Miro's tag filter: a person
- * picks tags and every block that carries none of them is drawn faint, so the matching ones stand
- * out. The highlight is the person's own view: nothing on the board changes and nothing is
- * written. It follows the board as it changes, a sticky tagged or untagged meanwhile joining or
- * leaving it, and a tag removed from the board dropping out of the pick; with no tag left, the
- * highlight ends.
+ * Highlighting the stickies of one or more tags (#987, ADR-0236), as the reference whiteboard's tag
+ * filter: a person picks tags and every block that carries none of them is drawn faint, so the
+ * matching ones stand out. The highlight is the person's own view: nothing on the board changes and
+ * nothing is written. It follows the board as it changes, a sticky tagged or untagged meanwhile
+ * joining or leaving it, and a tag removed from the board dropping out of the pick; with no tag
+ * left, the highlight ends.
  *
  * ```mermaid
  * flowchart LR

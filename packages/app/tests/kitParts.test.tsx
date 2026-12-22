@@ -315,7 +315,8 @@ Deno.test("kit cards: other people's cursors show over the cards, names as text 
 Deno.test("in-place editing: each line's look", () => {
   assertEquals(lineLook("# Travel", false), "heading");
   assertEquals(lineLook("flights = 2 * 640 GBP", true), "expression");
-  assertEquals(lineLook("hotel = 5", false), "expression", "a line being typed");
+  assertEquals(lineLook("hotel = 5", false), "prose", "worked out with no result (#3938)");
+  assertEquals(lineLook("hotel = 5", false, false), "expression", "a line being typed");
   assertEquals(lineLook("A rough guess.", false), "prose");
   assertEquals(lineLook("Pack the passport and the rail pass.", false), "prose");
 });
@@ -965,12 +966,17 @@ Deno.test("drawn block: a frame is drawn at the size a resize gives it, before t
   }
 });
 
-Deno.test("note rows: a sum with no answer yet keeps the expression look, prose stays prose", () => {
+Deno.test("note rows: only a line with a result is a sum, every other line is prose (#3938)", () => {
   const note = noteRows("$100 in GBP\n100 + 20\nPack the passport", [
     { line: 1, text: "120", error: false },
   ]);
   assertEquals(note.rows, [
-    { kind: "line", line: 0, text: "$100 in GBP", result: undefined, error: undefined },
+    {
+      kind: "text",
+      text: "$100 in GBP",
+      line: 0,
+      parsed: parseMarkdownLine("$100 in GBP"),
+    },
     { kind: "line", line: 1, text: "100 + 20", result: "120", error: undefined },
     {
       kind: "text",

@@ -119,8 +119,8 @@ function tab(view: EditorView, direction: 1 | -1): boolean {
 }
 
 /**
- * Ctrl or Cmd with D: Tab's next block to the right in a field that makes one (#205, Miro's
- * key); in any other, the key goes on as it would.
+ * Ctrl or Cmd with D: Tab's next block to the right in a field that makes one (#205, the reference
+ * whiteboard's key); in any other, the key goes on as it would.
  */
 function nextByKey(view: EditorView): boolean {
   const configuration = configurationOf(view.state);

@@ -1,20 +1,21 @@
 /**
  * @module
  * The context toolbar (#178, #179, ADR-0076): one per board, in the chrome over the canvas, the
- * kit's ContextToolbar, 48 high as Miro's bar is, holding the sections the selected kinds offer
- * (composed in blocks/selectionToolbar.ts, so this file names no kind) in Miro's groups split by
- * gray rules that run the bar's full height, then More, which opens the selection's menu with any
- * sections that did not fit at its top. Its cells are drawn in toolbarCells.tsx; a style item's
- * popup (the style popover, or a menu of typefaces, sizes or alignments) hangs under its cell in
- * the kit bar's popup, which closes on Escape (giving the keyboard back to the cell), on a press
- * outside the bar, or on a second press of the cell. React draws the bar only when what it shows
- * or does changes (composedToolbar.ts), never when a block moves or text is typed; where it sits
- * and whether it shows is written straight to its element by `ContextToolbarPresenter`, so a pan
- * or a zoom draws nothing here. A press on the bar never reaches the canvas, never ends an edit
- * (`data-edit-keep`) and never takes the keyboard, so an edit keeps its caret and the arrows keep
- * nudging the selection; the wheel over it moves the board as over the canvas. It never takes
- * focus when it appears. From the keyboard it is one Tab stop: Left and Right move along it, Home
- * and End go to its ends, and Escape gives the keyboard back to the board (toolbarKeys.ts).
+ * kit's ContextToolbar, 48 high as the reference whiteboard's bar is, holding the sections the
+ * selected kinds offer (composed in blocks/selectionToolbar.ts, so this file names no kind) in the
+ * reference whiteboard's groups split by gray rules that run the bar's full height, then More,
+ * which opens the selection's menu with any sections that did not fit at its top. Its cells are
+ * drawn in toolbarCells.tsx; a style item's popup (the style popover, or a menu of typefaces, sizes
+ * or alignments) hangs under its cell in the kit bar's popup, which closes on Escape (giving the
+ * keyboard back to the cell), on a press outside the bar, or on a second press of the cell. React
+ * draws the bar only when what it shows or does changes (composedToolbar.ts), never when a block
+ * moves or text is typed; where it sits and whether it shows is written straight to its element by
+ * `ContextToolbarPresenter`, so a pan or a zoom draws nothing here. A press on the bar never
+ * reaches the canvas, never ends an edit (`data-edit-keep`) and never takes the keyboard, so an
+ * edit keeps its caret and the arrows keep nudging the selection; the wheel over it moves the board
+ * as over the canvas. It never takes focus when it appears. From the keyboard it is one Tab stop:
+ * Left and Right move along it, Home and End go to its ends, and Escape gives the keyboard back to
+ * the board (toolbarKeys.ts).
  *
  * ```mermaid
  * flowchart LR
@@ -696,7 +697,7 @@ export const ContextToolbar = memo(function ContextToolbar(props: ContextToolbar
   useEffect(() => presenter.subscribeRequests(popup.show), [presenter, popup.show]);
   const readout = useSyncExternalStore(composed.subscribe, composed.readout, composed.readout);
   const name = useSyncExternalStore(composed.subscribe, composed.name, composed.name);
-  // A header that is its block's toolbar holds More too, so the bar is not drawn (Miro's link card).
+  // A header that is its block's toolbar holds More too, so the bar is not drawn (the reference whiteboard's link card).
   const headerHolds = useSyncExternalStore(
     composed.subscribe,
     composed.headerHolds,
@@ -926,8 +927,9 @@ const CONTAINER_STYLE: React.CSSProperties = Object.freeze({
 });
 
 /**
- * The bar's element while the selection's header is its toolbar (a link card's, as Miro's widget
- * header): not drawn, whatever the presenter shows, so no bar of More alone appears.
+ * The bar's element while the selection's header is its toolbar (a link card's, as the reference
+ * whiteboard's widget header): not drawn, whatever the presenter shows, so no bar of More alone
+ * appears.
  */
 const HELD_BY_HEADER_STYLE: React.CSSProperties = Object.freeze({
   ...CONTAINER_STYLE,

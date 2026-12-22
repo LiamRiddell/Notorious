@@ -8,7 +8,13 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { PATH_ESCAPES, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
-import { KEYCHAIN_LIBRARIES, SECRET_TOOL, WIN32_FFI_FLAG } from "@notorious/shell";
+import {
+  GIO_LIBRARIES,
+  KEYCHAIN_LIBRARIES,
+  MAC_LINK_LIBRARIES,
+  SECRET_TOOL,
+  WIN32_FFI_FLAG,
+} from "@notorious/shell";
 import { ArgumentError, NotFoundError } from "@notorious/validation/errors";
 import {
   EMBED_PREVIEW_WORKER_URL,
@@ -47,6 +53,7 @@ import {
   desktopArguments,
   desktopPermissions,
   hostPlatform,
+  LINUX_FFI_LIBRARIES,
   LINUX_RUN_PROGRAMS,
   MACOS_ARCHITECTURES,
   MACOS_FFI_LIBRARIES,
@@ -181,11 +188,26 @@ Deno.test("every mode on every platform includes every worker module and the fon
 
 Deno.test("each platform's libraries or program are the ones the shell loads, and no other", () => {
   assertEquals(`--allow-ffi=${WINDOWS_FFI_LIBRARIES.join(",")}`, WIN32_FFI_FLAG);
-  assertEquals([...MACOS_FFI_LIBRARIES], Object.values(KEYCHAIN_LIBRARIES));
+  // macOS: the Keychain's three and the one Core Services needs to open a link (ADR-0676).
+  assertEquals([...MACOS_FFI_LIBRARIES], [
+    ...Object.values(KEYCHAIN_LIBRARIES),
+    MAC_LINK_LIBRARIES.coreServices,
+  ]);
+  for (const path of Object.values(MAC_LINK_LIBRARIES)) assert(MACOS_FFI_LIBRARIES.includes(path));
+  // Linux: GIO in each place a distribution keeps it, and nothing else.
+  assertEquals([...LINUX_FFI_LIBRARIES], [...GIO_LIBRARIES]);
   assertEquals([...LINUX_RUN_PROGRAMS], [SECRET_TOOL]);
   assertEquals(desktopPermissions("macos").filter((flag) => flag.startsWith("--allow-ffi")), [
-    `--allow-ffi=${Object.values(KEYCHAIN_LIBRARIES).join(",")}`,
+    `--allow-ffi=${MACOS_FFI_LIBRARIES.join(",")}`,
   ]);
+  assertEquals(desktopPermissions("linux").filter((flag) => flag.startsWith("--allow-ffi")), [
+    `--allow-ffi=${GIO_LIBRARIES.join(",")}`,
+  ]);
+  // Every path is a full path to a file, never a bare name or a folder, which Deno reads against
+  // the working folder or as a whole tree.
+  for (const path of [...MACOS_FFI_LIBRARIES, ...LINUX_FFI_LIBRARIES]) {
+    assert(path.startsWith("/") && !path.endsWith("/") && !path.includes(","), path);
+  }
   // The host holds `--allow-run` whole, since the folder the app is installed in is unknown when it
   // is built (ADR-0490); each thread it starts is handed one program or none, never this.
   for (const platform of DESKTOP_PLATFORMS) {
@@ -206,8 +228,8 @@ Deno.test("every command grants the same network, and each platform only its own
       windows
         ? [WIN32_FFI_FLAG]
         : macos
-        ? [`--allow-ffi=${Object.values(KEYCHAIN_LIBRARIES).join(",")}`]
-        : [],
+        ? [`--allow-ffi=${MACOS_FFI_LIBRARIES.join(",")}`]
+        : [`--allow-ffi=${LINUX_FFI_LIBRARIES.join(",")}`],
       name,
     );
     // The host may run a program so that it can hand the core the one executable it was started

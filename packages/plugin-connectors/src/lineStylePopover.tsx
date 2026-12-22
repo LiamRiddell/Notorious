@@ -1,12 +1,13 @@
 /**
  * @module
- * The popover of the line toolbar's Line style cell (#1901), Miro's: the line's width from 1 to 24
- * (a slider, a field and presets), its type (straight, elbow or curved), its pattern (solid,
- * dashed or dotted), its opacity and a Line jumps switch, drawn with the kit's style popover. The
- * colors are the color dot's, a cell of their own. Every choice runs one `board.connector.style`
- * for every selected line, one change and one undo step; a slider commits once when it is let go.
- * A mixed selection shows no choice pressed until one is made, and Line jumps is dimmed with its
- * reason when every selected line is curved, since a curved line draws plain crossings.
+ * The popover of the line toolbar's Line style cell (#1901), the reference whiteboard's: the line's
+ * width from 1 to 24 (a slider, a field and presets), its type (straight, elbow or curved), its
+ * pattern (solid, dashed or dotted), its opacity and a Line jumps switch, drawn with the kit's
+ * style popover. The colors are the color dot's, a cell of their own. Every choice runs one
+ * `board.connector.style` for every selected line, one change and one undo step; a slider commits
+ * once when it is let go. A mixed selection shows no choice pressed until one is made, and Line
+ * jumps is dimmed with its reason when every selected line is curved, since a curved line draws
+ * plain crossings.
  *
  * ```mermaid
  * flowchart LR

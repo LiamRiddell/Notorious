@@ -21,8 +21,8 @@ export function minimapPreference(visible: boolean): MinimapPreference {
 
 /**
  * Whether a kept preference shows the minimap: only `shown` does. The minimap is hidden until asked
- * for, as Miro's is (ADR-0462), so a core that keeps no such preference yet, or a kept value that
- * is not a choice, leaves it hidden.
+ * for, as the reference whiteboard's is (ADR-0462), so a core that keeps no such preference yet, or
+ * a kept value that is not a choice, leaves it hidden.
  */
 export function minimapKeptVisible(kept: unknown): boolean {
   return kept === "shown";

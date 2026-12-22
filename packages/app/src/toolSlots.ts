@@ -1,11 +1,12 @@
 /**
  * @module
- * The tool rail's slots (#145, ADR-0051), in Miro's order: Select and Hand in one slot, then each
- * kind's add tool from its view at the place its view gives, the line, and the rest as their
- * kinds arrive (Text, Shapes, Pen, Table, Mind map, Image, Link, Comment). A kind registers its
- * own slot through its view's `tool`, so this file names no kind. Each slot says what it looks like for the tool in use, what a press
- * runs (a registered command), the keys that pick it, and the choices its flyout offers. A press
- * on the Select slot while Select is in use switches to Hand and back, as in Miro.
+ * The tool rail's slots (#145, ADR-0051), in the reference whiteboard's order: Select and Hand in
+ * one slot, then each kind's add tool from its view at the place its view gives, the line, and the
+ * rest as their kinds arrive (Text, Shapes, Pen, Table, Mind map, Image, Link, Comment). A kind
+ * registers its own slot through its view's `tool`, so this file names no kind. Each slot says what
+ * it looks like for the tool in use, what a press runs (a registered command), the keys that pick
+ * it, and the choices its flyout offers. A press on the Select slot while Select is in use switches
+ * to Hand and back, as in the reference whiteboard.
  */
 import type { Tool } from "@notorious/canvas";
 import type { ThemeName } from "@notorious/ui";
@@ -59,8 +60,8 @@ export interface RailSlot {
    */
   readonly id: string;
   /**
-   * Its place on the rail in Miro's order: 1 Select and Hand, 6 Line, and each kind's from its
-   * view (`AddTool.railPlace`).
+   * Its place on the rail in the reference whiteboard's order: 1 Select and Hand, 6 Line, and each
+   * kind's from its view (`AddTool.railPlace`).
    */
   readonly place: number;
   /**
@@ -177,7 +178,7 @@ export const LINE_SLOT: RailSlot = Object.freeze({
   },
   place: 4.5,
   tools: Object.freeze(["connect"] as const),
-  // L draws a Line, straight with no heads, as Miro's L does (parity_15).
+  // L draws a Line, straight with no heads, as the reference whiteboard's L does (parity_15).
   keys: Object.freeze(
     [{ keys: "L", when: "board", input: { tool: "connect", variant: "line" } }] as const,
   ),
@@ -195,7 +196,8 @@ export const LINE_SLOT: RailSlot = Object.freeze({
 
 /**
  * The comment slot: the comment tool, a click pins a comment thread (C, #208). It sits after the
- * frame, as in Miro (fiveStars 02), and stays in use until another tool is picked.
+ * frame, as in the reference whiteboard (fiveStars 02), and stays in use until another tool is
+ * picked.
  */
 export const COMMENT_SLOT: RailSlot = Object.freeze({
   id: "comment",
@@ -361,14 +363,15 @@ function railPlace(slot: RailSlot): number {
 }
 
 /**
- * The rail's slots for the kinds' views, in Miro's order: Select, the kinds and the line by
- * their places, and two slots with the same place in the kinds' order.
+ * The rail's slots for the kinds' views, in the reference whiteboard's order: Select, the kinds and
+ * the line by their places, and two slots with the same place in the kinds' order.
  */
 export function railSlots(views: readonly BlockKindView[] = viewsInOrder()): readonly RailSlot[] {
   // A kind with no add tool of its own (a board link) has no slot.
   const kinds = views.flatMap((view) => view.tool === null ? [] : [kindSlot(view, view.tool)]);
   const more = moreSlot(views);
-  // The line's presets join the Shapes slot, as Miro's Shapes and lines (fiveStars 02).
+  // The line's presets join the Shapes slot, as the reference whiteboard's Shapes and lines
+  // (fiveStars 02).
   const slots = foldLinesIntoShapes([
     SELECT_SLOT,
     ...kinds,

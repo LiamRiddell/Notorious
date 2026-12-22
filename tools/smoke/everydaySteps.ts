@@ -279,8 +279,9 @@ async function pickTool(page: PageDriver, plan: BlockPlan): Promise<void> {
   const { slot, more, row } = toolSelectors(plan.kind);
   if (await page.showing(slot, null)) await page.press(slot, null);
   else {
-    // A fresh rail pins Miro's seven tools (ADR-0256, #2310); any other, the note among them, is
-    // armed from the More tools panel, whose row pins it on the rail as it arms it.
+    // A fresh rail pins the reference whiteboard's seven tools (ADR-0256, #2310); any other, the
+    // note among them, is armed from the More tools panel, whose row pins it on the rail as it arms
+    // it.
     await page.press(more, null);
     // The panel's list scrolls, and the row may sit below its fold.
     await waitFor(`the ${plan.kind} row in the More tools panel`, async () => {

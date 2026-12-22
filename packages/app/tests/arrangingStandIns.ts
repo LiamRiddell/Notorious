@@ -22,7 +22,8 @@ const ALIGN = object({ edge: oneOf(EDGES, "The edge") });
 const DISTRIBUTE = object({ axis: oneOf(["horizontal", "vertical"] as const, "The axis") });
 
 /**
- * The plugin's arrange keys: Miro's page keys and Figma's brackets, the steps repeating.
+ * The plugin's arrange keys: the reference whiteboard's page keys and a design tool's brackets, the
+ * steps repeating.
  */
 const ARRANGE_KEYS: readonly KeyBinding[] = ([
   ["PageUp", "front"],

@@ -31,7 +31,11 @@ chmod +x notorious-<version>-linux-x64.AppImage
 ```
 
 A browser drops the executable bit, so `chmod +x` is needed once. It needs WebKitGTK 4.1 and GTK 3 on your system (see "What
-you need"). Where FUSE is missing, run it with `--appimage-extract-and-run`. To remove it, delete the file.
+you need"). It mounts itself with FUSE (the AppImage runtime uses `fusermount3` or `fusermount`) and the mount lives
+under `/tmp`; nothing else is written outside your home folder. Where FUSE is missing it says so, and
+`./notorious-<version>-linux-x64.AppImage --appimage-extract-and-run` is the way to start it: it unpacks the program
+(about 500 MB) into `/tmp/appimage_extracted_<hash>` on every start and removes that folder when you quit. A copy that
+is killed rather than quit leaves the folder behind; delete it. To remove the AppImage, delete the file.
 
 ## The archive
 
@@ -46,6 +50,12 @@ flowchart LR
 ## What you need
 
 - A 64-bit Intel or AMD Linux (x86_64). There is no Arm build yet.
+- Ubuntu 22.04 or Debian 12, or newer (and relatives such as Linux Mint 21 and Pop!_OS 22.04). The program is
+  linked against the C library 2.34 (`GLIBC_2.34`) and the C++ library of GCC 12 (`GLIBCXX_3.4.30`), which
+  `objdump -T` shows on `notorious`, and the `.deb` declares both (`libc6 (>= 2.34)`, `libstdc++6 (>= 12)`).
+  Ubuntu 20.04 and Debian 11 are too old, and so are RHEL, Rocky Linux and AlmaLinux 9, whose C++ library comes from
+  GCC 11. Current Fedora ships newer libraries than that and a `webkit2gtk4.1` package, but Notorious has not been
+  run on Fedora yet; by version Fedora 36 is the oldest that should work, which was not checked.
 - WebKitGTK 4.1 and GTK 3, which draw the window. Most desktops have them; if not:
   - Debian, Ubuntu and their relatives: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0`
   - Fedora: `sudo dnf install webkit2gtk4.1 gtk3`
@@ -55,6 +65,14 @@ flowchart LR
   Arch) and a keyring such as GNOME Keyring or KWallet, to keep the keys of the AI models you add in
   the keyring. Without them Notorious keeps those keys in an encrypted file in its app data folder
   (ADR-0352).
+- Each vault has a signing key for its changes (ADR-0404).
+  It is kept in the same keyring as the model keys, and it is needed from the first change a vault takes, so it cannot
+  wait until later. The first time a vault is made, a keyring that has no default keyring yet asks the person to choose
+  a password for one, and Notorious waits two minutes for the answer
+  (ADR-0675). If the
+  person cancels, or the keyring does not answer in time, the key is kept in app state in the app data folder instead
+  (`device.key.v<vault id>`), which only the account can read and is weaker than the keyring. The failure is written to
+  the log, and the app says nothing about it yet (see the ADR).
 
 ## Install from the archive
 
@@ -127,8 +145,13 @@ are untouched. To also forget your recent vaults and settings, delete `~/.local/
 
 ## If it does not start
 
-- **`error while loading shared libraries: libwebkit2gtk-4.1.so.0`**: install WebKitGTK 4.1 (see
-  "What you need").
+- **A message that WebKitGTK 4.1 or GTK 3 is not installed**: every launcher (the AppImage's `AppRun`, the `.deb`'s
+  `/usr/bin/notorious`, the archive's `notorious`) runs `ldd` on the program before it starts it and says in plain words
+  which library is missing, with the package for apt and dnf. It prints to the terminal and, when it was not started
+  from one (a menu entry) and a display is set, shows the same words in a dialog through `zenity`, `kdialog` or
+  `notify-send`, the first that exists. A system without `ldd` skips the check, and the loader's own
+  `error while loading shared libraries` line is what appears. A C library or C++ library that is too old gets its own
+  message naming Ubuntu 22.04 and Debian 12.
 - **`Permission denied`**: the archive was unpacked by a tool that dropped the file modes; run
   `chmod +x ~/Applications/notorious/notorious`, or unpack again with `tar`.
 - **It waits about 25 seconds before the window opens**: GTK is waiting for the accessibility bus,

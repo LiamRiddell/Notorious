@@ -59,6 +59,8 @@ interface Point extends CommitAuthorship {
   readonly group: string | null;
   readonly blocks: readonly string[];
   readonly connectors: readonly string[];
+  readonly tags: readonly string[];
+  readonly layers: readonly string[];
 }
 
 /**
@@ -96,6 +98,11 @@ export interface ChangeTouched {
   readonly group: string | null;
   readonly blocks: readonly string[];
   readonly connectors: readonly string[];
+  /**
+   * The ids of the board's tags and layers the change added, changed or removed.
+   */
+  readonly tags: readonly string[];
+  readonly layers: readonly string[];
 }
 
 /**
@@ -184,6 +191,8 @@ export class ReplayIndex {
       group: readCommitGroup(change.message)?.group ?? null,
       blocks: [...change.blocks.keys()],
       connectors: [...change.connectors.keys()],
+      tags: [...(change.tags?.keys() ?? [])],
+      layers: [...(change.layers?.keys() ?? [])],
     });
     this.#latestTime.push(Math.max(this.#latestTime.at(-1) ?? 0, change.time));
   }
@@ -302,6 +311,30 @@ export class ReplayIndex {
   }
 
   /**
+   * Every tag the board had after change `point`, in no particular order.
+   */
+  tagsAt(point: number): Tag[] {
+    const tags: Tag[] = [];
+    for (const track of this.#tags.values()) {
+      const tag = track.at(point);
+      if (tag !== null) tags.push(tag);
+    }
+    return tags;
+  }
+
+  /**
+   * Every layer the board had stored after change `point`, in no particular order.
+   */
+  layersAt(point: number): Layer[] {
+    const layers: Layer[] = [];
+    for (const track of this.#layers.values()) {
+      const layer = track.at(point);
+      if (layer !== null) layers.push(layer);
+    }
+    return layers;
+  }
+
+  /**
    * A block's text after change `point`.
    */
   textAt(id: string, point: number): string {
@@ -354,6 +387,8 @@ export class ReplayIndex {
       group: found.group,
       blocks: found.blocks,
       connectors: found.connectors,
+      tags: found.tags,
+      layers: found.layers,
     };
   }
 

@@ -218,8 +218,9 @@ export async function enterOpensEditor(
 }
 
 /**
- * A key typed with a sticky (or a text block) selected replaces its text, as in Miro: "H" opens
- * the edit with "H" in place of the text, "i" follows, and Escape keeps "Hi" (#124).
+ * A key typed with a sticky (or a text block) selected replaces its text, as in the reference
+ * whiteboard: "H" opens the edit with "H" in place of the text, "i" follows, and Escape keeps "Hi"
+ * (#124).
  */
 export async function typingReplacesSticky(id: string): Promise<void> {
   const state = await settledHarness();

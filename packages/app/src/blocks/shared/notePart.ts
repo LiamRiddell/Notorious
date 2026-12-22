@@ -50,6 +50,13 @@ export interface NoteLines {
    */
   answer(index: number, text: string): Decoration | undefined;
   /**
+   * Whether Solve has worked out line `index` (from 0) as it reads `text` now: false for a line
+   * typed since the last answer, which keeps the look of a sum while it holds digits or an
+   * operator, until Solve answers; true, or left out, for every other line, which is a sum only
+   * when it has an answer (#3938).
+   */
+  settled?(index: number, text: string): boolean;
+  /**
    * The colors of an expression line reading `text`. Never changed by the caller.
    */
   colorsOf(text: string): readonly ColorSpan[];

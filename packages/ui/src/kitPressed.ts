@@ -94,8 +94,8 @@ export const SCALED_PRESSES: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The swatches that grow under the pointer, as Miro's do. The tool flyout's and the style
- * popover's swatches grow through `SWATCH_HOVER_CSS`.
+ * The swatches that grow under the pointer, as the reference whiteboard's do. The tool flyout's and
+ * the style popover's swatches grow through `SWATCH_HOVER_CSS`.
  */
 const SWATCHES = [".nui-tone-picker__swatch"];
 

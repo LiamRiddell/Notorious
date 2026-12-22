@@ -1,8 +1,8 @@
 /**
  * @module
- * The rest of Miro's flowchart outlines (#994, ADR-0241): each one's form, where its text sits
- * and where a connector ends on it, at ordinary sizes, at sizes far from square and at sizes that
- * are not sizes; and a name this build does not know read as a rectangle.
+ * The rest of the reference whiteboard's flowchart outlines (#994, ADR-0241): each one's form,
+ * where its text sits and where a connector ends on it, at ordinary sizes, at sizes far from square
+ * and at sizes that are not sizes; and a name this build does not know read as a rectangle.
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";

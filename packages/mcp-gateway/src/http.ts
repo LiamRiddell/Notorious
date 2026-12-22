@@ -15,7 +15,10 @@
  *   127.0.0.1 or localhost. No CORS headers are ever sent.
  * - Every request carries the agent's key as `Authorization: Bearer` when the access check asks
  *   for one (the app's does, ADR-0361), and a session answers only to the key that started it.
- *   A key the check refuses is answered 401 with the refusal's code and plain words.
+ *   A key the check refuses is answered 401 with the refusal's code and plain words, and a
+ *   `WWW-Authenticate: Bearer` challenge that names no OAuth metadata (ADR-0672).
+ * - A request that is not an `initialize` and names no session is answered 400, as the
+ *   Streamable HTTP transport sets out (ADR-0672).
  */
 import type { McpMode } from "@notorious/protocol";
 import { delay } from "@notorious/common";
@@ -174,13 +177,72 @@ function plain(status: number, text: string): Response {
 }
 
 /**
- * A JSON response.
+ * A JSON response, 200 unless told another status.
  */
-function json(value: unknown, headers: Record<string, string> = {}): Response {
+function json(
+  value: unknown,
+  headers: Record<string, string> = {},
+  status = 200,
+): Response {
   return new Response(JSON.stringify(value), {
-    status: 200,
+    status,
     headers: { "content-type": "application/json", ...headers },
   });
+}
+
+/**
+ * The challenge every 401 carries: the Bearer scheme and the realm, and nothing that names
+ * OAuth metadata. The key is made in the app and sent as a header, so there is no sign in page
+ * for a client to find; a `resource_metadata` address would send OAuth capable clients to
+ * discovery paths this endpoint does not serve (ADR-0672, RFC 6750 section 3, RFC 9110 section
+ * 15.5.2).
+ */
+export const CHALLENGE = 'Bearer realm="Notorious"';
+
+/**
+ * What every path but the endpoint answers with 404. A client that was given no key goes looking for
+ * a sign in at the well-known paths and `/register`, and some (Claude Code) print the answer's
+ * words when it finds none, so the words say what to do instead (ADR-0672).
+ */
+export const NOT_THE_ENDPOINT =
+  "this app has no sign in: send an agent key as Authorization: Bearer. " +
+  "Add the agent in Notorious, Settings, Agents to get a key. The endpoint is /mcp.";
+
+/**
+ * The refusal codes that say the key itself is bad, which RFC 6750 section 3 calls an invalid
+ * token. Every other refusal (no key, a vault that is not here) is not a fault of the key.
+ */
+const BAD_KEY_REFUSALS: readonly string[] = ["malformed_key", "unknown_key", "revoked_key"];
+
+/**
+ * The `WWW-Authenticate` value for a refusal: the plain challenge, with `error="invalid_token"`
+ * added when the key was sent and is bad. It is built from fixed text and never from the refusal,
+ * which may hold anything.
+ */
+export function challengeFor(refused: string | null): string {
+  const bad = refused !== null && BAD_KEY_REFUSALS.includes(refused);
+  return bad ? `${CHALLENGE}, error="invalid_token"` : CHALLENGE;
+}
+
+/**
+ * A 401 for an agent that is not let in: the words for the person, and the challenge.
+ */
+function unauthorized(text: string, refused: string | null): Response {
+  return new Response(text, {
+    status: 401,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "www-authenticate": challengeFor(refused),
+    },
+  });
+}
+
+/**
+ * The same answer with status 400: a body that cannot be read as a message is refused at the HTTP
+ * level when it names no session, where the client has nothing yet to be answered inside.
+ */
+function badRequest(answer: Response): Response {
+  return new Response(answer.body, { status: 400, headers: answer.headers });
 }
 
 /**
@@ -422,7 +484,7 @@ class HttpEndpoint {
    */
   async handle(request: Request): Promise<Response> {
     if (this.#closing.signal.aborted) return closing();
-    if (new URL(request.url).pathname !== MCP_PATH) return plain(404, "the endpoint is /mcp");
+    if (new URL(request.url).pathname !== MCP_PATH) return plain(404, NOT_THE_ENDPOINT);
     const token = bearer(request);
     switch (request.method) {
       case "POST":
@@ -479,11 +541,12 @@ class HttpEndpoint {
    */
   async #start(request: Request, token: string | null): Promise<Response> {
     const body = await this.#readBody(request);
-    if (body instanceof Response) return body;
+    // A message that cannot be read, with no session, is refused 400 like any other without one.
+    if (body instanceof Response) return body.status === 200 ? badRequest(body) : body;
     const incoming = readIncoming(body.value);
     if (incoming.kind !== "request" || incoming.request.method !== "initialize") {
       const id = incoming.kind === "request" ? incoming.request.id : null;
-      return json(errorResponse(id, ERRORS.invalidRequest, "initialize first"));
+      return json(errorResponse(id, ERRORS.invalidRequest, "initialize first"), {}, 400);
     }
     if (!this.#gateway.admits()) {
       const full = "the gateway holds no more sessions";
@@ -495,8 +558,10 @@ class HttpEndpoint {
     const decided = await untilAborted(this.#access(token, client), this.#closing.signal);
     if (decided === null || this.#closing.signal.aborted) return closing();
     const allowed = decided.value;
-    if (allowed === null) return plain(401, "this agent is not allowed to connect");
-    if ("refused" in allowed) return plain(401, `${allowed.refused}: ${allowed.message}`);
+    if (allowed === null) return unauthorized("this agent is not allowed to connect", null);
+    if ("refused" in allowed) {
+      return unauthorized(`${allowed.refused}: ${allowed.message}`, allowed.refused);
+    }
     const { session, response } = this.#gateway.initialize(allowed, incoming.request);
     if (session === undefined) return json(response);
     this.#tokens.set(session.id, token);

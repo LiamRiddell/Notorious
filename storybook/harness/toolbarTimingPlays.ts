@@ -12,7 +12,7 @@ import { animationFrames, clickOnCanvas, pressKey, wheelOnCanvas } from "./gestu
 import { selectAndSeeToolbar, toolbarShown } from "./toolbarPlays.ts";
 
 /**
- * The longest a press may take to show the bar, in milliseconds (Miro's 42 ms).
+ * The longest a press may take to show the bar, in milliseconds (the reference whiteboard's 42 ms).
  */
 const SHOW_BUDGET_MS = 42;
 

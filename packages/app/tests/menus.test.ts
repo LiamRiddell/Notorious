@@ -1,12 +1,12 @@
 /**
  * @module
- * Tests for the right-click and More menus (#77): the selection's menu in Miro's order for each
- * kind, a mixed selection, a block someone else holds, a kind this build does not know and an
- * empty selection; the board's menu with its Add submenu and its checkbox; the kit's rows with
- * submenus past the kit's depth and row limits; every row naming a registered edit or view
- * command, or adding a block; every shortcut shown being the one the dispatcher runs;
- * right-click, More and Shift F10 building the same rows; and a menu over 10,000 blocks built
- * in under 8 ms.
+ * Tests for the right-click and More menus (#77): the selection's menu in the reference
+ * whiteboard's order for each kind, a mixed selection, a block someone else holds, a kind this
+ * build does not know and an empty selection; the board's menu with its Add submenu and its
+ * checkbox; the kit's rows with submenus past the kit's depth and row limits; every row naming a
+ * registered edit or view command, or adding a block; every shortcut shown being the one the
+ * dispatcher runs; right-click, More and Shift F10 building the same rows; and a menu over 10,000
+ * blocks built in under 8 ms.
  */
 import "#every-plugin-model";
 import "./groupsStandIns.ts";
@@ -111,7 +111,7 @@ function labels(sections: MenuSections): string[][] {
 }
 
 Deno.test("selection menu: each kind in the one order, its own rows first (ADR-0417 N1)", () => {
-  // Each kind: its own rows, the clipboard's seven (Cut and Paste as Miro's, pass 8), Add comment, the style, Arrange, Link to, Lock
+  // Each kind: its own rows, the clipboard's seven (Cut and Paste as the reference whiteboard's, pass 8), Add comment, the style, Arrange, Link to, Lock
   // and Create frame, Save as template and Export, then Info.
   assertEquals(labels(menuFor([block("n1", "note")]).sections), [
     // The note's own Copy as Markdown first (#1840), then Fit height to content (#3281).
@@ -152,8 +152,8 @@ Deno.test("selection menu: each kind in the one order, its own rows first (ADR-0
     ["Save as template", "Export"],
     ["Info"],
   ]);
-  // A frame takes no comment, as in Miro; its own rows are the frames plugin's view's, stood in
-  // for here with none.
+  // A frame takes no comment, as in the reference whiteboard; its own rows are the frames plugin's
+  // view's, stood in for here with none.
   assertEquals(labels(menuFor([block("f1", "frame")]).sections), [
     [
       "Copy",
@@ -213,7 +213,8 @@ Deno.test("selection menu: each kind in the one order, its own rows first (ADR-0
 });
 
 Deno.test("selection menu: a sticky's menu holds Reset default style and Paste in place out", async () => {
-  // Rows beyond Miro's core leave the menu (ADR-0417 N1); their commands keep their keys.
+  // Rows beyond the reference whiteboard's core leave the menu (ADR-0417 N1); their commands keep
+  // their keys.
   const stickies = [
     block("s1", "sticky"),
     block("s2", "sticky", { style: { ...NO_STYLE, fill: "pink" } }),
@@ -714,7 +715,7 @@ function arrangeRows(menu: SelectionMenu): readonly MenuRow[] {
   return row !== undefined && "items" in row.does ? row.does.items : [];
 }
 
-Deno.test("selection menu: Arrange holds the four ways in Miro's order with Miro's keys", () => {
+Deno.test("selection menu: Arrange holds the four ways in the reference whiteboard's order with the reference whiteboard's keys", () => {
   const rows = arrangeRows(menuFor([block("s1", "sticky")]));
   assertEquals(rows.map((row) => [row.label, row.kbd]), [
     ["Bring forward", "Shift PgUp"],
@@ -793,7 +794,8 @@ Deno.test("selection menu: some of the selection locked keeps Cut, and folds onl
     block("n2", "note", { locked: true }),
   ]);
   const rows = menu.sections.flat();
-  // Cut is back, as Miro's (pass 8): it copies the whole selection and removes the free blocks.
+  // Cut is back, as the reference whiteboard's (pass 8): it copies the whole selection and removes
+  // the free blocks.
   const cut = rows.find((row) => row.id === "cut");
   assertEquals(cut?.disabled, undefined, "Cut stays for a selection locked in part");
   assertEquals(cut?.does, { command: "app.selection.cut", input: {} });
@@ -1000,7 +1002,8 @@ Deno.test("selection menu: Group for two or more, Ungroup when a group is select
     "Ungroup",
     "Create frame",
   ]);
-  // What the board would refuse stays in its place, dimmed with the reason in Miro's words.
+  // What the board would refuse stays in its place, dimmed with the reason in the reference
+  // whiteboard's words.
   const split = [block("n1", "note"), block("n2", "note", { parent: "f" })];
   assertEquals(rows(split)[1], ["Group", "Items in different frames can't be grouped"]);
   const locked = [block("n1", "note"), block("n2", "note", { locked: true })];
@@ -1146,7 +1149,8 @@ Deno.test("menus: Add comment pins a comment to the one block, or where the boar
 });
 
 Deno.test("menus: Reset path is offered for one bent line, and only then (#102)", () => {
-  // The line's own rows give it; the line's menu keeps Miro's four and leaves it out (N1).
+  // The line's own rows give it; the line's menu keeps the reference whiteboard's four and leaves
+  // it out (N1).
   const own = (connectors: SceneConnector[]) =>
     connectorRows(connectors, { id: "delete", label: "Delete", does: { edit: { entry: "end" } } })
       .flat();

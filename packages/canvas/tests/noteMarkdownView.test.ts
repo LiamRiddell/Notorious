@@ -56,11 +56,16 @@ Deno.test("note view: list items are list lines, task items have their boxes", (
   assert((view.marks ?? []).some((mark) => mark.mark === "strike" && mark.from === 19));
 });
 
-Deno.test("note view: a sum and an answered line stay as typed", () => {
-  const view = noteMarkdownView(note("flights = 2 * 340\n**not a sum** 5\n- 2 + 3"), [
+Deno.test("note view: an answered line stays as typed, and every other line is prose (#3938)", () => {
+  const text = "flights = 2 * 340\n**not a sum** 5\n- 2 + 3";
+  const view = noteMarkdownView(note(text), [
+    { line: 0, text: "680", error: false },
     { line: 1, text: "5", error: false },
+    { line: 2, text: "5", error: false },
   ]);
-  assertEquals(view.text, "flights = 2 * 340\n**not a sum** 5\n- 2 + 3");
+  assertEquals(view.text, text);
+  // With no answer a sum is a line like any other: its list marker is read.
+  assertEquals(noteMarkdownView(note(text), []).text, "flights = 2 * 340\nnot a sum 5\n2 + 3");
 });
 
 Deno.test("note view: the block's own text is never changed", () => {

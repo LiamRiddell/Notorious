@@ -13,6 +13,7 @@
  * of it. Sessions offered the same commands share one API, kept as the same bytes, so a provider's
  * prompt cache keeps the preamble.
  */
+import { withReadOnlyHint } from "./readOnlyTypeHint.ts";
 import {
   boolean,
   type Command,
@@ -155,7 +156,7 @@ const SEARCH_INPUT = object({
     min: 1,
     max: MAX_QUERY,
     description: 'What you want to do, in words ("move blocks into a frame"), or a namespace ' +
-      'such as "board.table.*"',
+      'such as "board.block.*"',
   }),
   limit: optional(number({ min: 1, max: MAX_RESULTS, whole: true })),
 });
@@ -167,7 +168,7 @@ const DESCRIBE_INPUT = object({
   names: list(text({ min: 1, max: 100 }), {
     min: 1,
     max: MAX_RESULTS,
-    description: 'Commands such as "board.frame.wrap", or types such as "Shape"',
+    description: 'Commands such as "board.block.read", or types such as "Shape"',
   }),
 });
 
@@ -354,7 +355,7 @@ export function codeModeTools(context: ToolContext, session: AgentSession): Tool
       name: CODE_MODE_TOOLS.search,
       title: "Search the API",
       description: "Finds the commands a script can call for what you want to do, best first, " +
-        'one line each; "board.table.*" lists one namespace.',
+        'one line each; "board.block.*" lists one namespace.',
       inputSchema: SEARCH_INPUT.json,
       annotations: { readOnlyHint: true },
     },
@@ -550,7 +551,10 @@ async function runOne(
     ...(input.preview === true ? { preview: true } : {}),
     note: input.note ?? null,
   });
-  const ended = endedWithRun(run, runner, key, session.id);
+  const ended = withReadOnlyHint(
+    endedWithRun(run, runner, key, session.id),
+    session.scope.readOnly,
+  );
   activity.end(
     ended.ok ? (ended.difference === undefined ? "done" : "preview") : "failed",
     ended.difference,

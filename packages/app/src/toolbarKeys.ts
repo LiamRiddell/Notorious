@@ -55,7 +55,7 @@ export function toolbarStep(
   count: number,
   orientation: ToolbarOrientation,
 ): ToolbarStep {
-  // Escape, and B as in Miro (#186), give the keyboard back to the board.
+  // Escape, and B as in the reference whiteboard (#186), give the keyboard back to the board.
   if (key === "Escape" || key === "b" || key === "B") return { leave: true };
   if (!Number.isInteger(count) || count <= 0) return undefined;
   const from = Number.isInteger(at) && at >= 0 && at < count ? at : -1;

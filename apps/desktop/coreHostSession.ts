@@ -44,7 +44,10 @@ import { wireError } from "./coreHostTypes.ts";
 export abstract class CoreHostSession extends CoreHostState {
   protected abstract answered(id: number, ok: boolean, value: unknown, why: string): void;
   protected abstract dialogFor(
-    message: Extract<WorkerMessage, { type: "dialog.choose" | "dialog.show" | "dialog.save" }>,
+    message: Extract<
+      WorkerMessage,
+      { type: "dialog.choose" | "dialog.show" | "dialog.save" | "dialog.open" }
+    >,
   ): Promise<void>;
   protected abstract fail(why: string, error?: NotoriousError | null, logged?: boolean): void;
   protected abstract internalFailure(why: string): CoreFailed;

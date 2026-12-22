@@ -4,12 +4,12 @@
  * closes it by drawing nothing, and the kit's Dialog and Sheet have no exit of their own, so the
  * page keeps a copy of an overlay that held one where it was for its exit (`holdMenuExit`,
  * menuExit.ts): inert and hidden from screen readers, its scrim fading and its dialog shrinking to
- * `scale-dialog` as it fades, over `duration-dialog` on `ease-dialog` as Miro's does, and a sheet
- * sliding to its edge (`DIALOG_MOTION_CSS`). With reduced motion it goes at once. The kit's Dialog
- * and Sheet give the keyboard to the dialog as it opens but do not give it back, so the same
- * watcher remembers what had the keyboard as each dialog came and, as it goes, gives it back to
- * that when nothing else has taken it (design specification §4.9: focus kept). One watcher for the
- * page, started with it.
+ * `scale-dialog` as it fades, over `duration-dialog` on `ease-dialog` as the reference whiteboard's
+ * does, and a sheet sliding to its edge (`DIALOG_MOTION_CSS`). With reduced motion it goes at once.
+ * The kit's Dialog and Sheet give the keyboard to the dialog as it opens but do not give it back,
+ * so the same watcher remembers what had the keyboard as each dialog came and, as it goes, gives it
+ * back to that when nothing else has taken it (design specification §4.9: focus kept). One watcher
+ * for the page, started with it.
  *
  * ```mermaid
  * flowchart LR

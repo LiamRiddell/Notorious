@@ -4,9 +4,9 @@
  * its frame's top left corner; zoomed in far enough that corner is off screen and the name with
  * it. The pin works out, from numbers the scene already has (the frame's rectangle, the camera
  * and the canvas size), how far to slide the name right and down, and how wide it is on screen,
- * so it stays on the part of the frame that is visible, as Miro keeps a name on its frame. It is
- * pure arithmetic: nothing is read from the page, so a pan or zoom costs a few multiplications
- * per name on screen.
+ * so it stays on the part of the frame that is visible, as the reference whiteboard keeps a name on
+ * its frame. It is pure arithmetic: nothing is read from the page, so a pan or zoom costs a few
+ * multiplications per name on screen.
  */
 import type { Camera, Rect } from "./camera.ts";
 

@@ -55,7 +55,8 @@ export const OnALockedSticky: Story<BoardStoryArgs> = {
 };
 
 /**
- * The right-click menu has no React row: its rows are Miro's (ADR-0417 addendum, rule N1).
+ * The right-click menu has no React row: its rows are the reference whiteboard's (ADR-0417
+ * addendum, rule N1).
  */
 export const FromTheContextMenu: Story<BoardStoryArgs> = {
   name: "The right-click menu has no React row",

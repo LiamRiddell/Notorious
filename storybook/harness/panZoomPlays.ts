@@ -148,7 +148,7 @@ export async function arrowsPanTheView(): Promise<void> {
 /**
  * From 300% on one block, Shift+1 fits every block and Shift+2 fits the selection, each matched
  * by the key's place (`Digit1`, `Digit2`) whatever character the layout types; Alt+1 does what
- * Shift+1 does, for Miro's habit.
+ * Shift+1 does, for the reference whiteboard's habit.
  */
 export async function fitKeysFit(): Promise<void> {
   const state = await settledHarness();
@@ -200,7 +200,8 @@ export async function fitKeysFit(): Promise<void> {
 
 /**
  * Ctrl+0 from 50% glides to exactly 100%: the camera passes through zooms between the two on its
- * way, as Miro eases its zoom keys, and lands on 100% about the screen's middle.
+ * way, as the reference whiteboard eases its zoom keys, and lands on 100% about the screen's
+ * middle.
  */
 export async function zoomKeysGlide(): Promise<void> {
   const state = await settledHarness();

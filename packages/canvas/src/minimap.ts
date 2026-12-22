@@ -3,7 +3,7 @@
  * The minimap (#141, ADR-0094): every block of the board, drawn into the minimap's own small
  * canvas at the device's pixel ratio, frames as outlines under the cards as tiles in their fill,
  * each collaborator's view as a thin outline in their color (#152, ADR-0150), and the view as a
- * quiet 1 px `foreground` line at 60% over them, with no fill (ADR-0419 V64, Miro's dark outline). The board keeps its shape: one scale for both
+ * quiet 1 px `foreground` line at 60% over them, with no fill (ADR-0419 V64, the reference whiteboard's dark outline). The board keeps its shape: one scale for both
  * directions, the board and the view centered in the map with 5% padding.
  *
  * The blocks are drawn once into a picture, again only when they change, and a camera frame

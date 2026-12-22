@@ -109,7 +109,7 @@
     </div>
   </li>
 </ol>
-<p>The address is the one Settings, Agents shows with a Copy button. If the command was left without <code>--header</code>, Claude Code reports <q>Dynamic Client Registration rejected (HTTP 404)</q> rather than a missing key: add the header and run the command again. Every other program is further down.</p>
+<p>The address is the one Settings, Agents shows with a Copy button. If the command was left without <code>--header</code>, Claude Code reports <q>Dynamic Client Registration rejected (HTTP 404)</q> and then says to send an agent key as <code>Authorization: Bearer</code>: add the header and run the command again. Every other program is further down.</p>
 
 <h2 id="how-it-works">How it works</h2>
 <p>While Notorious runs, it serves agents at an address on your own computer only. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
@@ -311,7 +311,7 @@ bearer_token_env_var = "NOTORIOUS_KEY"</code></pre>
 <h2 id="when-an-agent-is-refused">When an agent is refused</h2>
 <p>The agent is told why, in plain words, and most programs show those words.</p>
 <ul class="docs-list">
-  <li><span>No key</span><span>It sent none. Add the agent in Settings, Agents and put its key in its MCP settings. Claude Code without the header shows <q>Dynamic Client Registration rejected</q> instead.</span></li>
+  <li><span>No key</span><span>It sent none. Add the agent in Settings, Agents and put its key in its MCP settings. Claude Code without the header shows <q>Dynamic Client Registration rejected (HTTP 404)</q>, followed by the words to send an agent key.</span></li>
   <li><span>A malformed key</span><span>What it sent is not a Notorious key, often one cut short when copied, or still reading <code>&lt;key&gt;</code>. Copy it again, or make a new key.</span></li>
   <li><span>An unknown key</span><span>No agent has that key. It was replaced by a new one, or it is wrong. Copy the newest key.</span></li>
   <li><span>A revoked key</span><span>The agent was revoked. Add it again.</span></li>

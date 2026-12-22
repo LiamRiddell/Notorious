@@ -80,7 +80,7 @@ export const TYPE_TOKENS = /* @__PURE__ */ Object.freeze(
       letterSpacing: "-0.012em",
     }),
     /**
-     * Every dialog's title, in the chrome face (ADR-0415). Miro's dialog measures it (parity/dialogs.md, #1713).
+     * Every dialog's title, in the chrome face (ADR-0415). The reference whiteboard's dialog measures it (parity/dialogs.md, #1713).
      */
     "text-dialog-title": /* @__PURE__ */ Object.freeze({
       family: "sans",

@@ -114,6 +114,7 @@ export {
   writeSeen,
 } from "./src/seen.ts";
 export {
+  type AppendBytes,
   BoardJournal,
   checksum,
   decodeRecords,
@@ -122,6 +123,7 @@ export {
   JOURNAL_SUFFIX,
   MAX_JOURNAL_BYTES,
   RECORD_HEADER,
+  wholeLength,
 } from "./src/journal.ts";
 export {
   encodeThreadJournal,
@@ -201,13 +203,12 @@ export {
   type DocumentProblem,
   DocumentStore,
   listChunkNumbers,
-  listSnapshots,
   type SchemaWatch,
   type SkippedFile,
-  type SnapshotOnDisk,
   THREADS_FOLDER,
   TREE_FOLDER,
 } from "./src/document.ts";
+export { listSnapshots, type SnapshotOnDisk } from "./src/documentFiles.ts";
 export { FileHeldStore, HELD_FILE, HELD_FOLDER, heldChunksIn } from "./src/heldFile.ts";
 export { firstTouching, heldAmong, outdatedPlugins } from "./src/heldPolicy.ts";
 export {

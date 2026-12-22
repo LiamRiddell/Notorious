@@ -1,14 +1,16 @@
 /**
  * @module
- * The shape tool's choices (#63, #131): the Shapes flyout on the tool rail, laid out as Miro's,
- * with Rectangle (R), Oval (O), Rhombus, Triangle and Block arrow, then More shapes, which opens
- * the shape library: every outline by category (Basic, then Flowchart), searched by name and by
- * the words people use for it ("diamond" finds the rhombus and the decision, "hex" the hexagon),
- * recent shapes first. The flowchart set is Miro's 24 (#131, #994, ADR-0241); UML, Network, BPMN
- * (#1030, its common set since #1251) and Wireframe (#1031) follow. Each choice is an outline's name (ADR-0082), the id the rail remembers as
- * the slot's last choice; a shape the tool adds, by a click or a drag, takes the outline chosen.
- * Miro's five keep the kit's own drawings; every other outline is drawn from its geometry
- * (shapeOutlineIcons.ts). The flyout's lines and connectors belong to the line slot.
+ * The shape tool's choices (#63, #131): the Shapes flyout on the tool rail, laid out as the
+ * reference whiteboard's, with Rectangle (R), Oval (O), Rhombus, Triangle and Block arrow, then
+ * More shapes, which opens the shape library: every outline by category (Basic, then Flowchart),
+ * searched by name and by the words people use for it ("diamond" finds the rhombus and the
+ * decision, "hex" the hexagon), recent shapes first. The flowchart set is the reference
+ * whiteboard's 24 (#131, #994, ADR-0241); UML, Network, BPMN (#1030, its common set since #1251)
+ * and Wireframe (#1031) follow. Each choice is an outline's name (ADR-0082), the id the rail
+ * remembers as the slot's last choice; a shape the tool adds, by a click or a drag, takes the
+ * outline chosen. The reference whiteboard's five keep the kit's own drawings; every other outline
+ * is drawn from its geometry (shapeOutlineIcons.ts). The flyout's lines and connectors belong to
+ * the line slot.
  */
 import { type BlockStyle, SHAPE_TYPES, type ShapeType } from "@notorious/model/blocks";
 import { pageFeatureIsOn, type ToolVariant } from "@notorious/app/plugin";
@@ -53,10 +55,10 @@ export function shapeKeywords(shape: ShapeType): readonly string[] {
 }
 
 /**
- * The outlines the flyout lists, as Miro's Shapes and lines flyout does (parity/rail/shapes.md):
- * Block arrow, which Miro lists with its lines, then Rectangle, Oval, Rhombus and Triangle; the rest
- * (Rounded rectangle, Parallelogram, Star and Speech bubble among them) are in the library alone,
- * behind More shapes.
+ * The outlines the flyout lists, as the reference whiteboard's Shapes and lines flyout does
+ * (parity/rail/shapes.md): Block arrow, which reference whiteboard lists with its lines, then
+ * Rectangle, Oval, Rhombus and Triangle; the rest (Rounded rectangle, Parallelogram, Star and
+ * Speech bubble among them) are in the library alone, behind More shapes.
  */
 export const FIRST: readonly ShapeType[] = Object.freeze([
   "right_arrow",
@@ -104,9 +106,9 @@ const OUTLINES: ReadonlyMap<string, ShapeType> = new Map(
 );
 
 /**
- * The look a new shape starts with, as Miro draws its basic shapes (ADR-0432): no fill, so the
- * board shows through, and the declaration's border, 2 units in the kit's strongest ink. Shapes
- * already on a board keep the fill they were drawn with.
+ * The look a new shape starts with, as the reference whiteboard draws its basic shapes (ADR-0432):
+ * no fill, so the board shows through, and the declaration's border, 2 units in the kit's strongest
+ * ink. Shapes already on a board keep the fill they were drawn with.
  */
 export const NEW_SHAPE_LOOK: BlockStyle = Object.freeze({ fill: "none" });
 

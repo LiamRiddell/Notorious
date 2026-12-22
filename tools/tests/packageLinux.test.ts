@@ -178,7 +178,7 @@ Deno.test("every repository file the archive takes is in the repository", async 
   assertMatch(entry, /^\[Desktop Entry\]\n/);
   assertMatch(entry, /^Icon=notorious$/m);
   assertMatch(entry, /^Exec=notorious$/m);
-  assertMatch(entry, /^StartupWMClass=com\.deno\.desktop\.notorious$/m);
+  assertMatch(entry, /^StartupWMClass=notorious$/m);
 });
 
 Deno.test("packageLinux: hostile: a build that holds the dev feedback marker is refused, nothing written", async () => {

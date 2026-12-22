@@ -289,6 +289,7 @@ async function readyHost(
   embedPreviews: EmbedPreviewSource = NO_EMBED_PREVIEW_SOURCE,
   releases: ReleaseSource = NO_RELEASE_SOURCE,
   credentials: SecretPort = NO_SECRETS,
+  dialog: FolderDialogPort = fakeDialog("/chosen").dialog,
 ) {
   const fake = fakeWorker();
   const starting = CoreHost.start({
@@ -297,7 +298,7 @@ async function readyHost(
     home: "/home",
     build: "b",
     agentPort: null,
-    dialog: fakeDialog("/chosen").dialog,
+    dialog,
     rates,
     models,
     embedPreviews,
@@ -734,4 +735,79 @@ Deno.test("core host: a host whose models cannot run a turn ends the core's turn
     turn: 5,
     report: { kind: "ended", outcome: "failed", code: "model.unreachable" },
   }]);
+});
+
+/**
+ * A dialog that opens links as `opens` says, with no folder dialog, recording each address.
+ */
+function linkDialog(opens: (url: string) => Promise<boolean>, linksAvailable = true) {
+  const asked: string[] = [];
+  const dialog: FolderDialogPort = {
+    available: false,
+    linksAvailable,
+    choose: () => Promise.resolve(null),
+    show: () => Promise.resolve(false),
+    save: () => Promise.resolve(null),
+    open: (url) => {
+      asked.push(url);
+      return opens(url);
+    },
+  };
+  return { dialog, asked };
+}
+
+Deno.test("core host: the core's request to open a link runs on the host and is answered (ADR-0676)", async () => {
+  const links = linkDialog((url) => Promise.resolve(url.startsWith("https:")));
+  const { deliver, sent } = await readyHost(
+    NO_RATES_HERE,
+    NO_MODEL_SOURCE,
+    NO_EMBED_PREVIEW_SOURCE,
+    NO_RELEASE_SOURCE,
+    NO_SECRETS,
+    links.dialog,
+  );
+  // The core is told links open here although there is no folder dialog.
+  const start = sent.find((message) => message.type === "start");
+  assertEquals(start?.type === "start" ? [start.folderDialog, start.links] : null, [false, true]);
+  deliver({ type: "dialog.open", id: 11, url: "https://example.com/" });
+  deliver({ type: "dialog.open", id: 12, url: "mailto:sam@example.com" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assertEquals(links.asked, ["https://example.com/", "mailto:sam@example.com"]);
+  assertEquals(sent.filter((message) => message.type === "reply"), [
+    { type: "reply", id: 11, ok: true, value: true, message: "" },
+    { type: "reply", id: 12, ok: true, value: false, message: "" },
+  ]);
+});
+
+Deno.test("core host: a link the system cannot open, or a host with no link library, is answered with why", async () => {
+  const broken = linkDialog(() => Promise.reject(new Error("the library failed")));
+  const first = await readyHost(
+    NO_RATES_HERE,
+    NO_MODEL_SOURCE,
+    NO_EMBED_PREVIEW_SOURCE,
+    NO_RELEASE_SOURCE,
+    NO_SECRETS,
+    broken.dialog,
+  );
+  first.deliver({ type: "dialog.open", id: 3, url: "https://example.com/" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const failed = first.sent.filter((message) => message.type === "reply");
+  assertEquals(failed.map((message) => message.type === "reply" && message.ok), [false]);
+  // A host that says it cannot open links is never asked, even by a core that asks anyway.
+  const none = linkDialog(() => Promise.resolve(true), false);
+  const second = await readyHost(
+    NO_RATES_HERE,
+    NO_MODEL_SOURCE,
+    NO_EMBED_PREVIEW_SOURCE,
+    NO_RELEASE_SOURCE,
+    NO_SECRETS,
+    none.dialog,
+  );
+  second.deliver({ type: "dialog.open", id: 4, url: "https://example.com/" });
+  second.deliver({ type: "dialog.open", id: 5, url: "javascript:alert(1)" });
+  second.deliver({ type: "dialog.open", id: 6, url: "" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assertEquals(none.asked, []);
+  const replies = second.sent.filter((message) => message.type === "reply");
+  assertEquals(replies.length, 1, "the unreadable requests got no reply, as for the other dialogs");
 });

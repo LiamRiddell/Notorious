@@ -2,7 +2,8 @@
  * @module
  * Floating ends (#523, ADR-0208): a connector end attached to a block with no side named (`auto`)
  * leaves the block where the line toward the other end crosses its outline, and follows the
- * blocks as they move, as React Flow's floating edges do and Miro's connect to object does.
+ * blocks as they move, as React Flow's floating edges do and the reference whiteboard's connect to
+ * object does.
  * `board.connector.float` turns pinned ends (a side's middle, or an exact point) into floating
  * ones on the same block, as one change; a free end and an end already floating stay as they are.
  *

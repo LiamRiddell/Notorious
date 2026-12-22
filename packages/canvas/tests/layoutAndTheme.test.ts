@@ -95,7 +95,11 @@ Deno.test("scene theme: the guide color is read from the guide token (#1724)", (
 
 Deno.test("scene theme: the guide color falls back when the guide token is missing", () => {
   assertEquals(readSceneTheme(() => "").guide, FALLBACK_THEME.guide);
-  assertEquals(FALLBACK_THEME.guide, 0xe5383b, "the kit's light guide, red as Miro's (#1818)");
+  assertEquals(
+    FALLBACK_THEME.guide,
+    0xe5383b,
+    "the kit's light guide, red as the reference whiteboard's (#1818)",
+  );
   // Other tokens never stand in for the guide.
   const others = readSceneTheme((token) => token === "--guide" ? "" : "#010203");
   assertEquals(others.guide, FALLBACK_THEME.guide);

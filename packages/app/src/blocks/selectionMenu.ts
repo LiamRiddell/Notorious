@@ -1,11 +1,11 @@
 /**
  * @module
- * The right-click menu for the selection, and the toolbar's More, in Miro's order (#77, owner
- * screenshot 2480ff59): Copy, Copy link, Copy as image, Duplicate, Delete | Filter for two or more
- * kinds (#56, a count per kind), the rows the selected kinds offer (Edit or Rename) and those
- * every selected block shares (Collapse or expand), Collapse flow and Expand flow (#550), Connect
- * (#525) | Add comment, Scale to original size | Arrange, Layout for two or more blocks (#1264),
- * Flip horizontal and Flip vertical (#163)
+ * The right-click menu for the selection, and the toolbar's More, in the reference whiteboard's
+ * order (#77, owner screenshot 2480ff59): Copy, Copy link, Copy as image, Duplicate, Delete |
+ * Filter for two or more kinds (#56, a count per kind), the rows the selected kinds offer (Edit or
+ * Rename) and those every selected block shares (Collapse or expand), Collapse flow and Expand flow
+ * (#550), Connect (#525) | Add comment, Scale to original size | Arrange, Layout for two or more
+ * blocks (#1264), Flip horizontal and Flip vertical (#163)
  * | Link to, Lock, Group or Ungroup, Create frame | Info. Each group is filled as its commands
  * land and a row with no command is left out, never shown doing nothing: today that leaves Copy,
  * Copy as image (#197), Cut, Paste in place (#129), Duplicate, Delete, the kinds' rows, Arrange,
@@ -26,7 +26,7 @@
  * flowchart LR
  *   KINDS["Kind instances: rows every kind offers"] --> MENU["selectionMenu"]
  *   BLOCKS["Selected blocks: folds? held?"] --> MENU
- *   MENU -->|"notice, groups in Miro's order"| SCREEN["Right-click, More, Shift F10"]
+ *   MENU -->|"notice, groups in the reference whiteboard's order"| SCREEN["Right-click, More, Shift F10"]
  * ```
  */
 import {
@@ -223,7 +223,8 @@ function moveToLayerRow(
 }
 
 /**
- * The Arrange rows in Miro's order, each with Miro's key (#191).
+ * The Arrange rows in the reference whiteboard's order, each with the reference whiteboard's key
+ * (#191).
  */
 const ARRANGE_ROWS: readonly (readonly [ArrangeTarget, MessageId, string])[] = Object.freeze(
   [
@@ -260,7 +261,7 @@ function arrangeRow(options: SelectionMenuOptions): MenuRow {
 
 /**
  * The row that mirrors the selection left to right (#163), as Shift+H does on any selection but a
- * lone block that types: Figma's Flip horizontal.
+ * lone block that types: a design tool's Flip horizontal.
  */
 const FLIP_HORIZONTAL_ROW: MenuRow = worded<MenuRow>("ctx.flipHorizontal", {
   id: "flip-horizontal",
@@ -383,9 +384,9 @@ export function atOriginalSize(): string {
 }
 
 /**
- * The row that sets the selected blocks back to their kind's original size (#78), Miro's Scale to
- * original size: null when no selected block's kind has one (a frame, a text block), dimmed when
- * every one that has is that size already.
+ * The row that sets the selected blocks back to their kind's original size (#78), the reference
+ * whiteboard's Scale to original size: null when no selected block's kind has one (a frame, a text
+ * block), dimmed when every one that has is that size already.
  */
 export function originalSizeRow(blocks: readonly SceneBlock[]): MenuRow | null {
   const sized = blocks.flatMap((block) => {
@@ -442,7 +443,8 @@ const DUPLICATE_ROW: MenuRow = worded<MenuRow>("ctx.duplicate", {
 });
 
 /**
- * The row that copies a PNG of the selection (#197), as Ctrl+Shift+C does: Miro's Copy as image.
+ * The row that copies a PNG of the selection (#197), as Ctrl+Shift+C does: the reference
+ * whiteboard's Copy as image.
  */
 const COPY_IMAGE_ROW: MenuRow = worded<MenuRow>("ctx.copyAsImage", {
   id: "copy-image",
@@ -502,7 +504,8 @@ const COPY_ROW: MenuRow = worded<MenuRow>("ctx.copy", {
 });
 
 /**
- * The row that copies the selection and removes it (#126), as Ctrl+X does, Miro's Cut (pass 8).
+ * The row that copies the selection and removes it (#126), as Ctrl+X does, the reference
+ * whiteboard's Cut (pass 8).
  */
 const CUT_ROW: MenuRow = worded<MenuRow>("ctx.cut", {
   id: "cut",
@@ -512,8 +515,8 @@ const CUT_ROW: MenuRow = worded<MenuRow>("ctx.cut", {
 });
 
 /**
- * The row that pastes what the clipboard holds beside the selection, as Ctrl+V does, Miro's Paste
- * (pass 8).
+ * The row that pastes what the clipboard holds beside the selection, as Ctrl+V does, the reference
+ * whiteboard's Paste (pass 8).
  */
 const PASTE_ROW: MenuRow = worded<MenuRow>("ctx.paste", {
   id: "paste",
@@ -523,8 +526,9 @@ const PASTE_ROW: MenuRow = worded<MenuRow>("ctx.paste", {
 });
 
 /**
- * The row that copies a link to the selected blocks (#225), as Miro's Copy link does; it has no
- * key, since Miro's Ctrl+Alt+Shift+C would take AltGr's characters.
+ * The row that copies a link to the selected blocks (#225), as the reference whiteboard's Copy link
+ * does; it has no key, since the reference whiteboard's Ctrl+Alt+Shift+C would take AltGr's
+ * characters.
  */
 const COPY_LINK_ROW: MenuRow = worded<MenuRow>("ctx.copyLink", {
   id: "copy-link",
@@ -534,7 +538,8 @@ const COPY_LINK_ROW: MenuRow = worded<MenuRow>("ctx.copyLink", {
 
 /**
  * The row that opens the Link to field on the selection (#226, ADR-0119), after Arrange as
- * Miro's Link to is; it has no key, since Miro's Ctrl+Alt+K would take AltGr's characters.
+ * the reference whiteboard's Link to is; it has no key, since the reference whiteboard's Ctrl+Alt+K
+ * would take AltGr's characters.
  */
 const LINK_TO_ROW: MenuRow = worded<MenuRow>("bar.linkTo", {
   id: "link-to",
@@ -574,7 +579,7 @@ export const PASTE_STYLE_ROW: MenuRow = worded<MenuRow>("ctx.pasteStyle", {
 
 /**
  * The row that empties the text of the selection's blocks and keeps them (ADR-0417), as
- * Ctrl+Backspace does: Miro's Clear content.
+ * Ctrl+Backspace does: the reference whiteboard's Clear content.
  */
 export const CLEAR_CONTENT_ROW: MenuRow = worded<MenuRow>("ctx.clearContent", {
   id: "clear-content",
@@ -867,8 +872,8 @@ export function selectionMenu(
   if (blocks.some((block) => !kindIsShown(block.kind))) return placeholderMenu(blocks, true);
   const free = blocks.filter((block) => !block.locked);
   const details = detailsMenuRow(blocks);
-  // A comment is pinned to one card (#208), as Miro's Add comment is: for several blocks the first
-  // card in paint order (#1834); a frame takes none.
+  // A comment is pinned to one card (#208), as the reference whiteboard's Add comment is: for
+  // several blocks the first card in paint order (#1834); a frame takes none.
   const pinned = firstInPaintOrder(
     blocks.filter((block) => blockDefinition(block.kind)?.layer === "card"),
   );

@@ -1,8 +1,9 @@
 /**
  * @module
  * The keys that make a list while text is edited (#1740, K4): Ctrl+Shift+8 bullets, Ctrl+Shift+7
- * numbers and Ctrl+Shift+9 a checklist, with Miro's Ctrl+Alt+4 to 6 beside them, each reading, each
- * input one `app.text.list` takes, and no two on one chord in the editing scope.
+ * numbers and Ctrl+Shift+9 a checklist, with the reference whiteboard's Ctrl+Alt+4 to 6 beside
+ * them, each reading, each input one `app.text.list` takes, and no two on one chord in the editing
+ * scope.
  */
 import { assert, assertEquals } from "@std/assert";
 import { TEXT_LIST_INPUT, TEXT_LIST_KEYS } from "../src/textListInputs.ts";

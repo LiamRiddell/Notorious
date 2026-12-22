@@ -2,11 +2,11 @@
 /**
  * @module
  * Play steps for a note's height (#46, #3281, ADR-0087), through real gestures. A note shows its
- * four corner handles alone, as Miro's does (ADR-0417 addendum, rule R1), so its bottom right
- * corner dragged down adds room, dragged up past its content stops at the content, and a double
- * click on a corner stores nothing. The way back to the content's height is the menu row Fit
- * height to content, which stores the height the card measured, in one undo step, and is dimmed
- * "Locked" on a locked note.
+ * four corner handles alone, as the reference whiteboard's does (ADR-0417 addendum, rule R1), so
+ * its bottom right corner dragged down adds room, dragged up past its content stops at the content,
+ * and a double click on a corner stores nothing. The way back to the content's height is the menu
+ * row Fit height to content, which stores the height the card measured, in one undo step, and is
+ * dimmed "Locked" on a locked note.
  */
 import { fitPlanOf, handlePoints, type Point } from "@notorious/canvas";
 import { expectDefined, expectEqual, expectNear, expectTrue } from "./assertions.ts";

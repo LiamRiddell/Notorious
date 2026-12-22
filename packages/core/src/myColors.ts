@@ -2,9 +2,10 @@
  * @module
  * My colors (#219): the custom colors a person has used, newest first, each once, at most 50,
  * kept by the core in the app data folder as one setting on this computer, for every board of
- * every vault, as Miro's customized palette is. Not a vault's: a vault's brand colors are its own
- * (#221). What is read back is checked item by item: a color that is not `#rrggbb` is left out,
- * a repeat read once, and anything that is no list (a corrupt or oversized value) reads as none.
+ * every vault, as the reference whiteboard's customized palette is. Not a vault's: a vault's brand
+ * colors are its own (#221). What is read back is checked item by item: a color that is not
+ * `#rrggbb` is left out, a repeat read once, and anything that is no list (a corrupt or oversized
+ * value) reads as none.
  *
  * ```mermaid
  * flowchart LR

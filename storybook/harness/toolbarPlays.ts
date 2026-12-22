@@ -150,7 +150,8 @@ export async function toolbarAboveOnClick(id: string): Promise<void> {
     1,
     "the toolbar's middle",
   );
-  // The kit's ContextToolbar, Miro's height: 40 pixel cells in a 4 pixel inset, 48 in all.
+  // The kit's ContextToolbar, the reference whiteboard's height: 40 pixel cells in a 4 pixel inset,
+  // 48 in all.
   expectNear(bar.h, 48, 1, "the toolbar's height");
   const focus = document.activeElement;
   expectTrue(

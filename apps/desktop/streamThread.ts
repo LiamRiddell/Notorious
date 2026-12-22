@@ -150,10 +150,12 @@ function reportOf(data: Readonly<Record<string, unknown>>): TurnReport | null {
   }
   if (type === "stream.ended") {
     const code = ownField(data, "code");
+    const truncated = ownField(data, "truncated");
     return readTurnReport({
       kind: "ended",
       outcome: ownField(data, "outcome"),
       code: typeof code === "string" ? code : null,
+      ...(truncated === undefined ? {} : { truncated }),
     });
   }
   return null;

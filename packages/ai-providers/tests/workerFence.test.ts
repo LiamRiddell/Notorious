@@ -153,6 +153,27 @@ Deno.test("the stream worker runs a whole turn, tool call included, on its one n
   }
 });
 
+Deno.test("a reply cut at the model's length limit ends the stream marked truncated, the call in it never run", async () => {
+  const server = startFixtureServer(() => fixtureAnswer("openaiToolCallCut.sse"));
+  try {
+    let asked = 0;
+    const seen = await runOnWorker(server.address, `127.0.0.1:${server.port}`, () => {
+      asked += 1;
+      return { ok: true, text: "moved" };
+    });
+    assertEquals(asked, 0, "a call cut off is never put to the gateway");
+    assertEquals(seen.at(-1), {
+      type: "stream.ended",
+      id: 1,
+      outcome: "answered",
+      truncated: "length",
+    });
+    assertEquals(server.requests.length, 1, "no second request");
+  } finally {
+    await server.close();
+  }
+});
+
 Deno.test("an address that is not the one the worker is fenced to is refused by our fetch, the turn ends with a code", async () => {
   const server = startFixtureServer(() => fixtureAnswer("ollamaText.sse"));
   const other = startFixtureServer(() => fixtureAnswer("ollamaText.sse"));

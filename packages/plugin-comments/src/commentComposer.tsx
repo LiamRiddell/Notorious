@@ -2,7 +2,7 @@
  * @module
  * The comment composer (ADR-0485, #1910): a box to write in. Enter posts and Shift+Enter starts a
  * line; Esc leaves, the draft kept when it holds text; `@` offers the people who can be mentioned.
- * The composer has an emoji button before Send, as Miro's has, in its one row and in the reply: it opens a grid of the
+ * The composer has an emoji button before Send, as the reference whiteboard's has, in its one row and in the reply: it opens a grid of the
  * bundled emoji the reaction picker offers (no network), and a choice is written at the caret and
  * the caret put after it, so typing goes on from there. Esc on the grid closes it and leaves the
  * composer as it was.
@@ -36,8 +36,8 @@ import {
  */
 export interface ComposerProps {
   /**
-   * One row, as Miro's comment composer is (ADR-0485): the field, the emoji button and the send
-   * arrow inside the card's one line, the send dimmed while the field is empty.
+   * One row, as the reference whiteboard's comment composer is (ADR-0485): the field, the emoji
+   * button and the send arrow inside the card's one line, the send dimmed while the field is empty.
    */
   readonly row?: boolean;
   readonly label: string;

@@ -119,7 +119,7 @@ Deno.test("sticky tool: every choice is an id the tool command takes, each one t
   }
 });
 
-Deno.test("sticky tool: the flyout is Miro's sixteen papers, two to a row, each keeping the shape and size (ADR-0461)", () => {
+Deno.test("sticky tool: the flyout is the reference whiteboard's sixteen papers, two to a row, each keeping the shape and size (ADR-0461)", () => {
   const sections = stickyFlyout("pink-m-rectangle", "dark");
   assertEquals(sections.length, 1, "the swatches alone: no Shape or Size rows");
   const [colors] = sections;
@@ -129,7 +129,8 @@ Deno.test("sticky tool: the flyout is Miro's sixteen papers, two to a row, each 
   assertEquals(swatches.length, 16);
   const first = swatches[0];
   assert(typeof first === "object");
-  // Miro's order starts with light yellow, and a swatch keeps the shape and size.
+  // The reference whiteboard's order starts with light yellow, and a swatch keeps the shape and
+  // size.
   assertEquals(first.id, "light_yellow-m-rectangle");
   assertEquals(first.color, "board-sticky-light-yellow");
   assertEquals(
@@ -225,7 +226,8 @@ Deno.test("sticky tool: the rail button is named Sticky note and carries no colo
     present(STICKY_VIEW, "the sticky's view"),
     TOOL ?? { key: "", railPlace: 0, icon: "", label: "" },
   );
-  // Whatever the flyout's choice, the button keeps its own name and glyph, as Miro's does.
+  // Whatever the flyout's choice, the button keeps its own name and glyph, as the reference
+  // whiteboard's does.
   for (const chosen of [undefined, "pink-l", "green-s-rectangle", "size-m-red", "brand_1a2b3c-s"]) {
     const face = slot.face("select", chosen);
     assertEquals(

@@ -257,147 +257,147 @@
   {
     "story": "blocks-pointedtable--waiting",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-pointedtable--tall",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-pointedtable--rows",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-pointedtable--held-cell-outline",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-pointedtable--scrolled",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--added-from-the-rail",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--shown-as-its-view-says",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--cells-typed-with-the-keyboard",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--cell-refused-and-offered-back",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--cell-edited-far-out",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--cell-row-removed-mid-edit",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--shown-from-its-toolbar",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--toolbar-by-keyboard",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--column-and-row-menus",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--popovers-follow-others",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--locked-offers-unlock",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--files-attached-and-ordered",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--files-dropped-on-a-row",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--covers-at-every-zoom",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--row-held-from-its-card",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--row-edited-in-place",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-table--card-files-and-cover",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--folds-to-its-header",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--named-from-its-first-cell",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--dot-from-another-writer",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--peeks",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--folded-mid-edit",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--renamed",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-tablefold--drawn-far-out",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   },
   {
     "story": "blocks-kind-states--diagram-locked",
@@ -472,6 +472,6 @@
   {
     "story": "kit-parts--table-block",
     "plugin": "tables",
-    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against Miro (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
+    "reason": "The tables plugin is held back until its own release, rebuilt to a spec measured against the reference whiteboard (ADR-0403, ADR-0424); ALPHA_HOLDS in defaultBuild.test.ts lists it, so no table is drawn in the alpha."
   }
 ]

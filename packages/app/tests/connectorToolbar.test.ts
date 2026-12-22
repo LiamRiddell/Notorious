@@ -1,9 +1,9 @@
 /**
  * @module
- * The selected connector's context toolbar (#62): its sections in Miro's order, each control a
- * registered command reading every selected connector (Mixed when they differ, one change for
- * all), the line style popover's fields standing for the line's, a selection of blocks and
- * connectors showing only what both share, the offers following the selection and its patches,
+ * The selected connector's context toolbar (#62): its sections in the reference whiteboard's order,
+ * each control a registered command reading every selected connector (Mixed when they differ, one
+ * change for all), the line style popover's fields standing for the line's, a selection of blocks
+ * and connectors showing only what both share, the offers following the selection and its patches,
  * and the style ports setting a line style as one `board.connector.style`.
  */
 import { STICKY_VIEW } from "#sticky-page";
@@ -271,7 +271,7 @@ Deno.test("connector style ports: a line style is one board.connector.style, pre
   assertEquals(styles.recentColors(), ["#abcdef"]);
 });
 
-Deno.test("cap pickers: every Miro cap at each end, drawn from its geometry and named", () => {
+Deno.test("cap pickers: every reference whiteboard cap at each end, drawn from its geometry and named", () => {
   const sections = bar(offer([line("c1", { startCap: "erd_many" })]));
   const start = control(sections, CONNECTOR_SECTION_IDS.caps, "start");
   const rows = "items" in start.does ? start.does.items : [];

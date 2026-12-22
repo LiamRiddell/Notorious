@@ -59,7 +59,7 @@ export interface ShapeOutline extends OutlinePoints {
 
 /**
  * The corners a round rectangle and a callout have when the style sets none, in board units:
- * Miro's.
+ * the reference whiteboard's.
  */
 export const ROUND_CORNER_RADIUS = 12;
 

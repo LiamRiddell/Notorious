@@ -1,6 +1,6 @@
 /**
  * @module
- * Every alpha kind's context toolbar holds to its width cap (#1794): Miro's bar for the kind plus at
+ * Every alpha kind's context toolbar holds to its width cap (#1794): the reference whiteboard's bar for the kind plus at
  * most 10%, the sticky's 672. On the composed page each kind with a cap composes its bar for one
  * block; what fits stays on the bar in the one slot order (rule B1), and everything else folds into
  * More, so no control is lost and each is still a command. Hidden alpha features add nothing.
@@ -24,7 +24,7 @@ import { PAGE_PLUGIN_PACKAGES } from "../page.ts";
 composePage(PAGE_PLUGIN_PACKAGES);
 
 /**
- * The caps the alpha kinds' views declare, from Miro's bars (fiveStars parity, docs/research/miro).
+ * The caps the alpha kinds' views declare, from the reference whiteboard's bars (fiveStars parity).
  */
 const EXPECTED_CAPS: Readonly<Record<string, number>> = Object.freeze({
   sticky: 672,
@@ -80,7 +80,7 @@ function barFor(kind: string) {
   return { cap, sections, ...fitSections(sections, cap) };
 }
 
-Deno.test("toolbar width caps: each alpha kind declares Miro's width plus at most 10%", () => {
+Deno.test("toolbar width caps: each alpha kind declares the reference whiteboard's width plus at most 10%", () => {
   for (const [kind, cap] of Object.entries(EXPECTED_CAPS)) {
     const view = viewsInOrder().find((each) => each.kind === kind);
     assertEquals(view?.toolbarWidth, cap, kind);
@@ -131,7 +131,7 @@ Deno.test("toolbar width caps: hostile caps leave a bar held only by its room", 
   );
 });
 
-Deno.test("toolbar width caps: a drawing's bar is Miro's ink and Lock, the rest in More (#1794)", () => {
+Deno.test("toolbar width caps: a drawing's bar is the reference whiteboard's ink and Lock, the rest in More (#1794)", () => {
   const { shown, folded } = barFor("stroke");
   const onBar = shown.flatMap((section) => section.controls.map((each) => each.control.id));
   assert(onBar.includes("style") && onBar.includes("lock"), onBar.join(" "));
@@ -144,7 +144,8 @@ Deno.test("toolbar width caps: a drawing's bar is Miro's ink and Lock, the rest 
       `${control} is in More`,
     );
   }
-  // Miro's drawing bar is 245 wide: ours holds within a tenth of it and a little more.
+  // The reference whiteboard's drawing bar is 245 wide: ours holds within a tenth of it and a
+  // little more.
   assert(barWidth(shown) <= 260, `${barWidth(shown)} wide`);
 });
 

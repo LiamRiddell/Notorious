@@ -423,6 +423,37 @@ Deno.test("stream thread: a worker that crashes mid turn ends it as unreachable,
   assertEquals(starts, 2, "each turn has a worker of its own");
 });
 
+Deno.test("stream thread: a reply cut at the length limit reaches the core marked truncated, and a mark that is not ours never does (#3920)", async () => {
+  // The worker's mark on the end goes through to the core as it was said.
+  for (const truncated of ["length", "filtered"] as const) {
+    const fetcher = new StreamFetcher(true, () =>
+      Promise.resolve(standIn((message, worker) => {
+        if (message["type"] !== "stream.start") return;
+        say(worker, {
+          type: "stream.ended",
+          id: message["id"],
+          outcome: "answered",
+          truncated,
+        });
+      })));
+    const heard = await run(fetcher, turnAt("http://127.0.0.1:9/v1"));
+    assertEquals(heard.end, { kind: "ended", outcome: "answered", code: null, truncated });
+  }
+  // A mark that is not one of ours makes the report unreadable, so the turn ends as failed.
+  const hostile = new StreamFetcher(true, () =>
+    Promise.resolve(standIn((message, worker) => {
+      if (message["type"] !== "stream.start") return;
+      say(worker, {
+        type: "stream.ended",
+        id: message["id"],
+        outcome: "answered",
+        truncated: "__proto__",
+      });
+    })), 200);
+  const refused = await run(hostile, turnAt("http://127.0.0.1:9/v1"));
+  assertEquals(refused.end.outcome, "failed");
+});
+
 Deno.test("stream thread: a worker that goes silent is given up on after the quiet limit, and a worker that speaks is not", async () => {
   const silent = new StreamFetcher(true, () => Promise.resolve(standIn(() => {})), 60);
   const heard = await run(silent, turnAt("http://127.0.0.1:9/v1"));

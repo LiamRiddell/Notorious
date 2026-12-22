@@ -105,6 +105,7 @@ import {
   readApiResource,
   sessionApi,
 } from "./codeModeTools.ts";
+import { GATEWAY_VERSION } from "./gatewayVersion.ts";
 
 /**
  * The refusal for a tool the gateway does not offer: its name when it is text, at most 64
@@ -121,11 +122,6 @@ export function unknownTool(name: unknown, held: string | null = null): string {
  * The MCP versions the gateway speaks, newest first.
  */
 export const MCP_VERSIONS = Object.freeze(["2025-11-25", "2025-06-18", "2025-03-26"]);
-
-/**
- * The gateway's version, as `initialize` reports it.
- */
-export const GATEWAY_VERSION = "0.5.0";
 
 /**
  * The JSON-RPC error MCP uses for a resource that does not exist.
@@ -184,6 +180,10 @@ export interface GatewayOptions extends Pick<ToolContext, "solve"> {
    */
   readonly codeMode?: CodeModeRunner;
   readonly connect: Connect;
+  /**
+   * The app's version, reported in `serverInfo` when an agent connects; GATEWAY_VERSION unless given.
+   */
+  readonly version?: string;
   readonly registry?: CommandRegistry;
   /**
    * Runs window commands; without it, they are not offered as tools.
@@ -283,6 +283,7 @@ function objectField(
 function welcome(
   params: Readonly<Record<string, unknown>>,
   codeInstructions: string | null,
+  version: string,
 ): Readonly<Record<string, unknown>> {
   const asked = params["protocolVersion"];
   return {
@@ -291,7 +292,7 @@ function welcome(
       tools: { listChanged: true },
       resources: { subscribe: true, listChanged: false },
     },
-    serverInfo: { name: "notorious", title: "Notorious", version: GATEWAY_VERSION },
+    serverInfo: { name: "notorious", title: "Notorious", version },
     // A key in Code Mode is told the API's preamble; any other, where the tools start.
     instructions: codeInstructions ??
       "Notorious boards hold notes, stickies and frames joined by connectors. " +
@@ -314,6 +315,7 @@ export class McpGateway {
   readonly #now: () => number;
   readonly #newThread: () => string;
   readonly #builtIn: boolean;
+  readonly #version: string;
   readonly #connections: ConnectionsRunner | undefined;
   /**
    * Each session's follows of boards' connections (#531) and watches of boards' people (#1254),
@@ -365,6 +367,7 @@ export class McpGateway {
     this.#now = options.now ?? Date.now;
     this.#newThread = options.newThread ?? (() => crypto.randomUUID());
     this.#builtIn = options.builtIn === true;
+    this.#version = options.version ?? GATEWAY_VERSION;
     this.#codeMode = (options.codeMode ?? APP_CODE_MODE).use();
   }
 
@@ -394,7 +397,10 @@ export class McpGateway {
     const session = this.#newSession(access, objectField(request.params, "clientInfo"));
     this.#sessions.set(session.id, session);
     const code = session.mcpMode === "code" ? sessionApi(this.#context, session).preamble : null;
-    return { session, response: resultResponse(request.id, welcome(request.params, code)) };
+    return {
+      session,
+      response: resultResponse(request.id, welcome(request.params, code, this.#version)),
+    };
   }
 
   /**

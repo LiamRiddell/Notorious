@@ -442,8 +442,8 @@ function edgeWaypoints(
 
 /**
  * An edge's style (ADR-0100): the `notoriousLine` Notorious wrote, read field by field, or else
- * what JSON Canvas says, a cap at either end that is not `none` read as Miro's default arrowhead
- * and a hex or preset color kept; empty for a line drawn as the defaults draw it.
+ * what JSON Canvas says, a cap at either end that is not `none` read as the reference whiteboard's
+ * default arrowhead and a hex or preset color kept; empty for a line drawn as the defaults draw it.
  */
 function edgeStyle(edge: {
   readonly fromEnd: string;

@@ -34,9 +34,11 @@ import {
   parseMacOptions,
   signAdHoc,
   stampBundleVersion,
+  stampMinimumSystem,
   walkBundle,
 } from "../packageMac.ts";
 import { readZip } from "../zipReader.ts";
+import { build, thin, universal } from "./machOFixtures.ts";
 
 /**
  * The `Info.plist` `deno desktop` writes for a macOS app, cut to the keys the package reads.
@@ -52,6 +54,8 @@ const PLIST = `<?xml version="1.0" encoding="UTF-8"?>
   <string>1.0</string>
   <key>CFBundleVersion</key>
   <string>1.0.0</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>10.15</string>
 </dict>
 </plist>
 `;
@@ -75,7 +79,9 @@ async function fakeRepository(version = "0.15.0"): Promise<string> {
   await Deno.mkdir(join(bundle, "Contents", "Resources"), { recursive: true });
   await Deno.writeTextFile(join(bundle, "Contents", "Info.plist"), PLIST);
   await Deno.writeTextFile(join(bundle, "Contents", "MacOS", "laufey_webview"), "launcher ");
-  await Deno.writeTextFile(join(bundle, "Contents", "MacOS", "libruntime.dylib"), "runtime ");
+  // The runtime library says the lowest macOS it runs on, as the real one does (12.0), above the
+  // 10.15 that `deno desktop` writes in the plist; the launcher is not a program with a header.
+  await Deno.writeFile(join(bundle, "Contents", "MacOS", "libruntime.dylib"), thin([build(1, 12)]));
   await Deno.writeTextFile(join(bundle, "Contents", "Resources", ".deno-desktop-app"), "");
   return root;
 }
@@ -495,4 +501,92 @@ Deno.test("macBuildArguments names the build task and the architecture, and the 
   assertEquals(macBuildArguments("x64"), ["task", "build:mac", "x64"]);
   assertEquals(MAC_APP_NAME, "notorious.app");
   assertEquals(MAC_BUILD_FOLDER.replaceAll("\\", "/"), `dist/${MAC_APP_NAME}`);
+});
+
+Deno.test("install pages: each says macOS 12 or later, the minimum the shipped binaries state (#3932)", async () => {
+  const pages = [
+    "docs/features/install-macos.md",
+    "site/source/pages/docs/install-macos.html",
+    "site/docs/install-macos.html",
+  ];
+  for (const page of pages) {
+    const text = await Deno.readTextFile(new URL(`../../${page}`, import.meta.url));
+    assertMatch(text, /macOS 12 or later/, page);
+    // No other floor is stated: not the 10.15 that `deno desktop` writes in its plist, and not a
+    // number below 12 with "or later".
+    assertEquals(text.includes("10.15 or later"), false, page);
+    assertEquals(/macOS 1[01](\.\d+)? (or later|or newer|\+)/i.test(text), false, page);
+  }
+});
+
+Deno.test("packageMac: LSMinimumSystemVersion is the highest minimum the bundle's binaries state", async () => {
+  const root = await fakeRepository();
+  try {
+    const macos = join(root, MAC_BUILD_FOLDER, "Contents", "MacOS");
+    // The launcher is a universal file (11.0 and 10.15), the runtime library says 12.0.
+    await Deno.writeFile(
+      join(macos, "laufey_webview"),
+      universal([thin([build(1, 11)]), thin([build(1, 10, 15)])]),
+    );
+    const result = await packageMac(root, { architecture: "arm64", adHocSign: false });
+    const entries = await readZip(await Deno.readFile(result.archive), LIMITS);
+    const entry = entries.find((one) => one.name === "notorious.app/Contents/Info.plist");
+    assertMatch(
+      new TextDecoder().decode(entry?.content),
+      /<key>LSMinimumSystemVersion<\/key>\s*<string>12\.0<\/string>/,
+    );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("packageMac: a binary that says a higher minimum than the runtime library wins", async () => {
+  const root = await fakeRepository();
+  try {
+    const macos = join(root, MAC_BUILD_FOLDER, "Contents", "MacOS");
+    await Deno.writeFile(join(macos, "laufey_webview"), thin([build(1, 14, 2)]));
+    const result = await packageMac(root, { architecture: "arm64", adHocSign: false });
+    const entries = await readZip(await Deno.readFile(result.archive), LIMITS);
+    const entry = entries.find((one) => one.name === "notorious.app/Contents/Info.plist");
+    assertMatch(new TextDecoder().decode(entry?.content), /<string>14\.2<\/string>/);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("packageMac: hostile: a damaged binary, or none that states a minimum, refuses the pack", async () => {
+  const root = await fakeRepository();
+  try {
+    const macos = join(root, MAC_BUILD_FOLDER, "Contents", "MacOS");
+    const runtime = thin([build(1, 12)]);
+    await Deno.writeFile(join(macos, "libruntime.dylib"), runtime.subarray(0, runtime.length - 6));
+    await assertRejects(
+      () => packageMac(root, { architecture: "arm64", adHocSign: false }),
+      FormatError,
+      "damaged",
+    );
+    await Deno.writeTextFile(join(macos, "libruntime.dylib"), "runtime ");
+    await assertRejects(
+      () => packageMac(root, { architecture: "arm64", adHocSign: false }),
+      FormatError,
+      "no binary in the bundle states",
+    );
+    assertEquals(await names(join(root, "dist")).catch(() => []), ["notorious.app"]);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("stampMinimumSystem: sets the key, and refuses a missing key or a version that could break the plist", () => {
+  const stamped = stampMinimumSystem(PLIST, "12.0");
+  assertMatch(stamped, /<key>LSMinimumSystemVersion<\/key>\s*<string>12\.0<\/string>/);
+  assertEquals(stamped.replace("12.0", "10.15"), PLIST);
+  assertThrows(
+    () => stampMinimumSystem(PLIST.replace("LSMinimumSystemVersion", "Other"), "12.0"),
+    FormatError,
+    "LSMinimumSystemVersion",
+  );
+  for (const bad of ["", "12", "12.0</string>", "x.y", "1".repeat(50), "12.0.0.0", ...TEXT_EDGES]) {
+    assertThrows(() => stampMinimumSystem(PLIST, bad), ArgumentError, undefined, bad);
+  }
 });

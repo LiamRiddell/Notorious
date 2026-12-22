@@ -1,9 +1,10 @@
 /**
  * @module
  * What a lasso takes (#169, ADR-0140): a freeform loop drawn on the board, closed from its last
- * point back to its first, takes a block only when it holds the whole block, as Miro's lasso
- * must "completely encase" what it selects. The pointer's lasso and `board.selection.lasso`
- * share this one rule, so a person and an agent take the same blocks for the same loop.
+ * point back to its first, takes a block only when it holds the whole block, as the reference
+ * whiteboard's lasso must "completely encase" what it selects. The pointer's lasso and
+ * `board.selection.lasso` share this one rule, so a person and an agent take the same blocks for
+ * the same loop.
  *
  * Inside is read by the even-odd rule, so a loop that crosses itself leaves the part it wraps
  * twice outside. A box is held when a corner is inside and no edge of the loop meets it, on its

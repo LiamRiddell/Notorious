@@ -211,7 +211,7 @@ async function cardPaper(state: HarnessState, id: string): Promise<number> {
 /**
  * Every sticky's card is drawn on its color's paper token in the theme shown (ADR-0442), one with
  * no color on light yellow's, never the board palette's value of the name; each has no edge, a
- * lift and the wash, as Miro's paper does.
+ * lift and the wash, as the reference whiteboard's paper does.
  */
 export async function eachStickyOnItsPaper(): Promise<void> {
   const state = await settledHarness();

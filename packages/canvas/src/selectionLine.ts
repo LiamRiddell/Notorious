@@ -2,10 +2,10 @@
  * @module
  * Where a block's selection line is drawn on screen (ADR-0418, #1807): on the block's own edge
  * for a card, or `selection-offset-outset` pixels outside it for a sticky, a shape, a picture or
- * a drawing, as Miro draws them, with corners that follow the block's own radius plus the offset.
- * The path runs half the line's width inside the outer edge, on whole pixels, so a one pixel line
- * is crisp at every zoom. A pure function of the camera, so the overlay and the hit test of the
- * handles read one answer.
+ * a drawing, as the reference whiteboard draws them, with corners that follow the block's own
+ * radius plus the offset. The path runs half the line's width inside the outer edge, on whole
+ * pixels, so a one pixel line is crisp at every zoom. A pure function of the camera, so the overlay
+ * and the hit test of the handles read one answer.
  *
  * ```mermaid
  * flowchart LR

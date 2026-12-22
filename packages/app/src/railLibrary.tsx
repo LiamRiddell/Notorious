@@ -4,11 +4,12 @@
  * than its flyout lists (the Shapes slot's More shapes). It is a panel beside the slot holding a
  * search field, the ones used last under Recent, a category picker (a plain dropdown of names:
  * Basic, Flowchart, and each library added after, #994, ADR-0241) and the kit's ToolFlyout of
- * the chosen category's choices as tiles, as Miro's shape packs are shown one at a time. A
- * search looks across every category and keeps the choices whose name, or one of the words that
- * find them ("diamond", "hex"), holds what is typed. Picking one picks the slot's tool with it,
- * as the flyout does, and closes the library. Escape closes it. The library's body (search,
- * Recent, picker, tiles) is also the shape toolbar's type menu (#1029), over the menu's choices.
+ * the chosen category's choices as tiles, as the reference whiteboard's shape packs are shown one
+ * at a time. A search looks across every category and keeps the choices whose name, or one of the
+ * words that find them ("diamond", "hex"), holds what is typed. Picking one picks the slot's tool
+ * with it, as the flyout does, and closes the library. Escape closes it. The library's body
+ * (search, Recent, picker, tiles) is also the shape toolbar's type menu (#1029), over the menu's
+ * choices.
  *
  * ```mermaid
  * flowchart LR

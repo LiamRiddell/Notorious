@@ -36,6 +36,11 @@ interface CrashArgs {
    * The app's own wiring (`CoreFailure`) in place of the screen with every check.
    */
   readonly wired: boolean;
+  /**
+   * What the system does with a press on "Tell us on GitHub": opens the browser, or declines, as
+   * on a computer with no browser set (ADR-0676).
+   */
+  readonly opener: "opens" | "declines";
 }
 
 /**
@@ -82,7 +87,7 @@ function Screen(props: CrashArgs): ReactNode {
       facts={FACTS[props.facts]}
       done={{ saved: true, handled: true, report: true }}
       onReload={() => {}}
-      openLink={() => true}
+      openLink={() => props.opener === "declines" ? Promise.resolve({ shown: false }) : true}
       clipboard={CLIPBOARDS[props.clipboard]}
       {...(props.details === "none" ? {} : { details: props.details })}
     />
@@ -102,7 +107,7 @@ const meta: StoryMeta<CrashArgs> = {
         : <Screen {...args} />}
     </div>
   ),
-  args: { facts: "today", details: "none", clipboard: "taking", wired: false },
+  args: { facts: "today", details: "none", clipboard: "taking", wired: false, opener: "opens" },
   parameters: { layout: "fullscreen" },
 };
 
@@ -268,6 +273,46 @@ export const CopyRefused: Story<CrashArgs> = {
     expectTrue(!text.includes("Copied to the clipboard."), "a refused copy never reads Copied");
     expectTrue(text.includes("Couldn't copy the report"), "the refusal");
     expectTrue((await button(context, "Copy report")) !== undefined, "the button stays");
+  },
+};
+
+/**
+ * The system could not open the browser: a press on the line's link leaves the address to copy,
+ * and Copy address reads Copied once the clipboard took it (ADR-0676).
+ */
+export const LinkNotOpened: Story<CrashArgs> = {
+  name: "The browser could not be opened, the address is offered to copy",
+  args: { opener: "declines" },
+  play: async (context) => {
+    expectTrue(!pageText(context).includes("Couldn't open your browser"), "nothing before a press");
+    (await button(context, "tell us on GitHub"))?.click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const text = pageText(context);
+    expectTrue(text.includes("Couldn't open your browser."), "the plain words");
+    expectTrue(text.includes("github.com/LiamRiddell/Notorious/issues/new"), "the address, whole");
+    (await button(context, "Copy address"))?.click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expectTrue((await button(context, "Copied")) !== undefined, "Copy address reads Copied");
+    expectTrue(pageText(context).includes("Copied to the clipboard."), "and says so aloud");
+  },
+};
+
+/**
+ * The same notice, as it is drawn from the start where the clipboard refuses: the address is
+ * there to select, with what to do.
+ */
+export const LinkNotCopied: Story<CrashArgs> = {
+  name: "The browser could not be opened and the clipboard refuses",
+  args: { opener: "declines", clipboard: "refusing" },
+  play: async (context) => {
+    (await button(context, "tell us on GitHub"))?.click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    (await button(context, "Copy address"))?.click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const text = pageText(context);
+    expectTrue(text.includes("Select the address and press Ctrl+C instead."), "what to do");
+    expectTrue(!text.includes("Copied to the clipboard."), "a refused copy never reads Copied");
+    expectTrue((await button(context, "Copy address")) !== undefined, "the button stays");
   },
 };
 

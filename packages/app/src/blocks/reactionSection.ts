@@ -184,7 +184,8 @@ export function reactionSection(
     id: REACTION_ID,
     order: SECTION_ORDER.react,
     priority: 25,
-    // With Show author and Add tag, as Miro's emoji sits with them, so no rule falls between.
+    // With Show author and Add tag, as the reference whiteboard's emoji sits with them, so no rule
+    // falls between.
     group: SECTION_GROUP.content,
     controls: [{
       control: REACTION_CONTROL,

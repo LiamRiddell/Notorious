@@ -19,7 +19,9 @@
  */
 import type { CommandCall, Playhead, Reactor } from "@notorious/protocol";
 import type { ReplayIndex } from "./replayIndex.ts";
-import { Claims, type DiscardPlan, planClaims } from "./threadDiscard.ts";
+import { Claims } from "./discardClaims.ts";
+import type { DiscardPlan } from "./discardPlan.ts";
+import { planClaims } from "./threadDiscard.ts";
 
 /**
  * How many blocks or connectors a restore would add, change and remove.

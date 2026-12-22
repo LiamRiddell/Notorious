@@ -1,11 +1,11 @@
 /**
  * @module
- * The four connection dots a block shows while it is hovered or selected alone (#113), as Miro
- * shows them: one 16 screen pixels outside the middle of each side, 8 pixels across, taken by a
- * press within 7 pixels of its middle (a 14 pixel hit area). A block under 24 pixels on screen
- * shows none; a frame shows them when it is selected, so it stays easy to click, its top dot above
- * the band its name is drawn in, so a double click on the name renames it rather than pressing the
- * dot. Dragging a dot draws a connector from that side.
+ * The four connection dots a block shows while it is hovered or selected alone (#113), as the
+ * reference whiteboard shows them: one 16 screen pixels outside the middle of each side, 8 pixels
+ * across, taken by a press within 7 pixels of its middle (a 14 pixel hit area). A block under 24
+ * pixels on screen shows none; a frame shows them when it is selected, so it stays easy to click,
+ * its top dot above the band its name is drawn in, so a double click on the name renames it rather
+ * than pressing the dot. Dragging a dot draws a connector from that side.
  *
  * ```mermaid
  * flowchart LR
@@ -18,7 +18,7 @@ import type { Point, Rect } from "./camera.ts";
 
 /**
  * How far past a block's selection line its dot sits, in screen pixels: `connection-dot-offset`
- * 20, Miro's measured 19 rounded onto the 4 px grid (#1872).
+ * 20, the reference whiteboard's measured 19 rounded onto the 4 px grid (#1872).
  */
 export const DOT_OFFSET = 20;
 
@@ -57,7 +57,7 @@ export interface ConnectionDot {
  * height in screen pixels of a name drawn above the block (a frame's), which its top dot clears.
  * `line` is how far outside the block its selection line sits, in screen pixels (ADR-0418): the
  * dots sit DOT_OFFSET past that line, so on a sticky, a shape, a picture or a drawing they stand
- * clear of the line as Miro's do, and on a card DOT_OFFSET past its edge.
+ * clear of the line as the reference whiteboard's do, and on a card DOT_OFFSET past its edge.
  */
 export function dotsOf(rect: Rect, zoom: number, band = 0, line = 0): ConnectionDot[] {
   const usable = [rect.x, rect.y, rect.w, rect.h, zoom].every(Number.isFinite) && zoom > 0;

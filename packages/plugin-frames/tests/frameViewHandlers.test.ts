@@ -63,7 +63,8 @@ Deno.test("frame view commands: each has its handler, and its keys go with it", 
   const keys = (name: string) =>
     FRAME_VIEW_COMMANDS.find((command) => command.name === name)?.keys?.map((key) => key.keys);
   assertEquals(keys("app.selection.frame"), ["F"]);
-  // Ctrl+Backspace is Clear content, as in Miro (ADR-0417): the row keeps no key.
+  // Ctrl+Backspace is Clear content, as in the reference whiteboard (ADR-0417): the row keeps no
+  // key.
   assertEquals(keys("app.selection.unwrap"), undefined);
   assertEquals(keys("app.frames.toggle"), ["Ctrl+Shift+F"]);
 });

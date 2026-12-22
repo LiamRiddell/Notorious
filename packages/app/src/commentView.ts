@@ -23,7 +23,8 @@ export interface CommentViewChoice {
 }
 
 /**
- * The view before the person chooses: pins drawn, resolved threads hidden, as Miro starts.
+ * The view before the person chooses: pins drawn, resolved threads hidden, as the reference
+ * whiteboard starts.
  */
 export const COMMENT_VIEW_DEFAULT: CommentViewChoice = Object.freeze({
   shown: true,

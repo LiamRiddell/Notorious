@@ -82,6 +82,8 @@ export async function findMarksNoteLines(): Promise<void> {
  */
 export async function remoteChangeMarksTheLine(): Promise<void> {
   const state = await settledHarness();
+  // What reaches a card in its first second is its own text, not a change (OWN_TEXT_MS).
+  await new Promise((resolve) => setTimeout(resolve, 1_100));
   expectTrue(
     state.remote([{
       command: "board.text.insert",

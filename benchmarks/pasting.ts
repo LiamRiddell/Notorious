@@ -6,10 +6,10 @@
  * the server checks the adds, applies and commits them as one change with their undo, and the
  * writer is answered. A workshop's paste, 500 cells (20 rows by 25 columns), is held to
  * `board.clipboard-paste.500-cells`, 50 ms at the 95th percentile, the time a change has to reach
- * every client. Miro's limit, 5,000 cells, is held to `board.clipboard-paste.5000-cells`, the bound
- * the CRDT allows: writing a block with its text costs 30 to 90 µs in Loro, so 5,000 cannot fit
- * 50 ms whatever the board does around it (#654, ADR-0112). Each round runs on a fresh board,
- * which is not counted.
+ * every client. The reference whiteboard's limit, 5,000 cells, is held to
+ * `board.clipboard-paste.5000-cells`, the bound the CRDT allows: writing a block with its text
+ * costs 30 to 90 µs in Loro, so 5,000 cannot fit 50 ms whatever the board does around it (#654,
+ * ADR-0112). Each round runs on a fresh board, which is not counted.
  *
  * Run with `deno task benchmark:pasting [rounds]`.
  */
@@ -43,7 +43,7 @@ export interface PastingResult {
   readonly paste500P50Ms: number;
   readonly paste500P95Ms: number;
   /**
-   * Miro's limit, held to the bound the CRDT allows (#654, ADR-0112).
+   * The reference whiteboard's limit, held to the bound the CRDT allows (#654, ADR-0112).
    */
   readonly paste5000P95Ms: number;
   /**

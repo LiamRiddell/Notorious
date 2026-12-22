@@ -48,7 +48,7 @@ import {
   menuKeyUp,
   NO_MENU_KEY,
 } from "./menuKeyEcho.ts";
-import { panelKeyHandler } from "./navigationPanelKeys.ts";
+import { overlayTabTarget, panelKeyHandler } from "./navigationPanelKeys.ts";
 import { vaultRows } from "./goPanelModel.ts";
 import { type HomeIntent, useNavStore } from "./navStore.ts";
 import type { AppSnapshot } from "./types.ts";
@@ -560,6 +560,52 @@ function Foot(
 }
 
 /**
+ * The selector of what Tab stops on inside the panel: a control that is not disabled or taken out
+ * of the order, as the list's roving stop leaves only one row in it.
+ */
+const PANEL_STOPS =
+  "button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+/**
+ * What Tab stops on inside `panel`, in the page's order, leaving out what is not drawn.
+ */
+export function panelStops(panel: HTMLElement): HTMLElement[] {
+  return [...panel.querySelectorAll<HTMLElement>(PANEL_STOPS)].filter((stop) =>
+    stop.getClientRects().length > 0
+  );
+}
+
+/**
+ * Keeps the keyboard in the overlay while it is open (#3924): on opening it goes to the panel itself
+ * (never a control, so no ring is drawn for a press of the mouse), and Tab then wraps from the last
+ * stop to the first and Shift+Tab from the first (or the panel) to the last, since the board behind
+ * is not reachable. A docked panel is part of the page and keeps the keyboard where it is.
+ */
+function useOverlayFocus(
+  panel: { readonly current: HTMLElement | null },
+  mode: NavigationPanelProps["mode"],
+): (event: KeyboardEvent<HTMLElement>) => void {
+  useEffect(() => {
+    if (mode === "overlay") panel.current?.focus({ preventScroll: true });
+  }, [panel, mode]);
+  return (event) => {
+    const element = panel.current;
+    if (mode !== "overlay" || element === null || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const stops = panelStops(element);
+    const at = event.target instanceof HTMLElement ? stops.indexOf(event.target) : -1;
+    // A target that is neither a stop nor the panel (a row inside the list that is not its stop) is
+    // left to the browser.
+    if (at < 0 && event.target !== element) return;
+    const to = overlayTabTarget(event.key, event.shiftKey, at, stops.length);
+    const stop = to === null ? undefined : stops[to];
+    if (stop === undefined) return;
+    event.preventDefault();
+    stop.focus();
+  };
+}
+
+/**
  * The navigation panel.
  */
 export function NavigationPanel(props: NavigationPanelProps): ReactNode {
@@ -598,6 +644,8 @@ export function NavigationPanel(props: NavigationPanelProps): ReactNode {
     settle();
   };
   const menuKey = useRef<MenuKeyState>(NO_MENU_KEY);
+  const panel = useRef<HTMLElement>(null);
+  const holdKeyboard = useOverlayFocus(panel, props.mode);
   const onChoose = (item: PanelItem) => {
     choose(item, (project) => setOpen((now) => new Set(now).add(project)));
     if (props.mode === "overlay" && isChoosable(item)) props.onClose();
@@ -630,11 +678,15 @@ export function NavigationPanel(props: NavigationPanelProps): ReactNode {
   );
   return (
     <aside
+      ref={panel}
       id={NAVIGATION_PANEL_ID}
       className="nui-nav-panel"
       data-mode={props.mode}
       aria-label={t("navPanel.label")}
+      // The overlay takes the keyboard when it opens (#3924); Tab then stays in it.
+      tabIndex={props.mode === "overlay" ? -1 : undefined}
       onKeyDown={(event) => {
+        holdKeyboard(event);
         if (event.key !== "Escape" || event.defaultPrevented) return;
         event.preventDefault();
         if (query !== "") {

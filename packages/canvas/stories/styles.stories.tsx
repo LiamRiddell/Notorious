@@ -1,12 +1,12 @@
 /**
  * @module
  * Block styles as the board draws them (#213), in both themes: a note for each border style
- * (solid, dashed and dotted; a sticky and a frame take no border, as in Miro), notes filled at
- * 0%, 50% and 100%, a note in a custom color, stickies in two of their sixteen colors, frames in
- * a palette color and a custom one, and a note with no style beside them. The plays read the
- * canvas's own pixels against each color's token in the theme shown, apply a style through the
- * board as an agent would, and check the canvas below 35% and the kit's cards above it draw one
- * color. Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * (solid, dashed and dotted; a sticky and a frame take no border, as in the reference whiteboard),
+ * notes filled at 0%, 50% and 100%, a note in a custom color, stickies in two of their sixteen
+ * colors, frames in a palette color and a custom one, and a note with no style beside them. The
+ * plays read the canvas's own pixels against each color's token in the theme shown, apply a style
+ * through the board as an agent would, and check the canvas below 35% and the kit's cards above it
+ * draw one color. Story files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

@@ -4,7 +4,7 @@
  * block straight out from its side for a short stub, never through either end's block, with the
  * fewest bends there are (at most four), the shortest of those. Pure and deterministic, so every
  * replica and every drawing draws the same route. Routing around other blocks is not done, as
- * Miro does not.
+ * the reference whiteboard does not.
  *
  * The route is found among a few candidates rather than searched for: straight, one bend, two
  * bends through a line between or beside the blocks, three bends around them. The candidates are

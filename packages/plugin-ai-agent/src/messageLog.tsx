@@ -11,7 +11,7 @@
 import type { ReactNode } from "react";
 import { useAppStore, VirtualRows } from "@notorious/app/plugin";
 import { useTranslate } from "./aiAgentWords.ts";
-import { AgentReply, LiveTurnLine, SystemLine, TurnSummaryRow } from "./agentMessage.tsx";
+import { AgentReply, CutNote, LiveTurnLine, SystemLine, TurnSummaryRow } from "./agentMessage.tsx";
 import type { LiveStore } from "./chatLive.ts";
 import type { ChatLine, ChatSession } from "./chatSession.ts";
 import { failureSentence } from "./chatErrors.ts";
@@ -70,6 +70,8 @@ export function MessageLog(
   const translate = useTranslate();
   const runs = useAppStore((state) => state.app?.codeModeRuns);
   const rows = rowsOf(props.session, runs);
+  // Continue is offered on the last line only, and not while a turn runs.
+  const latest = props.session.turn === null ? props.session.lines.at(-1)?.id : undefined;
   return (
     <VirtualRows
       name="chat"
@@ -85,7 +87,11 @@ export function MessageLog(
       busy={props.session.turn !== null}
       gap={16}
       announce={(row) => {
-        if (row.kind === "agent") return translate("agentChat.replyDone");
+        if (row.kind === "agent") {
+          return row.cut === true
+            ? `${translate("agentChat.replyDone")}. ${translate("agentChat.cut")}`
+            : translate("agentChat.replyDone");
+        }
         if (row.kind === "system") {
           return row.tone === "stopped"
             ? translate("agentChat.stopped")
@@ -93,7 +99,7 @@ export function MessageLog(
         }
         return null;
       }}
-      render={(row) => <Row row={row} live={props.live} />}
+      render={(row) => <Row row={row} live={props.live} latest={row.id === latest} />}
     />
   );
 }
@@ -101,7 +107,9 @@ export function MessageLog(
 /**
  * One row of the log.
  */
-function Row(props: { readonly row: LogRow; readonly live: LiveStore }): ReactNode {
+function Row(
+  props: { readonly row: LogRow; readonly live: LiveStore; readonly latest: boolean },
+): ReactNode {
   const { row } = props;
   if (row.kind === "person") return <PersonMessage text={row.text} chips={row.chips} />;
   if (row.kind === "agent") {
@@ -114,6 +122,7 @@ function Row(props: { readonly row: LogRow; readonly live: LiveStore }): ReactNo
           approval={row.approval}
           board={row.turn?.board ?? row.steps[0]?.board}
         />
+        {row.cut === true ? <CutNote canContinue={props.latest} /> : null}
         <TurnSummaryRow turn={row.turn} />
       </div>
     );

@@ -117,7 +117,8 @@ function threadsOn(blocks: readonly SceneBlock[]): readonly CommentThread[] {
 }
 
 /**
- * How many of the outlines the largest board of shapes draws: Miro's 21 basic ones, in turn.
+ * How many of the outlines the largest board of shapes draws: the reference whiteboard's 21 basic
+ * ones, in turn.
  */
 const BASIC_OUTLINES = 21;
 

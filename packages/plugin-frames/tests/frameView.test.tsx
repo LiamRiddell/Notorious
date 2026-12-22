@@ -2,11 +2,11 @@
  * @module
  * The frame's view as the frames plugin hands it in (#1544, ADR-0387): its add tool (F with nothing
  * selected, sixth on the rail, the kit's Frame flyout of every preset as a tile, Custom first, in
- * Miro's order, a preset placing its size), its card 24 units up for its name band, its name edited
- * whole from every way in at one size on screen, its menu rows naming the frames selected now and
- * followed as the selection changes (#31), and its name band lifting the kit's width cap. The
- * rows run commands the core's registry knows once the plugin's commands join it. Hostile: names
- * that are no preset, prototype words, look-alike letters.
+ * the reference whiteboard's order, a preset placing its size), its card 24 units up for its name
+ * band, its name edited whole from every way in at one size on screen, its menu rows naming the
+ * frames selected now and followed as the selection changes (#31), and its name band lifting the
+ * kit's width cap. The rows run commands the core's registry knows once the plugin's commands join
+ * it. Hostile: names that are no preset, prototype words, look-alike letters.
  */
 import "#plugin-words";
 import { assert, assertEquals } from "@std/assert";
@@ -63,7 +63,7 @@ Deno.test("frame view: F with nothing selected, sixth on the rail, the kit's Fra
   assert(Object.isFrozen(FRAME_VIEW));
 });
 
-Deno.test("frame view: the flyout holds every preset as a tile, Custom first, in Miro's order", () => {
+Deno.test("frame view: the flyout holds every preset as a tile, Custom first, in the reference whiteboard's order", () => {
   assertEquals(FRAME_CHOICES.map((choice) => [choice.id, choice.label, choice.icon]), [
     ["custom", "Custom", "glyph:frame-custom"],
     ["a4", "A4", "glyph:frame-a4"],
@@ -77,7 +77,8 @@ Deno.test("frame view: the flyout holds every preset as a tile, Custom first, in
     ["slide", "Slide", "glyph:frame-16-9"],
   ]);
   assert(FRAME_CHOICES.every((choice) => choice.tile === true));
-  // Miro's Diagram, Engage and Prototype are not offered; Slide is the one tile that is no preset.
+  // The reference whiteboard's Diagram, Engage and Prototype are not offered; Slide is the one tile
+  // that is no preset.
   for (const missing of ["slides", "diagram", "engage", "prototype"]) {
     assertEquals(FRAME_CHOICES.some((choice) => choice.id === missing), false, missing);
   }
@@ -98,7 +99,8 @@ Deno.test("frame view: Enter selects its name whole, a double click puts the car
   assert(editing !== null);
   assertEquals(editing.fields, ["title"]);
   assertEquals(editing.onEnter, { field: "title", entry: "select-all" });
-  // A double click on the name lands the caret at the point, as in Miro (ADR-0417 T2).
+  // A double click on the name lands the caret at the point, as in the reference whiteboard
+  // (ADR-0417 T2).
   assertEquals(editing.onPointer({ x: 1, y: 2 }), {
     field: "title",
     entry: "pointer",

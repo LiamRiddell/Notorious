@@ -129,8 +129,8 @@ Deno.test("held, the line bar loses the flow picker and keeps every other contro
     assertFalse(shown.includes(`${CONNECTOR_SECTION_IDS.style}/flow`));
     assertEquals(
       shown,
-      // Insert into the line goes with Insert block's hold; Add object at the end, Miro's, stays
-      // (ADR-0459).
+      // Insert into the line goes with Insert block's hold; Add object at the end, the reference
+      // whiteboard's, stays (ADR-0459).
       all.filter((id) =>
         id !== `${CONNECTOR_SECTION_IDS.style}/flow` &&
         id !== `${CONNECTOR_SECTION_IDS.insert}/along`

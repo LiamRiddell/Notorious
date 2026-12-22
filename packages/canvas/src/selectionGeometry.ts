@@ -1,8 +1,8 @@
 /**
  * @module
- * The geometry behind selection, as Miro draws it: the box around the selected blocks, its
- * eight resize handles, resizing one block, scaling many blocks with the box, and marquee
- * selection. Every function here is pure and works in board units unless it says otherwise,
+ * The geometry behind selection, as the reference whiteboard draws it: the box around the selected
+ * blocks, its eight resize handles, resizing one block, scaling many blocks with the box, and
+ * marquee selection. Every function here is pure and works in board units unless it says otherwise,
  * so the scene draws and hit tests the selection without any of this needing a screen.
  * Inputs that are not finite, sizes below zero and names that are not handles are refused
  * with an unchanged or empty result, never a crash.
@@ -43,7 +43,7 @@ export const HANDLE_REACH = 7;
 
 /**
  * Under this many screen pixels across or down, a selection shows no handle at all and is only
- * moved, as Figma does for a layer too small on screen to resize.
+ * moved, as a design tool does for a layer too small on screen to resize.
  */
 export const HANDLELESS_BELOW = 16;
 
@@ -97,7 +97,8 @@ export interface HandlePoint {
  */
 export interface ResizeOptions {
   /**
-   * Keep the original width to height ratio (Shift in Miro, or always for an image).
+   * Keep the original width to height ratio (Shift in the reference whiteboard, or always for an
+   * image).
    */
   readonly keepRatio: boolean;
   /**
@@ -343,7 +344,8 @@ export function shownHandles(bounds: unknown, zoom: number): ReadonlySet<Handle>
  * The handle under a board point on a selection box seen at `zoom`, or undefined.
  *
  * Only the handles `shownHandles` shows are taken. Corners win over edges. An edge handle is
- * grabbed anywhere along its side within reach, as Miro lets a whole side be dragged, unless
+ * grabbed anywhere along its side within reach, as the reference whiteboard lets a whole side be
+ * dragged, unless
  * `options.edges` is false. A box that shows only its bottom right corner offers it only
  * outside the box, whose inside stays the block's own to press. `options.reach` is how far, in
  * screen pixels, a corner and a side reach outwards (HANDLE_REACH, or a finger's 24, #233); a side
@@ -552,7 +554,7 @@ function scaleAxis(
 
 /**
  * Each rectangle in `rects` scaled in position and size from the selection box `from` to
- * the selection box `to`, as Miro resizes a selection of several blocks.
+ * the selection box `to`, as the reference whiteboard resizes a selection of several blocks.
  *
  * Sides are rounded to whole board units and no size goes below `minimum`, itself raised to
  * a whole unit. An axis on which `from` has no size is not scaled: its blocks move by the

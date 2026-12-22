@@ -82,6 +82,11 @@ export interface AppState {
    */
   readonly renaming: boolean;
   /**
+   * The name being renamed was offered by the app, a new board's, and not asked for by the person
+   * (F2 or the menu), so the first paste belongs to the board and not to the name (#3922).
+   */
+  readonly nameOffered: boolean;
+  /**
    * Whether the command palette is open over whatever is showing (#493).
    */
   readonly commandBar: boolean;
@@ -221,6 +226,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   coreConnected: true,
   onboarding: null,
   renaming: false,
+  nameOffered: false,
   commandBar: false,
   settings: null,
   homeRestore: null,
@@ -273,6 +279,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({
       board,
       renaming: rename && board !== null,
+      nameOffered: rename && board !== null,
       settings: null,
       wayBack: [],
       viewReturn: null,
@@ -282,6 +289,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set((state) => ({
       board,
       renaming: false,
+      nameOffered: false,
       settings: null,
       wayBack: addStep(state.wayBack, stamped(from)),
       viewReturn: null,
@@ -312,6 +320,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({
       board,
       renaming: false,
+      nameOffered: false,
       settings: null,
       wayBack: rest,
       viewReturn: null,
@@ -330,7 +339,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
     set({ arrival: null });
     return arrival;
   },
-  setRenaming: (renaming) => set({ renaming }),
+  // Renaming asked for by the person (F2, the menu) is their choice, never an offer.
+  setRenaming: (renaming) => set({ renaming, nameOffered: false }),
   setCommandBar: (commandBar) => set({ commandBar }),
   fail: (failure, part = "core") => set({ failure, failurePart: part }),
   setReloading: () => set({ reloading: true }),

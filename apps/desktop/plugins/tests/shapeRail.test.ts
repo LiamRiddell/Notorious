@@ -36,7 +36,8 @@ Deno.test("shape rail: the composed page's Shapes slot, its keys and the block i
   assertEquals(slot.kitFlyout, undefined, "the app draws the flyout beside the slot");
   assertEquals(slot.library, "More shapes");
   // The slot's face shows the last outline picked; a choice picks the tool with it.
-  // The slot is named as Miro names it, whatever was picked (#2310); the glyph is the pick's.
+  // The slot is named as the reference whiteboard names it, whatever was picked (#2310); the glyph
+  // is the pick's.
   const rhombus = slot.face("shape", "rhombus");
   assertEquals(rhombus.label, "Shapes and lines");
   assertEquals(slot.face("shape").label, "Shapes and lines");

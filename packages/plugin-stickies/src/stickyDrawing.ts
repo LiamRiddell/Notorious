@@ -1,10 +1,10 @@
 /**
  * @module
- * How the canvas draws a sticky: paper, as Miro draws it (ADR-0442), in its color's paper with no
- * edge, square corners, a light wash over its lower half and one soft lift under it, which the
- * sprite casts from a shared texture; a plain tile in the paper far out, with no wash or lift. Its
- * text is centered in the paper's ink (#213, #214); a sticky with no color of its own is on light
- * yellow paper, and each line's glyphs sit in the middle of
+ * How the canvas draws a sticky: paper, as the reference whiteboard draws it (ADR-0442), in its
+ * color's paper with no edge, square corners, a light wash over its lower half and one soft lift
+ * under it, which the sprite casts from a shared texture; a plain tile in the paper far out, with
+ * no wash or lift. Its text is centered in the paper's ink (#213, #214); a sticky with no color of
+ * its own is on light yellow paper, and each line's glyphs sit in the middle of
  * its line height, as the card's `line-height` sets them (lineBox.ts), on the canvas and in an
  * exported picture alike. A sticky keeps its stored
  * width and height, and its text is fitted inside it (#106): with font size Auto, the largest
@@ -14,10 +14,10 @@
  * last line of its room holds who last changed its text, bottom left in 11 unit regular type, and
  * the text is fitted above it, on the page, the canvas and an exported image alike.
  * A sticky with tags keeps a row above that foot for their chips (ADR-0123), which the kit's card
- * draws; the canvas, below 35%, leaves the row empty, as Miro hides tags far out. The tags are the
- * board's data, read with the stickies plugin on or off; the row's room is the canvas's
- * (`CHIP_ROW`), which the copied image places the chips in too. The stickies plugin hands this
- * drawing to the page (`stickiesPage.ts`, #1544).
+ * draws; the canvas, below 35%, leaves the row empty, as the reference whiteboard hides tags far
+ * out. The tags are the board's data, read with the stickies plugin on or off; the row's room is
+ * the canvas's (`CHIP_ROW`), which the copied image places the chips in too. The stickies plugin
+ * hands this drawing to the page (`stickiesPage.ts`, #1544).
  */
 import { hexToColor, mutedInk } from "@notorious/common";
 import {
@@ -61,8 +61,8 @@ import {
 import { STICKY } from "./stickyDefinition.ts";
 
 /**
- * The room round a sticky's text, in board units: `sticky-padding`, Miro's measured 24 on each
- * side (ADR-0442).
+ * The room round a sticky's text, in board units: `sticky-padding`, the reference whiteboard's
+ * measured 24 on each side (ADR-0442).
  */
 export const STICKY_PADDING = 24;
 
@@ -92,20 +92,21 @@ export function stickyTagRoom(block: Pick<SceneBlock, "chips">): number {
 }
 
 /**
- * A sticky's line height as a share of its type size, on the page and on the canvas alike: Miro's
- * measured 1.375 (64 on 88, 40 on 55, 12 on 17, ADR-0442).
+ * A sticky's line height as a share of its type size, on the page and on the canvas alike: the
+ * reference whiteboard's measured 1.375 (64 on 88, 40 on 55, 12 on 17, ADR-0442).
  */
 export const STICKY_LEADING = 1.375;
 
 /**
  * The sizes a sticky's text is fitted over with font size Auto: every whole size from 6 to 64, as
- * Miro fits a sticky, 64 for one short word and on down to 6 for a long text (ADR-0442).
+ * the reference whiteboard fits a sticky, 64 for one short word and on down to 6 for a long text
+ * (ADR-0442).
  */
 export const STICKY_FIT_SIZES: FitRange = Object.freeze({ smallest: 6, largest: 64 });
 
 /**
  * The size of a sticky's author line, in board units: 13, the kit's `text-caption`, which reads at
- * 100% where the 11 Miro prints did not (#1820).
+ * 100% where the 11 the reference whiteboard prints did not (#1820).
  */
 export const STICKY_AUTHOR_SIZE = 13;
 
@@ -364,9 +365,9 @@ export function cutToWidth(
  */
 export const STICKY_DRAWING: BlockDrawing = Object.freeze({
   kind: "sticky",
-  // Its selection line sits outside its edge, as Miro draws it (ADR-0418).
+  // Its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418).
   selectionOffset: "outset",
-  // Its corners are square, as Miro's paper is (ADR-0442).
+  // Its corners are square, as the reference whiteboard's paper is (ADR-0442).
   selectionRadius: 0,
   grip: null,
   nameLabel: null,

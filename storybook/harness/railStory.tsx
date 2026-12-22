@@ -6,8 +6,8 @@
  * store as the app's command does. A story chooses which slots it draws (the app's, or the app's
  * with choices in the sticky's and the frame's flyouts), how tall the window is, the undo and
  * redo depth, and the tool in use. The sticky's choices are a fixture, the colors of #150; the
- * frame's are the plugin's own, the nine presets as Miro's tiles; on the app's own rail only More
- * blocks opens a flyout, with New sub board and Link a board (ADR-0072).
+ * frame's are the plugin's own, the nine presets as the reference whiteboard's tiles; on the app's
+ * own rail only More blocks opens a flyout, with New sub board and Link a board (ADR-0072).
  */
 // The app's plugin packages join first, so the rail holds the kinds a plugin hands in (ADR-0364).
 import "./pluginComposition.ts";
@@ -57,7 +57,7 @@ export interface RailStoryArgs {
   /**
    * How the layout starts (#207): `panel` has the More tools panel open, `reordered` has Frame
    * second and the note unpinned, `full` pins every tool (More blocks and the rest, which a fresh
-   * rail leaves to the panel); a fresh rail otherwise: Miro's seven.
+   * rail leaves to the panel); a fresh rail otherwise: the reference whiteboard's seven.
    */
   readonly layout?: "" | "panel" | "reordered" | "full";
 }
@@ -68,7 +68,7 @@ export interface RailStoryArgs {
 export const RAIL_RUNS: PageCall[] = [];
 
 /**
- * Three sticky colors, as the sticky's flyout will offer Miro's sixteen (#150).
+ * Three sticky colors, as the sticky's flyout will offer the reference whiteboard's sixteen (#150).
  */
 const STICKY_COLORS: readonly ToolVariant[] = Object.freeze([
   { id: "yellow", icon: "sticky-note", label: "Yellow" },

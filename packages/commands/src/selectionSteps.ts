@@ -1,9 +1,9 @@
 /**
  * @module
- * Moving the selection from block to block (#190, ADR-0111), as Miro's keyboard navigation does:
- * the next or previous block in reading order, the nearest block in a direction, a frame's
- * children and a block's frame. Each step stays among the blocks that share a frame with the
- * selected block (its scope), or the top of the board, so stepping into and out of frames is a
+ * Moving the selection from block to block (#190, ADR-0111), as the reference whiteboard's keyboard
+ * navigation does: the next or previous block in reading order, the nearest block in a direction, a
+ * frame's children and a block's frame. Each step stays among the blocks that share a frame with
+ * the selected block (its scope), or the top of the board, so stepping into and out of frames is a
  * step of its own. Locked blocks are stepped to, since a keyboard user must be able to reach
  * them; blocks a frame hides and connectors are passed over.
  *

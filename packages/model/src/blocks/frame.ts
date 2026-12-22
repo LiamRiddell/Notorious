@@ -3,7 +3,7 @@
  * The frame: a named region that holds other blocks. It sits under every card, its inside is
  * board (a press there draws a marquee), a marquee selects it only when it holds all of it, and
  * any handle resizes it. A new frame is named "Frame N", one more than the highest such name on
- * the board, as in Miro. It is written to JSON Canvas as a group labeled with its name ("Untitled frame"
+ * the board, as in the reference whiteboard. It is written to JSON Canvas as a group labeled with its name ("Untitled frame"
  * when it has none, the word the board, the card and the name field show); in Markdown its blocks are written as their own files and it writes
  * nothing itself.
  */
@@ -36,8 +36,8 @@ export function nextFrameName(existing: readonly string[]): string {
 
 /**
  * The size each preset makes a frame, in board units (ADR-0090): paper at 96 units to the inch,
- * portrait; ratios at common screen sizes; devices at Figma's sizes. `custom` is the size a click
- * with the frame tool makes, the frame's default size.
+ * portrait; ratios at common screen sizes; devices at a design tool's sizes. `custom` is the size a
+ * click with the frame tool makes, the frame's default size.
  */
 export const FRAME_PRESET_SIZES: Readonly<Record<FramePreset, Size>> = Object.freeze({
   custom: Object.freeze({ w: 720, h: 460 }),
@@ -106,9 +106,10 @@ export function frameFromCanvas(node: { readonly notoriousFrame?: unknown }): {
 }
 
 /**
- * The style a frame is added with: its declared default fill, `white` (the kit's `card`, Miro's
- * white frame body, visual pass V8, #3492), stored on the new frame so that it draws white, and
- * so that a frame made before this stays as stored, drawn in the region color it was made with.
+ * The style a frame is added with: its declared default fill, `white` (the kit's `card`, the
+ * reference whiteboard's white frame body, visual pass V8, #3492), stored on the new frame so that
+ * it draws white, and so that a frame made before this stays as stored, drawn in the region color
+ * it was made with.
  */
 export const NEW_FRAME_STYLE: Readonly<{ readonly fill: "white" }> = Object.freeze({
   fill: "white",
@@ -132,7 +133,8 @@ const FRAME_STYLE: StyleDeclarations = Object.freeze<StyleDeclarations>({
     custom: true,
     none: true,
     auto: false,
-    // A frame's body is white, as Miro's is, edged by its own hairline (visual pass V8, #1872).
+    // A frame's body is white, as the reference whiteboard's is, edged by its own hairline (visual
+    // pass V8, #1872).
     default: "white",
   },
   fillOpacity: OPACITY_SHAPE,

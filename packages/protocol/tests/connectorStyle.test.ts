@@ -21,7 +21,7 @@ import {
 } from "../module.ts";
 import { BOARD_OPERATION } from "../src/collaborationMessages.ts";
 
-Deno.test("connector style: every Miro cap, and nothing that only looks like one", () => {
+Deno.test("connector style: every reference whiteboard cap, and nothing that only looks like one", () => {
   assertEquals(CONNECTOR_CAPS.length, 16);
   for (const cap of CONNECTOR_CAPS) assert(isConnectorCap(cap), cap);
   for (const cap of ["Stealth", " none", "arrow​", "аrrow", "", 3, null, ...PROTOTYPE_WORDS]) {

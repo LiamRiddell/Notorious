@@ -2,10 +2,11 @@
  * @module
  * The stamp block kind (#1310, ADR-0330): a small round mark from a fixed set (a thumbs up or
  * down, a +1, a check, a cross, a heart, a star, a question or an exclamation mark, or a number
- * from 1 to 9) placed anywhere on the board, over a card or on the empty board, as Miro's stamp
- * tool places one. It holds no text and never turns; which stamp it is lives in its style
- * (`style.stamp`), so `board.block.style` changes it and Select similar groups stamps by it. Who
- * placed it is the block's `created` stamp, which the collaboration server writes (ADR-0226).
+ * from 1 to 9) placed anywhere on the board, over a card or on the empty board, as the reference
+ * whiteboard's stamp tool places one. It holds no text and never turns; which stamp it is lives in
+ * its style (`style.stamp`), so `board.block.style` changes it and Select similar groups stamps by
+ * it. Who placed it is the block's `created` stamp, which the collaboration server writes
+ * (ADR-0226).
  *
  * It is written to JSON Canvas as a `text` node holding its emoji, in its tone, with its kind and
  * style under `notorious`; to Markdown as a list item of its emoji and its words with who placed
@@ -50,7 +51,8 @@ export const STAMP_NOUN = Object.freeze({
 
 /**
  * How a stamp's mark is drawn: as its emoji on a disc of the card's color ringed in its tone, or
- * as a short label in white on a disc of its tone (a +1, a number), as Miro draws its numbers.
+ * as a short label in white on a disc of its tone (a +1, a number), as the reference whiteboard
+ * draws its numbers.
  */
 export type StampDrawn = "emoji" | "label";
 
@@ -188,7 +190,7 @@ export function stampOf(block: Pick<Block, "style">): Stamp {
 
 /**
  * The size a stamp is placed at and goes back to with Scale to original size (#78): a small
- * square, as Miro's stamps are.
+ * square, as the reference whiteboard's stamps are.
  */
 export const STAMP_SIZE: Size = Object.freeze({ w: 48, h: 48 });
 

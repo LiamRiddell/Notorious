@@ -1,10 +1,11 @@
 /**
  * @module
  * The pen's presets (#1100, ADR-0295): three for the pen and three for the highlighter, each a
- * color and a thickness, as Miro's Pen flyout keeps them. The last preset chosen for each tool and
- * whether the pen reads pressure are kept with them. The core keeps all of it on this device, in
- * the app data folder, never in a vault and never synced; the Pen flyout reads it from the app's
- * state and changes it through `app.pen.preset.select`, `app.pen.preset.set` and
+ * color and a thickness, as the reference whiteboard's Pen flyout keeps them. The last preset
+ * chosen for each tool and whether the pen reads pressure are kept with them. The core keeps all of
+ * it on this device, in the app data folder, never in a vault and never synced; the Pen flyout
+ * reads it from the app's state and changes it through `app.pen.preset.select`,
+ * `app.pen.preset.set` and
  * `app.pen.pressure.set`, so an agent can pick or edit a preset too.
  *
  * ```mermaid

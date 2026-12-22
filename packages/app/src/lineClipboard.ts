@@ -1,9 +1,10 @@
 /**
  * @module
- * Copying, cutting and pasting lines selected alone (ADR-0447, rule C1 of ADR-0417), as Miro
- * does: the copy holds each line with its ends freed where they are drawn, a paste adds them as
- * free lines in one change and selects them, and a cut removes them. The clipboard
- * (`boardClipboard.ts`) calls in here when no block is selected or the copy holds no blocks.
+ * Copying, cutting and pasting lines selected alone (ADR-0447, rule C1 of ADR-0417), as the
+ * reference whiteboard does: the copy holds each line with its ends freed where they are drawn, a
+ * paste adds them as free lines in one change and selects them, and a cut removes them. The
+ * clipboard (`boardClipboard.ts`) calls in here when no block is selected or the copy holds no
+ * blocks.
  *
  * ```mermaid
  * flowchart LR

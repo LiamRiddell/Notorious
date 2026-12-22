@@ -18,11 +18,13 @@ import {
 import {
   type IndexHost,
   indexPointsAt,
+  MAX_INDEX_CHECKS,
   MAX_PLACES_CHECKED,
   MAX_REACHED_ASSETS,
   pointedAssets,
   reachGrants,
   reachingSender,
+  reachLimitRefusal,
   type ReachPlace,
   type ReachSources,
   reachSources,
@@ -113,12 +115,121 @@ Deno.test("agent reach: a run in a transaction, a message that is no run, and ho
   assertEquals(pointedAssets(run(inherited)), []);
 });
 
-Deno.test("agent reach: a run pointing at many assets is looked up for the first ones only", () => {
+Deno.test("agent reach: the assets a run is looked up for stop at the most a run may name", () => {
   const many = Array.from(
     { length: MAX_REACHED_ASSETS * 4 },
     (_, index) => point(`t${index}`, `01JB8Q6Z3V4K5M6N7P8Q9R${String(index).padStart(4, "0")}`),
   );
   assertEquals(pointedAssets(run(...many)).length, MAX_REACHED_ASSETS);
+});
+
+/**
+ * The id of the `at`th picture of a test, a valid asset id.
+ */
+function pictureId(at: number): string {
+  return `01JB8Q6Z3V4K5M6N7P8Q9R${String(at).padStart(4, "0")}`;
+}
+
+/**
+ * A call placing the `at`th picture.
+ */
+function place(at: number, id: string = pictureId(at)): unknown {
+  return { command: "board.image.add", input: { image: { asset: `${id}.png` } } };
+}
+
+Deno.test("agent reach limit: a run at the most is let through and one over is refused with the limit, the count and what to do", () => {
+  const atLimit = Array.from({ length: MAX_REACHED_ASSETS }, (_, at) => place(at));
+  assertEquals(reachLimitRefusal(run(...atLimit)), null);
+  const over = reachLimitRefusal(run(...atLimit, place(MAX_REACHED_ASSETS)));
+  assertEquals(typeof over, "string");
+  const words = String(over);
+  assertEquals(words.includes(`names ${MAX_REACHED_ASSETS + 1} different`), true);
+  assertEquals(words.includes(`at most ${MAX_REACHED_ASSETS}`), true);
+  assertEquals(words.includes("more than one call"), true);
+  assertEquals(words.includes("nothing was changed"), true);
+  // Eleven pictures, the case that was found by use, fit now.
+  assertEquals(reachLimitRefusal(run(...Array.from({ length: 11 }, (_, at) => place(at)))), null);
+});
+
+Deno.test("agent reach limit: the same picture named many times counts once", () => {
+  const same = Array.from({ length: MAX_REACHED_ASSETS * 5 }, () => place(0));
+  assertEquals(reachLimitRefusal(run(...same)), null);
+  const mixed = [
+    ...same,
+    ...Array.from({ length: MAX_REACHED_ASSETS - 1 }, (_, at) => place(at + 1)),
+  ];
+  assertEquals(reachLimitRefusal(run(...mixed)), null);
+  assertEquals(reachLimitRefusal(run(...mixed, place(MAX_REACHED_ASSETS + 1))) === null, false);
+  // A pointer by its bare id and the same asset as a picture's name are one asset.
+  assertEquals(reachLimitRefusal(run(point("t1", pictureId(0)), place(0))), null);
+});
+
+Deno.test("agent reach limit: the words read the same whatever the assets are, and never name one", () => {
+  const count = MAX_REACHED_ASSETS + 3;
+  const shown = Array.from({ length: count }, (_, at) => place(at));
+  const nowhere = Array.from({ length: count }, (_, at) => place(at, pictureId(at + 1_000)));
+  const outside = [...shown.slice(0, 3), ...nowhere.slice(3)];
+  const words = reachLimitRefusal(run(...shown));
+  assertEquals(reachLimitRefusal(run(...nowhere)), words);
+  assertEquals(reachLimitRefusal(run(...outside)), words);
+  for (let at = 0; at < count; at++) {
+    assertEquals(String(words).includes(pictureId(at)), false);
+  }
+  // Nothing in the words depends on a source: it is read from the message alone.
+  assertEquals(String(words).includes(OUTSIDE_BOARD), false);
+});
+
+Deno.test("agent reach limit: a message that names nothing, or is no run, is never refused", () => {
+  assertEquals(reachLimitRefusal(run()), null);
+  for (const value of VALUE_EDGES) assertEquals(reachLimitRefusal(value), null);
+  const over = Array.from({ length: MAX_REACHED_ASSETS + 1 }, (_, at) => place(at));
+  assertEquals(reachLimitRefusal({ ...run(...over), transaction: "x" }), null);
+  assertEquals(reachLimitRefusal({ type: "read", commands: over }), null);
+  // Names that are no pictures do not count, whatever they are.
+  const odd = [...PATH_ESCAPES, ...PROTOTYPE_WORDS, ...TEXT_EDGES].map((word, at) =>
+    place(at, word)
+  );
+  assertEquals(reachLimitRefusal(run(...odd, ...odd, ...odd)), null);
+});
+
+Deno.test("agent reach: at the most, pictures stored lately and one from out of reach are vouched one by one", async () => {
+  const ids = Array.from({ length: MAX_REACHED_ASSETS }, (_, at) => pictureId(at));
+  const types = Object.fromEntries(ids.map((id) => [id, "image"]));
+  // The last one is on a board outside the scope, so the table never names it.
+  const stored = new Set(ids.slice(0, -1));
+  const sources = fixed({}, {}, types, stored);
+  const grants = await reachGrants(run(...ids.map((id, at) => place(at, id))), sources);
+  assertEquals(grants.map((grant) => grant.asset), ids.slice(0, -1));
+  assertEquals(sources.opened, []);
+});
+
+Deno.test("agent reach: forged table entries open no more than MAX_INDEX_CHECKS blocks in a run", async () => {
+  const ids = Array.from({ length: MAX_REACHED_ASSETS }, (_, at) => pictureId(at));
+  const forged = Object.fromEntries(
+    ids.map((id) => [
+      id,
+      Array.from(
+        { length: MAX_PLACES_CHECKED },
+        (_, at) => ({ board: OTHER_BOARD, block: `b${at}` }),
+      ),
+    ]),
+  );
+  const sources = fixed(forged, {}, {});
+  assertEquals(await reachGrants(run(...ids.map((id, at) => place(at, id))), sources), []);
+  assertEquals(sources.opened.length, MAX_INDEX_CHECKS);
+  // An honest run, each picture shown on one board, stays inside the bound.
+  const honest = fixed(
+    Object.fromEntries(
+      ids.slice(0, 20).map((id, at) => [id, [{ board: OTHER_BOARD, block: `b${at}` }]]),
+    ),
+    Object.fromEntries(ids.slice(0, 20).map((id, at) => [`${OTHER_BOARD}/b${at}`, id])),
+    Object.fromEntries(ids.slice(0, 20).map((id) => [id, "image"])),
+  );
+  const granted = await reachGrants(
+    run(...ids.slice(0, 20).map((id, at) => place(at, id))),
+    honest,
+  );
+  assertEquals(granted.length, 20);
 });
 
 Deno.test("agent reach: an asset another board of the scope shows now is vouched for with its type", async () => {

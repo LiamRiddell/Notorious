@@ -59,8 +59,8 @@ export function connectorColors(connectors: readonly SceneConnector[]): string[]
 }
 
 /**
- * The name of each cap a picker offers, in Miro's order, as a screen reader says it (#90): one
- * message over the cap's key.
+ * The name of each cap a picker offers, in the reference whiteboard's order, as a screen reader
+ * says it (#90): one message over the cap's key.
  */
 export function capName(cap: ConnectorCap): string {
   return translate("line.cap", { cap });

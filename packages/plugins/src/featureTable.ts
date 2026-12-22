@@ -105,50 +105,54 @@ interface Row {
  * the cut back of the alpha (fiveStars 30) fills it from the hide list.
  */
 const ROWS: Readonly<Record<string, Row>> = {
-  // Putting a block into the middle of a line is not in Miro; it returns with the lines release.
-  // Add object at the end is Miro's and ships through the same command with `place` `end` (ADR-0459),
-  // so the command stays and the connectors' own check refuses the middle while this is held.
+  // Putting a block into the middle of a line is not in the reference whiteboard; it returns with
+  // the lines release. Add object at the end is the reference whiteboard's and ships through the
+  // same command with `place` `end` (ADR-0459), so the command stays and the connectors' own check
+  // refuses the middle while this is held.
   "connectors.insertBlock": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     choices: ["control:lineInsert/along"],
   },
-  // The flow picker (still, forward, backward) is not in Miro; a line that flows keeps flowing,
-  // and the connectors' own check refuses a new `flow` written through board.connector.style.
+  // The flow picker (still, forward, backward) is not in the reference whiteboard; a line that
+  // flows keeps flowing, and the connectors' own check refuses a new `flow` written through
+  // board.connector.style.
   "connectors.flowAnimation": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     choices: ["control:lineStyle/flow"],
   },
-  // The style of the line drawn while a connector is dragged out is not in Miro.
+  // The style of the line drawn while a connector is dragged out is not in the reference
+  // whiteboard.
   "connectors.previewStyle": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     commands: ["app.view.connector_preview_style"],
   },
-  // Joining blocks brought close (the Preferences switch Connect near) is not in Miro.
+  // Joining blocks brought close (the Preferences switch Connect near) is not in the reference
+  // whiteboard.
   "connectors.connectNear": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     commands: ["board.block.connect_near"],
     choices: ["row:preferences.proximity"],
   },
-  // Collapse flow and Expand flow on the block menu are not in Miro; board.block.fold stays, as
-  // the core's command an agent folds a flow with.
+  // Collapse flow and Expand flow on the block menu are not in the reference whiteboard;
+  // board.block.fold stays, as the core's command an agent folds a flow with.
   "connectors.flowFold": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     choices: ["row:fold", "row:unfold"],
   },
-  // Delete and reconnect is not in Miro; the connectors' own check refuses board.block.remove
-  // with `reconnect` while it is held.
+  // Delete and reconnect is not in the reference whiteboard; the connectors' own check refuses
+  // board.block.remove with `reconnect` while it is held.
   "connectors.deleteReconnect": {
     plugin: "connectors",
     returnsIn: "0.39.0",
     choices: ["row:delete.reconnect"],
   },
-  // Connect on the block menu is not in Miro; board.connector.add_many stays as an agent's way to
-  // join many blocks at once.
+  // Connect on the block menu is not in the reference whiteboard; board.connector.add_many stays as
+  // an agent's way to join many blocks at once.
   "connectors.connectMany": {
     plugin: "connectors",
     returnsIn: "0.39.0",
@@ -200,14 +204,14 @@ const ROWS: Readonly<Record<string, Row>> = {
     returnsIn: "later",
     commands: ["app.selection.contents"],
   },
-  // Organize frames, which lays every frame out in its order, is not in Miro; it returns with the
-  // frames release.
+  // Organize frames, which lays every frame out in its order, is not in the reference whiteboard;
+  // it returns with the frames release.
   "frames.organize": {
     plugin: "frames",
     returnsIn: "0.47.0",
     commands: ["board.frame.organize"],
   },
-  // Folding every block a frame holds is not in Miro.
+  // Folding every block a frame holds is not in the reference whiteboard.
   "frames.collapseInFrame": {
     plugin: "frames",
     returnsIn: "0.47.0",
@@ -232,9 +236,9 @@ const ROWS: Readonly<Record<string, Row>> = {
     returnsIn: "later",
     commands: ["board.block.match_size"],
   },
-  // The outlines past Miro's nine basic shapes (the flowchart, BPMN, network, wireframe and UML
-  // libraries), named on each choice's declaration by the shapes plugin; a new use of one is
-  // refused by the plugin's own check, and a stored shape keeps its outline.
+  // The outlines past the reference whiteboard's nine basic shapes (the flowchart, BPMN, network,
+  // wireframe and UML libraries), named on each choice's declaration by the shapes plugin; a new
+  // use of one is refused by the plugin's own check, and a stored shape keeps its outline.
   "shapes.libraryOutlines": {
     plugin: "shapes",
     returnsIn: "0.38.0",
@@ -254,23 +258,24 @@ const ROWS: Readonly<Record<string, Row>> = {
     plugin: "solve",
     returnsIn: "later",
   },
-  // Select inverse is not in Miro's menus: its rows on the main menu and the board menu are held,
-  // and its key (Ctrl+Shift+A), which has no visible surface, stays.
+  // Select inverse is not in the reference whiteboard's menus: its rows on the main menu and the
+  // board menu are held, and its key (Ctrl+Shift+A), which has no visible surface, stays.
   "canvas.selectInverseRow": {
     plugin: "canvas",
     returnsIn: "later",
     choices: ["row:edit.select-inverse"],
   },
-  // Toolbar on select's keyboard choice is a second toolbar mode Miro has not: the switch is
-  // held, and a kept choice of it reads as the toolbar showing on select.
+  // Toolbar on select's keyboard choice is a second toolbar mode the reference whiteboard has not:
+  // the switch is held, and a kept choice of it reads as the toolbar showing on select.
   "canvas.toolbarKeyboard": {
     plugin: "canvas",
     returnsIn: "later",
     choices: ["row:preferences.toolbar"],
   },
   // Find and replace (Ctrl+H, the find bar's chevron and replace row) is held for the MVP, which is
-  // agentic Miro and nothing else (docs/mvp.md section 8). Find (Ctrl+F) stays. An agent loses the
-  // three replace tools while this is held, and can still change text with the block commands.
+  // agentic the reference whiteboard and nothing else (docs/mvp.md section 8). Find (Ctrl+F) stays.
+  // An agent loses the three replace tools while this is held, and can still change text with the
+  // block commands.
   "search.findReplace": {
     plugin: "search",
     returnsIn: "later",
@@ -295,8 +300,9 @@ const ROWS: Readonly<Record<string, Row>> = {
     plugin: "templates",
     returnsIn: "later",
   },
-  // Reset default style (forgetting the style last set on each kind) is not in Miro. The default
-  // each kind took stays as kept on the device; only the command that forgets it is held.
+  // Reset default style (forgetting the style last set on each kind) is not in the reference
+  // whiteboard. The default each kind took stays as kept on the device; only the command that
+  // forgets it is held.
   "canvas.resetDefaultStyle": {
     plugin: "canvas",
     returnsIn: "later",
@@ -336,7 +342,7 @@ const ROWS: Readonly<Record<string, Row>> = {
     returnsIn: "later",
     commands: ["app.selection.flip", "board.block.flip"],
   },
-  // Separate overlaps on the toolbar's layout is not in Miro.
+  // Separate overlaps on the toolbar's layout is not in the reference whiteboard.
   "arranging.separate": {
     plugin: "arranging",
     returnsIn: "later",

@@ -40,6 +40,7 @@ import {
   keepStep,
   keptOpenText,
   openAtStart,
+  overlayHoldsScreen,
   overlayShutsForSettings,
   PANEL_KEY,
   panelMode,
@@ -317,6 +318,10 @@ export function NavigationDock(
     return () => useWindowDockStore.getState().setLaidOut(0);
   }, [reserved]);
   const close = () => useNavStore.getState().setDocked(false);
+  // The overlay holds the keyboard and the screen reader while it is open and sliding in (#3924): the
+  // screen behind it is inert, so Tab and a reader's cursor stay in the panel. It is released as the
+  // panel starts to leave, so the keyboard can go back to the mark.
+  const holding = overlayHoldsScreen(mode, phase, settingsShown);
   return (
     <div className="nui-dock" data-phase={phase} data-mode={mode} data-flow={docked}>
       {phase === "closed" || mode !== "overlay" || settingsShown
@@ -334,7 +339,7 @@ export function NavigationDock(
             />
           </div>
         )}
-      <div className="nui-dock__content">{props.children}</div>
+      <div className="nui-dock__content" inert={holding}>{props.children}</div>
       <DockEnd width={reserved} />
       {/* The plugins' window layers: outside the screen's boundary, so a screen change leaves them. */}
       {props.enabled ? <PluginWindowLayers /> : null}

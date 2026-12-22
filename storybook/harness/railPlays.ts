@@ -97,10 +97,10 @@ export async function railReady(): Promise<void> {
 }
 
 /**
- * Pins `slots` on the rail, after Miro's seven a fresh rail shows, and waits for each one's button.
- * A fresh rail leaves Note, Stamp, Table, Mermaid, More blocks and the rest to the More tools panel
- * (`DEFAULT_PINNED`), so a play that presses one of them pins it first, as a person does from the
- * panel. A slot already pinned stays where it is.
+ * Pins `slots` on the rail, after the reference whiteboard's seven a fresh rail shows, and waits
+ * for each one's button. A fresh rail leaves Note, Stamp, Table, Mermaid, More blocks and the rest
+ * to the More tools panel (`DEFAULT_PINNED`), so a play that presses one of them pins it first, as
+ * a person does from the panel. A slot already pinned stays where it is.
  */
 export async function pinOnRail(...slots: readonly string[]): Promise<void> {
   const layout = storeRailLayout(null, RAIL_SLOTS);

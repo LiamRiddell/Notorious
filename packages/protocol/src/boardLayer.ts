@@ -1,13 +1,13 @@
 /**
  * @module
- * Layers (#135, ADR-0134): named sheets a board stacks its blocks on, as Miro's Layers panel. A
- * layer is an id, a name of 1 to 100 characters with no hidden characters and no spaces at its
- * ends, a stacking key that orders it among the others, and whether it is hidden or locked for
- * everyone. A board always has the Default layer, which can be renamed and moved but never hidden,
- * locked or removed, and holds at most MAX_LAYERS layers counting it. A block names its layer by id;
- * one naming none, or a layer the board no longer has, is on Default. Two layers never share a name
- * that reads the same: names are compared as tag names are (`tagNameKey`), so "Notes", "NOTES" and
- * "Nоtes" (with a Cyrillic о) are one name.
+ * Layers (#135, ADR-0134): named sheets a board stacks its blocks on, as the reference whiteboard's
+ * Layers panel. A layer is an id, a name of 1 to 100 characters with no hidden characters and no
+ * spaces at its ends, a stacking key that orders it among the others, and whether it is hidden or
+ * locked for everyone. A board always has the Default layer, which can be renamed and moved but
+ * never hidden, locked or removed, and holds at most MAX_LAYERS layers counting it. A block names
+ * its layer by id; one naming none, or a layer the board no longer has, is on Default. Two layers
+ * never share a name that reads the same: names are compared as tag names are (`tagNameKey`), so
+ * "Notes", "NOTES" and "Nоtes" (with a Cyrillic о) are one name.
  *
  * ```mermaid
  * flowchart LR

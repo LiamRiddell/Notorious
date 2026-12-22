@@ -559,7 +559,7 @@ Deno.test("tokens tool: the real set carries the overhaul's tokens (design speci
     "link-title-size",
     "link-name-size",
     "link-label-size",
-    // Miro's dialog (parity/dialogs.md, #1713).
+    // The reference whiteboard's dialog (parity/dialogs.md, #1713).
     "scrim-dialog",
     "shadow-dialog",
     "radius-dialog",
@@ -604,8 +604,8 @@ Deno.test("tokens tool: the real set carries the overhaul's tokens (design speci
     before(read.radius) - 7 - 2,
     before(read.shadows) - 7,
     read.blur.length - 2,
-    // Less the chrome geometry's 2 spacings and 4 sizes, which the Miro parity pass added after,
-    // and the menu geometry's spacing and size (ADR-0429).
+    // Less the chrome geometry's 2 spacings and 4 sizes, which the reference whiteboard parity pass
+    // added after, and the menu geometry's spacing and size (ADR-0429).
     before(read.spacing) - 23 - 2 - 1,
     // And the navigation panel's width, the dock's window and the zoom card's width (ADR-0462).
     // And the chat panel's width and tallest height and the menu rows' travel (ADR-0525, ADR-0529).

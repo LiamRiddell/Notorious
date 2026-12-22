@@ -147,8 +147,8 @@ export async function unwrapFrameKeepsContents(): Promise<void> {
     return [sticky.x, sticky.y];
   });
   await selectOnBoard(state, ["frame-sprint"]);
-  // Ctrl+Backspace is Clear content, as in Miro (ADR-0417); Remove frame, keep contents is the
-  // palette's and an agent's command.
+  // Ctrl+Backspace is Clear content, as in the reference whiteboard (ADR-0417); Remove frame, keep
+  // contents is the palette's and an agent's command.
   state.run("app.selection.unwrap", {});
   await waitUntil(
     () => state.block("frame-sprint") === undefined,

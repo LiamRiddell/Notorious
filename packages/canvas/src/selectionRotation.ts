@@ -3,8 +3,8 @@
  * Turning a selection of several blocks together (#103, ADR-0231): every block's middle turns
  * about the middle of the selection's box by the same angle, its size unchanged, and a block whose
  * kind turns (a shape, a text block) turns by that angle too. A sticky, a note or a frame only
- * moves, as Miro keeps stickies upright. Pure, so the gesture, its tests and the stories share one
- * geometry.
+ * moves, as the reference whiteboard keeps stickies upright. Pure, so the gesture, its tests and
+ * the stories share one geometry.
  *
  * ```mermaid
  * flowchart LR

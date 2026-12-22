@@ -40,7 +40,7 @@ export function countHandleClick(
  * A double click whose two presses were clicks with the select tool, at a screen point: it edits
  * the label under the pointer (#67), or the block under it where it was clicked (a frame by its
  * name), or adds a label to the line under it at the place clicked; on the empty board it does
- * nothing, as in Miro (#1887, ADR-0417).
+ * nothing, as in the reference whiteboard (#1887, ADR-0417).
  */
 export function doubleClickAt(context: InputContext, screen: Point): void {
   const point = boardPoint(context, screen);
@@ -97,7 +97,7 @@ export function fittedReshape(
 
 /**
  * A double click on the top or bottom handle of one block whose height is a minimum (a note,
- * ADR-0087) stores the height its content needs, its top kept, as Figma's text returns to
+ * ADR-0087) stores the height its content needs, its top kept, as a design tool's text returns to
  * auto height; nothing for any other handle, kind or selection.
  */
 export function fitToContent(context: InputContext, handle: Handle): void {

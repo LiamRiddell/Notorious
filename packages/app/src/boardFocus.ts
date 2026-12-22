@@ -1,12 +1,13 @@
 /**
  * @module
- * The board's place in the keyboard's order (#186), as Miro's: the window is a few regions (the
- * title bar, the tool rail, who is here, the board, the context toolbar, the docked panel, the
- * chat, the canvas controls and the toasts), each one Tab stop or a few, in that order, and each
- * giving the keyboard back to the part it last held (#1731). The board itself is a stop of its own, drawn as a ring round the canvas when
- * the keyboard is on it; "Skip to the board" before the title bar reaches it in one press, B from
- * a toolbar comes back to it, and F6 and Shift+F6 go from region to region. Board keys work while
- * it has the keyboard, since a key aimed at it is the board's (keyboard/shortcutDispatcher.ts).
+ * The board's place in the keyboard's order (#186), as the reference whiteboard's: the window is a
+ * few regions (the title bar, the tool rail, who is here, the board, the context toolbar, the
+ * docked panel, the chat, the canvas controls and the toasts), each one Tab stop or a few, in that
+ * order, and each giving the keyboard back to the part it last held (#1731). The board itself is a
+ * stop of its own, drawn as a ring round the canvas when the keyboard is on it; "Skip to the board"
+ * before the title bar reaches it in one press, B from a toolbar comes back to it, and F6 and
+ * Shift+F6 go from region to region. Board keys work while it has the keyboard, since a key aimed
+ * at it is the board's (keyboard/shortcutDispatcher.ts).
  */
 
 import {

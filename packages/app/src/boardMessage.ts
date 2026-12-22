@@ -7,6 +7,7 @@
  * The kind travels with the message from the place that sends it, so nothing guesses it from the
  * words.
  */
+import { shortenHome } from "./crashFacts.ts";
 
 /**
  * A message that says something was refused or could not be done.
@@ -32,10 +33,14 @@ export type MessageTone = "neutral" | "danger";
 /**
  * Marks `text` as a failure: a refusal, or something that could not be done.
  *
+ * A path under the person's home folder is written with `~`, as the log does, so no message
+ * names the account.
+ *
  * @param text The plain words for the person.
  */
 export function failure(text: string): Failure {
-  return { failure: text, toString: () => text };
+  const words = shortenHome(text);
+  return { failure: words, toString: () => words };
 }
 
 /**

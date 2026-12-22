@@ -87,7 +87,7 @@ export interface OverlayHover {
 
 /**
  * The selection's handle that grows (#1724): the one under the pointer. A resize draws no
- * handles, as Miro does not (#3327), so a held handle has no look of its own.
+ * handles, as the reference whiteboard does not (#3327), so a held handle has no look of its own.
  */
 export interface OverlayHandle {
   readonly name: Handle;
@@ -115,7 +115,7 @@ export interface OverlayFrame extends FoundFade, ChipFocusFrame, MarkedFrame {
   readonly boxOutset?: boolean;
   /**
    * Whether every selected block is locked in place (#136): the lines are drawn in the muted
-   * color, as Miro draws a locked block's gray outline, and no handles show.
+   * color, as the reference whiteboard draws a locked block's gray outline, and no handles show.
    */
   readonly locked?: boolean;
   readonly handles: readonly HandlePoint[];

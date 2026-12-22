@@ -26,7 +26,7 @@ import {
   type Text,
 } from "@codemirror/state";
 import type { DecorationSet, ViewUpdate } from "@codemirror/view";
-import { markdownItem, readsAsExpression } from "@notorious/model/blocks";
+import { markdownItem, readsAsExpression, readsAsUnfinished } from "@notorious/model/blocks";
 import { Decoration, type EditorView, ViewPlugin } from "../shared/codemirrorView.ts";
 import { EXPRESSION_LINE_ATTRIBUTES } from "../shared/spellCheck.ts";
 import type { NoteLines, OpenNoteLines } from "../shared/notePart.ts";
@@ -39,16 +39,18 @@ import { bulletDecoration, checkDecoration } from "./markdownListEditing.ts";
 export type LineLook = "heading" | "expression" | "prose";
 
 /**
- * A line's look: `#` starts a heading, a line Solve answered is an expression, the rest prose.
- * A line with no result yet that holds a digit, an operator or a currency sign is shown as an
- * expression too, since it is most likely one being typed.
+ * A line's look: `#` starts a heading, a line Solve answered is an expression, the rest prose
+ * (#3938), as the card and the canvas draw it, so a line keeps its face while it is edited
+ * (#1875). A line Solve has not worked out yet (`settled` is false: it was just typed) that holds
+ * a digit, an operator or a currency sign is shown as an expression too, since it is most likely
+ * one being typed; once Solve has worked it out and gave it no result it is prose, unless it stops
+ * short (`12 *`), which keeps its face until it is finished. A list item's marker is no operator
+ * (#170).
  */
-export function lineLook(text: string, answered: boolean): LineLook {
+export function lineLook(text: string, answered: boolean, settled = true): LineLook {
   if (/^\s*#/.test(text)) return "heading";
-  // The card and the canvas ask the same question, so a line keeps its face while it is edited
-  // (#1875); a list item's marker is no operator (#170).
-  if (answered || readsAsExpression(text)) return "expression";
-  return "prose";
+  if (answered) return "expression";
+  return (settled ? readsAsUnfinished(text) : readsAsExpression(text)) ? "expression" : "prose";
 }
 
 /**
@@ -102,7 +104,11 @@ export interface ScreenLine {
  */
 function decorateLine(put: PutDecoration, line: ScreenLine, lines: NoteLines): void {
   const answer = lines.answer(line.number - 1, line.text);
-  const look = lineLook(line.text, answer !== undefined);
+  const look = lineLook(
+    line.text,
+    answer !== undefined,
+    lines.settled?.(line.number - 1, line.text) ?? true,
+  );
   put(line.from, line.from, LINE_DECORATIONS[look]);
   // A list item's bullet is drawn over its marker, and the line is read from after it (#170).
   // A task item's box is drawn over its `- [ ]`, and the line is read from after it (#1740).

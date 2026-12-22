@@ -385,3 +385,10 @@ Deno.test("Settings with no vault open: the panel's commands leave it and throw 
   useAppStore.setState({ settings: null });
   useNavStore.setState({ docked: null, panel: null });
 });
+
+Deno.test("panel: the overlay can take the keyboard on itself, the docked panel is left in the page's order (#3924)", () => {
+  openVault(ENTRIES);
+  assertStringIncludes(draw("overlay"), 'tabindex="-1"');
+  const docked = draw("docked");
+  assert(!/<aside[^>]*tabindex/.test(docked), "a docked panel takes no stop of its own");
+});

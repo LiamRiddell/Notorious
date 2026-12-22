@@ -1,9 +1,9 @@
 /**
  * @module
- * The board menu behind the title bar's More button (ADR-0046, #148), in Miro's order: Board,
- * Edit, View, Preferences and Help, each a submenu. The rows are the app's own, built here from
- * the board menu's view, so every row is a registered command or something the title bar does
- * to the board shown; a row that cannot run now is drawn dimmed with the reason under it. Cut,
+ * The board menu behind the title bar's More button (ADR-0046, #148), in the reference whiteboard's
+ * order: Board, Edit, View, Preferences and Help, each a submenu. The rows are the app's own, built
+ * here from the board menu's view, so every row is a registered command or something the title bar
+ * does to the board shown; a row that cannot run now is drawn dimmed with the reason under it. Cut,
  * Copy and Paste run the clipboard's view commands, as the block menu's rows do (ADR-0069).
  *
  * ```mermaid
@@ -811,7 +811,7 @@ export function boardMenuItems(view: BoardMenuView): NuiMenuItem[] {
  * Every row of the board menu, before the plugins are read.
  */
 function allBoardMenuItems(view: BoardMenuView): NuiMenuItem[] {
-  // Five submenus in Miro's order; each builds its own rows from the view.
+  // Five submenus in the reference whiteboard's order; each builds its own rows from the view.
   return [
     { label: translate("boardMenu.board"), value: "board", icon: "board", items: boardRows(view) },
     {

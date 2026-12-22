@@ -15,8 +15,9 @@
  *   removal, by name, and the copy stays on the clipboard.
  * - **Paste** of a copy of blocks runs `board.blocks.paste` centered on the pointer over the board,
  *   else the middle of the view, each paste without moving the pointer 24 units further; into the
- *   one frame selected, at the copy's offset from its own frame's corner (Miro's rule), or into
- *   the innermost frame under the point. The pasted blocks are selected and shown.
+ *   one frame selected, at the copy's offset from its own frame's corner (the reference
+ *   whiteboard's rule), or into the innermost frame under the point. The pasted blocks are selected
+ *   and shown.
  * - **Paste in place** (Ctrl+Shift+V, #129) pastes where the blocks were copied, on this board or
  *   another: into the one frame selected when the copy's middle is inside it, else the frame
  *   under its middle. The browser's paste event for Ctrl+Shift+V carries plain text only, so the
@@ -25,7 +26,8 @@
  * - **Paste from another app** (#193, ADR-0095): with no copy of blocks on the clipboard, a lone
  *   http or https address, else the HTML, else the plain text runs `board.clipboard.paste`, one
  *   note at the pointer (or in the one frame selected), selected and shown. Ctrl+Shift+V pastes
- *   the plain text as it is.
+ *   the plain text as it is. A paste of text onto the one empty sticky selected (a sticky just
+ *   placed) goes into its edit instead, as typing does (#3921, `pasteIntoBlock.ts`).
  * - Nothing happens while an edit is open, a text field, a menu or a dialog has the keyboard, or a
  *   gesture is under way: the clipboard is theirs.
  *
@@ -49,6 +51,8 @@ import { centerOf, containsPoint } from "@notorious/common";
 import type { BoardBackgroundName } from "@notorious/protocol";
 import { replaceWithMindMap } from "./mindMapPaste.ts";
 import { offerForText } from "./pasteOffers.ts";
+import type { PastedClipboard } from "./editing/pendingKeys.ts";
+import { pasteIntoWaitingBlock } from "./pasteIntoBlock.ts";
 import { type ImageTheme, imageTheme } from "./imageTheme.ts";
 import {
   clipRectsOf,
@@ -272,6 +276,12 @@ export interface ClipboardPorts extends LinePorts {
    * Waits for the next frame, between the slices of an image's painting.
    */
   nextFrame?(): Promise<void>;
+  /**
+   * Opens the edit of the one block selected with a paste of text kept for it, when that block is
+   * empty, unlocked and takes typed text (a sticky just placed, #3921); false, changing nothing,
+   * when it is not. Left out, a paste of text is always a new note.
+   */
+  pasteIntoSelected?(clipboard: PastedClipboard): boolean;
   /**
    * Adds pasted pictures centered on `at` (#195): each kept in the vault and added as an image,
    * in one change. Without it a pasted picture is left to whatever else reads the paste.
@@ -510,6 +520,11 @@ export class BoardClipboard {
     }
     const content = externalContent(data);
     if (content === null) return false;
+    // A sticky just placed waits selected for its text: a paste of text goes into it (#3921).
+    const clipboard = { plain: data.getData("text/plain"), html: data.getData("text/html") };
+    if (pasteIntoWaitingBlock(this.#ports.pasteIntoSelected?.bind(this.#ports), clipboard)) {
+      return true;
+    }
     void this.pasteContent(content, at);
     return true;
   }

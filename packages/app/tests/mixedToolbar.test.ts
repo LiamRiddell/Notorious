@@ -104,7 +104,8 @@ Deno.test("mixed: a note and a sticky show only the sections both offer, in the 
   ]);
   // The note's own fill, border and folding, and the sticky's sixteen colors, are left out.
   assert(!ids.some((id) => id.startsWith("style.fill") || id === "collapse"));
-  // The sticky's bar has no Edit cell (Miro's has none), so a note and a sticky share none.
+  // The sticky's bar has no Edit cell (the reference whiteboard's has none), so a note and a sticky
+  // share none.
   assert(!ids.includes("edit"));
 });
 

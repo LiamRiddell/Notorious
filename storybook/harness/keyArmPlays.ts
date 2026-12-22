@@ -14,7 +14,7 @@ import { animationFrames, clickOnCanvas, pressKey } from "./gestures.ts";
 import { keyOnFocus, openFlyout, railButton, railReady } from "./railPlays.ts";
 
 /**
- * Every tool's letter, Miro's: Select, Sticky, Text, Shapes, Rectangle, Oval, Line, Pen, Comment and
+ * Every tool's letter, the reference whiteboard's: Select, Sticky, Text, Shapes, Rectangle, Oval, Line, Pen, Comment and
  * Frame.
  */
 const LETTERS: readonly string[] = ["v", "n", "t", "s", "r", "o", "l", "p", "c", "f"];

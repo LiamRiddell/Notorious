@@ -248,6 +248,16 @@ export class ApiCatalog {
    * The always-loaded preamble: the same bytes for the same commands, whoever asks.
    */
   preamble(): string {
-    return preambleOf(this.#commands.size, this.namespaces(), this.has("board.block.layout"));
+    // The describe example is the one a script often needs, else the first command by name, so it
+    // is always a command this session may describe.
+    const example = this.has("board.frame.wrap")
+      ? "board.frame.wrap"
+      : ([...this.#commands.keys()].sort()[0] ?? null);
+    return preambleOf(
+      this.#commands.size,
+      this.namespaces(),
+      this.has("board.block.layout"),
+      example,
+    );
   }
 }

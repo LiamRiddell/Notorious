@@ -63,6 +63,20 @@ export function panelMode(open: boolean, width: number): PanelMode {
 }
 
 /**
+ * Whether the overlay holds the screen behind it (#3924): from the moment it starts to slide in
+ * until it starts to slide out, so the keyboard and a screen reader stay in the panel while it is
+ * over the board, and are free as it leaves, when the keyboard goes back to the mark. A docked
+ * panel, a shut one and Settings (which takes the panel's place) hold nothing.
+ */
+export function overlayHoldsScreen(
+  mode: PanelMode,
+  phase: DockPhase,
+  settingsShown: boolean,
+): boolean {
+  return mode === "overlay" && !settingsShown && (phase === "open" || phase === "opening");
+}
+
+/**
  * Whether the panel is open on a first run in a window `width` wide.
  */
 export function openOnFirstRun(width: number): boolean {

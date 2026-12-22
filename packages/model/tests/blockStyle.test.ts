@@ -77,7 +77,7 @@ Deno.test("style: a block with no style reads none, and its kind's defaults reso
   assertEquals(defaultsOf(NOTE).fontSize, 14);
   assertEquals([defaultsOf(NOTE).textAlign, defaultsOf(NOTE).verticalAlign], ["left", "top"]);
   assertEquals(defaultsOf(FRAME), {
-    // A frame's body is white, as Miro's (#1872).
+    // A frame's body is white, as the reference whiteboard's (#1872).
     fill: "white",
     fillOpacity: 1,
     border: "auto",

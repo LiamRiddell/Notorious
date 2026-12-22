@@ -145,7 +145,8 @@ export function planReorder(board: Board, input: ReorderInput): BoardOperation[]
 
 /**
  * The `frameOrder` edits that take every frame's place away, so the frames read in reading order
- * (Organize frames in Miro), as one change. A board whose frames have no place changes nothing.
+ * (Organize frames in the reference whiteboard), as one change. A board whose frames have no place
+ * changes nothing.
  */
 export function planOrganize(board: Board): BoardOperation[] {
   return [...board.blocks().values()].flatMap((block): BoardOperation[] =>

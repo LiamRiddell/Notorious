@@ -8,4 +8,4 @@ Exec=notorious
 Icon=notorious
 Terminal=false
 Categories=Office;Graphics;
-StartupWMClass=com.deno.desktop.notorious
+StartupWMClass=notorious

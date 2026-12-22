@@ -150,9 +150,10 @@ Deno.test("text sections: each kind offers the formats its export carries", () =
 Deno.test("text sections: an edit keeps one bar, its text sections in place of the whole text ones (#1794)", () => {
   const sticky = block("s1", "sticky");
   const editing = bar([sticky], { editing: true, text: STICKY_TEXT });
-  // One bar, as Miro keeps: the block sections stay, and the edit's sections stand in for the whole
-  // text marks and the style items it sets, Link to giving way to the edit's link. The reaction
-  // button stays (#232, ADR-0184), and Lock follows Comment, in the one order of every bar.
+  // One bar, as the reference whiteboard keeps: the block sections stay, and the edit's sections
+  // stand in for the whole text marks and the style items it sets, Link to giving way to the edit's
+  // link. The reaction button stays (#232, ADR-0184), and Lock follows Comment, in the one order of
+  // every bar.
   assertEquals(editing.map((section) => section.id), [
     "switch-type",
     "sticky.fontStyle",

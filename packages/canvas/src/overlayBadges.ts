@@ -28,8 +28,8 @@ export interface BadgeColors {
 
 /**
  * A badge's size on screen, in pixels, at every zoom (#136): `icon-lg`, a disc that holds its
- * glyph at `icon-xs` with room to spare (ADR-0473). Miro draws no badge on a locked block, so
- * the pairing is the quick create dot's: a 20 disc, a 14 glyph.
+ * glyph at `icon-xs` with room to spare (ADR-0473). The reference whiteboard draws no badge on a
+ * locked block, so the pairing is the quick create dot's: a 20 disc, a 14 glyph.
  */
 export const LOCK_BADGE_SIZE = 20;
 

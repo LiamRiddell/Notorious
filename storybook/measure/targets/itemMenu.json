@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "itemMenu",
-  "description": "The item menu on a sticky against Miro's right-click menu (releases.md 0.25.0, Miro matched).",
+  "description": "The item menu on a sticky against the reference whiteboard's right-click menu (releases.md 0.25.0, the reference whiteboard matched).",
   "stories": [
     {
       "id": "board-contextmenu--sticky-open"
@@ -13,7 +13,7 @@
       "selector": ".nui-menu",
       "property": "radius",
       "expect": 20,
-      "source": "docs/product/blocks/README.md findings (Miro's menu at radius 20)"
+      "source": "docs/product/blocks/README.md findings (the reference whiteboard's menu at radius 20)"
     },
     {
       "name": "Menu padding",
@@ -21,7 +21,7 @@
       "property": "padding-top",
       "expect": 6,
       "token": "space-1-5",
-      "source": "Miro audit §4.1 and design 4.5 (padding 6 around rows of 32)"
+      "source": "The reference whiteboard audit §4.1 and design 4.5 (padding 6 around rows of 32)"
     },
     {
       "name": "Menu row height",
@@ -44,7 +44,7 @@
       "property": "font-size",
       "expect": 14,
       "token": "text-small",
-      "source": "Miro audit §4.1"
+      "source": "The reference whiteboard audit §4.1"
     },
     {
       "name": "Menu glyph size",

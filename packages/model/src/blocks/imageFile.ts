@@ -3,16 +3,17 @@
  * Reading a picture file's header (#176, ADR-0117): what format it is, from its leading bytes and
  * never its name, and how many pixels wide and high it is, read before anything decodes it. A file
  * over 30 MB, a picture over 32 megapixels or wider or higher than `MAX_IMAGE_SIDE`, and a file
- * whose bytes are no format Notorious shows are refused here by name with the limit, as Miro limits
- * them, so a 20 KB file claiming 100,000 by 100,000 pixels is never decoded. The same reader runs
- * in the page, to place a picture at once, and in the core, which stores only what it accepts.
+ * whose bytes are no format Notorious shows are refused here by name with the limit, as the
+ * reference whiteboard limits them, so a 20 KB file claiming 100,000 by 100,000 pixels is never
+ * decoded. The same reader runs in the page, to place a picture at once, and in the core, which
+ * stores only what it accepts.
  */
 import { type ImageFormat, MAX_IMAGE_FILE, MAX_IMAGE_SIDE } from "@notorious/protocol";
 
 export { MAX_IMAGE_FILE };
 
 /**
- * The most pixels a picture may have: 32 megapixels, as Miro's.
+ * The most pixels a picture may have: 32 megapixels, as the reference whiteboard's.
  */
 export const MAX_IMAGE_PIXELS = 32_000_000;
 

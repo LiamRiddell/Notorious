@@ -3,8 +3,9 @@
  * Working out a note with Solve Engine: every line is read with the lines before it, so a
  * line can use a name an earlier line defined (`flights = 2 * 640 GBP`, then
  * `flights + hotel`). A line Solve cannot read is most often prose, so it has no result
- * rather than an error; a line Solve reads but cannot answer (a rate it has no data for) is
- * marked as an error.
+ * rather than an error, and so is a line it reads only as a quoted sentence or a number lifted
+ * out of words (`calculation.ts`, ADR-0674); a line Solve reads as a calculation but cannot
+ * answer (a rate it has no data for) is marked as an error.
  *
  * The engine never reaches the network (ADR-0017, ADR-0073): money converts through the rates
  * the core hands the worker, an answer through rates fetched more than a day ago says which
@@ -14,6 +15,7 @@ import { withoutListMarkers } from "@notorious/model/blocks";
 import { createEngine, type ExpressionEngine, type Value } from "solve-engine";
 import { formatValue } from "solve-engine/format";
 import { boolean, type Infer, list, number, object, text } from "@notorious/validation";
+import { withoutProse } from "./calculation.ts";
 import {
   NO_RATES,
   RATES_PROVIDER,
@@ -153,7 +155,8 @@ export function parseNote(
   const state = book?.state ?? NO_RATES;
   // A list marker starts a line, as the note draws it (#170): `- 2 + 3` is worked out as 5.
   const read = withoutListMarkers(text.slice(0, MAX_NOTE_TEXT));
-  return { parsed: engine.parseDocument(read).lines, state };
+  // Only a line Solve truly calculates keeps its result; the rest is prose (#3938).
+  return { parsed: withoutProse(engine, read, engine.parseDocument(read).lines), state };
 }
 
 /**

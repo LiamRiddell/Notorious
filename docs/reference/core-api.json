@@ -10508,6 +10508,9 @@
                       }
                     ]
                   },
+                  "cut": {
+                    "type": "boolean"
+                  },
                   "changes": {
                     "type": "object",
                     "properties": {

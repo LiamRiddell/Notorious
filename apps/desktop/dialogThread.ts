@@ -23,6 +23,9 @@ import {
   DIALOG_LIBRARIES,
   DIALOG_WORKER_URL,
   FOLDER_ANSWER,
+  linkLibraries,
+  linkLibrariesGranted,
+  linkPlatform,
   SAVE_ANSWER,
   SHOW_ANSWER,
   SPACE_ANSWER,
@@ -39,11 +42,23 @@ import {
   startThread,
   type ThreadSpecification,
 } from "@notorious/core";
-import { InvalidOperationError, NotSupportedError } from "@notorious/validation/errors";
+import {
+  InvalidOperationError,
+  LimitExceededError,
+  NotSupportedError,
+} from "@notorious/validation/errors";
 
 /**
- * The dialog worker, started for one folder dialog and never with the others: it may load the
- * four system libraries the dialog needs and read nothing but its own code (ADR-0010). It
+ * The most links waiting behind the one being opened. A link opens in a moment, so this is only a
+ * bound on what a page that presses without pause can queue.
+ */
+export const MAX_WAITING_LINKS = 8;
+
+/**
+ * The dialog worker, started for one folder dialog or one link and never with the others. On
+ * Windows it may load the four system libraries the dialog needs, which also open a link; on macOS
+ * and Linux, where there is no folder dialog, it is started only for a link and may load only that
+ * system's libraries (`linkLibraries`, ADR-0676). It reads nothing but its own code (ADR-0010). It
  * belongs to the shell host, the one thread that may grant them.
  */
 export const DIALOG_THREAD: ThreadSpecification = {
@@ -52,7 +67,7 @@ export const DIALOG_THREAD: ThreadSpecification = {
   access: () => ({
     read: [],
     write: [],
-    ffi: Object.values(DIALOG_LIBRARIES),
+    ffi: [...linkLibraries(linkPlatform())],
   }),
 };
 
@@ -68,6 +83,15 @@ export function folderDialogAvailable(): boolean {
 }
 
 /**
+ * True when this process can open a web page or an email address with the system's own library
+ * (ADR-0676): on Windows and macOS every library of `linkLibraries` granted, on Linux GIO on any
+ * of its places granted. It does not need the folder dialog.
+ */
+export function linkOpenerAvailable(): boolean {
+  return linkLibrariesGranted();
+}
+
+/**
  * Starts the dialog worker; the tests pass their own.
  */
 export type DialogStarter = () => Promise<RunningThread>;
@@ -77,11 +101,24 @@ export type DialogStarter = () => Promise<RunningThread>;
  */
 export class FolderDialog implements FolderDialogPort {
   readonly available: boolean;
+  readonly linksAvailable: boolean;
   readonly #start: DialogStarter;
   #open = false;
+  /**
+   * Settles when the link opened last is done: each link waits its turn, one at a time.
+   */
+  #lastLink: Promise<void> = Promise.resolve();
+  #waitingLinks = 0;
 
-  constructor(available: boolean = folderDialogAvailable(), start?: DialogStarter) {
-    this.available = available;
+  /**
+   * `available` is whether the folder dialog can be shown, and `linksAvailable` whether a link can
+   * be opened; the two differ on macOS and Linux, which open links and have no folder dialog
+   * (ADR-0676). Left out, each is asked of this process; given only `available`, links follow it.
+   */
+  constructor(available?: boolean, start?: DialogStarter, linksAvailable?: boolean) {
+    this.available = available ?? folderDialogAvailable();
+    this.linksAvailable = linksAvailable ??
+      (available === undefined ? linkOpenerAvailable() : available);
     this.#start = start ?? (() => startThread(DIALOG_THREAD, { vault: "", searchIndex: "" }));
   }
 
@@ -105,14 +142,37 @@ export class FolderDialog implements FolderDialogPort {
   }
 
   /**
-   * Opens a web or email address in the person's default browser or mail program (#226), in a
-   * dialog worker of its own; the worker refuses anything but `https:`, `http:` and `mailto:`.
-   * Answers false when Windows could not open it.
+   * Opens a web or email address in the person's default browser or mail program (#226,
+   * ADR-0676), in a dialog worker of its own fenced to this system's link libraries; the worker
+   * refuses anything but `https:`, `http:` and `mailto:`. One link is opened at a time and the
+   * rest wait their turn, at most `MAX_WAITING_LINKS` of them. Answers false when the system
+   * could not open it, and gives up on a worker that does not answer within `timeoutMs`.
    */
   async open(url: string, timeoutMs: number = SHOW_TIMEOUT_MS): Promise<boolean> {
-    if (!this.available) {
+    if (!this.linksAvailable) {
       throw new NotSupportedError({ message: "links can't be opened from here" });
     }
+    if (this.#waitingLinks >= MAX_WAITING_LINKS) {
+      throw new LimitExceededError({ message: "Too many links are waiting to be opened" });
+    }
+    this.#waitingLinks++;
+    const before = this.#lastLink;
+    let done = () => {};
+    this.#lastLink = new Promise<void>((resolve) => done = resolve);
+    try {
+      // Never rejects: it settles when the link before this one is done.
+      await before;
+      return await this.#openNow(url, timeoutMs);
+    } finally {
+      this.#waitingLinks--;
+      done();
+    }
+  }
+
+  /**
+   * Starts a worker for one link, asks it, and closes it on every path.
+   */
+  async #openNow(url: string, timeoutMs: number): Promise<boolean> {
     const thread = await this.#start();
     try {
       const reply = await thread.channel.call({ type: "dialog.open", url }, [], timeoutMs);

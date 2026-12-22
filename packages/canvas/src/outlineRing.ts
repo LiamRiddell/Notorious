@@ -1,12 +1,12 @@
 /**
  * @module
  * The line round a block that follows its true edge (#1825): an oval's, a rhombus's, a stroke's,
- * where Miro outlines the box. A kind that has an edge other than its box hands the scene the
- * edge as one closed polygon in its own coordinates (`BlockDrawing.outlineRing`), made once and
- * kept; the overlay then traces that polygon on the screen for the hover line, the selection line
- * and the find ring, each pushed in or out by its own offset in screen pixels, so a line holds its
- * size at every zoom. Tracing walks the kept points and writes straight to the context: nothing is
- * allocated in a frame. The selection's box and handles stay rectangular.
+ * where the reference whiteboard outlines the box. A kind that has an edge other than its box hands
+ * the scene the edge as one closed polygon in its own coordinates (`BlockDrawing.outlineRing`),
+ * made once and kept; the overlay then traces that polygon on the screen for the hover line, the
+ * selection line and the find ring, each pushed in or out by its own offset in screen pixels, so a
+ * line holds its size at every zoom. Tracing walks the kept points and writes straight to the
+ * context: nothing is allocated in a frame. The selection's box and handles stay rectangular.
  *
  * ```mermaid
  * flowchart LR

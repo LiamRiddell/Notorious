@@ -167,7 +167,8 @@ Deno.test("the sticky flyout is one section of sixteen named colors, the one cho
       ? list.flatMap((item) => typeof item === "string" ? [] : [item])
       : [];
   };
-  // One section of swatches, as Miro's flyout is: no Colors, Shape or Size heading.
+  // One section of swatches, as the reference whiteboard's flyout is: no Colors, Shape or Size
+  // heading.
   assertEquals(stickyFlyout("pink-m").length, 1);
   assertEquals(colors().length, 16);
   assertEquals(colors().every((item) => (item.label ?? "") !== ""), true);

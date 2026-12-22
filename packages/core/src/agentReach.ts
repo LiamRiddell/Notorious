@@ -28,7 +28,7 @@
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { pointersOfBlock } from "@notorious/model";
 import type { Transport } from "@notorious/protocol";
-import type { PointerGrant } from "@notorious/protocol/contentPointer";
+import { MAX_POINTER_GRANTS, type PointerGrant } from "@notorious/protocol/contentPointer";
 import { namedAssets } from "./namedAssets.ts";
 import { wasStored } from "./storedAssets.ts";
 import { ownField } from "@notorious/validation";
@@ -38,10 +38,21 @@ import type { SearchService } from "./searchService.ts";
 import { readAsset } from "./vaultAssetCalls.ts";
 
 /**
- * The most assets of one run the core looks for in the table; a run pointing at more gets grants
- * for the first ones only, and the server refuses the rest as it would any unvouched pointer.
+ * The most assets one run may name. It is the most grants a message carries (MAX_POINTER_GRANTS),
+ * so one grant is possible for each. A run naming more is refused whole, before it leaves, with
+ * words that say so (`reachLimitRefusal`); it is never looked at for its first ones only, because
+ * the server would then refuse the rest in the one sentence every refused pointer gets and the
+ * agent would look for the wrong cause (#3937).
  */
-export const MAX_REACHED_ASSETS = 8;
+export const MAX_REACHED_ASSETS = MAX_POINTER_GRANTS;
+
+/**
+ * The most blocks of other boards one run may have opened to check an index, in all. An asset the
+ * core stored lately opens none, and an honest asset shown on another board opens one, so this
+ * only bounds a run that names forged table entries: the work stays at most as long as a run at
+ * the old limit of eight assets with four places each.
+ */
+export const MAX_INDEX_CHECKS = 32;
 
 /**
  * The most blocks of the table checked for one asset, so a forged table entry or an asset shown
@@ -82,12 +93,12 @@ export interface ReachSources {
 }
 
 /**
- * The assets a run message points at, in the order it names them, each once: a content pointer's
- * `asset` (`board.block.point`, an add's `block.content.asset`) and a picture's or a row's file's
- * (`<id>.<extension>`, ADR-0486). A run in a transaction never carries grants, so it reaches
- * nothing (ADR-0413). Anything not of that shape names none.
+ * The assets a run message points at, in the order it names them, each once, at most `limit`: a
+ * content pointer's `asset` (`board.block.point`, an add's `block.content.asset`) and a picture's
+ * or a row's file's (`<id>.<extension>`, ADR-0486). A run in a transaction never carries grants,
+ * so it reaches nothing (ADR-0413). Anything not of that shape names none.
  */
-export function pointedAssets(message: unknown): string[] {
+function namedByRun(message: unknown, limit: number): string[] {
   if (ownField(message, "type") !== "run" || ownField(message, "transaction") !== undefined) {
     return [];
   }
@@ -100,7 +111,30 @@ export function pointedAssets(message: unknown): string[] {
       ? { content: { asset: ownField(input, "asset") } }
       : input;
   });
-  return namedAssets(inputs, MAX_REACHED_ASSETS);
+  return namedAssets(inputs, limit);
+}
+
+/**
+ * The assets a run message points at, the first MAX_REACHED_ASSETS of them (see `namedByRun`).
+ */
+export function pointedAssets(message: unknown): string[] {
+  return namedByRun(message, MAX_REACHED_ASSETS);
+}
+
+/**
+ * The words an agent is told when its run names more assets than MAX_REACHED_ASSETS, or null when
+ * it names no more than that. They say the limit, how many the run named and what to do, and
+ * nothing else: the count is read from the agent's own message, so it says nothing about any
+ * asset, whether it exists or whether its board is in reach.
+ */
+export function reachLimitRefusal(message: unknown): string | null {
+  // Reads one past the limit first, so an ordinary run costs no more than it did.
+  if (namedByRun(message, MAX_REACHED_ASSETS + 1).length <= MAX_REACHED_ASSETS) return null;
+  const named = namedByRun(message, Number.MAX_SAFE_INTEGER).length;
+  return `this call names ${named} different pictures or files and one call takes at most ` +
+    `${MAX_REACHED_ASSETS}; nothing was changed. Place them in more than one call, ` +
+    `at most ${MAX_REACHED_ASSETS} different pictures or files in each (the same one named ` +
+    `again counts once)`;
 }
 
 /**
@@ -114,8 +148,9 @@ export async function reachGrants(
   sources: ReachSources,
 ): Promise<PointerGrant[]> {
   const grants: PointerGrant[] = [];
+  const spent = { checks: 0 };
   for (const asset of pointedAssets(message)) {
-    const type = await reachedType(asset, sources).catch((error: unknown) =>
+    const type = await reachedType(asset, sources, spent).catch((error: unknown) =>
       loggedFallback(error, null, "core")
     );
     if (type !== null) grants.push({ asset, type });
@@ -126,19 +161,29 @@ export async function reachGrants(
 /**
  * The type of `asset` when a block on another board of the scope shows it now, or null.
  */
-async function reachedType(asset: string, sources: ReachSources): Promise<string | null> {
-  return sources.stored(asset) || (await reached(asset, sources))
+async function reachedType(
+  asset: string,
+  sources: ReachSources,
+  spent: { checks: number },
+): Promise<string | null> {
+  return sources.stored(asset) || (await reached(asset, sources, spent))
     ? await sources.typeOf(asset)
     : null;
 }
 
 /**
  * Whether a block the table names for `asset` still points at it, checking at most
- * MAX_PLACES_CHECKED of them.
+ * MAX_PLACES_CHECKED of them, and no more once the run has spent MAX_INDEX_CHECKS in all.
  */
-async function reached(asset: string, sources: ReachSources): Promise<boolean> {
+async function reached(
+  asset: string,
+  sources: ReachSources,
+  spent: { checks: number },
+): Promise<boolean> {
   const places = (await sources.places(asset)).slice(0, MAX_PLACES_CHECKED);
   for (const place of places) {
+    if (spent.checks >= MAX_INDEX_CHECKS) return false;
+    spent.checks += 1;
     if (await sources.pointsAt(place, asset)) return true;
   }
   return false;

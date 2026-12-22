@@ -1,14 +1,14 @@
 /**
  * @module
  * The tool rail at the board's left edge, the kit's ToolRail (ADR-0051, ADR-0076): a card panel
- * of the app's slots in Miro's order (Select and Hand, then each kind's add tool, the line and
- * More blocks), the tool in use on the selection blue's pale ground, and Undo and Redo in their
- * own panel under it, dimmed when there is nothing to undo or redo. A slot with choices opens a
- * flyout beside it that shows and remembers the last one: the kit's rail draws it for a slot whose
- * kind names the kit's flyout beside it (`kitFlyout`), filled with the slot's own choices, and any
- * other slot's is a kit ToolFlyout beside its button. More blocks is one of the app's slots in the
- * kit's `tools`, a plus whose flyout runs New sub board or Link a board (ADR-0072); the kit's own
- * + stays off.
+ * of the app's slots in the reference whiteboard's order (Select and Hand, then each kind's add
+ * tool, the line and More blocks), the tool in use on the selection blue's pale ground, and Undo
+ * and Redo in their own panel under it, dimmed when there is nothing to undo or redo. A slot with
+ * choices opens a flyout beside it that shows and remembers the last one: the kit's rail draws it
+ * for a slot whose kind names the kit's flyout beside it (`kitFlyout`), filled with the slot's own
+ * choices, and any other slot's is a kit ToolFlyout beside its button. More blocks is one of the
+ * app's slots in the kit's `tools`, a plus whose flyout runs New sub board or Link a board
+ * (ADR-0072); the kit's own + stays off.
  *
  * The rail's panels are one Tab stop each: the kit's Toolbar moves the keyboard along a panel on
  * Up, Down, Home and End, and the Tab stop follows it (toolbarKeys.ts). Space presses a
@@ -315,7 +315,7 @@ export function flyoutSections(slot: RailSlot): NuiFlyoutSection[] {
       icon: "layout-grid",
       label: slot.library ?? translate("rail.more"),
     };
-    // The More row ends the last list, as Miro's More shapes ends its shapes (parity/rail/shapes.md).
+    // The More row ends the last list, as the reference whiteboard's More shapes ends its shapes (parity/rail/shapes.md).
     const end = sections.at(-1);
     if (end !== undefined && !end.tiles) end.items.push(row);
     else sections.push({ key: "", label: "", tiles: false, items: [row] });
@@ -529,7 +529,8 @@ function slotSpot(wrapper: HTMLElement | null, slot: string): SlotSpot | null {
   if (button === undefined || !(panel instanceof HTMLElement)) return null;
   const across = panel.getBoundingClientRect();
   const down = button.getBoundingClientRect();
-  // Level with the top of the tools island, as Miro's flyouts are, not with the button.
+  // Level with the top of the tools island, as the reference whiteboard's flyouts are, not with the
+  // button.
   return { left: across.left, top: across.top, right: across.right, bottom: down.bottom };
 }
 

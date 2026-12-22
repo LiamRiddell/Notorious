@@ -1,9 +1,9 @@
 /**
  * @module
  * Making a mind map from the rail (#1902, ADR-0423): the Shapes flyout's six layout tiles in
- * Miro's order under Mind map, each placing a root pill 160 by 56 edged 2 units in the first
- * branch color and marked with its layout, and every name from outside that is no layout (a
- * prototype word, a look-alike, a layout of a newer build) placing an ordinary shape.
+ * the reference whiteboard's order under Mind map, each placing a root pill 160 by 56 edged 2 units
+ * in the first branch color and marked with its layout, and every name from outside that is no
+ * layout (a prototype word, a look-alike, a layout of a newer build) placing an ordinary shape.
  */
 import "#plugin-words";
 import { assert, assertEquals } from "@std/assert";
@@ -20,7 +20,7 @@ import {
 import { NEW_SHAPE_LOOK, shapeStyleFor } from "../src/shapeToolChoices.ts";
 import { SHAPE_VIEW } from "../src/shapeView.ts";
 
-Deno.test("mind map tool: six tiles in Miro's order under Mind map, each named", () => {
+Deno.test("mind map tool: six tiles in the reference whiteboard's order under Mind map, each named", () => {
   assertEquals(MIND_MAP_CHOICES.map((choice) => choice.label), [
     "Right tree",
     "Top down tree",
@@ -30,7 +30,8 @@ Deno.test("mind map tool: six tiles in Miro's order under Mind map, each named",
     "Two sided colorful",
   ]);
   assert(MIND_MAP_CHOICES.every((choice) => choice.tile === true));
-  // Miro's Shapes flyout has no mind map: the tiles are in the library, under Mind map.
+  // The reference whiteboard's Shapes flyout has no mind map: the tiles are in the library, under
+  // Mind map.
   assert(MIND_MAP_CHOICES.every((choice) => choice.flyout === false));
   assert(MIND_MAP_CHOICES.every((choice) => choice.category === "Mind map"));
   assertEquals(new Set(MIND_MAP_CHOICES.map((choice) => choice.icon)).size, 6);

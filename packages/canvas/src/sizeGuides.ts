@@ -1,10 +1,10 @@
 /**
  * @module
  * Same size on a resize (#1818): while a block's edge is dragged, its width or height snaps to a
- * neighbor's within the snap reach and the blocks that now share the size are marked, as Miro
- * marks an equal size. `SizeTargets` is built once when the gesture starts from the stationary
- * blocks, each axis's sizes in a sorted array, so a pointer move costs a binary search and a
- * short walk over the sizes within reach, never a scan of the board.
+ * neighbor's within the snap reach and the blocks that now share the size are marked, as the
+ * reference whiteboard marks an equal size. `SizeTargets` is built once when the gesture starts
+ * from the stationary blocks, each axis's sizes in a sorted array, so a pointer move costs a binary
+ * search and a short walk over the sizes within reach, never a scan of the board.
  */
 import { lowerBoundOfNumbers } from "@notorious/common";
 import type { Rect } from "./camera.ts";

@@ -1,16 +1,16 @@
 /**
  * @module
- * Editing a sticky where it sits, as Miro does: the caret goes inside the kit's Sticky itself,
- * in its own type, inset and tone (tone.ts), with no extra box, border or Done button, and the
- * board's own 1 px selection line round it, never the kit's selected edge (ADR-0418). A
- * sticky whose title was set (by an agent or an import) shows it as a bold first line, edited
- * as its own one line field: Enter at its end goes to the text, and Backspace at the start of
- * empty text comes back. A sticky without one shows only its text, as in Miro. The sticky keeps
- * its size while it is typed into, and its text is fitted again on every keystroke (#106), with
- * the same `stickyFit` its card and the canvas draw with, so the size seen while editing is the
- * size drawn after. Text too long for the sticky scrolls inside it rather than being clipped.
- * Tab, Shift+Tab and Ctrl or Cmd with D in either field end the edit and make the next sticky to
- * the right or below, open for typing (#205).
+ * Editing a sticky where it sits, as the reference whiteboard does: the caret goes inside the kit's
+ * Sticky itself, in its own type, inset and tone (tone.ts), with no extra box, border or Done
+ * button, and the board's own 1 px selection line round it, never the kit's selected edge
+ * (ADR-0418). A sticky whose title was set (by an agent or an import) shows it as a bold first
+ * line, edited as its own one line field: Enter at its end goes to the text, and Backspace at the
+ * start of empty text comes back. A sticky without one shows only its text, as in the reference
+ * whiteboard. The sticky keeps its size while it is typed into, and its text is fitted again on
+ * every keystroke (#106), with the same `stickyFit` its card and the canvas draw with, so the size
+ * seen while editing is the size drawn after. Text too long for the sticky scrolls inside it rather
+ * than being clipped. Tab, Shift+Tab and Ctrl or Cmd with D in either field end the edit and make
+ * the next sticky to the right or below, open for typing (#205).
  */
 import { memo, type ReactNode, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import { EditorView } from "@notorious/app/noteEditor";
@@ -144,8 +144,9 @@ export const StickyEditor = memo(
           ...stickyBoxStyle(block),
           ...stickyAuthorBoxStyle(block),
         }}
-        // Editing keeps the board's 1 px selection line, as Miro does (ADR-0418): the kit's
-        // selected edge and halo would draw a second, heavier line round the sticky.
+        // Editing keeps the board's 1 px selection line, as the reference whiteboard does
+        // (ADR-0418): the kit's selected edge and halo would draw a second, heavier line round the
+        // sticky.
         handles={false}
       >
         <div

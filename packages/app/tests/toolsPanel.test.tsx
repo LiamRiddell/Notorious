@@ -1,8 +1,9 @@
 /**
- * The More tools panel in Miro's shape (fiveStars 07): rows found by name or description, case
- * blind and as plain text, grouped in Miro's order with empty groups left out, a press arming the
- * tool, pinning it when it is not on the rail and closing the panel, and the drawn panel with its
- * search first, its group headings, its rows' tiles and descriptions, and no pin on Select.
+ * The More tools panel in the reference whiteboard's shape (fiveStars 07): rows found by name or
+ * description, case blind and as plain text, grouped in the reference whiteboard's order with empty
+ * groups left out, a press arming the tool, pinning it when it is not on the rail and closing the
+ * panel, and the drawn panel with its search first, its group headings, its rows' tiles and
+ * descriptions, and no pin on Select.
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -60,7 +61,7 @@ Deno.test("tools panel: search finds a tool by its name or its description", () 
   assert(ids("table" + " ".repeat(10_000)).length === 1, "a search is read to 64 characters");
 });
 
-Deno.test("tools panel: groups follow Miro's order, and a group with no tool is left out", () => {
+Deno.test("tools panel: groups follow the reference whiteboard's order, and a group with no tool is left out", () => {
   const groups = toolGroups(toolRows(SLOTS, [], ""));
   assertEquals(groups.map((each) => each.group), ["essentials", "formats", "diagramming"]);
   assertEquals(groups[0]?.rows.map((row) => row.id), ["select", "sticky"]);

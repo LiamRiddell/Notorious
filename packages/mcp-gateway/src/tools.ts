@@ -77,6 +77,7 @@ import { readContentForAgent } from "./contentReadTool.ts";
 import { routeToContent } from "./contentRunTool.ts";
 import { ACCESS, ACCESS_TOOL, accessTool, reachesEverything } from "./accessTool.ts";
 import { batchRefusal } from "./batchRefusal.ts";
+import { BATCH_DESCRIPTION } from "./batchDescription.ts";
 import type { BoardMessage, CallRoute } from "./callRoute.ts";
 import { doneSummary, replacedSummary, selectedSummary } from "./replySummaries.ts";
 import {
@@ -436,10 +437,7 @@ export function listTools(context: ToolContext, session: AgentSession): Tool[] {
     tools.push({
       name: GATEWAY_TOOLS.batch,
       title: "Run many edits",
-      description: "Runs several edit commands, in order, as one change: all of them or none. " +
-        "Each entry names a command (such as board.block.move) and its input. A batch carries " +
-        "up to 30,000 commands and makes up to 30,000 edits, so moving or resizing each of " +
-        "10,000 blocks is one change and one undo step.",
+      description: BATCH_DESCRIPTION,
       inputSchema: BATCH.json,
       annotations: { readOnlyHint: false },
     });

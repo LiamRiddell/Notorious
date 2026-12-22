@@ -3,9 +3,9 @@
  * The selected line's toolbar (#62, ADR-0100, #1901) on the real board in both themes: one line,
  * two lines read as one, a line with a block, and the end cap, reverse and line style each set
  * from the bar, a sticky put into a line with Insert into the line (#45), and the cells of
- * Miro's bar in the one slot order (ADR-0459): the color dot, the Line style popover with Line
- * jumps, the Add text popover, Add object at the end, and Copy style between lines. Story files
- * import only the harness (tools/boundaries.ts, ADR-0020).
+ * the reference whiteboard's bar in the one slot order (ADR-0459): the color dot, the Line style
+ * popover with Line jumps, the Add text popover, Add object at the end, and Copy style between
+ * lines. Story files import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {

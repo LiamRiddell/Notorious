@@ -68,7 +68,7 @@ Deno.test("hostile: a block linking nowhere, or to no link, says so and opens no
 
 Deno.test("commands: Link to has Ctrl+K and Open link has Ctrl+Shift+Enter on a selection", () => {
   const registry = createRegistry();
-  // Ctrl+K is the link key, as in Miro (#2077); the palette moved to Ctrl+/.
+  // Ctrl+K is the link key, as in the reference whiteboard (#2077); the palette moved to Ctrl+/.
   assertEquals(registry.get("app.selection.link_to")?.keys, [{
     keys: "Ctrl+K",
     when: "selection",

@@ -95,9 +95,9 @@ export interface MatchSizeInput {
 
 /**
  * Resizes every image after the first to the first's width or height, each keeping its own
- * proportions, as Miro's Match width and Match height do. Refused with `missing` for a block not on
- * the board and `bad_block` for one that is not an image; an image already that size is left as it
- * is.
+ * proportions, as the reference whiteboard's Match width and Match height do. Refused with
+ * `missing` for a block not on the board and `bad_block` for one that is not an image; an image
+ * already that size is left as it is.
  */
 export function planMatchSize(input: MatchSizeInput, board: PlanBoard): BoardOperation[] {
   const images = input.ids.map((id) => {
@@ -132,9 +132,10 @@ export interface SizeInput {
 }
 
 /**
- * Sets each image to its original size, or half of it (#1896, Miro's Size menu): the part of the
- * picture it shows, a pixel to a unit within 1,000 units on its long side, times a half for `half`, never
- * under 16, about the image's middle. Refused with `missing` for a block not on the board and
+ * Sets each image to its original size, or half of it (#1896, the reference whiteboard's Size
+ * menu): the part of the picture it shows, a pixel to a unit within 1,000 units on its long side,
+ * times a half for `half`, never under 16, about the image's middle. Refused with `missing` for a
+ * block not on the board and
  * `bad_block` for one that is no image; an image already that size is left as it is.
  */
 export function planSize(input: SizeInput, board: PlanBoard): BoardOperation[] {

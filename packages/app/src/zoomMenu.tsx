@@ -1,11 +1,11 @@
 /**
  * @module
- * The zoom menu over the canvas controls' level (#137), as Figma's: a field holding the level,
- * selected and focused, above the kit's Menu of Zoom in and Zoom out, Zoom to fit and Zoom to
- * selection, then Zoom to 50%, 100% and 200% with the level shown checked, Go to start view and
+ * The zoom menu over the canvas controls' level (#137), as a design tool's: a field holding the
+ * level, selected and focused, above the kit's Menu of Zoom in and Zoom out, Zoom to fit and Zoom
+ * to selection, then Zoom to 50%, 100% and 200% with the level shown checked, Go to start view and
  * Show minimap (M), checked while the minimap shows: the minimap has no button in the card
- * (ADR-0462, Miro's card holds five tools in 238 by 48), then the Scroll wheel submenu, Pans the
- * board or Zooms the board, with the choice checked (#2664, `app.view.wheel`).
+ * (ADR-0462, the reference whiteboard's card holds five tools in 238 by 48), then the Scroll wheel
+ * submenu, Pans the board or Zooms the board, with the choice checked (#2664, `app.view.wheel`).
  * Enter in the field glides to the level typed (`app.view.zoom_to`); a level outside 1% to 400% is
  * brought inside with a hint, the field not marked since the level was taken (#1321), and anything
  * that is not a level leaves the view, marks the field invalid and says so. Down
@@ -32,7 +32,7 @@ import type { PageCall } from "./toolSlots.ts";
 import { type LevelHint, levelText, MAX_LEVEL_TEXT, submitLevel } from "./zoomLevel.ts";
 
 /**
- * The preset levels, in percent, as Figma's.
+ * The preset levels, in percent, as a design tool's.
  */
 export const ZOOM_PRESETS = Object.freeze([50, 100, 200]);
 

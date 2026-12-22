@@ -1,6 +1,6 @@
 {
   "name": "@notorious/storage-webdav",
-  "version": "0.35.3",
+  "version": "0.35.4",
   "exports": {
     ".": "./module.ts",
     "./fake": "./tests/fakeWebDavServer.ts"

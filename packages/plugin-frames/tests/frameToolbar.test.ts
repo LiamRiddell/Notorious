@@ -1,8 +1,9 @@
 /**
  * @module
- * The frame's toolbar (#179), as the frames plugin hands it in: its sections in Miro's order
- * (Rename and its format, its fill, Hide contents, Clip content, Fit to contents, Select contents,
- * Lock and Unlock); the format naming the preset, Mixed over two, each choice one
+ * The frame's toolbar (#179), as the frames plugin hands it in: its sections in the reference
+ * whiteboard's order (Rename and its format, its fill, Hide contents, Clip content, Fit to
+ * contents, Select contents, Lock and Unlock); the format naming the preset, Mixed over two, each
+ * choice one
  * `board.frame.preset` for every frame; Hide contents running hide, or show once every frame is
  * hidden; Fit to contents one `board.frame.fit` naming every frame; no Switch type. How the page
  * composes, dims and folds a section is the app's, tested there (`menuControls.test.tsx`).
@@ -101,7 +102,8 @@ Deno.test("frame toolbar: the format names the preset, Mixed over two, one chang
     "a4",
   );
   assertEquals(presetState(selected()), undefined);
-  // Its choices: every preset in Miro's order, each one change naming every frame.
+  // Its choices: every preset in the reference whiteboard's order, each one change naming every
+  // frame.
   assert("choices" in format.action);
   const choices = format.action.choices;
   assertEquals(choices.map((choice) => choice.label), [

@@ -30,7 +30,8 @@ import { newCopyId } from "@notorious/model/fragment";
 import { type BoardOperation, MAX_COORDINATE } from "@notorious/protocol";
 
 /**
- * The margin a frame made around blocks leaves on every side, in board units, as Miro's does.
+ * The margin a frame made around blocks leaves on every side, in board units, as the reference
+ * whiteboard's does.
  */
 export const WRAP_PADDING = 40;
 

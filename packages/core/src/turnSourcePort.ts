@@ -36,6 +36,7 @@ import {
   number,
   object,
   oneOf,
+  optional,
   text,
   unknownValue,
   variant,
@@ -122,6 +123,8 @@ export const TURN_REPORT = variant("kind", [
     kind: literal("ended"),
     outcome: oneOf(TURN_ENDS),
     code: nullable(text({ max: 64, pattern: /^[a-z][a-z0-9.-]{0,63}$/ })),
+    // Set when the model's last reply was cut at its length limit or withheld by a filter.
+    truncated: optional(oneOf(["length", "filtered"])),
   }),
 ]);
 

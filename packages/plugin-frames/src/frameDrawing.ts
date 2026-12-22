@@ -6,10 +6,10 @@
  * zoom, its icon then its name, and a press in that 40 pixel band takes the frame, as does a press
  * within 6 pixels of its border (#174). A frame under 32 pixels wide on screen shows no header and
  * has no band, but its border still takes it. A click on a selected frame selects it and edits nothing,
- * and it has no original size, as Miro does not scale frames. Its add tool draws a new frame at
- * the dragged size (#58). The frames plugin hands it to the canvas (#1544, ADR-0387); what the
- * canvas does with what a frame holds (clipping it, covering it, the frame a dragged block joins)
- * reads the frame's stored fields, not this drawing, and is the canvas's.
+ * and it has no original size, as the reference whiteboard does not scale frames. Its add tool
+ * draws a new frame at the dragged size (#58). The frames plugin hands it to the canvas (#1544,
+ * ADR-0387); what the canvas does with what a frame holds (clipping it, covering it, the frame a
+ * dragged block joins) reads the frame's stored fields, not this drawing, and is the canvas's.
  */
 import { FRAME } from "@notorious/model/blocks";
 import { translate } from "./framesWords.ts";

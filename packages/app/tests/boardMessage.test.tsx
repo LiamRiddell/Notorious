@@ -82,3 +82,18 @@ Deno.test("keyboard add: 'Sticky note added' is sent as plain, neutral text", ()
   assertEquals(said.length, 1);
   assertEquals(typeof said[0], "string");
 });
+
+Deno.test("board message: a failure never names the person's home folder", () => {
+  const windows = failure("Could not save C:\\Users\\Sam Lee\\Documents\\vault: access denied");
+  assertEquals(messageText(windows), "Could not save ~\\Documents\\vault: access denied");
+  assertEquals(`${windows}`, "Could not save ~\\Documents\\vault: access denied");
+  assertEquals(messageText(failure("No room at /Users/sam/vault")), "No room at ~/vault");
+  assertEquals(messageText(failure("No room at /home/sam/vault")), "No room at ~/vault");
+  // Words with no home folder, and a folder that only looks like one, are left alone.
+  assertEquals(
+    messageText(failure("The link could not be copied")),
+    "The link could not be copied",
+  );
+  assertEquals(messageText(failure("/srv/home/x and /opt/app")), "/srv/home/x and /opt/app");
+  assertEquals(messageText(failure("")), "");
+});

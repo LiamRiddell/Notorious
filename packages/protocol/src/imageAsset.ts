@@ -48,7 +48,7 @@ export const IMAGE_EXTENSIONS: Readonly<Record<ImageFormat, string>> = Object.fr
 export const MAX_IMAGE_SIDE = 65_535;
 
 /**
- * The largest picture file: 30 MB, as Miro's.
+ * The largest picture file: 30 MB, as the reference whiteboard's.
  */
 export const MAX_IMAGE_FILE = 30 * 1024 * 1024;
 

@@ -349,7 +349,7 @@ Deno.test("board link toolbar: Open board for one openable card, Change board fo
   assertEquals(action.inputs(one), [{ block: "l1" }]);
   assertEquals(action.inputs({ blocks: [] }), []);
   // The view offers the section beside its fill, and a double click or Enter zooms to the card,
-  // as Miro's does; the Open arrow and Open board open its board.
+  // as the reference whiteboard's does; the Open arrow and Open board open its board.
   assertEquals(BOARD_LINK_VIEW.toolbar.map((section) => section.id)[0], "link");
   const opens: CommandCallOf | null = activationOf(card(BUDGET));
   assertEquals(opens, { command: "app.view.fit_selection", input: {} });

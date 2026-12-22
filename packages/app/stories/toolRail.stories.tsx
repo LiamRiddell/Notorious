@@ -1,14 +1,15 @@
 /**
  * @module
- * The tool rail on its own (#145), run in both themes: the app's slots in Miro's order with Undo
- * and Redo under them; a slot's flyout open beside it; More blocks' flyout with New sub board and
- * Link a board, and a pick in it running its own command; a pick shown on its slot; the rail walked
- * by keyboard, Frame's flyout opened, A4 added by Enter and Escape back out; Escape on a slot with its
- * flyout open closing the flyout first; Select switching to Hand; the
- * tooltip's timing; Undo and Redo dimmed until there is a change and naming their step; and a short window where the
- * lowest tools fold into More tools; a locked tool's dot, and a double click that locks the tool (#175); and the sticky
- * slot's color chip in each of its sixteen colors (#1112). The sticky's
- * choices are fixtures until its kind gives them (#150). Story files import only the harness (tools/boundaries.ts, ADR-0020).
+ * The tool rail on its own (#145), run in both themes: the app's slots in the reference
+ * whiteboard's order with Undo and Redo under them; a slot's flyout open beside it; More blocks'
+ * flyout with New sub board and Link a board, and a pick in it running its own command; a pick
+ * shown on its slot; the rail walked by keyboard, Frame's flyout opened, A4 added by Enter and
+ * Escape back out; Escape on a slot with its flyout open closing the flyout first; Select switching
+ * to Hand; the tooltip's timing; Undo and Redo dimmed until there is a change and naming their
+ * step; and a short window where the lowest tools fold into More tools; a locked tool's dot, and a
+ * double click that locks the tool (#175); and the sticky slot's color chip in each of its sixteen
+ * colors (#1112). The sticky's choices are fixtures until its kind gives them (#150). Story files
+ * import only the harness (tools/boundaries.ts, ADR-0020).
  */
 import {
   doubleClickLocksTheTool,
@@ -48,7 +49,7 @@ import {
   stickyChipSitsInTheCorner,
   stickySwatchesAreSquares,
   swatchNamesItsColor,
-  tooltipIsMirosBubble,
+  tooltipIsReferenceBubble,
 } from "../../../storybook/harness/railMotionPlays.ts";
 import { RailStory, type RailStoryArgs } from "../../../storybook/harness/railStory.tsx";
 import { expectEqual } from "../../../storybook/harness/assertions.ts";
@@ -74,8 +75,9 @@ const meta: StoryMeta<RailStoryArgs> = {
 export default meta;
 
 /**
- * A fresh rail in Miro's order (fiveStars 02): Select, Sticky note, Text, Shapes and lines, Pen,
- * Frame and Comment; Undo and Redo under. Every other tool waits in the More tools panel.
+ * A fresh rail in the reference whiteboard's order (fiveStars 02): Select, Sticky note, Text,
+ * Shapes and lines, Pen, Frame and Comment; Undo and Redo under. Every other tool waits in the More
+ * tools panel.
  */
 export const Default: Story<RailStoryArgs> = {
   name: "Default",
@@ -85,7 +87,7 @@ export const Default: Story<RailStoryArgs> = {
     expectEqual(
       slots.join(" "),
       "select sticky textBlock shape stroke frame comment",
-      "the seven tools a fresh rail pins, in Miro's order",
+      "the seven tools a fresh rail pins, in the reference whiteboard's order",
     );
     expectEqual(
       railButton("select").getAttribute("aria-pressed"),
@@ -101,8 +103,8 @@ export const Default: Story<RailStoryArgs> = {
 };
 
 /**
- * Every tool pinned from the More tools panel: the app's slots in Miro's order, then Note and the
- * rest, then More blocks (New sub board and Link a board).
+ * Every tool pinned from the More tools panel: the app's slots in the reference whiteboard's order,
+ * then Note and the rest, then More blocks (New sub board and Link a board).
  */
 export const EveryToolPinned: Story<RailStoryArgs> = {
   name: "Every tool pinned",
@@ -113,7 +115,7 @@ export const EveryToolPinned: Story<RailStoryArgs> = {
     expectEqual(
       slots.join(" "),
       "select sticky textBlock shape stroke frame comment note stamp table mermaid more",
-      "the slots in Miro's order",
+      "the slots in the reference whiteboard's order",
     );
     expectEqual(
       railButton("note").getAttribute("aria-keyshortcuts"),
@@ -353,11 +355,12 @@ export const TooltipHides: Story<RailStoryArgs> = {
 };
 
 /**
- * Select's tooltip left shown: Miro's dark bubble with its arrow, 14 px at 400 (fiveStars 02).
+ * Select's tooltip left shown: the reference whiteboard's dark bubble with its arrow, 14 px at 400
+ * (fiveStars 02).
  */
 export const TooltipShown: Story<RailStoryArgs> = {
   name: "Tooltip shown",
-  play: tooltipIsMirosBubble,
+  play: tooltipIsReferenceBubble,
 };
 
 /**
@@ -380,7 +383,7 @@ export const StickySwatchTooltips: Story<RailStoryArgs> = {
 };
 
 /**
- * The sticky slot draws no chip in its corner, as Miro's button has no color dot (parity/rail/sticky.md).
+ * The sticky slot draws no chip in its corner, as the reference whiteboard's button has no color dot (parity/rail/sticky.md).
  */
 export const StickyChipInTheCorner: Story<RailStoryArgs> = {
   name: "Sticky chip in the corner",

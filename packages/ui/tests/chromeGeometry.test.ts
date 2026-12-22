@@ -56,7 +56,7 @@ function rulesOf(sheet: string): string[] {
   );
 }
 
-Deno.test("chrome geometry: the role tokens hold Miro's measured values on the 4 px step", () => {
+Deno.test("chrome geometry: the role tokens hold the reference whiteboard's measured values on the 4 px step", () => {
   assertStringIncludes(css, "--island-size: calc(var(--space-unit) * 12);");
   assertStringIncludes(css, "--island-control: calc(var(--space-unit) * 10);");
   assertStringIncludes(css, "--island-padding: calc(var(--space-unit) * 1);");
@@ -65,7 +65,7 @@ Deno.test("chrome geometry: the role tokens hold Miro's measured values on the 4
   // The corners nest: the island's radius less its padding is the radius of a control in it.
   assertStringIncludes(css, "--radius-island: 16px;");
   assertStringIncludes(css, "--radius-island-item: 12px;");
-  // ADR-0425: Miro's sticky swatches and swatch hover.
+  // ADR-0425: the reference whiteboard's sticky swatches and swatch hover.
   assertStringIncludes(css, "--swatch-sticky: 50px;");
   assertStringIncludes(css, "--scale-swatch-hover: 1.07;");
 });
@@ -96,7 +96,10 @@ Deno.test("chrome geometry: the sticky flyout is 136 wide with square swatches a
     line.includes(".nui-tool-flyout__swatch-cell {")
   );
   assertStringIncludes(swatchCell ?? "", "border-radius: 0;");
-  assert(!(swatchCell ?? "").includes("radius-sm"), "Miro's swatches have no rounding");
+  assert(
+    !(swatchCell ?? "").includes("radius-sm"),
+    "The reference whiteboard's swatches have no rounding",
+  );
   // Two 50 swatches, the 8 gap and the 4 beside them make the 112 inside the 12 padding.
   assertStringIncludes(
     FLYOUT_CSS,
@@ -279,7 +282,8 @@ Deno.test("chrome geometry: one tooltip bubble in the tooltip tokens, over menus
   assertStringIncludes(TOOLTIP_CSS, "--nui-kbd-bg: var(--tooltip-inset)");
   assertStringIncludes(TOOLTIP_CSS, "z-index: var(--z-tooltip)");
   assert(!TOOLTIP_CSS.includes("var(--primary)"), "never the primary fill");
-  // ADR-0430: Miro's words and padding on every tooltip, with no rule kept for the rail alone.
+  // ADR-0430: the reference whiteboard's words and padding on every tooltip, with no rule kept for
+  // the rail alone.
   assertStringIncludes(TOOLTIP_CSS, "padding: var(--space-1-5) var(--space-2)");
   assertStringIncludes(TOOLTIP_CSS, "font-size: var(--text-small-size)");
   assertStringIncludes(TOOLTIP_CSS, "font-weight: 400");
@@ -342,7 +346,7 @@ Deno.test("chrome geometry: a flat menu inside a panel never replays its enter w
   assertStringIncludes(MENU_MOTION_CSS, "[data-menu-panel]:not([data-menu-closing])");
 });
 
-Deno.test("chrome geometry: the islands' details are Miro's measured values (#1798)", () => {
+Deno.test("chrome geometry: the islands' details are the reference whiteboard's measured values (#1798)", () => {
   assertStringIncludes(KIT_AMENDMENTS_CSS, ISLAND_DETAILS_CSS);
   // The minimap's radii nest: island-padding inside radius-island, its map at radius-island-item.
   assertStringIncludes(ISLAND_DETAILS_CSS, ".nui-minimap { padding: var(--island-padding); }");
@@ -374,7 +378,7 @@ Deno.test("chrome geometry: the board is the inset card under the strip, never f
   assert(KIT_AMENDMENTS_CSS.includes(TITLE_STRIP_CSS), "the strip is among the amendments");
 });
 
-Deno.test("chrome geometry: a toolbar cell with a chevron is Miro's 44, its glyph off the edge (V50)", () => {
+Deno.test("chrome geometry: a toolbar cell with a chevron is the reference whiteboard's 44, its glyph off the edge (V50)", () => {
   assertStringIncludes(
     ISLAND_CSS,
     ':root .nui-context-toolbar__dropdown:not([data-label="shown"]) { gap: 0; padding-inline: var(--space-0-5); }',

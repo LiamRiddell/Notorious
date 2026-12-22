@@ -4,12 +4,12 @@
 <!-- docs: install-linux -->
 <h1>Install on Linux</h1>
 <p
-  class="lede muted">Install the .deb, run the AppImage, or unpack the archive. The AppImage and the archive need no root and write nothing outside your home folder.</p>
+  class="lede muted">Install the .deb, run the AppImage, or unpack the archive. The archive needs no root and writes nothing outside your home folder. The AppImage needs no root either; see below for what it needs to run.</p>
 
 <h2>What you need</h2>
 <ul>
   <li>A 64-bit Intel or AMD Linux. There is no Arm build yet.</li>
-  <li>A system as new as Ubuntu 22.04 or Debian 12. Ubuntu 20.04, Debian 11 and RHEL, Rocky and AlmaLinux 9 are too old.</li>
+  <li>A system as new as <strong>Ubuntu 22.04</strong> or <strong>Debian 12</strong>, or newer, with the relatives of those (Linux Mint 21, Pop!_OS 22.04). The program needs the C library 2.34 and the C++ library of GCC 12. Ubuntu 20.04 and Debian 11 are too old, and so are RHEL, Rocky Linux and AlmaLinux 9, whose C++ library is from GCC 11. Current Fedora ships newer libraries than that and a <code>webkit2gtk4.1</code> package, but Notorious has not been run on Fedora yet.</li>
   <li>WebKitGTK 4.1 and GTK 3, which draw the window. Most desktops have them.</li>
   <li>About 500 MB of disk for the unpacked folder.</li>
   <li>Optional: <code>secret-tool</code> and a keyring such as GNOME Keyring or KWallet, to keep the keys of the models you add in the keyring.</li>
@@ -26,9 +26,11 @@
   label="Terminal command that installs the .deb"></kit-copyfield>
 
 <h2>Or run the AppImage</h2>
-<p>Download <code>{{ linuxAppImageFile }}</code>, make it runnable and start it. It installs nothing.</p>
+<p>Download <code>{{ linuxAppImageFile }}</code>, make it runnable and start it. It installs nothing and needs no root. It mounts itself with FUSE when it starts, which most desktops allow. Where FUSE is not available it says so; then start it with <code>--appimage-extract-and-run</code>, which unpacks about 500 MB into <code>/tmp</code> each time it starts and removes it when you quit.</p>
 <kit-copyfield value="chmod +x {{linuxAppImageFile}}; ./{{linuxAppImageFile}}"
   label="Terminal command that starts the AppImage"></kit-copyfield>
+<p
+  class="muted text-small">Without FUSE: <code>./{{ linuxAppImageFile }} --appimage-extract-and-run</code>. If Notorious is killed rather than quit, that unpacked folder stays in <code>/tmp</code> and can be deleted.</p>
 
 <h2>Or unpack the archive</h2>
 <p>These steps are for the archive, <code>{{ linuxArchiveFile }}</code>. Nothing needs root.</p>
@@ -71,6 +73,7 @@
   <li><strong>App data</strong> is in <code>~/.local/share/notorious</code>, or under <code>$XDG_DATA_HOME</code> when you set it.</li>
   <li><strong>The page cache</strong> is in <code>~/.cache/notorious</code>.</li>
   <li><strong>The keys of the models you add</strong> are kept in the Secret Service (GNOME Keyring or KWallet). With no running keyring they go in an encrypted file that stays shut until you give a passphrase.</li>
+  <li><strong>Each vault's signing key</strong> is kept in the same keyring. The first time you make a vault, a keyring that has no default keyring yet may ask you to choose a password for one. Take your time: Notorious waits two minutes. If you cancel, or nothing answers, the key is kept in the app data folder instead, which only your account can read and which is not as strong as the keyring. Everything else works the same.</li>
 </ul>
 
 <h2>Update and uninstall</h2>
@@ -84,7 +87,8 @@
 
 <h2>If it does not start</h2>
 <ul>
-  <li><strong><code>error while loading shared libraries: libwebkit2gtk-4.1.so.0</code>.</strong> Install WebKitGTK 4.1, as above.</li>
+  <li><strong>A message that WebKitGTK 4.1 or GTK 3 is not installed.</strong> Every way of starting Notorious checks its libraries first. It names the package for apt and dnf, in the terminal and, when you started it from the menu, in a small dialog (if <code>zenity</code>, <code>kdialog</code> or <code>notify-send</code> is installed). Install the package, as above, and start again.</li>
+  <li><strong>A message that the system is too old.</strong> See "What you need" for the oldest systems.</li>
   <li><strong><code>Permission denied</code>.</strong> The archive was unpacked by a tool that dropped the file modes. Run <code>chmod +x ~/Applications/notorious/notorious</code>, or unpack again with <code>tar</code>.</li>
   <li><strong>It waits about 25 seconds before the window opens.</strong> GTK is waiting for the accessibility bus, which happens when no desktop session bus is running, for example over SSH or in a container. Start it with <code>dbus-run-session -- ./notorious</code>.</li>
 </ul>

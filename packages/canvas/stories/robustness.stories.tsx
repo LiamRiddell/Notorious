@@ -1,6 +1,6 @@
 /**
  * @module
- * The paths real people take mid-gesture, as the Miro audit asks (#21,
+ * The paths real people take mid-gesture, as the reference whiteboard audit asks (#21,
  * docs/features/canvas-interactions.md, Robustness), on the real board in both themes (#1377): a
  * drag that leaves the window, a lost pointer, the window losing focus, a second pointer, a block
  * removed or held by someone else, and the board loaded again mid-drag. Story files import only

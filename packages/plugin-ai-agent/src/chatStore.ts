@@ -387,6 +387,52 @@ export class ChatStore {
   }
 
   /**
+   * Puts back a conversation read from the vault (ADR-0670): its lines, under the chat id it had so
+   * the next turn joins it. Only an empty chat takes one, so a person who has begun typing and
+   * sending is never overwritten; answers whether it was taken.
+   */
+  restore(chat: string, session: ChatSession): boolean {
+    const now = this.#snapshot.session;
+    if (now.lines.length > 0 || now.turn !== null) return false;
+    this.#chat = chat;
+    this.#publish({ ...this.#snapshot, session });
+    return true;
+  }
+
+  /**
+   * Whether New chat is available: the chat has something said and no turn is running.
+   */
+  canStartAgain(): boolean {
+    const { session } = this.#snapshot;
+    return session.lines.length > 0 && session.turn === null;
+  }
+
+  /**
+   * Starts the conversation again (New chat, ADR-0670): the transcript is emptied, the chat takes a
+   * new id (so Allow for this chat ends, and the core's memory of the old one can be let go of) and
+   * the keyboard goes to the composer. The draft and what the person chose about the context stay.
+   * Answers the id of the chat left behind, or null when New chat is not available (nothing said, or
+   * a turn running), which changes nothing.
+   */
+  startAgain(): string | null {
+    if (!this.canStartAgain()) return null;
+    const left = this.#chat;
+    // A turn number is used again from 1, so a timer that waited on an earlier turn must not find it.
+    this.#generation += 1;
+    this.live.set(null);
+    this.#chat = newChatId();
+    const before = this.#snapshot;
+    this.#publish({
+      ...before,
+      session: EMPTY_SESSION,
+      note: null,
+      ask: { ...before.ask, chatOff: false },
+      focus: { id: ++this.#requests, to: "composer" },
+    });
+    return left;
+  }
+
+  /**
    * Marks the running turn as stopping. Answers whether Stop was taken.
    */
   requestStop(): boolean {

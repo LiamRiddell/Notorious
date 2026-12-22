@@ -6,8 +6,9 @@
  * the person's own marked; the toolbar's Add reaction button opens a short row of emoji and a
  * search, and pressing a thumbs up adds the person's reaction and, pressed again, takes it back;
  * a press on a pill does the same; the pointer on a pill names who reacted; and a locked sticky
- * takes reactions all the same. The right-click menu has no React row since its rows follow Miro's
- * (ADR-0417 addendum, rule N1), so a sticky's menu, locked or not, offers none.
+ * takes reactions all the same. The right-click menu has no React row since its rows follow the
+ * reference whiteboard's (ADR-0417 addendum, rule N1), so a sticky's menu, locked or not, offers
+ * none.
  */
 import { type ReactionPill, reactionPills } from "@notorious/canvas";
 import type { Reactor } from "@notorious/protocol";
@@ -298,9 +299,9 @@ async function menuRowsOf(state: HarnessState, id: string): Promise<string[]> {
 }
 
 /**
- * The right-click menu of a sticky has the rows Miro's menu has and no React row: the reaction
- * left the menu with the rows beyond Miro's core (ADR-0417 addendum, rule N1), and the bar's
- * button is its way in.
+ * The right-click menu of a sticky has the rows the reference whiteboard's menu has and no React
+ * row: the reaction left the menu with the rows beyond the reference whiteboard's core (ADR-0417
+ * addendum, rule N1), and the bar's button is its way in.
  */
 export async function contextMenuHasNoReactRow(): Promise<void> {
   const state = await settledHarness();

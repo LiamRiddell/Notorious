@@ -55,7 +55,8 @@ function setup(group = new TooltipGroup(), clock = steppedClock()) {
 
 Deno.test("tooltip controller: the kit's delay, the next trigger at once within the grace, a key focus at once", () => {
   const { shown, controller, clock } = setup();
-  // The kit's one delay and grace: Miro's measured 318 to 357 ms, and 300 (fiveStars 02).
+  // The kit's one delay and grace: the reference whiteboard's measured 318 to 357 ms, and 300
+  // (fiveStars 02).
   assertEquals([TOOLTIP_DELAY_MS, TOOLTIP_GRACE_MS], [357, 300]);
   controller.hover("select");
   clock.advance(TOOLTIP_DELAY_MS - 1);

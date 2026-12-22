@@ -1,15 +1,16 @@
 /**
  * @module
- * The frame tool's choices (#86): the Frame flyout on the tool rail, a grid of tiles in Miro's
- * order, each drawn in its preset's proportions (the kit's `glyph:frame-…` drawings): Custom, A4,
- * Letter, 16:9, 4:3, 1:1, Mobile, Tablet and Desktop. Each choice is a preset's name (ADR-0090),
- * the id the rail remembers as the slot's last choice, so F picks the tool with it again. With a
- * preset, a click places a frame of its size with its top left corner at the pointer; with
- * Custom, a click places the frame's own size about the pointer and a drag draws any size.
- * After them comes Slide (#1893), Miro's Slides row as a tile: a 16:9 frame, 1920 by 1080, that
- * is the `ratio_16_9` preset like any other, so it joins the presentation order as every frame
- * does and the model gains no kind and no field (docs/product/blocks/frame.md, question 1).
- * Miro's Diagram, Engage and Prototype are not offered (docs/open-questions.md).
+ * The frame tool's choices (#86): the Frame flyout on the tool rail, a grid of tiles in the
+ * reference whiteboard's order, each drawn in its preset's proportions (the kit's `glyph:frame-…`
+ * drawings): Custom, A4, Letter, 16:9, 4:3, 1:1, Mobile, Tablet and Desktop. Each choice is a
+ * preset's name (ADR-0090), the id the rail remembers as the slot's last choice, so F picks the
+ * tool with it again. With a preset, a click places a frame of its size with its top left corner at
+ * the pointer; with Custom, a click places the frame's own size about the pointer and a drag draws
+ * any size. After them comes Slide (#1893), the reference whiteboard's Slides row as a tile: a 16:9
+ * frame, 1920 by 1080, that is the `ratio_16_9` preset like any other, so it joins the presentation
+ * order as every frame does and the model gains no kind and no field (docs/product/blocks/frame.md,
+ * question 1). The reference whiteboard's Diagram, Engage and Prototype are not offered
+ * (docs/open-questions.md).
  */
 import {
   FRAME_PRESET_SIZES,

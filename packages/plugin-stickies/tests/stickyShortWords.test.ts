@@ -72,7 +72,7 @@ function pageRoom(w: number): number {
   return w - (STICKY_PADDING + STICKY_BORDER) * 2;
 }
 
-Deno.test("sticky short words: the room is Miro's 24 of padding, with no border (ADR-0442)", () => {
+Deno.test("sticky short words: the room is the reference whiteboard's 24 of padding, with no border (ADR-0442)", () => {
   assertEquals(STICKY_PADDING, 24);
   assertEquals(STICKY_BORDER, 0);
   assertEquals(STICKY_INSET, 24);
@@ -80,7 +80,8 @@ Deno.test("sticky short words: the room is Miro's 24 of padding, with no border 
 });
 
 Deno.test("sticky short words: Ship, WWW and Mm each fit at a size the page shows whole", () => {
-  // Ship and Mm reach Miro's cap of 64; WWW, wider, takes the largest whole size below it.
+  // Ship and Mm reach the reference whiteboard's cap of 64; WWW, wider, takes the largest whole
+  // size below it.
   for (const word of ["Ship", "Mm"]) {
     const fit = stickyFit(sticky(word), FALLBACK_THEME, () => bricolage);
     assertEquals([fit.fontSize, fit.fits], [64, true], word);

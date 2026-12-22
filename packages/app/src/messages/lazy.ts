@@ -238,6 +238,7 @@ export const SLICE_OWNERS: Readonly<Record<SliceName, readonly string[]>> = {
     "closeConfirm.tsx",
     "crashDetails.tsx",
     "crashFacts.ts",
+    "crashLinkNotice.tsx",
     "crashNotice.tsx",
     "crashReports.tsx",
     "crashScreen.tsx",

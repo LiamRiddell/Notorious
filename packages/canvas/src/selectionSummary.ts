@@ -66,7 +66,7 @@ export interface SelectionSource {
 /**
  * A selected block's box as its selection line is drawn (ADR-0418): whether the line sits
  * outside its edge, and the radius in board units the line's corners follow on its edge. An
- * outset line keeps square corners, as Miro's selection box round a sticky has.
+ * outset line keeps square corners, as the reference whiteboard's selection box round a sticky has.
  */
 export interface OutlinedRect extends Rect {
   readonly outset: boolean;

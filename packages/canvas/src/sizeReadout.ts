@@ -1,9 +1,9 @@
 /**
  * @module
  * The size readout while resizing (#72): a pill in the selection blue under the box being resized,
- * reading its width and height in whole board units ("320 × 200"), as Figma shows them. It sits a
- * little under the box's middle, stays on screen when the box's bottom is off it, and moves above
- * the dragged handle rather than cover it. Pure, so the overlay draws it and tests place it.
+ * reading its width and height in whole board units ("320 × 200"), as a design tool shows them. It
+ * sits a little under the box's middle, stays on screen when the box's bottom is off it, and moves
+ * above the dragged handle rather than cover it. Pure, so the overlay draws it and tests place it.
  *
  * ```mermaid
  * flowchart LR

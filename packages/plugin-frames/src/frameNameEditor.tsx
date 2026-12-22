@@ -2,8 +2,9 @@
  * @module
  * Renaming a frame where its name sits: the frame's block header above it becomes the header's
  * pill with a one line field for the name (`HeaderField`, design specification §3.5), the whole
- * name selected so typing replaces it, as in Miro. The pill is the same size on screen at every
- * zoom, as the header the board draws there: the card layer keeps the zoom in the edited card's
+ * name selected so typing replaces it, as in the reference whiteboard. The pill is the same size on
+ * screen at every zoom, as the header the board draws there: the card layer keeps the zoom in the
+ * edited card's
  * `--board-zoom` variable, and the pill divides by it, 32 pixels high and 8 above the frame. When
  * the frame's corner is off screen the card layer pins the field to the visible board, so the
  * caret stays in view (#1116). The field scrolls past the title's room rather than wrapping;

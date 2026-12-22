@@ -73,7 +73,7 @@ function stickyColor(blocks: readonly SceneBlock[]) {
   return control;
 }
 
-Deno.test("style items: each kind's items come from its declaration, in Miro's order", () => {
+Deno.test("style items: each kind's items come from its declaration, in the reference whiteboard's order", () => {
   const labels = (style: typeof NOTE.style) =>
     styleSections(style).map((section) => section.controls[0]?.label);
   assertEquals(labels(NOTE.style), ["Font", "Font size", "Align", "Text color", "Border", "Fill"]);

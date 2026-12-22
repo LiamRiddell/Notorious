@@ -968,7 +968,7 @@ Deno.test("toolbar: pressing a control sends one board.run, one undo step", asyn
   controller.close();
 });
 
-Deno.test("toolbar: today's kinds offer only what has a command or an edit, in Miro's order", () => {
+Deno.test("toolbar: today's kinds offer only what has a command or an edit, in the reference whiteboard's order", () => {
   assertEquals(BLOCK_VIEWS.note.toolbar.map((entry) => entry.id), [
     "edit",
     "switch-type",
@@ -990,7 +990,7 @@ Deno.test("toolbar: today's kinds offer only what has a command or an edit, in M
     // Solve's Help, shown only once the Solve plugin registers solve.help.open.
     "solve-help",
   ]);
-  // No Shape or Edit cell: Miro's bar has neither (parity/rail/sticky.md).
+  // No Shape or Edit cell: the reference whiteboard's bar has neither (parity/rail/sticky.md).
   assertEquals(STICKY_VIEW.toolbar.map((entry) => entry.id), [
     "switch-type",
     "sticky.fontStyle",
@@ -1063,7 +1063,7 @@ Deno.test("toolbar: More says when its menu is open, and an on toggle is drawn i
   const more = (html: string) => /<button[^>]*data-control="more"[^>]*>/.exec(html)?.[0] ?? "";
   assert(more(markup(true)).includes('aria-expanded="true"'), "More open");
   assert(more(markup(false)).includes('aria-expanded="false"'), "More closed");
-  // The rail's rule: a tool that is on is drawn in Figma's blue, not the kit's black.
+  // The rail's rule: a tool that is on is drawn in a design tool's blue, not the kit's black.
   assert(markup(false).includes("data-selection-tools"), "the bar takes the selection blue");
   assert(markup(false).includes('aria-pressed="true"'), "the folded note's toggle is on");
 });
@@ -1111,7 +1111,8 @@ Deno.test("toolbar: Lock acts on the unlocked blocks; a selection locked whole s
     covers: true,
     lockedBy: () => "Sam",
   });
-  // Unlock follows the reaction and comment buttons, as Lock does in Miro's bar.
+  // Unlock follows the reaction and comment buttons, as Lock does in the reference whiteboard's
+  // bar.
   const heldUnlock = held.find((section) => section.id === "unlock");
   assertEquals(heldUnlock?.controls[0]?.enabled, { reason: "Held by Sam" });
 });

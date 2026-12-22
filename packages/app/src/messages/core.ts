@@ -188,6 +188,11 @@ export const CORE_MESSAGES = {
   "nav.window.here": "{name} is already open in this window.",
   "nav.notice.dismiss": "Dismiss",
   "nav.notice.failed": "That could not be done.",
+  "link.unopened":
+    "Couldn't open that link in a browser or mail program. You can copy its address instead.",
+  "link.copyAddress": "Copy address",
+  "link.addressCopied": "Address copied.",
+  "link.addressNotCopied": "Couldn't copy the address. It is {address}",
   "app.failure.title": "Notorious crashed",
   "app.failure.retry": "Reload",
   "app.snapshotStale":

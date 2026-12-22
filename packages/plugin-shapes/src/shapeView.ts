@@ -3,13 +3,14 @@
  * The shape's view (#49, ADR-0082): its card draws the shape with its text centered, edited inside
  * the shape itself at every zoom, as a sticky is: a double click puts the caret where it was
  * clicked, Enter and adding one open its text with the caret at the end, and a key typed with it
- * selected alone replaces its text, as in Miro. Its add tool is the rail's Shapes slot (S, #63),
- * whose flyout picks the outline the next shape takes (R a rectangle, O an oval), placed by a click
- * or drawn by a drag (#58). Its toolbar is its own module (shapeToolbar.ts, #92): its type, then
- * its text and look from its style declaration, then Lock, or Unlock alone on a shape locked in
- * place. Its own menu rows (#1895) are Edit, Change shape and Reset size (`shapeMenu.ts`), and a
- * screen reader hears its outline's name in the language shown ("Shape, Rhombus"). The shapes
- * plugin hands it to the page with the shape's drawing (`shapesPage.ts`, ADR-0364 addendum).
+ * selected alone replaces its text, as in the reference whiteboard. Its add tool is the rail's
+ * Shapes slot (S, #63), whose flyout picks the outline the next shape takes (R a rectangle, O an
+ * oval), placed by a click or drawn by a drag (#58). Its toolbar is its own module
+ * (shapeToolbar.ts, #92): its type, then its text and look from its style declaration, then Lock,
+ * or Unlock alone on a shape locked in place. Its own menu rows (#1895) are Edit, Change shape and
+ * Reset size (`shapeMenu.ts`), and a screen reader hears its outline's name in the language shown
+ * ("Shape, Rhombus"). The shapes plugin hands it to the page with the shape's drawing
+ * (`shapesPage.ts`, ADR-0364 addendum).
  */
 import {
   type AddTool,
@@ -95,7 +96,8 @@ export const SHAPE_VIEW: BlockKindView<"shape"> = Object.freeze({
     // tool it names `shapes` and lists the line tools too.
     // The shapes, then the Mind map section's six layouts as tiles (#1902).
     variants: Object.freeze([...SHAPE_CHOICES, ...MIND_MAP_CHOICES]),
-    // Miro's Shapes and lines: the line's presets join this slot's flyout (fiveStars 02).
+    // The reference whiteboard's Shapes and lines: the line's presets join this slot's flyout
+    // (fiveStars 02).
     holdsLines: true,
     get library() {
       return translate("shape.more");
@@ -116,7 +118,7 @@ export const SHAPE_VIEW: BlockKindView<"shape"> = Object.freeze({
   opens: null,
   makes: Object.freeze([]),
   toolbar: SHAPE_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's shape bar is 906 (docs/research/miro/shapes.md); 10% more is 996.
+  // The most its bar is wide (#1794): the reference whiteboard's shape bar is 906; 10% more is 996.
   toolbarWidth: 996,
   accessibleName: shapeAccessibleName,
   accessibleChange: shapeAccessibleChange,

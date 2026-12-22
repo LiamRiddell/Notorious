@@ -9,6 +9,7 @@
  */
 export const PACKAGE_NAME = "@notorious/mcp-gateway";
 
+export { GATEWAY_VERSION } from "./src/gatewayVersion.ts";
 export {
   type Activity,
   ACTIVITY_LENGTH,
@@ -25,7 +26,6 @@ export {
 export { BUILT_IN_MARK, claimsBuiltIn, outsideName, writerName } from "./src/agentNames.ts";
 export {
   type Access,
-  GATEWAY_VERSION,
   type GatewayOptions,
   MAX_AGENT_SESSIONS,
   MAX_SUBSCRIPTIONS,

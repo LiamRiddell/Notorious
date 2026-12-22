@@ -1,10 +1,10 @@
 /**
  * @module
- * Distances between boxes (#164, ADR-0219), as Figma measures with Alt held: the gaps between a
- * selection's box and another block's, in board units. Boxes apart on an axis are measured
- * across the gap between their facing edges, on that axis only when they overlap on the other;
- * a box inside another is measured to the four inside edges. `boxGaps` answers the two gaps an
- * agent reads; `measureLines` the lines the canvas draws.
+ * Distances between boxes (#164, ADR-0219), as a design tool measures with Alt held: the gaps
+ * between a selection's box and another block's, in board units. Boxes apart on an axis are
+ * measured across the gap between their facing edges, on that axis only when they overlap on the
+ * other; a box inside another is measured to the four inside edges. `boxGaps` answers the two gaps
+ * an agent reads; `measureLines` the lines the canvas draws.
  */
 
 /**

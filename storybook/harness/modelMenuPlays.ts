@@ -127,6 +127,44 @@ export async function menuChooses(context: Context): Promise<void> {
 }
 
 /**
+ * A provider that lists forty models, more than the rows in view: the menu says how many there are,
+ * draws only a window of them, and scrolling reaches the last, which a search also finds.
+ */
+export async function menuListsEveryModel(context: Context): Promise<void> {
+  await ready(context);
+  await openMenu(context);
+  const count = () =>
+    context.canvasElement.querySelector<HTMLElement>("[data-model-count]")?.textContent ?? "";
+  // Forty of the first provider and three of the local one, said where the eye is.
+  expectTrue(
+    await until(() => count() === "43 models"),
+    "the menu says how many models there are",
+  );
+  expectTrue(
+    !options(context).some((row) => row.textContent?.includes("model-35")),
+    "the last model is below the rows in view",
+  );
+  const viewport = context.canvasElement.querySelector<HTMLElement>(
+    "[data-model-viewport]",
+  );
+  expectTrue(viewport !== null, "the list scrolls in its own viewport");
+  if (viewport !== null) {
+    viewport.scrollTop = viewport.scrollHeight;
+    viewport.dispatchEvent(new Event("scroll"));
+  }
+  expectTrue(
+    await until(() => options(context).some((row) => row.textContent?.includes("model-35"))),
+    "scrolling to the end draws the last model",
+  );
+  type(context, "model-35");
+  expectTrue(
+    await until(() => options(context).length === 1),
+    "a search finds the last model too",
+  );
+  expectEqual(count(), "1 model", "the count follows the search");
+}
+
+/**
  * Escape closes the menu and leaves the chat as it was.
  */
 export async function escapeClosesTheMenuFirst(

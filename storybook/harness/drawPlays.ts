@@ -100,7 +100,7 @@ async function placesFromFlyout(
   expectEqual(
     tiles.map((tile) => tile.dataset["id"]).join(","),
     "custom,a4,letter,ratio_16_9,ratio_4_3,ratio_1_1,mobile,tablet,desktop,slide",
-    "the presets in Miro's order, then Slide",
+    "the presets in the reference whiteboard's order, then Slide",
   );
   // The tile picks the frame tool with it, and the flyout closes.
   const tile = expectDefined(

@@ -171,10 +171,10 @@ export function pressTool(context: InputContext, tool: Tool, screen: Point, poin
 
 /**
  * What a left press at a board point holds (#174): a card, or a frame by its name or border;
- * a selected frame's inside, which drags the frame (FigJam's rule); or the empty inside of an
- * unselected frame, empty or not, which is board, as in Miro: a click clears the selection and
- * a drag draws a marquee. A frame is taken by its name, its border, a marquee or Tab, so none is
- * ever out of reach (rule S1, parity_13).
+ * a selected frame's inside, which drags the frame (a design tool's rule); or the empty inside of
+ * an unselected frame, empty or not, which is board, as in the reference whiteboard: a click clears
+ * the selection and a drag draws a marquee. A frame is taken by its name, its border, a marquee or
+ * Tab, so none is ever out of reach (rule S1, parity_13).
  */
 export function pressTarget(context: InputContext, point: Point): PressTarget {
   const host = context.host;
@@ -195,8 +195,8 @@ export function pressTarget(context: InputContext, point: Point): PressTarget {
  * A press that travels far enough becomes a drag: a right drag pans, a drag on a card moves
  * the selection, and a drag on the empty board draws a marquee. A drag on a block someone else
  * holds moves the free rest of the selection, or nothing at all, and keeps the selection
- * (#471). A finger's drag on the empty board pans, as in Miro: its marquee needs a long press
- * first (#233).
+ * (#471). A finger's drag on the empty board pans, as in the reference whiteboard: its marquee
+ * needs a long press first (#233).
  */
 export function maybeStartDrag(context: InputContext, gesture: PressGesture, screen: Point): void {
   const distance = Math.abs(screen.x - gesture.start.x) + Math.abs(screen.y - gesture.start.y);

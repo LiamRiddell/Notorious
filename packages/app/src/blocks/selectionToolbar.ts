@@ -1,13 +1,13 @@
 /**
  * @module
- * What the context toolbar holds for the selection, composed as Miro composes it (#179): the
- * sections every selected kind offers, each once, its controls reading the whole selection (a
- * toggle `mixed` when the blocks disagree), left to right by `order`, first Filter for a selection
- * of two or more kinds (#56); while a block is edited, its kind's `text` sections in place of its
- * block sections (#203), reading what the text holds where the person is; and, when the bar
- * would be too wide, the sections of lowest `priority` moved to the top of the More menu. More itself is the bar's own end and always
- * there. Composing reads each selected block once, when the selection or its blocks change, not
- * when the bar draws, and names no kind.
+ * What the context toolbar holds for the selection, composed as the reference whiteboard composes
+ * it (#179): the sections every selected kind offers, each once, its controls reading the whole
+ * selection (a toggle `mixed` when the blocks disagree), left to right by `order`, first Filter for
+ * a selection of two or more kinds (#56); while a block is edited, its kind's `text` sections in
+ * place of its block sections (#203), reading what the text holds where the person is; and, when
+ * the bar would be too wide, the sections of lowest `priority` moved to the top of the More menu.
+ * More itself is the bar's own end and always there. Composing reads each selected block once, when
+ * the selection or its blocks change, not when the bar draws, and names no kind.
  *
  * ```mermaid
  * flowchart LR
@@ -517,8 +517,8 @@ function standsIn(section: ToolbarSection, sections: readonly ToolbarSection[]):
   if (section.id === EDIT_SECTION_ID) return true;
   const edits = sections.filter((each) => each.mode === "text").map((each) => each.id);
   if (edits.includes(`edit.${section.id}`)) return true;
-  // Link to sits beside Align, as Miro's Insert link does; while text is typed the edit's link,
-  // which links the words where the person is, takes its place.
+  // Link to sits beside Align, as the reference whiteboard's Insert link does; while text is typed
+  // the edit's link, which links the words where the person is, takes its place.
   if (section.id === "link-to") return edits.includes("edit.link");
   if (section.id === "text.highlight") return edits.includes("edit.highlight");
   if (section.id.startsWith("style.textColor.")) return edits.includes("edit.textColor");
@@ -527,9 +527,10 @@ function standsIn(section: ToolbarSection, sections: readonly ToolbarSection[]):
 }
 
 /**
- * Whether `section` shows in `mode` (#1794): one bar, as Miro keeps one while text is edited. With
- * no edit, the block sections; in an edit, the edit's sections and every block section none of
- * them stands in for, so the bar keeps its place and only what the edit sets changes.
+ * Whether `section` shows in `mode` (#1794): one bar, as the reference whiteboard keeps one while
+ * text is edited. With no edit, the block sections; in an edit, the edit's sections and every block
+ * section none of them stands in for, so the bar keeps its place and only what the edit sets
+ * changes.
  */
 function shownInMode(
   section: ToolbarSection,
@@ -542,9 +543,9 @@ function shownInMode(
 
 /**
  * A group's bar beside its own sections (#1794, fiveStars 59): the sections every kind among its
- * members shares, acting on the members, as Miro's group bar is its members' bar. None while an
- * edit is open, for several blocks selected, or for a section the group draws itself (its Lock,
- * Align and Group among them).
+ * members shares, acting on the members, as the reference whiteboard's group bar is its members'
+ * bar. None while an edit is open, for several blocks selected, or for a section the group draws
+ * itself (its Lock, Align and Group among them).
  */
 function memberSections(
   offers: readonly ToolbarOffer[],
@@ -780,8 +781,9 @@ export function sameSections(
 }
 
 /**
- * The kit's ContextToolbar, in pixels, as Miro's bar is sized and the kit's geometry draws it
- * (`KIT_AMENDMENTS_CSS`): `island-size` 48 high, `island-control` 40 cells `space-0-5` 2 apart inside
+ * The kit's ContextToolbar, in pixels, as the reference whiteboard's bar is sized and the kit's
+ * geometry draws it (`KIT_AMENDMENTS_CSS`): `island-size` 48 high, `island-control` 40 cells
+ * `space-0-5` 2 apart inside
  * `island-padding` 4 at each end, a 1 wide rule between groups with `space-1` clear either side (its
  * margin `ruleMargin` plus the gap); the typeface's name 112 wide, the type size and its steppers
  * 64, and a dropdown with its chevron 52 (the kit's `cellWidth`). A cell naming its choice (a line's

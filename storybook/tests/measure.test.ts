@@ -44,7 +44,7 @@ function table(row: Record<string, unknown> = {}, extra: Record<string, unknown>
       selector: ".nui-toolbar",
       property: "radius",
       expect: 16,
-      source: "Miro audit §1",
+      source: "The reference whiteboard audit §1",
       ...row,
     }],
     ...extra,
@@ -101,7 +101,7 @@ Deno.test("measure: a hostile table is refused by the schema with a named error"
   refused(table({ property: "color", expect: "javascript:alert(1)" }), "a color that is not one");
   refused(table({}, { stories: [{ id: "Board Tool Rail" }] }), "a story id Storybook cannot make");
   refused(table({}, { version: 2 }), "a version it does not know");
-  refused(table({}, { miroShot: "../../secrets.png" }), "a shot outside the shots folder");
+  refused(table({}, { referenceShot: "../../secrets.png" }), "a shot outside the shots folder");
   refused("{ not json", "text that is not JSON");
   refused(table({ selector: "а.nui-toolbar" }), "a look-alike character in a selector");
 });
@@ -287,7 +287,7 @@ Deno.test("measure: the sheet escapes every word it shows", () => {
   const verdict = { ...verdictOf(rowOf({}), { found: true, value: "<script>alert(1)</script>" }) };
   const html = sheetHtml("rail", "board-toolrail--default", [verdict]);
   assertFalse(html.includes("<script>alert"), "measured text is shown as text");
-  const file = readTargets(table({}, { miroShot: "28-frame-flyout.png" }));
+  const file = readTargets(table({}, { referenceShot: "28-frame-flyout.png" }));
   const index = indexText(file, {
     story: "board-toolrail--default",
     theme: "light",

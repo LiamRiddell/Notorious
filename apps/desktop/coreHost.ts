@@ -22,6 +22,7 @@ import {
   InvalidOperationError,
   IOError,
   NotoriousError,
+  NotSupportedError,
   TimeoutError,
   toNotoriousError,
   UnexpectedError,
@@ -100,6 +101,7 @@ export class CoreHost extends CoreHostSession implements LifetimeCore {
       person: options.person,
       home: options.home,
       folderDialog: dialog.available,
+      links: dialog.linksAvailable === true,
       exchangeRates: rates.available,
       models: models.available,
       embedPreviews: embeds.available,
@@ -126,9 +128,22 @@ export class CoreHost extends CoreHostSession implements LifetimeCore {
    * Runs the folder dialog, the save dialog or File Explorer for the core and answers it.
    */
   protected override async dialogFor(
-    message: Extract<WorkerMessage, { type: "dialog.choose" | "dialog.show" | "dialog.save" }>,
+    message: Extract<
+      WorkerMessage,
+      { type: "dialog.choose" | "dialog.show" | "dialog.save" | "dialog.open" }
+    >,
   ): Promise<void> {
     try {
+      // A link goes to the host's link opener; a system without one refuses it by name.
+      if (message.type === "dialog.open") {
+        const open = this.dialog.open;
+        if (open === undefined || this.dialog.linksAvailable === false) {
+          throw new NotSupportedError({ message: "links can't be opened from here" });
+        }
+        this.send(replyWith(message.id, await open.call(this.dialog, message.url)));
+        return;
+      }
+      // The three dialogs share one answer: the folder, the file or whether it was shown.
       const value = message.type === "dialog.choose"
         ? await this.dialog.choose({ title: message.title, startIn: message.startIn })
         : message.type === "dialog.save"

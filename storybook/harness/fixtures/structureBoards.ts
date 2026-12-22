@@ -22,16 +22,17 @@ export const LONG_SHAPE_TEXT = "A star with far more to say than fits inside its
 const SHAPES_PER_ROW = 7;
 
 /**
- * How many of the outlines are Miro's basic shapes; the flowchart set follows them.
+ * How many of the outlines are the reference whiteboard's basic shapes; the flowchart set follows
+ * them.
  */
 const BASIC_SHAPES = 21;
 
 /**
- * The shapes board (#49, #131, #994): one shape of each outline, Miro's 21 basic ones and its 24
- * flowchart ones, or only the basic ones when `basic` is set, 160 by 120 board units, in rows of
- * seven with room between them, each holding its outline's name, but the star, which holds a
- * long text, and the cross, which holds none; the first two take a fill and a dashed border from
- * the palette, so a story shows a styled shape beside the defaults.
+ * The shapes board (#49, #131, #994): one shape of each outline, the reference whiteboard's 21
+ * basic ones and its 24 flowchart ones, or only the basic ones when `basic` is set, 160 by 120
+ * board units, in rows of seven with room between them, each holding its outline's name, but the
+ * star, which holds a long text, and the cross, which holds none; the first two take a fill and a
+ * dashed border from the palette, so a story shows a styled shape beside the defaults.
  */
 export function shapesBoard(basic = false): HarnessBoard {
   const outlines = basic ? SHAPE_TYPES.slice(0, BASIC_SHAPES) : SHAPE_TYPES;

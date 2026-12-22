@@ -3,9 +3,12 @@ import { EditorState } from "@codemirror/state";
 import type { TransactionSpec } from "@codemirror/state";
 import { PROTOTYPE_WORDS } from "#test-kit";
 import type { FieldView } from "../src/blocks/shared/contract.ts";
+import { MAX_PASTED_HTML } from "@notorious/commands";
+import { history, undo } from "@codemirror/commands";
 import {
   insertedText,
   keptKey,
+  MOST_PENDING_HTML,
   MOST_PENDING_KEYS,
   MOST_PENDING_TEXT,
   PendingKeys,
@@ -186,4 +189,154 @@ Deno.test("pending keys: only text an input event is about to insert is read, ne
     assertEquals(insertedText(input(type, { data: "x" })), null, type);
   }
   assertEquals(insertedText(new Event("beforeinput")), null);
+});
+
+/**
+ * A field holding `text` with its undo history, whose editor element answers a paste event the way
+ * the field's own handler does (`handled`: it prevents the default) or leaves it alone, and keeps
+ * the formats each paste event carried.
+ */
+function pasteField(text: string, handled: boolean) {
+  // The field's state, its caret at the end, with the undo history a field has.
+  const extensions = [history()];
+  let state = EditorState.create({ doc: text, selection: { anchor: text.length }, extensions });
+  const events: Record<string, string>[] = [];
+  const view: FieldView = {
+    get state() {
+      return state;
+    },
+    hasFocus: true,
+    composing: false,
+    dom: {
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 1, bottom: 1 }),
+      isConnected: true,
+    },
+    contentDOM: {
+      dispatchEvent: (event: Event) => {
+        const data: unknown = Reflect.get(event, "clipboardData");
+        const read = data instanceof Object ? Reflect.get(data, "getData") : undefined;
+        const get = (format: string): string =>
+          typeof read === "function" ? String(Reflect.apply(read, data, [format])) : "";
+        events.push({ type: event.type, plain: get("text/plain"), html: get("text/html") });
+        return !handled;
+      },
+    },
+    focus: () => {},
+    dispatch: (...changes: TransactionSpec[]) => {
+      state = state.update(...changes).state;
+    },
+    "posAtCoords": () => 0,
+    requestMeasure: () => {},
+  };
+  const undone = () => {
+    undo({ state, dispatch: (transaction) => void (state = transaction.state) });
+    return state.doc.toString();
+  };
+  return { view, events, text: () => state.doc.toString(), undone };
+}
+
+/**
+ * Runs `run` with stand-ins for the page's ClipboardEvent and DataTransfer, which Deno has not.
+ */
+function withClipboardEvents(run: () => void): void {
+  // The classes the page has, kept to be put back after the run.
+  const saved = ["ClipboardEvent", "DataTransfer"].map((name) =>
+    [name, Reflect.get(globalThis, name)] as const
+  );
+  Reflect.set(
+    globalThis,
+    "DataTransfer",
+    class {
+      readonly #formats = new Map<string, string>();
+      setData(format: string, value: string): void {
+        this.#formats.set(format, value);
+      }
+      getData(format: string): string {
+        return this.#formats.get(format) ?? "";
+      }
+    },
+  );
+  Reflect.set(
+    globalThis,
+    "ClipboardEvent",
+    class extends Event {
+      readonly clipboardData: unknown;
+      constructor(type: string, initialize: { clipboardData?: unknown } & EventInit = {}) {
+        super(type, initialize);
+        this.clipboardData = initialize.clipboardData;
+      }
+    },
+  );
+  try {
+    run();
+  } finally {
+    for (const [name, value] of saved) Reflect.set(globalThis, name, value);
+  }
+}
+
+Deno.test("pending paste: made in the field as a paste event with both formats, in order with the keys", () => {
+  withClipboardEvents(() => {
+    const kept = new PendingKeys();
+    assert(kept.add(press("a", { ctrlKey: true })));
+    assert(kept.addPaste({ plain: "Buy milk", html: "<b>Buy</b> milk" }));
+    assert(kept.add(press("!")));
+    const open = pasteField("", true);
+    withKeyboardEvents(() => kept.playInto(open.view));
+    // The field's handler took the paste: nothing is typed over it, the key after it is typed.
+    assertEquals(open.events, [
+      { type: "keydown", plain: "", html: "" },
+      { type: "paste", plain: "Buy milk", html: "<b>Buy</b> milk" },
+    ]);
+    assertEquals(open.text(), "!");
+  });
+});
+
+Deno.test("pending paste: a field that leaves the event alone gets the plain text as one change, one undo step", () => {
+  withClipboardEvents(() => {
+    const kept = new PendingKeys();
+    assert(kept.addPaste({ plain: "one\ntwo\nthree", html: "" }));
+    const open = pasteField("", false);
+    kept.playInto(open.view);
+    assertEquals(open.text(), "one\ntwo\nthree");
+    assertEquals(open.undone(), "", "one undo takes the whole paste out");
+  });
+});
+
+Deno.test("pending paste: a page with no clipboard events types the plain text in as one undo step", () => {
+  const kept = new PendingKeys();
+  assert(kept.addPaste({ plain: "Buy milk", html: "<b>Buy</b> milk" }));
+  const open = pasteField("", true);
+  kept.playInto(open.view);
+  assertEquals(open.events, []);
+  assertEquals(open.text(), "Buy milk");
+  assertEquals(open.undone(), "");
+});
+
+Deno.test("pending paste: replaces what is selected, as a paste does, and is played once", () => {
+  withClipboardEvents(() => {
+    const kept = new PendingKeys();
+    kept.addPaste({ plain: "new", html: "" });
+    const open = pasteField("old", false);
+    open.view.dispatch({ selection: { anchor: 0, head: 3 } });
+    kept.playInto(open.view);
+    kept.playInto(open.view);
+    assertEquals(open.text(), "new");
+  });
+});
+
+Deno.test("pending paste: no text, hostile sizes and a full list are refused; prototype names are only text", () => {
+  const kept = new PendingKeys();
+  assertFalse(kept.addPaste({ plain: "", html: "<b>only markup</b>" }));
+  assertFalse(kept.addPaste({ plain: "x".repeat(MOST_PENDING_TEXT + 1), html: "" }));
+  assertFalse(kept.addPaste({ plain: "x", html: "x".repeat(MOST_PENDING_HTML + 1) }));
+  assertEquals(MOST_PENDING_HTML, MAX_PASTED_HTML);
+  for (const word of PROTOTYPE_WORDS) assert(kept.addPaste({ plain: word, html: "" }), word);
+  const open = pasteField("", false);
+  kept.playInto(open.view);
+  assertEquals(open.text(), PROTOTYPE_WORDS.join(""));
+  const full = new PendingKeys();
+  for (let count = 0; count < MOST_PENDING_KEYS; count++) {
+    full.add(press(count % 2 === 0 ? "a" : "Enter"));
+  }
+  assertFalse(full.addPaste({ plain: "late", html: "" }));
 });

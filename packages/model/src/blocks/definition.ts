@@ -86,7 +86,7 @@ export interface BlockFields {
   readonly target: boolean;
   /**
    * The most characters its body holds, when that is fewer than every block's limit (`MAX_TEXT`):
-   * a shape's 6,000, as Miro's (ADR-0082). Left out for the block limit.
+   * a shape's 6,000, as the reference whiteboard's (ADR-0082). Left out for the block limit.
    */
   readonly maxText?: number;
   /**
@@ -334,21 +334,21 @@ export interface BlockDefinition<K extends BlockKind = BlockKind> {
   readonly solve: boolean;
   /**
    * Whether the block turns, holding a `rotation` in degrees about its center (ADR-0104): shapes
-   * and text do, as in Miro; notes, stickies, board links and frames do not, and a rotation sent
-   * for one is refused by name. A container never turns.
+   * and text do, as in the reference whiteboard; notes, stickies, board links and frames do not,
+   * and a rotation sent for one is refused by name. A container never turns.
    */
   readonly rotatable: boolean;
   /**
    * Whether the block flips, holding `flipX` and `flipY` while it is mirrored about its center
-   * (#163, ADR-0218): shapes and images do, as in Figma; stickies, notes, frames, text blocks,
-   * board links, drawings and groups do not, since a mirror of their text reads backwards, and a
-   * flip sent for one is refused by name. A container never flips.
+   * (#163, ADR-0218): shapes and images do, as in a design tool; stickies, notes, frames, text
+   * blocks, board links, drawings and groups do not, since a mirror of their text reads backwards,
+   * and a flip sent for one is refused by name. A container never flips.
    */
   readonly flips: boolean;
   /**
    * The size "Scale to original size" sets the block back to (#78), or null for a kind that has
-   * none, whose row is hidden: a frame, which Miro does not scale, and a text block, whose size is
-   * its text's. An image answers its picture's own size (ADR-0117).
+   * none, whose row is hidden: a frame, which reference whiteboard does not scale, and a text
+   * block, whose size is its text's. An image answers its picture's own size (ADR-0117).
    */
   originalSize(
     block: Readonly<

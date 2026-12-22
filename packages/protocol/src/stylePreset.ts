@@ -1,12 +1,13 @@
 /**
  * @module
  * Style presets (#223, ADR-0233): named styles a vault keeps for everyone who works in it, as
- * Miro's Styles are. A preset is an id, a name, the kind of block it was saved from and the style
- * that block showed, every field its kind declares (`board.style.copy`'s answer). Applying one is
- * pasting its style (`board.style.paste`): each block takes only the fields its kind takes, as one
- * change. A vault keeps at most MAX_STYLE_PRESETS, listed by name. Two presets never share a name
- * that reads the same: names follow brand colors' rule (BRAND_COLOR_NAME) and are compared as tag
- * names are (`tagNameKey`), so "Callout", "CALLOUT" and "Саllout" (with a Cyrillic С) are one.
+ * the reference whiteboard's Styles are. A preset is an id, a name, the kind of block it was saved
+ * from and the style that block showed, every field its kind declares (`board.style.copy`'s
+ * answer). Applying one is pasting its style (`board.style.paste`): each block takes only the
+ * fields its kind takes, as one change. A vault keeps at most MAX_STYLE_PRESETS, listed by name.
+ * Two presets never share a name that reads the same: names follow brand colors' rule
+ * (BRAND_COLOR_NAME) and are compared as tag names are (`tagNameKey`), so "Callout", "CALLOUT" and
+ * "Саllout" (with a Cyrillic С) are one.
  *
  * ```mermaid
  * flowchart LR

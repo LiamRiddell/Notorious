@@ -190,7 +190,7 @@ export async function restoreBringsItBack(): Promise<void> {
 
 /**
  * The header's Open board, by a press and from the keyboard, opens the card's board; a single click only selects it,
- * and a double click zooms to the card as Miro's does, opening nothing (#1918).
+ * and a double click zooms to the card as the reference whiteboard's does, opening nothing (#1918).
  */
 export async function openEveryWay(): Promise<void> {
   const state = await settledHarness();

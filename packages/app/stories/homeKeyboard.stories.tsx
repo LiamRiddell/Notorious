@@ -1,6 +1,7 @@
 /**
  * @module
- * Home's keyboard (design 4.2.4, #1732), in both themes: Left, Right, Home and End along the start
+ * Home's keyboard (design 4.2.4, #1732), in both themes: Tab reaching each board card and Enter
+ * opening it (#3923); Left, Right, Home and End along the start
  * row; Left, Right, Up and Down across the board cards, a column kept from row to row; S, F2 and
  * Delete on a board run the menu row that shows that key, Ctrl+Enter opens it in a new window, and
  * none of them runs while a name is being written.
@@ -70,7 +71,9 @@ const meta: StoryMeta<Record<string, never>> = {
               : Promise.resolve(null);
           },
           restore: async () => {},
-          openBoard: () => {},
+          openBoard: (entry) => {
+            ASKED.push(`open ${entry.id}`);
+          },
           closeVault: () => {},
           setStar: (id, starred) => {
             ASKED.push(`star ${id} ${starred}`);
@@ -118,14 +121,14 @@ function entryOn(page: Document): string | null {
 }
 
 /**
- * The first control of the card for `entry`.
+ * The first control of the card for `entry`: its name's link, which is the card's Tab stop.
  */
 function controlOf(root: HTMLElement, entry: string): HTMLElement {
   const card = expectDefined(
     root.querySelector<HTMLElement>(`[data-entry="${entry}"]`) ?? undefined,
     `the card for ${entry}`,
   );
-  return card.querySelector<HTMLElement>("button") ?? card;
+  return card.querySelector<HTMLElement>("a[href], button") ?? card;
 }
 
 /**
@@ -322,5 +325,53 @@ export const OpenInWindowKey: Story<Record<string, never>> = {
     press(page, "Enter", true);
     field.remove();
     expectEqual(ASKED.length, 1, "typing in a field asks nothing");
+  },
+};
+
+/**
+ * What Tab can reach inside `root`, in the page's order.
+ */
+function tabStops(root: ParentNode): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("a[href], button, input, [tabindex]")].filter(
+    (element) =>
+      element.tabIndex >= 0 && !(element instanceof HTMLButtonElement && element.disabled),
+  );
+}
+
+/**
+ * Each board card is a Tab stop of its own, ahead of its More button: its name is the link, named by
+ * the board, with the card's ring on it. The arrows reach the same links (`GridKeys`), and Enter,
+ * which the page leaves to the browser, opens the board: a click stands for the browser's own
+ * activation of a focused link, which a script cannot press.
+ */
+export const CardsAreTabStops: Story<Record<string, never>> = {
+  name: "Tab reaches each board card by its name, and Enter opens it",
+  play: async (context) => {
+    const page = context.canvasElement.ownerDocument;
+    ASKED.length = 0;
+    const card = expectDefined(
+      context.canvasElement.querySelector<HTMLElement>(`[data-entry="b4@1"]`) ?? undefined,
+      "the card for b4",
+    );
+    const stops = tabStops(card);
+    expectEqual(stops.length, 2, "the card's link and its More button, nothing nested");
+    const link = expectDefined(stops[0], "the card's first stop");
+    expectTrue(link instanceof HTMLAnchorElement, "the first stop is the name's link");
+    expectEqual(link.textContent, "Board 04", "the link is named by the board");
+    expectEqual(stops[1]?.getAttribute("aria-label"), "More actions for Board 04", "More is next");
+    expectEqual(link.closest("button, a[href]:not(.nui-board-card__link)"), null, "nothing nests");
+    link.focus();
+    expectEqual(page.activeElement, link, "the card has the keyboard");
+    const ring = getComputedStyle(link, "::after").boxShadow;
+    expectTrue(ring !== "none" && ring !== "", "the card draws its focus ring");
+    // Enter is left to the browser, which clicks the focused link.
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    link.dispatchEvent(enter);
+    expectEqual(enter.defaultPrevented, false, "the page leaves Enter to the link");
+    const hash = page.location.hash;
+    link.click();
+    await settle();
+    expectEqual(ASKED[0], "open b4@1", "activating the link opens the board");
+    expectEqual(page.location.hash, hash, "the page's own address does not move");
   },
 };

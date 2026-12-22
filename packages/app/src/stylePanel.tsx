@@ -2,10 +2,10 @@
  * @module
  * What a style item on the context toolbar opens (#202, #214, ADR-0076), for the selected blocks
  * it changes: the style popover for a fill, a text color or a border (`BoardStylePopover`, in
- * Miro's shape), or the kit's Menu of typefaces, sizes or alignments. A color, a slider moving
- * or a swatch under the pointer is shown on the board through the scene alone; the popover's
- * choices are kept as one session (styleSession.ts) and set by `board.block.style` once, for
- * every selected block, when it closes: one change and one undo step for the whole session
+ * the reference whiteboard's shape), or the kit's Menu of typefaces, sizes or alignments. A color,
+ * a slider moving or a swatch under the pointer is shown on the board through the scene alone; the
+ * popover's choices are kept as one session (styleSession.ts) and set by `board.block.style` once,
+ * for every selected block, when it closes: one change and one undo step for the whole session
  * (#1708). A menu's choice runs at once. This file
  * names no kind: what each offers comes from the item, which comes from the kinds' declarations.
  * A line's style item (#62) works the same on the selected connectors, through

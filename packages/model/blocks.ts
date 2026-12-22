@@ -390,7 +390,11 @@ export {
   MAX_MARKDOWN_LINE,
   parseMarkdownLine,
 } from "./src/blocks/markdownLine.ts";
-export { looksLikeExpression, readsAsExpression } from "./src/blocks/noteExpressions.ts";
+export {
+  looksLikeExpression,
+  readsAsExpression,
+  readsAsUnfinished,
+} from "./src/blocks/noteExpressions.ts";
 export {
   lineFormat,
   linesAfterDelete,

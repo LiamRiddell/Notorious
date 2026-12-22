@@ -27,7 +27,8 @@ import type { Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts"
 const meta: StoryMeta<BoardStoryArgs> = {
   title: "Board/ContextToolbar/Shape",
   render: (args) => <BoardStory {...args} />,
-  // Miro's basic shapes only, so the board's middle stays where the plays look at 100%.
+  // The reference whiteboard's basic shapes only, so the board's middle stays where the plays look
+  // at 100%.
   args: { fixture: "basic-shapes", count: 0, zoom: 1, contextUi: true },
   parameters: { layout: "fullscreen" },
 };

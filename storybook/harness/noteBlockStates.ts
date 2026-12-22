@@ -152,3 +152,41 @@ export async function markdownRendersAtRest(): Promise<void> {
   expectSameList(boxes, ["false", "true"], "two boxes, the second checked");
   expectTrue(card.querySelector(".nui-note-heading__mark") === null, "no # mark");
 }
+
+/**
+ * The launch note, written into the note: prose with a version, a license, a time and quoted
+ * words, which is drawn as plain text and never as a calculation (#3938).
+ */
+const LAUNCH_NOTE = [
+  "- Public alpha, version 0.35.3",
+  "- Free and open source, AGPL-3.0",
+  "Flat, just as the app looks. The clearest view of the product. 55 seconds.",
+  "It is free and AGPL-3.0. Export is not a paid feature and will not become one.",
+  'Say what is true, agree where the critic is right, ask one question. Example: "That is fair, the approval card does add a step."',
+  "Read the guide at https://notorious.example/docs/start-here before you begin",
+].join("\n");
+
+/**
+ * Someone writes prose that holds digits, quotation marks and a web address into the note: the
+ * card draws every line as text, with no mono face, no code colors and no results column, even
+ * though Solve has answered the note with no results (#3938).
+ */
+export async function proseWithNumbersIsText(): Promise<void> {
+  const state = await settledHarness();
+  state.remote([{ command: "board.text.insert", input: { id: NOTE, at: 0, text: LAUNCH_NOTE } }]);
+  state.setResults(NOTE, []);
+  await waitUntil(
+    () =>
+      (document.querySelector(`[data-block="${CSS.escape(NOTE)}"]`)?.textContent ?? "")
+        .includes("AGPL-3.0. Export"),
+    "the launch note's words",
+  );
+  const card = expectDefined(
+    document.querySelector(`[data-block="${CSS.escape(NOTE)}"]`) ?? undefined,
+    "the note's card",
+  );
+  expectTrue(card.querySelector(".nui-note-line") === null, "no line drawn as a calculation");
+  expectTrue(card.querySelector('[data-slot="highlight"]') === null, "no code colors");
+  expectTrue(card.querySelector('[data-slot="swapped-result"]') === null, "no results column");
+  expectTrue((card.textContent ?? "").includes("0.35.3"), "the version is there as words");
+}

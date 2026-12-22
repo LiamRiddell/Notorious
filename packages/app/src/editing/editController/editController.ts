@@ -530,7 +530,7 @@ export class EditController {
    * A press on the edit outside its fields (a sticky's empty space under its text, a note's
    * header): the browser would move the keyboard to the board, leaving an edit open that no
    * key reaches. The keyboard stays in the edit and the caret goes to the nearest place in the
-   * nearest field, as in Miro.
+   * nearest field, as in the reference whiteboard.
    */
   #pressOnSurface(event: Event): void {
     const running = this.#running;

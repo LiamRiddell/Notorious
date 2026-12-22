@@ -27,7 +27,8 @@
  */
 import type { Reactor, WriterKind } from "@notorious/protocol";
 import type { ChangeTouched, ReplayIndex } from "./replayIndex.ts";
-import { type ChangesByPlan, planChangesBy } from "./threadDiscard.ts";
+import type { ChangesByPlan } from "./discardPlan.ts";
+import { planChangesBy } from "./threadDiscard.ts";
 
 /**
  * The writer whose changes are taken back: a person or an agent, by the name they wrote under.

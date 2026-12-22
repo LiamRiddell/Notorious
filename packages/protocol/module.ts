@@ -803,12 +803,18 @@ export {
 export { PREFERENCE_CHOICES, PREFERENCE_NAMES, PREFERENCES } from "./src/preferences.ts";
 export type { PreferencesView } from "./src/preferences.ts";
 export {
+  CHAT_FORGET,
+  CHAT_TURNS,
+  CHAT_TURNS_OF_BOARD,
+  type ChatTurnsOfBoard,
   DEVICE_BOARD_KEYS,
   DEVICE_KEYS,
   DEVICE_STATE_KEPT,
   DEVICE_STATE_KEY,
   DEVICE_STATE_READ,
   type DeviceStateRead,
+  MAX_CHAT_TURN_BOARDS,
+  MAX_CHAT_TURNS,
   MAX_DEVICE_TEXT,
   MAX_DEVICE_VALUES,
 } from "./src/deviceState.ts";

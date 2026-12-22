@@ -178,7 +178,7 @@ async function rowsAppearInOrder(context: Context): Promise<void> {
   );
   if (!mirrored(context)) {
     expectTrue(
-      words(context, "c1").startsWith("Moved 2 notes, 1 sticky"),
+      await until(() => words(context, "c1").startsWith("Moved 2 notes, 1 sticky")),
       "in the past tense",
     );
   }

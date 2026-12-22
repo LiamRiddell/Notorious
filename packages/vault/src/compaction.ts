@@ -37,12 +37,8 @@
  *
  * The boundary: the tree, the threads and each thread's messages are never thinned or folded.
  */
-import {
-  type DocumentStore,
-  listChunkNumbers,
-  listSnapshots,
-  type SnapshotOnDisk,
-} from "./document.ts";
+import { type DocumentStore, listChunkNumbers } from "./document.ts";
+import { listSnapshots, type SnapshotOnDisk } from "./documentFiles.ts";
 import { readSnapshotDocument } from "./snapshotDocument.ts";
 import { type Rebuild, rebuildHere, rebuildInWorker } from "./compactionSupervisor.ts";
 import { loggedFallback } from "@notorious/validation/errorReports";

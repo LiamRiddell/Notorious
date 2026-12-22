@@ -4,10 +4,10 @@
  * the canvas fills below 35%. It has no text to edit, so a double click and Enter do nothing. Its
  * add tool is the rail's Pen slot (P), whose flyout picks the pen or the highlighter (Shift+P);
  * a press draws a line freehand until the release, every press one drawing, and the tool stays
- * the pen until another is picked, as in Miro. Its toolbar is its tool (the pen or the
- * highlighter), its ink and width, its opacity, then Group and Lock, or Unlock alone on a drawing
- * locked in place; its menu's own rows are Turn into shape, while its line is clearly a shape or a
- * line, and the flips (#1899). The drawings plugin hands it to the
+ * the pen until another is picked, as in the reference whiteboard. Its toolbar is its tool (the pen
+ * or the highlighter), its ink and width, its opacity, then Group and Lock, or Unlock alone on a
+ * drawing locked in place; its menu's own rows are Turn into shape, while its line is clearly a
+ * shape or a line, and the flips (#1899). The drawings plugin hands it to the
  * page with the stroke's drawing (`drawingsPage.ts`, ADR-0390).
  */
 import { recognizeStroke, strokePointsInBox, strokePointsOf } from "@notorious/model/blocks";
@@ -34,8 +34,8 @@ import { OPACITY_SECTION, TOOL_SECTION } from "./strokeToolbar.ts";
 
 /**
  * The priority of the drawing's ink and width, above Tool, Opacity and the shared cells, so the
- * bar keeps Miro's ink, Lock and More and folds the rest into More first (parity, 20 November
- * 2026).
+ * bar keeps the reference whiteboard's ink, Lock and More and folds the rest into More first
+ * (parity, 20 November 2026).
  */
 const INK_PRIORITY = 70;
 
@@ -134,8 +134,8 @@ export const STROKE_VIEW: BlockKindView<"stroke"> = Object.freeze({
   opens: null,
   makes: Object.freeze([]),
   toolbar: STROKE_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's 245 for ink and width, Lock and More, plus a little.
-  // Tool and Opacity fold into More, each still a command (#1899).
+  // The most its bar is wide (#1794): the reference whiteboard's 245 for ink and width, Lock and
+  // More, plus a little. Tool and Opacity fold into More, each still a command (#1899).
   toolbarWidth: 260,
   accessibleSummary: strokeAccessibleSummary,
   mount: (context: BlockContext<"stroke">) => strokeInstance(context),

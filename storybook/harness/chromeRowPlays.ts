@@ -8,8 +8,8 @@
  * `comment-pin-size` square with a 1 px `border` and the `shadow-card` lift, its card opens
  * `comment-pin-size` plus `chrome-gap` to its right (36 px, `chip-lg`); an edge chip is five
  * `space-unit` high on `shadow-xs`, its middle `EDGE_INSET` (18) px in from the edge. Both hold
- * their size on screen at every zoom. The rows carry no Miro value, so the tokens are ours and the
- * rows say so.
+ * their size on screen at every zoom. The rows carry no reference whiteboard value, so the tokens
+ * are ours and the rows say so.
  */
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
 import type { PresenceEntry } from "../../packages/app/src/types.ts";

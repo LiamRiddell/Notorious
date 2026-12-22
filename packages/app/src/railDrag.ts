@@ -2,8 +2,8 @@
 /**
  * @module
  * Dragging a block kind from the tool rail onto the board (#534, #234, ADR-0214), as React Flow's
- * drag and drop example and FigJam's toolbar do: a press on a slot that adds blocks (a sticky, a
- * shape, a frame) or on one of its flyout's choices (a pink sticky), moved past
+ * drag and drop example and a design tool's toolbar do: a press on a slot that adds blocks (a
+ * sticky, a shape, a frame) or on one of its flyout's choices (a pink sticky), moved past
  * DRAG_THRESHOLD pixels, carries a translucent block under the pointer; let go over the board, it
  * runs `app.board.add` with the kind and the board point, so the block lands there in the slot's
  * choice, as one change agents can make too. Let go over the rail, the toolbar, the minimap or

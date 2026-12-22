@@ -15,7 +15,7 @@ import { STAMP } from "./stampDefinition.ts";
  */
 export const STAMPS_MODEL: ModelPart = Object.freeze({
   plugin: "stamps",
-  release: "0.35.3",
+  release: "0.35.4",
   version: 1,
   blockKinds: Object.freeze([
     "stamp",

@@ -1541,7 +1541,7 @@ export declare namespace Menu {
   function openPath<T>(items: T, path: string | string[]): T;
   /** Preset builders: plain functions that return a menu's `items` for the app's modules to start from. They hold no state and run nothing; a choice reaches `onSelect` with the row's value, named as commands are. */
   const presets: {
-    /** The block context menu, matched to the Miro brief, with the keys the board binds (repo ADR-0077); Mod is Ctrl on Windows and ⌘ on macOS, and a row the board binds no key to shows none: Copy (Mod C), Copy link (no key), Copy as image (Mod Shift C), Duplicate (Mod D), Delete (Delete; ⌫ on macOS); Ask an agent (no key); Arrange (Bring forward Shift PgUp, Bring to front PgUp, Send backward Shift PgDn, Send to back PgDn), Export as (PNG image, SVG, PDF, Markdown, CSV for a table, JSON Canvas); Link to (no key), Lock (Mod Shift L), Create frame (F). Values `block.copy`, `block.copy-link`, `block.copy-image`, `block.duplicate`, `block.delete`, `block.ask-ai`, `block.bring-forward`, `block.bring-front`, `block.send-backward`, `block.send-back`, `block.export.png`, `block.export.svg`, `block.export.pdf`, `block.export.markdown`, `block.export.csv`, `block.export.json-canvas`, `block.link-to`, `block.lock`, `block.create-frame`. */
+    /** The block context menu, matched to the reference whiteboard brief, with the keys the board binds (repo ADR-0077); Mod is Ctrl on Windows and ⌘ on macOS, and a row the board binds no key to shows none: Copy (Mod C), Copy link (no key), Copy as image (Mod Shift C), Duplicate (Mod D), Delete (Delete; ⌫ on macOS); Ask an agent (no key); Arrange (Bring forward Shift PgUp, Bring to front PgUp, Send backward Shift PgDn, Send to back PgDn), Export as (PNG image, SVG, PDF, Markdown, CSV for a table, JSON Canvas); Link to (no key), Lock (Mod Shift L), Create frame (F). Values `block.copy`, `block.copy-link`, `block.copy-image`, `block.duplicate`, `block.delete`, `block.ask-ai`, `block.bring-forward`, `block.bring-front`, `block.send-backward`, `block.send-back`, `block.export.png`, `block.export.svg`, `block.export.pdf`, `block.export.markdown`, `block.export.csv`, `block.export.json-canvas`, `block.link-to`, `block.lock`, `block.create-frame`. */
     block(state?: NuiBlockMenuState): NuiMenuItem[];
     /** The board menu the board bar's More button opens: five submenus (Board, Edit, View, Preferences, Accessibility) with an icon on every row, settings as switch rows and choices as radio rows. Values `board.rename`, `board.duplicate`, `board.move`, `board.history`, `board.export.markdown`, `board.export.json-canvas`, `board.export.image`, `board.export.pdf`, `board.reveal`, `board.settings`, `board.delete`; `edit.undo`, `edit.redo`, `edit.cut`, `edit.copy`, `edit.paste`, `edit.duplicate`, `edit.select-all`, `edit.find`; `view.grid.none`, `view.grid.lines`, `view.grid.dots`, `view.snap`, `view.cursors`, `view.comments`, `view.scrollbars`, `view.dimensions`, `view.undo-controls`, `view.minimap`, `view.connectors`, `view.fullscreen`; `preferences.theme.light`, `preferences.theme.dark`, `preferences.theme.system`, `preferences.wheel.zoom`, `preferences.wheel.pan`, `preferences.solve-inline`, `preferences.open-at-fit`; `accessibility.reduce-motion`, `accessibility.strong-focus`, `accessibility.larger-text`, `accessibility.shortcuts`. */
     board(state?: NuiBoardMenuState): NuiMenuItem[];
@@ -1556,7 +1556,7 @@ export interface NuiBlockMenuState {
   locked?: NuiBool;
   /** The block is a table, so Export as offers CSV. [false] */
   csv?: NuiBool;
-  /** @deprecated No longer read: the Scale to original size row it governed left the menu with the Miro brief (drop 4b). Kept so a caller that still passes it compiles; it changes nothing. */
+  /** @deprecated No longer read: the Scale to original size row it governed left the menu with the reference whiteboard brief (drop 4b). Kept so a caller that still passes it compiles; it changes nothing. */
   scalable?: NuiBool;
   /** Values of rows to draw disabled: a list or `"block.copy-link|block.ask-ai"`. At most 100. */
   disabled?: string[] | string;
@@ -2850,7 +2850,7 @@ export interface BoardBarProps extends NuiCommonProps, NuiInlineEditProps<'title
   /** Called with what the person did and, for some names, a detail (`NuiBoardBarDetail`). A value that is not a function is ignored, never run. */
   onAction?: (name: NuiBoardBarAction, detail?: NuiBoardBarDetail[keyof NuiBoardBarDetail]) => void;
 }
-/** The board bar (drop 4, decision 4j; drop 4b; TITLEBAR.md section 8.5): the board's path and its menu, one implementation drawn two ways. On a board the title bar carries it (TitleBar `nav="path"` draws a BoardBar with `placement="titlebar"`), and the canvas has no board pill. With `placement="canvas"` (the default) it is Miro's board pill in the Notorious design, a card panel floating at the canvas's top start, `control-lg` (40) high (`space-1`, a `control-sm` row, `space-1`; the 1px `border` drawn as an inset shadow), its parts `space-0-5` apart: the Clover mark, the path (vault, project and board, each a ghost Button sm with `chevron-right` between them; the project, then the vault, ellipsize first), a More button (`ellipsis`, "Board menu", `aria-haspopup="menu"`), the optional Export button and the actions slot. A press, Enter, Space or Down on a part reports `switcher` with the part; F2 or a double click on the board's name reports `rename-board`; a right-click, Shift+F10 or the menu key on a part reports `board-menu` with a point. The working sign follows the board's name. A host that floats it on the canvas draws the TitleBar with `nav="none"`, so nothing is drawn twice. The bar holds no state. */
+/** The board bar (drop 4, decision 4j; drop 4b; TITLEBAR.md section 8.5): the board's path and its menu, one implementation drawn two ways. On a board the title bar carries it (TitleBar `nav="path"` draws a BoardBar with `placement="titlebar"`), and the canvas has no board pill. With `placement="canvas"` (the default) it is the reference whiteboard's board pill in the Notorious design, a card panel floating at the canvas's top start, `control-lg` (40) high (`space-1`, a `control-sm` row, `space-1`; the 1px `border` drawn as an inset shadow), its parts `space-0-5` apart: the Clover mark, the path (vault, project and board, each a ghost Button sm with `chevron-right` between them; the project, then the vault, ellipsize first), a More button (`ellipsis`, "Board menu", `aria-haspopup="menu"`), the optional Export button and the actions slot. A press, Enter, Space or Down on a part reports `switcher` with the part; F2 or a double click on the board's name reports `rename-board`; a right-click, Shift+F10 or the menu key on a part reports `board-menu` with a point. The working sign follows the board's name. A host that floats it on the canvas draws the TitleBar with `nav="none"`, so nothing is drawn twice. The bar holds no state. */
 export declare function BoardBar(props: BoardBarProps): React.ReactElement;
 
 export interface PanelHeaderProps extends Omit<NuiCommonProps, 'title'> {
@@ -4080,7 +4080,7 @@ export interface ZoomControlProps extends NuiCommonProps {
   onMenuClose?: () => void;
   /** The app's zoom menu, drawn while `open`, end-aligned at `z-popover`: `space-2` above the `card` (it sits at the bottom of the board), `space-2` below the others. A Menu given an `anchor` places itself instead. Absent while `open`: the kit's zoom menu of Zoom in, Zoom out, Fit to screen, then Zoom to 50%, 100% and 200%, the level's row checked. */
   menu?: React.ReactNode;
-  /** `card` is the floating chrome's bottom-end panel (decision 4i, Miro's layout): Fit to screen, Zoom out, the level, Zoom in and Help in one `card` Toolbar. `surface` is ref5's three-part zoom group (`glass-strong`, hairline, `shadow-card`); `glass` floats like the old tool rail. Default `'card'`. */
+  /** `card` is the floating chrome's bottom-end panel (decision 4i, the reference whiteboard's layout): Fit to screen, Zoom out, the level, Zoom in and Help in one `card` Toolbar. `surface` is ref5's three-part zoom group (`glass-strong`, hairline, `shadow-card`); `glass` floats like the old tool rail. Default `'card'`. */
   variant?: 'card' | 'surface' | 'glass';
   /** Tool size: `default` tools are 36 (`control-md`), each with a 40 target, in a 44 card (232 wide with Fit and Help) or a 46 bar; `sm` tools are 32 (`control-sm`) in a 42 bar. Default `'default'` on the card, `'sm'` on the others. */
   size?: 'default' | 'sm';
@@ -4096,7 +4096,7 @@ export interface ZoomControlProps extends NuiCommonProps {
   onHelp?: (opener: HTMLElement | null) => void;
   /** Accessible name of the toolbar. Blank reads the default. Default `'Zoom'`. */
   label?: string;
-  /** The Minimap toggle (drop 4 item 12; the board parts' BoardZoom `minimap`): `true` or `false` draws a `map` toggle (v23 leftovers; it drew `layout-dashboard` before) at the zoom card's end after a rule (Miro's layout), pressed while the minimap shows; `true` also draws the Minimap `space-2` above the card, end edges level, and `'empty'` draws it for an empty board. Absent: no toggle, the zoom card alone, as before. Never drawn while `compact`. With an `id`, the toggle is `<id>-minimap`. */
+  /** The Minimap toggle (drop 4 item 12; the board parts' BoardZoom `minimap`): `true` or `false` draws a `map` toggle (v23 leftovers; it drew `layout-dashboard` before) at the zoom card's end after a rule (the reference whiteboard's layout), pressed while the minimap shows; `true` also draws the Minimap `space-2` above the card, end edges level, and `'empty'` draws it for an empty board. Absent: no toggle, the zoom card alone, as before. Never drawn while `compact`. With an `id`, the toggle is `<id>-minimap`. */
   minimap?: NuiBool | 'empty';
   /** `false` draws no Minimap toggle and no rule after Help, so the card holds only its five tools (238 by 48, ADR-0462 amendment, pending upstream); the Minimap above still draws while `minimap` shows it. Default `true`. */
   minimapToggle?: NuiBool;
@@ -4167,7 +4167,7 @@ export interface BoardViewProps extends NuiCommonProps {
   canvasId?: string;
   /** The canvas items, placed by the screen. At most 10,000 are drawn. */
   children?: React.ReactNode;
-  /** Which chrome the board wears. `floating` (the default from drop 4, Miro's board): the canvas runs full bleed on `canvas-floating`, and every control floats on it as its own card panel, `space-3` in from the edges; the zoom card and the minimap stack at the bottom end, and the panel lies over the board's end edge at every width. `lifted` keeps drop 2's layout: the board lifted on a radius-xl card with a hairline, the zoom group at the top end, the minimap at the bottom end, and the panel docked beside the board from `bp-inspector-dock`. Default `'floating'`. */
+  /** Which chrome the board wears. `floating` (the default from drop 4, the reference whiteboard's board): the canvas runs full bleed on `canvas-floating`, and every control floats on it as its own card panel, `space-3` in from the edges; the zoom card and the minimap stack at the bottom end, and the panel lies over the board's end edge at every width. `lifted` keeps drop 2's layout: the board lifted on a radius-xl card with a hairline, the zoom group at the top end, the minimap at the bottom end, and the panel docked beside the board from `bp-inspector-dock`. Default `'floating'`. */
   chrome?: 'floating' | 'lifted';
   /** The canvas's background. `lines` is a light square grid in `canvas-grid`, 100 apart at 100% (`dot-gap` × 5), scaling with `zoomLevel` and fading out between 25% and 12.5%; `dots` is the dot grid; `none` is the plain canvas. Default `'lines'` on the floating chrome, `'dots'` on the lifted one. */
   grid?: 'lines' | 'dots' | 'none';
@@ -4300,7 +4300,7 @@ export interface ToolRailProps extends NuiCommonProps {
   /** The host's own extra ToolbarButtons, drawn after the tools and before the +. */
   children?: React.ReactNode;
 }
-/** Miro's left tool rail in the Notorious design, over Toolbar: the round Ask an agent button, the main card panel of 40 tools with 24 glyphs, 44 apart and 48 across, and a separate Undo and Redo panel, `space-2` apart, as a `role="group"`. It holds no state: the host names the current tool and hears every press. */
+/** The reference whiteboard's left tool rail in the Notorious design, over Toolbar: the round Ask an agent button, the main card panel of 40 tools with 24 glyphs, 44 apart and 48 across, and a separate Undo and Redo panel, `space-2` apart, as a `role="group"`. It holds no state: the host names the current tool and hears every press. */
 export declare function ToolRail(props: ToolRailProps): React.ReactElement;
 export declare namespace ToolRail {
   /** The default tools, as fresh records. */
@@ -4403,7 +4403,7 @@ export interface NuiContextItem {
   /** Letters, digits and `. _ : -`, a letter or digit first, at most 64, never a name `Object.prototype` carries; each once in the bar. It is what `onAction` reports. */
   id: string;
   /** What the cell is (default `button`):
-   * `blockType` the block's icon alone, as on Miro (opens a Menu of `options` to change type; `aria-haspopup` says so, no chevron is drawn);
+   * `blockType` the block's icon alone, as on the reference whiteboard (opens a Menu of `options` to change type; `aria-haspopup` says so, no chevron is drawn);
    * `font` a family name alone (opens a Menu of `options`);
    * `fontSize` the value ("Auto" or a number) with up and down steppers;
    * `button` an icon (or words) that reports `value` (else `true`);
@@ -4411,7 +4411,7 @@ export interface NuiContextItem {
    * `dropdown` a plain dropdown (Align): the current option's icon alone, or its words and a chevron when there is no icon, opening a Menu of `options`, the current one checked, reporting the option chosen;
    * `field` a text field 128 wide (a frame's name): reports each change with the text, and Enter again; `placeholder` its empty words;
    * `textColor` an A over a bar of the color; `highlight` a pen over a bar of the color;
-   * `color` a solid disc of the fill; `borderColor` a hollow ring (a donut, `stroke-ring` wide) of the border color, as Miro draws them; No color is the slashed swatch (each opens the kit's StylePopover at its color: a fill on Opacity, Brand colors and the color grid, a border on its line style, Thickness and Opacity over them, unless the `menu` slot holds the app's own; the popover reports the whole style, `{ line, thickness, opacity, color }`);
+   * `color` a solid disc of the fill; `borderColor` a hollow ring (a donut, `stroke-ring` wide) of the border color, as the reference whiteboard draws them; No color is the slashed swatch (each opens the kit's StylePopover at its color: a fill on Opacity, Brand colors and the color grid, a border on its line style, Thickness and Opacity over them, unless the `menu` slot holds the app's own; the popover reports the whole style, `{ line, thickness, opacity, color }`);
    * `stroke` a short thickness slider, 1 to 24, reporting the number;
    * `size` S, M or L (opens a Menu);
    * `tags`, `reaction`, `comment`; `lock` a padlock toggle;
@@ -4540,7 +4540,7 @@ export interface ContextToolbarProps extends NuiCommonProps {
   /** The bar's own cells, when `sections` is absent (ToolbarButtons, rules). */
   children?: React.ReactNode;
 }
-/** The bar over a selection (decision 4d, Miro parity 4b-12): a card bar 48 high of 40 cells in Miro's groups (shape or type, font and size, text style, appearance, comment, lock, Ask an agent, More) split by rules that touch its top and bottom edges, placed against the selection's rect, `role="toolbar"` with arrow-key roving focus (a thickness slider keeps its own arrow keys). Holds no state and no block registry. */
+/** The bar over a selection (decision 4d, the reference whiteboard parity 4b-12): a card bar 48 high of 40 cells in the reference whiteboard's groups (shape or type, font and size, text style, appearance, comment, lock, Ask an agent, More) split by rules that touch its top and bottom edges, placed against the selection's rect, `role="toolbar"` with arrow-key roving focus (a thickness slider keeps its own arrow keys). Holds no state and no block registry. */
 export declare function ContextToolbar(props: ContextToolbarProps): React.ReactElement;
 export declare namespace ContextToolbar {
   /** Section builders, one per block type, plain functions the app's block modules start from. */
@@ -4596,7 +4596,7 @@ export interface StylePopoverProps extends NuiCommonProps {
   /** Extra content at the end. */
   children?: React.ReactNode;
 }
-/** The color and line popover (decision 4e, laid out as Miro's in 4b-12): a card 196 wide with line style, Thickness and Opacity (stepped sliders, their names under the track on one line, the opacity's percent at its end), Brand colors (a heading over "+ Add colors"), and All colors: No color (the slashed swatch), then the palette in a grid of four `swatch-lg` (32) swatches that scrolls past six rows, the current with a check in black or white by its lightness, and a + under it for a custom color. Arrow keys move through the swatches. Holds no state. */
+/** The color and line popover (decision 4e, laid out as the reference whiteboard's in 4b-12): a card 196 wide with line style, Thickness and Opacity (stepped sliders, their names under the track on one line, the opacity's percent at its end), Brand colors (a heading over "+ Add colors"), and All colors: No color (the slashed swatch), then the palette in a grid of four `swatch-lg` (32) swatches that scrolls past six rows, the current with a check in black or white by its lightness, and a + under it for a custom color. Arrow keys move through the swatches. Holds no state. */
 export declare function StylePopover(props: StylePopoverProps): React.ReactElement;
 export declare namespace StylePopover {
   /** The default palette, as fresh records. */

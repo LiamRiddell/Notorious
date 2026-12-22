@@ -53,7 +53,8 @@ function itemsOf(section: NuiFlyoutSection | undefined) {
 
 Deno.test("sticky brand colors: the vault's colors come first, named, two to a row", () => {
   const sections = flyout("pink-m-rectangle");
-  // The brand colors, then Miro's one section of sixteen papers with no heading (ADR-0461).
+  // The brand colors, then the reference whiteboard's one section of sixteen papers with no heading
+  // (ADR-0461).
   assertEquals(sections.map((section) => section.label), ["Brand colors", ""]);
   const [brand, colors] = sections;
   assertEquals([brand?.kind, brand?.cols, colors?.cols], ["swatches", 2, 2]);
@@ -79,7 +80,7 @@ Deno.test("sticky brand colors: a choice in one is read back each way and places
     fill: "#1a2b3c",
     stickyShape: "rectangle",
   });
-  // The rail button carries no color chip, as Miro's has none (ADR-0461).
+  // The rail button carries no color chip, as the reference whiteboard's has none (ADR-0461).
   assertEquals(TOOL?.tint?.("brand_1a2b3c-l"), undefined);
   const slot = slotOf(RAIL_SLOTS, "sticky");
   assert(slot !== undefined);

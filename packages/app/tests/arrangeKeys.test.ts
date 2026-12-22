@@ -1,10 +1,11 @@
 /**
  * @module
- * The Arrange keys and the selection's arrange (#191, ADR-0077): both settled sets, Miro's Page
- * Up and Page Down and Figma's brackets, by their physical keys on any layout; the steps repeat
- * while held, the front and the back do not; and nothing runs with nothing selected, while an
- * edit is open, during a gesture, with AltGr or with the platform's other modifier. The command is
- * the arranging plugin's, here as a stand-in with its keys; what it sends and says is tested in
+ * The Arrange keys and the selection's arrange (#191, ADR-0077): both settled sets, the reference
+ * whiteboard's Page Up and Page Down and a design tool's brackets, by their physical keys on any
+ * layout; the steps repeat while held, the front and the back do not; and nothing runs with nothing
+ * selected, while an edit is open, during a gesture, with AltGr or with the platform's other
+ * modifier. The command is the arranging plugin's, here as a stand-in with its keys; what it sends
+ * and says is tested in
  * `packages/plugin-arranging`.
  */
 import { assertEquals } from "@std/assert";
@@ -13,7 +14,7 @@ import { keyBoard } from "./keyboardHelpers.ts";
 // The arranging plugin's keyed commands, as stand-ins (ADR-0376).
 import "./arrangingStandIns.ts";
 
-Deno.test("arrange keys: Miro's page keys and Figma's brackets arrange the selection", () => {
+Deno.test("arrange keys: the reference whiteboard's page keys and a design tool's brackets arrange the selection", () => {
   const board = keyBoard({ selection: ["s1"] });
   const presses: [string, Record<string, unknown>][] = [
     ["PageUp", {}],

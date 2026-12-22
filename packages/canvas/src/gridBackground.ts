@@ -5,13 +5,13 @@
  * hit-tested, and is never part of an export.
  *
  * The grid adapts to the zoom with levels 20, 100, 500, 2,500 and 12,500 board units apart, each
- * five times the last, as Miro's does. Two levels are drawn: the finest whose spacing on screen
- * is at least 12 pixels, and the next coarser one. The finer fades in from nothing at 12 pixels
- * to full at 24, so zooming never pops: a level is invisible at the moment it is swapped for the
- * next. Dots are 1.5 pixels on screen whatever the zoom; lines are 1 pixel, the coarser level at
- * 1.5 times the finer's strength. Snapping uses the finest level drawn (`gridSpacing`), so what
- * a block snaps to is what the person sees. Nothing here touches the DOM, so every rule is tested
- * with plain numbers.
+ * five times the last, as the reference whiteboard's does. Two levels are drawn: the finest whose
+ * spacing on screen is at least 12 pixels, and the next coarser one. The finer fades in from
+ * nothing at 12 pixels to full at 24, so zooming never pops: a level is invisible at the moment it
+ * is swapped for the next. Dots are 1.5 pixels on screen whatever the zoom; lines are 1 pixel, the
+ * coarser level at 1.5 times the finer's strength. Snapping uses the finest level drawn
+ * (`gridSpacing`), so what a block snaps to is what the person sees. Nothing here touches the DOM,
+ * so every rule is tested with plain numbers.
  */
 import type { Camera } from "./camera.ts";
 
@@ -27,7 +27,7 @@ export const GRID_STYLES: readonly GridStyle[] = Object.freeze(["dots", "lines",
 
 /**
  * The grid's levels in board units, finest first; the finest is the grid's step (settled
- * 2026-10-06, as in Miro).
+ * 2026-10-06, as in the reference whiteboard).
  */
 export const GRID_LEVELS: readonly number[] = Object.freeze([20, 100, 500, 2_500, 12_500]);
 

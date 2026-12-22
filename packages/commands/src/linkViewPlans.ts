@@ -70,7 +70,8 @@ function reviewCard(block: Block, view: LinkView): BoardOperation[] {
   const back: BoardOperation[] = [
     { action: "style", id: block.id, style: Object.freeze({ linkView: null }) },
   ];
-  // Back to the height a new card for its address has: Miro's, with room for a video's thumbnail.
+  // Back to the height a new card for its address has: the reference whiteboard's, with room for a
+  // video's thumbnail.
   const height = newLinkCardSize(block.href).h;
   if (block.h !== height) {
     back.push({ action: "resize", id: block.id, w: block.w, h: height });

@@ -111,9 +111,9 @@ export interface Grip {
   readonly right: number;
   /**
    * How far each side of the rectangle's edge a press still takes the block, in and out, or 0
-   * for none: a frame's border is taken within 6 screen pixels of its edge, as Miro selects a
-   * frame by its border. The edge band is there at every width on screen, so a frame too
-   * narrow for its name can still be taken.
+   * for none: a frame's border is taken within 6 screen pixels of its edge, as the reference
+   * whiteboard selects a frame by its border. The edge band is there at every width on screen, so a
+   * frame too narrow for its name can still be taken.
    */
   readonly edge: number;
   /**
@@ -129,9 +129,9 @@ export interface Grip {
 }
 
 /**
- * A name drawn in a band above the block at the same size on screen at every zoom, as Miro and
- * Figma draw a frame's name: the scene draws it over the board (nameLabels.ts), never wider
- * than the block, ending in an ellipsis when it does not fit.
+ * A name drawn in a band above the block at the same size on screen at every zoom, as the reference
+ * whiteboard and a design tool draw a frame's name: the scene draws it over the board
+ * (nameLabels.ts), never wider than the block, ending in an ellipsis when it does not fit.
  */
 export interface NameLabel {
   /**
@@ -399,10 +399,10 @@ export interface BlockDrawing {
   readonly collapseToggle?: boolean | "folded";
   /**
    * Where the overlay draws the block's selection line (ADR-0418, #1807): `"outset"` sets it
-   * `selection-offset-outset` outside the block's edge, as Miro draws a sticky's, a shape's, a
-   * picture's and a drawing's; `"inset"`, the default when left out, on the block's own edge, as
-   * a card's border turns blue. The one thing a kind says about its selection: the overlay draws
-   * every kind's line, hover and handles from the shared selection look.
+   * `selection-offset-outset` outside the block's edge, as the reference whiteboard draws a
+   * sticky's, a shape's, a picture's and a drawing's; `"inset"`, the default when left out, on the
+   * block's own edge, as a card's border turns blue. The one thing a kind says about its selection:
+   * the overlay draws every kind's line, hover and handles from the shared selection look.
    */
   readonly selectionOffset?: SelectionOffset;
   /**
@@ -443,8 +443,8 @@ export interface BlockDrawing {
   textLook(block: SceneBlock, theme: SceneTheme): TextLook;
   /**
    * The size "Scale to original size" brings the block back to, or null when the kind offers
-   * none (a frame, as in Miro, and a kind this build does not know). It allocates one object
-   * and throws nothing, whatever the block's size.
+   * none (a frame, as in the reference whiteboard, and a kind this build does not know). It
+   * allocates one object and throws nothing, whatever the block's size.
    */
   originalSize(block: SceneBlock): Size | null;
   /**

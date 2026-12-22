@@ -18,12 +18,20 @@
  * ```
  */
 import { PageCommandError, useAppStore } from "@notorious/app/plugin";
+import { DEVICE_STATE_KEPT } from "@notorious/protocol";
 import { requestModelMenu } from "./modelMenuBus.ts";
 import { CHAT_VIEW_COMMANDS, RESIZE_MAX, RESIZE_MIN } from "./chatCommands.ts";
 import { type ShapeEvent, type ShapeOutcome, type ShapeRefusal } from "./chatShape.ts";
 import { CONTEXT_COMMAND_NAMES, type ContextSource, runContextCommand } from "./chatContextRun.ts";
 import { type ChatStore, chatStore } from "./chatStore.ts";
-import { REFUSAL_WORDS, type SendDeps, startSend, stopTurn, windowSendDeps } from "./chatSend.ts";
+import {
+  REFUSAL_WORDS,
+  reportUnexpected,
+  type SendDeps,
+  startSend,
+  stopTurn,
+  windowSendDeps,
+} from "./chatSend.ts";
 import type { ShowDeps } from "./stepBoard.ts";
 import { windowShowDeps } from "./stepBoard.ts";
 import { showAndSay, stepToShow } from "./stepShow.ts";
@@ -136,6 +144,26 @@ function runTurnCommand(
 }
 
 /**
+ * Runs `app.chat.new`: the chat starts again, and the core is told the old chat was left behind so
+ * the board's earlier conversation does not come back after a reload (ADR-0670). A refusal throws by
+ * name with nothing changed. The core's answer is awaited by nobody: a failure is the watchdog's.
+ */
+function runNewChat(store: ChatStore, deps: SendDeps): void {
+  const left = store.startAgain();
+  if (left === null) {
+    const busy = store.snapshot().session.turn !== null;
+    throw new PageCommandError(
+      busy
+        ? "app.chat.new: the agent is still answering, so wait or stop it first"
+        : "app.chat.new: this chat has nothing said yet",
+    );
+  }
+  const value = JSON.stringify({ forget: left });
+  deps.commands()?.command("app.device.keep", { key: "chat.turns", value }, DEVICE_STATE_KEPT)
+    .catch(reportUnexpected);
+}
+
+/**
  * Runs `app.chat.step.show`: the step is looked up and checked now, so a refusal throws by name; the
  * board is opened and the blocks shown after the command returns.
  */
@@ -206,6 +234,10 @@ export function runChatCommand(
   const fields = readInput(name, input);
   if (name === "app.chat.step.show") {
     runStepShow(fields, store, show);
+    return { outcome: null, width: null };
+  }
+  if (name === "app.chat.new") {
+    runNewChat(store, deps);
     return { outcome: null, width: null };
   }
   if (name === "app.chat.send" || name === "app.chat.stop") {

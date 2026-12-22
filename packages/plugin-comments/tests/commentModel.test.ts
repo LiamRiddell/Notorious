@@ -112,7 +112,7 @@ Deno.test("comment model: a card opens to the right and below unless that runs o
   });
 });
 
-Deno.test("comment model: relative times read as Miro says them", () => {
+Deno.test("comment model: relative times read as the reference whiteboard says them", () => {
   const now = 10_000_000_000;
   assertEquals(relativeTime(now - 5_000, now), "Just now");
   assertEquals(relativeTime(now - 60_000, now), "1 min ago");
@@ -304,11 +304,11 @@ Deno.test("message parts: web and mail addresses are links, sentence ends are no
   ]);
   // A bracket the address opened is kept.
   assertEquals(
-    messageParts("https://en.wikipedia.org/wiki/Miro_(software)", [])[0],
+    messageParts("https://en.wikipedia.org/wiki/Rust_(programming_language)", [])[0],
     {
       kind: "link",
-      text: "https://en.wikipedia.org/wiki/Miro_(software)",
-      href: "https://en.wikipedia.org/wiki/Miro_(software)",
+      text: "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+      href: "https://en.wikipedia.org/wiki/Rust_(programming_language)",
     },
   );
   assertEquals(messageParts("mailto:ana@example.com", [])[0]?.kind, "link");

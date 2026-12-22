@@ -114,7 +114,7 @@ Deno.test("type to edit: a held key never opens the sticky again, and a field el
 });
 
 Deno.test("type to edit: once Escape clears a new block, a letter arms its tool again", () => {
-  // A new shape waits selected: a letter types into it, as Miro does (T4, T7).
+  // A new shape waits selected: a letter types into it, as the reference whiteboard does (T4, T7).
   const selected = {
     scope: "selection" as const,
     busy: false,
@@ -124,7 +124,7 @@ Deno.test("type to edit: once Escape clears a new block, a letter arms its tool 
   };
   assertEquals(resolveKey(keyPress("r"), APP_KEY_MAP, selected), { kind: "type", text: "r" });
   // Escape clears it: the same letter is the tools' again, never typed into the shape, where
-  // Miro typed the R that armed the rectangle into the oval.
+  // the reference whiteboard typed the R that armed the rectangle into the oval.
   const cleared = { ...selected, scope: "canvas" as const, canTypeInto: () => false };
   // N arms the sticky tool on this page, as S arms the shape tool where the shapes plugin is.
   const action = resolveKey(keyPress("n"), APP_KEY_MAP, cleared);

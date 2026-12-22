@@ -21,6 +21,7 @@
  * ```
  */
 import {
+  InvalidToolInputError,
   isStepCount,
   jsonSchema,
   type ModelMessage,
@@ -121,6 +122,13 @@ export type TurnEvent =
  * The sentence the model is given for a call it asked for and may not make.
  */
 export const REFUSED_CALL_SENTENCE = "That call was refused: it is not one of the tools offered.";
+
+/**
+ * The sentence for a call whose input did not read: a reply cut at its length ends in the middle of
+ * the call, so the input is only a part of it, and a model can also write input that is not JSON.
+ */
+export const UNREADABLE_CALL_SENTENCE =
+  "That call was refused: its input was cut off or could not be read.";
 
 /**
  * The sentence the model is given for a call that threw.
@@ -442,6 +450,10 @@ interface TurnState {
   callsInStep: number;
   lastStepHadCalls: boolean;
   failure: unknown;
+  /**
+   * The ids of the calls whose input did not read, so their refusal says so.
+   */
+  readonly unreadable: Set<string>;
 }
 
 /**
@@ -469,6 +481,11 @@ function eventsOfPart(
       return [];
     case "tool-call":
       state.callsInStep += 1;
+      // The SDK's tool error carries only the words of the failure, so a call whose input did not read
+      // (cut at the length limit, or not JSON) is noted here, where the call still holds its error.
+      if (part.invalid === true && InvalidToolInputError.isInstance(part.error)) {
+        state.unreadable.add(part.toolCallId);
+      }
       return [];
     case "tool-error":
       // A stop that reached a waiting call is not a refusal.
@@ -477,7 +494,9 @@ function eventsOfPart(
         type: "step.end",
         callId: plainId(part.toolCallId),
         outcome: "refused",
-        sentence: REFUSED_CALL_SENTENCE,
+        sentence: state.unreadable.has(part.toolCallId)
+          ? UNREADABLE_CALL_SENTENCE
+          : REFUSED_CALL_SENTENCE,
       }];
     case "finish-step":
       state.steps += 1;
@@ -556,6 +575,16 @@ async function* withGateEvents<T>(
 }
 
 /**
+ * Stops the turn when the model's last request ended at its length limit: the reply is cut, any call
+ * in it is only a part of one, and asking again would only spend the same limit a second time.
+ */
+function endsAtLength(
+  options: { readonly steps: ReadonlyArray<{ readonly finishReason: string }> },
+): boolean {
+  return options.steps.at(-1)?.finishReason === "length";
+}
+
+/**
  * Runs a turn. Never throws: the last event is always an `end`.
  */
 export async function* runTurn(options: TurnOptions): AsyncGenerator<TurnEvent> {
@@ -566,6 +595,7 @@ export async function* runTurn(options: TurnOptions): AsyncGenerator<TurnEvent> 
     callsInStep: 0,
     lastStepHadCalls: false,
     failure: undefined,
+    unreadable: new Set(),
   };
   const channel = new EventChannel();
   const gate = new CallGate(options, channel);
@@ -577,7 +607,7 @@ export async function* runTurn(options: TurnOptions): AsyncGenerator<TurnEvent> 
       ...instructionsFor(options.messages),
       messages: modelMessagesOf(options.messages),
       tools: toolsOf(options.tools, gate),
-      stopWhen: isStepCount(maxSteps),
+      stopWhen: [isStepCount(maxSteps), endsAtLength],
       prepareStep: () => {
         gate.newStep();
         return undefined;

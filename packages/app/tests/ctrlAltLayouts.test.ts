@@ -294,7 +294,7 @@ Deno.test("ctrl alt letters: a Latin letter with a mark or a symbol typed with A
     assertEquals(pressChords(press(key, code)), [], key);
   }
   // The plain letter and another script's letter on that place are the chord: US and UK layouts,
-  // and a Cyrillic layout's key on the A place (Miro's alt text key, ADR-0483).
+  // and a Cyrillic layout's key on the A place (the reference whiteboard's alt text key, ADR-0483).
   assertEquals(ctrlAltChord(press("a", "KeyA")), "Ctrl+Alt+A");
   assertEquals(ctrlAltChord(press("A", "KeyA")), "Ctrl+Alt+A");
   assertEquals(ctrlAltChord(press("ф", "KeyA")), "Ctrl+Alt+A");

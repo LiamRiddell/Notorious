@@ -2,7 +2,8 @@
  * @module
  * Equal gaps on the overlay (#986, #1818): each gap a one pixel line in the guide color with a
  * tick at either end, and its size in board units in `text-mono-small` on a `radius-sm` pill in
- * the card's color, so it reads over any block, as Miro marks equal spacing. Kept apart from
+ * the card's color, so it reads over any block, as the reference whiteboard marks equal spacing.
+ * Kept apart from
  * `overlay.ts`, which re-exports it.
  */
 import type { Camera, Rect } from "./camera.ts";
@@ -25,10 +26,10 @@ const SIZE_MARK_OFFSET = 8;
 
 /**
  * Equal gaps (#986): each gap a one-pixel line in the guide color with a tick at either end and
- * its size in board units beside it, as Miro marks equal spacing. Reusable by any gesture that
- * hands it gaps in board units. `sizes` are the same-size marks of a resize (#1818): the resized
- * block's width or height and every block that shares it, each measured by a line outside the
- * block's edge; the size itself is the resize readout's.
+ * its size in board units beside it, as the reference whiteboard marks equal spacing. Reusable by
+ * any gesture that hands it gaps in board units. `sizes` are the same-size marks of a resize
+ * (#1818): the resized block's width or height and every block that shares it, each measured by a
+ * line outside the block's edge; the size itself is the resize readout's.
  */
 export function drawSpacing(
   context: CanvasRenderingContext2D,

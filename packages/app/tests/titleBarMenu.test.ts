@@ -66,7 +66,7 @@ function labelsIn(view: BoardMenuView, submenu: string): string[] {
   return items.map((item) => typeof item === "string" ? item : String(item.label));
 }
 
-Deno.test("board menu: Board, Edit, View, Preferences and Help, in Miro's order", () => {
+Deno.test("board menu: Board, Edit, View, Preferences and Help, in the reference whiteboard's order", () => {
   // The submenus, then each submenu's rows with "-" for a separator.
   assertEquals(
     boardMenuItems(VIEW).map((item) => typeof item === "string" ? item : item.label),

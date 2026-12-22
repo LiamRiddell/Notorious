@@ -1,11 +1,12 @@
 /**
  * @module
- * Copying a block's style and pasting it onto others (#127, ADR-0183), as Miro's Ctrl+Alt+C and
- * Ctrl+Alt+V and Figma's copy properties: a copy is the style a block shows, every field its kind
- * declares with the kind's default where it sets none; a paste sets on each block only the fields
- * its kind takes, with values it allows, so a sticky keeps its sixteen colors and a shape's
- * outline goes only to shapes. One paste is one change, so one undo step. A copy from an older or
- * newer build, naming a typeface or a field this build does not know, pastes without it.
+ * Copying a block's style and pasting it onto others (#127, ADR-0183), as the reference
+ * whiteboard's Ctrl+Alt+C and Ctrl+Alt+V and a design tool's copy properties: a copy is the style a
+ * block shows, every field its kind declares with the kind's default where it sets none; a paste
+ * sets on each block only the fields its kind takes, with values it allows, so a sticky keeps its
+ * sixteen colors and a shape's outline goes only to shapes. One paste is one change, so one undo
+ * step. A copy from an older or newer build, naming a typeface or a field this build does not know,
+ * pastes without it.
  *
  * ```mermaid
  * flowchart LR

@@ -31,6 +31,7 @@ import {
 import { CALL_TOOL, DESCRIBE_TOOL, type OfferedTool, RUN_TOOLS } from "../src/agentToolCalls.ts";
 import type { ModelCall, ModelOutcome, ModelToolCall } from "../src/modelProvider.ts";
 import type { ModelSource } from "../src/modelSourcePort.ts";
+import type { TurnReport, TurnSource } from "../src/turnSourcePort.ts";
 import { FAILURE_CODES, turnsFromComplete } from "./turnsFromComplete.ts";
 
 const KEY = "sk-SECRETKEY-0123456789";
@@ -228,6 +229,66 @@ Deno.test("agent run: tool calls go through the session, their results go back a
   assert(done?.role === "tool" && done.call === "c2");
   assertEquals(done.content, "RESULT call_tool\nDone. The board is at change 3.\nEND RESULT");
   assertEquals(kept.at(-1), ["message", "Added a sticky.", AGENT]);
+});
+
+/**
+ * A turn source whose turn says `words` and ends with `end`, as the stream worker's turn does.
+ */
+function endingWith(words: string, end: Extract<TurnReport, { kind: "ended" }>): TurnSource {
+  return {
+    available: true,
+    start: (_call, onReport) => {
+      queueMicrotask(() => {
+        if (words !== "") onReport({ kind: "event", event: { type: "text", text: words } });
+        onReport(end);
+      });
+      return { answer: () => {}, stop: () => {} };
+    },
+  };
+}
+
+Deno.test("agent run: a reply the model's length limit cut says so in its answer, and one that ended by itself does not (#3920)", async () => {
+  const cut = parts(undefined, {
+    turns: endingWith("The board has three", {
+      kind: "ended",
+      outcome: "answered",
+      code: null,
+      truncated: "length",
+    }),
+  });
+  assertEquals(await runAgent(cut.run, ASK), {
+    ok: true,
+    text: "The board has three",
+    thread: "T1",
+    code: null,
+    cut: true,
+  });
+  // A reply withheld by a filter is not the length limit's, and a whole reply carries no mark.
+  for (const truncated of [undefined, "filtered"] as const) {
+    const whole = parts(undefined, {
+      turns: endingWith("Yes", {
+        kind: "ended",
+        outcome: "answered",
+        code: null,
+        ...(truncated === undefined ? {} : { truncated }),
+      }),
+    });
+    assertEquals(await runAgent(whole.run, ASK), {
+      ok: true,
+      text: "Yes",
+      thread: "T1",
+      code: null,
+    });
+  }
+});
+
+Deno.test("agent run: a reply cut with no words, and no change made, is told as no answer, never as a finished reply (#3920)", async () => {
+  const empty = parts(undefined, {
+    turns: endingWith("", { kind: "ended", outcome: "answered", code: null, truncated: "length" }),
+  });
+  const answer = await runAgent(empty.run, ASK);
+  assertEquals(answer.ok, false);
+  assertEquals(answer.code, "model.no-answer");
 });
 
 Deno.test("agent run: a provider's failure is one sentence in the thread after the question, and the answer with its code", async () => {

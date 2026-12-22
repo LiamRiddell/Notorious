@@ -1,11 +1,12 @@
 /**
- * The tool rail (#145), drawn by the kit's ToolRail (ADR-0076): its slots in Miro's order from
- * the kinds' views, Select and Hand in one slot that a press switches, the slots as the kit's
- * tool records, a slot with choices opening its flyout and keeping the last one, the tooltip's
- * timing, More blocks as one of the app's slots whose flyout holds New sub board and Link a board,
- * Undo and Redo dimmed with nothing to undo or redo, nothing the board cannot do yet (Ask an
- * agent, the kit's More tools) on the rail, and a tool key opening its slot's flyout without taking the
- * keyboard. The keyboard on the rail is checked in its stories (`Board/ToolRail`).
+ * The tool rail (#145), drawn by the kit's ToolRail (ADR-0076): its slots in the reference
+ * whiteboard's order from the kinds' views, Select and Hand in one slot that a press switches, the
+ * slots as the kit's tool records, a slot with choices opening its flyout and keeping the last one,
+ * the tooltip's timing, More blocks as one of the app's slots whose flyout holds New sub board and
+ * Link a board, Undo and Redo dimmed with nothing to undo or redo, nothing the board cannot do yet
+ * (Ask an agent, the kit's More tools) on the rail, and a tool key opening its slot's flyout
+ * without taking the keyboard. The keyboard on the rail is checked in its stories
+ * (`Board/ToolRail`).
  */
 import "#every-plugin-model";
 import { STICKY_VIEW } from "#sticky-page";
@@ -54,7 +55,7 @@ const STICKY_CHOICES: AddTool = {
  */
 const STICKY_WITH_CHOICES: BlockKindView = { ...STICKY_VIEW, tool: STICKY_CHOICES };
 
-Deno.test("tool rail: the slots in Miro's order, each kind's from its view", () => {
+Deno.test("tool rail: the slots in the reference whiteboard's order, each kind's from its view", () => {
   const noteTool = BLOCK_VIEWS.note.tool;
   if (noteTool === null) throw new Error("the note has a tool");
   assertEquals(RAIL_SLOTS.map((slot) => slot.id), [
@@ -318,7 +319,8 @@ Deno.test("tool rail: a tool key arms its tool and opens no flyout, closing one 
   const controller = { setTool: (tool: Tool) => void picked.push(tool) };
   pickTool(controller, "sticky");
   assertEquals(picked, ["sticky"]);
-  // A key only arms, as Miro's single keys do (design 4.3.2): the slot's press opens its flyout.
+  // A key only arms, as the reference whiteboard's single keys do (design 4.3.2): the slot's press
+  // opens its flyout.
   assertEquals(useBoardStore.getState().flyout, null);
   store.openFlyout({ slot: "sticky", focus: false });
   pickTool(controller, "note");

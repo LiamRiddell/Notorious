@@ -2,7 +2,7 @@
  * @module
  * The device's own chrome state, kept across a restart (ADR-0289): the rail's layout and flyout
  * choices, the shortcuts run by key, how comments are seen, and the comments a person has begun
- * and not sent. The page tells the core with `app.device.keep` each time one changes and reads
+ * and not sent, and where each board's last chat is in the vault. The page tells the core with `app.device.keep` each time one changes and reads
  * them all with `app.device.read` before it draws. They are kept in app state in the app data
  * folder, never in a vault, never synced and never read by an agent.
  *
@@ -27,13 +27,21 @@
 import { logFailure } from "./failureLog.ts";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import {
+  BOARD_ID_PATTERN,
+  CHAT_FORGET,
+  CHAT_TURNS,
+  type ChatTurnsOfBoard,
   COMMENT_ANCHOR,
   DEVICE_BOARD_KEYS,
   DEVICE_KEYS,
   type DeviceStateRead,
   HOME_CHOICES,
+  MAX_CHAT_TURN_BOARDS,
+  MAX_CHAT_TURNS,
   MAX_DEVICE_TEXT,
+  THREAD_ID_PATTERN,
 } from "@notorious/protocol";
+import { RUN_ID_PATTERN } from "@notorious/protocol/runProgress";
 import {
   boolean,
   checkJson,
@@ -118,6 +126,9 @@ const SHAPES: Readonly<Record<string, Shape>> = Object.freeze({
   "wheel.asked": { max: 64, schema: object({ asked: boolean() }), merge: "replace" },
   // Whether the navigation panel at the left is open on this device (ADR-0462).
   "navigation.panel": { max: 64, schema: object({ open: boolean() }), merge: "replace" },
+  // Where each board's last conversation is in the vault (ADR-0670): ids only. The core writes it as
+  // a turn runs (`linkChatTurn`), which keeps the boards' order itself, so a write replaces the whole.
+  "chat.turns": { max: MAX_DEVICE_TEXT, schema: CHAT_TURNS, merge: "replace" },
   "comments.drafts": {
     max: MAX_DEVICE_TEXT,
     schema: object({
@@ -225,6 +236,16 @@ function emptyDrafts(value: string): boolean {
     Object.keys(replies).length === 0;
 }
 
+/**
+ * What the app state holds as the boards' last conversations: the entries that read, in the order
+ * kept; none for a value that is missing, is not JSON or is not in its shape.
+ */
+function chatTurnsOf(kept: unknown): Readonly<Record<string, ChatTurnsOfBoard>> {
+  if (typeof kept !== "string" || checkedDeviceValue("chat.turns", kept) === null) return {};
+  const read = checkJson(CHAT_TURNS, kept);
+  return read.ok ? read.value : {};
+}
+
 const SHARED = new WeakMap<AppState, DeviceState>();
 
 /**
@@ -275,6 +296,8 @@ export class DeviceState {
    * not when the name or value does not check, or the disk refuses.
    */
   keep(name: string, board: string | null, value: string): Promise<boolean> {
+    // A page never writes the chats' memory itself; it can only say a chat was left behind.
+    if (name === "chat.turns") return this.#forgetFromPage(board, value);
     if (checkedDeviceValue(name, value) === null) return Promise.resolve(false);
     if (isBoardName(name) !== (board !== null)) return Promise.resolve(false);
     const write = this.#writes.then(async () => {
@@ -289,6 +312,107 @@ export class DeviceState {
       } catch (error) {
         // A full disk or a refusing state file loses this change and never the page's call; the
         // failure is logged.
+        logFailure(error);
+        return false;
+      }
+    });
+    this.#writes = write;
+    return write;
+  }
+
+  /**
+   * Takes a page's word that a chat was left behind: `{ "forget": chat }` and nothing else, for no
+   * board. Answers whether the word was taken.
+   */
+  #forgetFromPage(board: string | null, value: string): Promise<boolean> {
+    const read = board === null && value.length <= 200 ? checkJson(CHAT_FORGET, value) : null;
+    return read?.ok === true ? this.forgetChat(read.value.forget) : Promise.resolve(false);
+  }
+
+  /**
+   * Forgets the conversation of chat `chat` on every board that remembers it, so a board opened
+   * after New chat shows an empty chat. A turn of that chat that ends later changes nothing (its
+   * board has no entry), and the threads in the vault stay as they are. Answers whether it was kept.
+   */
+  forgetChat(chat: string): Promise<boolean> {
+    if (!RUN_ID_PATTERN.test(chat)) return Promise.resolve(false);
+    const write = this.#writes.then(async () => {
+      try {
+        const setting = deviceSetting("chat.turns");
+        const kept = chatTurnsOf(await this.#state.getSetting(setting));
+        const left = Object.entries(kept).filter(([, each]) => each.chat !== chat);
+        if (left.length !== Object.keys(kept).length) {
+          await this.#state.setSetting(setting, JSON.stringify(Object.fromEntries(left)));
+        }
+        return true;
+      } catch (error) {
+        // A full disk loses the forgetting, never the page's call; the failure is logged.
+        logFailure(error);
+        return false;
+      }
+    });
+    this.#writes = write;
+    return write;
+  }
+
+  /**
+   * Remembers that the turn whose vault thread is `thread` began in chat `chat` on `board`: the
+   * thread joins the board's last conversation (the newest `MAX_CHAT_TURNS`) and is the one turn
+   * that has not ended. A different chat on the board starts the board's last conversation again.
+   * Answers whether it was kept: not for an id that does not read, or a disk that refuses.
+   */
+  linkChatTurn(board: string, chat: string, thread: string): Promise<boolean> {
+    return this.#changeChat(board, chat, thread, (kept) => {
+      const before = kept?.chat === chat ? kept.threads : [];
+      const threads = [...before.filter((each) => each !== thread), thread];
+      return { chat, threads: threads.slice(-MAX_CHAT_TURNS), open: thread };
+    });
+  }
+
+  /**
+   * Remembers that the turn of `thread` ended, so the chat reads its reply back and not an
+   * interrupted line. Nothing changes when the board's last conversation is another chat or
+   * another turn is the one open.
+   */
+  endChatTurn(board: string, chat: string, thread: string): Promise<boolean> {
+    return this.#changeChat(
+      board,
+      chat,
+      thread,
+      (kept) => kept?.chat === chat && kept.open === thread ? { ...kept, open: null } : kept,
+    );
+  }
+
+  /**
+   * Changes one board's last conversation with `change`, which is given what is kept for it and
+   * answers what it now is (or the same, for no change). The board becomes the newest, and the
+   * oldest board goes past `MAX_CHAT_TURN_BOARDS`. Writes wait for the one before.
+   */
+  #changeChat(
+    board: string,
+    chat: string,
+    thread: string,
+    change: (kept: ChatTurnsOfBoard | undefined) => ChatTurnsOfBoard | undefined,
+  ): Promise<boolean> {
+    const reads = BOARD_ID_PATTERN.test(board) && RUN_ID_PATTERN.test(chat) &&
+      THREAD_ID_PATTERN.test(thread);
+    if (!reads) return Promise.resolve(false);
+    const write = this.#writes.then(async () => {
+      try {
+        const setting = deviceSetting("chat.turns");
+        const kept = chatTurnsOf(await this.#state.getSetting(setting));
+        const next = change(Object.hasOwn(kept, board) ? kept[board] : undefined);
+        if (next === undefined || next === kept[board]) return false;
+        const boards = Object.entries(kept).filter(([each]) => each !== board);
+        const joined = JSON.stringify(
+          Object.fromEntries([...boards, [board, next]].slice(-MAX_CHAT_TURN_BOARDS)),
+        );
+        if (checkedDeviceValue("chat.turns", joined) === null) return false;
+        await this.#state.setSetting(setting, joined);
+        return true;
+      } catch (error) {
+        // A full disk or a refusing state file loses the link, never the run: the conversation
+        // is in the vault still, and the chat starts empty after a reload.
         logFailure(error);
         return false;
       }

@@ -1,11 +1,11 @@
 /**
  * @module
  * Wheel and touchpad navigation: turns each browser wheel event into a pan or a zoom, the way
- * Miro does on Windows (Chromium and WebView2) and on macOS. A mouse wheel zooms at the pointer
- * by a fixed step, a touchpad two-finger scroll pans in both axes, and Ctrl or Meta with the
- * wheel (which is also how a touchpad pinch arrives) always zooms. The browser does not say
- * which device sent an event, so the classifier reads it from the shape of the deltas and keeps
- * that reading for a whole burst of events. Nothing here touches the DOM, so every rule is
+ * the reference whiteboard does on Windows (Chromium and WebView2) and on macOS. A mouse wheel
+ * zooms at the pointer by a fixed step, a touchpad two-finger scroll pans in both axes, and Ctrl or
+ * Meta with the wheel (which is also how a touchpad pinch arrives) always zooms. The browser does
+ * not say which device sent an event, so the classifier reads it from the shape of the deltas and
+ * keeps that reading for a whole burst of events. Nothing here touches the DOM, so every rule is
  * tested with plain numbers.
  *
  * Safari and WKWebView on macOS send a trackpad pinch as `gesturechange` events, not as Ctrl
@@ -74,9 +74,10 @@ export type WheelIntent =
 export type NavigationMode = "auto" | "mouse" | "trackpad";
 
 /**
- * What a mouse wheel with no modifier does: "pans" the board (the default, as Miro's does), or
- * "zooms" it at the pointer, Shift with it then panning sideways (design specification 4.18.7).
- * A touchpad's two-finger scroll pans in both, and Ctrl or Meta zooms in both.
+ * What a mouse wheel with no modifier does: "pans" the board (the default, as the reference
+ * whiteboard's does), or "zooms" it at the pointer, Shift with it then panning sideways (design
+ * specification 4.18.7). A touchpad's two-finger scroll pans in both, and Ctrl or Meta zooms in
+ * both.
  */
 export type WheelChoice = "pans" | "zooms";
 
@@ -91,7 +92,7 @@ export const LINE_HEIGHT_PIXELS = 16;
 export const PAGE_HEIGHT_PIXELS = 800;
 
 /**
- * The zoom factor of one mouse wheel notch, the step Miro uses.
+ * The zoom factor of one mouse wheel notch, the step the reference whiteboard uses.
  */
 export const MOUSE_ZOOM_STEP = 1.2;
 
@@ -302,7 +303,8 @@ export class WheelClassifier {
   }
 
   /**
-   * Reads one wheel event, following Miro's rules as the owner settled them (ADR-0074):
+   * Reads one wheel event, following the reference whiteboard's rules as the owner settled them
+   * (ADR-0074):
    *
    * - Ctrl or Meta always zooms, since browsers send a touchpad pinch as Ctrl with the wheel
    *   and people expect Ctrl with a mouse wheel to zoom. A pinch zooms at once by
@@ -312,7 +314,8 @@ export class WheelClassifier {
    * - A touchpad scroll pans in both axes, because two fingers move freely over the board.
    * - A mouse wheel with Shift pans horizontally, the convention for wide content. Chromium on
    *   Windows has already moved the delta to `deltaX`; other browsers leave it on `deltaY`.
-   * - A mouse wheel with no modifier pans vertically, as Miro does by default with a mouse, and
+   * - A mouse wheel with no modifier pans vertically, as the reference whiteboard does by default
+   * with a mouse, and
    *   never zooms. A tilt wheel (only `deltaX`) pans horizontally.
    *
    * The mode (Auto, Mouse or Trackpad) decides only which device a burst is read as, and so
@@ -344,8 +347,8 @@ export class WheelClassifier {
       if (detected !== "mouse") return pinchZoom(deltas.y);
       return mouseStepZoom(wheelAxisDelta(deltas));
     }
-    // Otherwise the wheel scrolls, as in Miro: a touchpad freely on both axes, a mouse wheel up
-    // and down, and with Shift from side to side.
+    // Otherwise the wheel scrolls, as in the reference whiteboard: a touchpad freely on both axes,
+    // a mouse wheel up and down, and with Shift from side to side.
     if (device === "touchpad") return clampedPan(deltas.x, deltas.y);
     if (input.shiftKey === true) return clampedPan(wheelAxisDelta(deltas), 0);
     if (this.choice === "zooms" && deltas.y !== 0) return mouseStepZoom(deltas.y);

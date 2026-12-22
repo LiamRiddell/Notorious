@@ -56,7 +56,8 @@ Deno.test("link convert: back to a card resets the view and the height, a plain 
     { action: "resize", id: "e", w: 320, h: 484 },
   ]);
   assertEquals(planLinkConvert(board, ["v", "p"], "card"), []);
-  // A stored embed on a page goes back to a page's card, Miro's 258, with no picture.
+  // A stored embed on a page goes back to a page's card, the reference whiteboard's 258, with no
+  // picture.
   assertEquals(planLinkConvert(board, ["s"], "card"), [
     { action: "style", id: "s", style: { linkView: null } },
     { action: "resize", id: "s", w: 320, h: 258 },
@@ -164,7 +165,7 @@ Deno.test("paste: a lone video address is an embed only when asked", () => {
   assertEquals(add.block.href, VIDEO);
   // Centered on the point asked.
   assertEquals([add.block.x, add.block.y], [339, 409]);
-  // As a card, Miro's with room for the thumbnail at its top.
+  // As a card, the reference whiteboard's with room for the thumbnail at its top.
   const plain = clipboardOperations({ text: VIDEO, at }, place()).operations[0];
   assert(plain?.action === "add");
   assertEquals([plain.block.w, plain.block.h], [322, 484]);

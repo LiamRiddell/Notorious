@@ -42,6 +42,19 @@ Deno.test("health: the banner shows only while saves fail, and names a full driv
   assertStringIncludes(other?.description ?? "", "Access is denied.");
 });
 
+Deno.test("health: the save banner shortens the home folder to a tilde", () => {
+  const paths = saveBanner(
+    {
+      ...FULL,
+      diskFull: false,
+      saveProblem: "Access is denied. (os error 5): C:\\Users\\Sam Lee\\Notes\\000004.chg",
+    },
+    "Work",
+  );
+  assertStringIncludes(paths?.description ?? "", "~\\Notes\\000004.chg");
+  assert(!(paths?.description ?? "").includes("Sam"));
+});
+
 Deno.test("health: the banner offers Try again and no close, in both themes", () => {
   for (const theme of ["light", "dark"]) {
     const html = renderToStaticMarkup(

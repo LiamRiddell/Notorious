@@ -196,7 +196,8 @@ Deno.test("solve colors: the lines on screen asked about are the expressions not
   const book = new TokenBook();
   book.set("x = 5", []);
   const asking = new Set(["2 * 3"]);
-  const lines = solveLines(text, []);
+  // The note was last worked out with other text, so every line was typed since (#3938).
+  const lines = solveLines("", []);
   // The heading and prose are not asked about, nor a text known or being asked about.
   assertEquals(unasked(screen(text), lines, book, asking), [
     { line: 1, text: "3 km to miles" },
@@ -212,13 +213,13 @@ Deno.test("solve colors: the lines on screen asked about are the expressions not
 
 Deno.test("solve colors: boundary: at most 200 lines asked at once, none past 2,000 characters", () => {
   const many = Array.from({ length: 500 }, (_, line) => `${line} km`).join("\n");
-  const asked = unasked(screen(many), solveLines(many, []), new TokenBook(), new Set());
+  const asked = unasked(screen(many), solveLines("", []), new TokenBook(), new Set());
   assertEquals(asked.length, 200);
   assertEquals(asked[199], { line: 199, text: "199 km" });
   const longest = `1+${"1".repeat(1_998)}`;
   const tooLong = `${longest}1`;
   const text = `${longest}\n${tooLong}`;
-  const lines = unasked(screen(text), solveLines(text, []), new TokenBook(), new Set());
+  const lines = unasked(screen(text), solveLines("", []), new TokenBook(), new Set());
   assertEquals(lines.map((line) => line.line), [0]);
   assertEquals(unasked(screen(""), solveLines("", []), new TokenBook(), new Set()), []);
 });
@@ -270,4 +271,24 @@ Deno.test("solve tokens: the colors kept are bounded, and hostile texts are colo
       assertEquals(book.colorsOf(word), lineColors(word, undefined), word);
     }
   });
+});
+
+Deno.test("solve colors: a line Solve worked out with no result is prose, so it is never asked about (#3938)", () => {
+  const text = 'Public alpha, version 0.35.3\n12 * 4\n"quoted" 5\n12 *';
+  const book = new TokenBook();
+  // Worked out as it reads now, and only the first line has a result: the rest is prose, except
+  // the line that stops short, which is a sum being typed.
+  const settled = solveLines(text, [{ line: 1, text: "48", error: false }]);
+  assertEquals(unasked(screen(text), settled, book, new Set()), [
+    { line: 1, text: "12 * 4" },
+    { line: 3, text: "12 *" },
+  ]);
+  // Typed since the last answer: every line that holds a digit or an operator may be a sum.
+  const typed = solveLines("", []);
+  assertEquals(unasked(screen(text), typed, book, new Set()).map((line) => line.line), [
+    0,
+    1,
+    2,
+    3,
+  ]);
 });

@@ -41,6 +41,19 @@ export class SimulatedClock implements ActorClock {
   };
 
   /**
+   * Sets the clock `ms` forward or back with no time passing, as a person or the system does when
+   * it changes the time. A timer is a length of time, so each one waiting moves with the clock and
+   * still fires after the same wait.
+   */
+  jump(ms: number): void {
+    this.#now += ms;
+    this.#timers = this.#timers.filter((timer) => !timer.canceled).map((timer) => ({
+      ...timer,
+      at: timer.at + ms,
+    }));
+  }
+
+  /**
    * Moves time forward by `ms`, running every timer due on the way, in order.
    */
   advance(ms: number): void {

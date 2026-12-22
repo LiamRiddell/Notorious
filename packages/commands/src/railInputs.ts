@@ -23,7 +23,7 @@ export const RAIL_TOOL_ID = text({
 export const MAX_RAIL_TOOLS = 50;
 
 /**
- * The most rail slots a number key reaches: 1 to 9, as Miro's (fiveStars 02).
+ * The most rail slots a number key reaches: 1 to 9, as the reference whiteboard's (fiveStars 02).
  */
 export const NUMBERED_SLOTS = 9;
 

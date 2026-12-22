@@ -15,7 +15,9 @@ import { writeCommitMessage } from "../src/commitMessage.ts";
 import { applyOperations } from "../src/applyOperations.ts";
 import { ReplayIndex } from "../src/replayIndex.ts";
 import { planRun } from "../src/run.ts";
-import { type DiscardPlan, planDiscard, textCalls, textPieces } from "../src/threadDiscard.ts";
+import { textCalls, textPieces } from "../src/discardCalls.ts";
+import type { DiscardPlan } from "../src/discardPlan.ts";
+import { planDiscard } from "../src/threadDiscard.ts";
 
 const AGENT = "t-agent-1";
 const OTHER_AGENT = "t-agent-2";

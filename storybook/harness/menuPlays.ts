@@ -2,9 +2,10 @@
 /**
  * @module
  * The right-click menu's plays (#77), on the real board with the app's menu: a right-click, the
- * toolbar's More and Shift F10 open the same rows for a block, in Miro's order; the empty board
- * opens its own menu, whose Add submenu is walked with the arrow keys, its one tab stop following
- * the keys (#1433); Delete runs one command; and a right drag pans and opens nothing.
+ * toolbar's More and Shift F10 open the same rows for a block, in the reference whiteboard's order;
+ * the empty board opens its own menu, whose Add submenu is walked with the arrow keys, its one tab
+ * stop following the keys (#1433); Delete runs one command; and a right drag pans and opens
+ * nothing.
  */
 import { boardToScreen, type Point } from "@notorious/canvas";
 import { expectDefined, expectEqual, expectSameList, expectTrue } from "./assertions.ts";
@@ -404,7 +405,7 @@ export async function addStickyHere(): Promise<void> {
   const added = expectDefined(state.blocks().at(-1), "the block added");
   expectSameList([added.kind], ["sticky"], "the kind added");
   // A new sticky waits selected, its handles showing, for typing to open its text (design T7,
-  // Miro): no editor opens by itself.
+  // the reference whiteboard): no editor opens by itself.
   await waitUntil(
     () => state.selection().includes(added.id),
     "the new sticky selected",

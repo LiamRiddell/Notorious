@@ -109,7 +109,7 @@ Deno.test("wheel: touchpad scrolls are not read as a mouse", () => {
 
 Deno.test("wheel: a mouse wheel scrolls; with Ctrl it zooms at the pointer by a fixed eased step", () => {
   const classifier = new WheelClassifier();
-  // A plain notch scrolls the board up and down, as in Miro.
+  // A plain notch scrolls the board up and down, as in the reference whiteboard.
   assertEquals(classifier.classify(wheel({ deltaY: -100 })), { kind: "pan", dx: 0, dy: -100 });
   assertEquals(classifier.classify(wheel({ deltaY: -100, ctrlKey: true, time: 500 })), {
     kind: "zoom",

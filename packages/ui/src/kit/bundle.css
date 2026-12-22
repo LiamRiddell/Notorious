@@ -6892,7 +6892,7 @@ a.nui-board-card { cursor: pointer; }
 }
 
 /* ---------- BoardBar (drop 4, decision 4j; TITLEBAR.md section 8.5) ----------
-   Miro's board pill in our design: a card panel floating on the canvas (card fill, radius-lg,
+   the reference whiteboard's board pill in our design: a card panel floating on the canvas (card fill, radius-lg,
    shadow-card and a 1px border in border drawn as an inset shadow, so the panel is control-lg
    (40) high exactly: space-1, a control-sm (32) row, space-1). Its parts sit space-0-5 apart:
    the mark in a control-sm square, the path (ghost Buttons sm with sm chevron-right icons
@@ -10611,7 +10611,7 @@ a.nui-board-card { cursor: pointer; }
   border: 1px solid var(--primary);
   box-shadow: var(--shadow-float);
 }
-/* The floating chrome's panel (drop 4, decision 4a; Miro's white panels): a card fill, radius-lg,
+/* The floating chrome's panel (drop 4, decision 4a; the reference whiteboard's white panels): a card fill, radius-lg,
    shadow-card and a 1px border edge drawn as an inset shadow, so the panel is exactly its padding
    and its tools (48 across a rail of 40 tools: space-1, control-lg, space-1). Its tools sit
    space-1 apart (44 from one 40 tool to the next, each target 44 with nui-hit) and take
@@ -10673,7 +10673,7 @@ a.nui-board-card { cursor: pointer; }
   --nui-tool-size: var(--control-sm);
   border-radius: var(--nui-tool-radius, var(--radius-md));
 }
-/* The floating rail's tool: control-lg (40) with an icon-xl (24) glyph, as on Miro. */
+/* The floating rail's tool: control-lg (40) with an icon-xl (24) glyph, as on the reference whiteboard. */
 .nui-toolbar-button[data-size="lg"] { --nui-tool-size: var(--control-lg); }
 /* An icon and a label (the selection toolbar's Ask an agent): 8 before the icon, 12 after the
    words, so the glyph sits as far in as an icon-only tool's does. */
@@ -11391,7 +11391,7 @@ a.nui-board-card { cursor: pointer; }
 }
 
 /* ---------- ToolRail (drop 4, decision 4b) ----------
-   Miro's left rail: a column of separate card panels space-2 apart, each 48 across (a 40 tool and
+   the reference whiteboard's left rail: a column of separate card panels space-2 apart, each 48 across (a 40 tool and
    space-1 either side; the card's 1px edge is an inset shadow, so it adds nothing). On top the
    round Ask an agent button, control-xl (48) across, the assistant's icon-xl mark in signal-foreground
    on signal with shadow-card, never a gradient; then the tools (a card Toolbar of lg tools, which
@@ -11465,7 +11465,7 @@ a.nui-board-card { cursor: pointer; }
    lifted (drop 2): a row filling the workspace: the lifted board, then the right panel, space-2
    apart. The board is a main holding the canvas region and the layers its floating controls sit
    in, each space-4 in from the board's edges at z-float (toasts at z-toast).
-   floating (the default from drop 4, Miro's board): the board is the full-bleed canvas
+   floating (the default from drop 4, the reference whiteboard's board): the board is the full-bleed canvas
    (canvas-floating) with no lift, radius or gap, and every control floats on it space-3 in: the
    board bar at the top start, who's here at the top end, the rail at the start, the minimap over
    the zoom at the bottom end (the corner column, space-2 apart), the Ask bar at the bottom center;
@@ -11526,7 +11526,7 @@ a.nui-board-card { cursor: pointer; }
 .nui-board-view[data-chrome="floating"] > .nui-board-view__board { background: var(--canvas-floating); }
 .nui-board-view[data-chrome="floating"] .nui-board-view__canvas { background-color: var(--canvas-floating); }
 /* The grid (grid="lines", "dots" or "none"). dots is the base sheet's dot grid at dot-gap. lines
-   is Miro's square grid: 1px lines in canvas-grid, dot-gap × 5 (100) apart at 100%, scaled by the
+   is the reference whiteboard's square grid: 1px lines in canvas-grid, dot-gap × 5 (100) apart at 100%, scaled by the
    zoom (--nui-grid-zoom, set by BoardView from zoomLevel) and faded below 25% (--nui-grid-fade). A
    host that pans moves the grid with --nui-grid-x and --nui-grid-y. */
 .nui-board-view__canvas[data-grid="lines"] {
@@ -11760,7 +11760,7 @@ a.nui-board-card { cursor: pointer; }
 
 /* ---------- ZoomControl ----------
    card (the default, drop 4's decision 4i): the floating chrome's zoom at the board's bottom end, as
-   on Miro: a card Toolbar of default tools (36) space-1 apart, Fit to screen, zoom out, the level,
+   on the reference whiteboard: a card Toolbar of default tools (36) space-1 apart, Fit to screen, zoom out, the level,
    zoom in and Help, so 4 + 36 + 4 + 36 + 4 + 64 + 4 + 36 + 4 + 36 + 4 = 232 wide and 44 high
    (each target 40 with nui-hit). Its menu opens above it, space-2 up, end edges level.
    surface (the lifted chrome's, ref5's zoom group) and glass: a Toolbar of sm tools: zoom out,
@@ -11801,7 +11801,7 @@ a.nui-board-card { cursor: pointer; }
   bottom: calc(100% + var(--space-2));
 }
 /* With minimap (drop 4 item 12): the Minimap toggle sits in the zoom card, at its end after a
-   rule (Miro's layout), and while the minimap shows, the Minimap is space-2 above the card, end
+   rule (the reference whiteboard's layout), and while the minimap shows, the Minimap is space-2 above the card, end
    edges level. */
 .nui-zoom-control[data-minimap] {
   flex-direction: column;
@@ -12396,10 +12396,10 @@ a.nui-board-card { cursor: pointer; }
 }
 
 /* ---------- ContextToolbar ----------
-   Miro's bar (4b-12): a card bar control-xl (48) high, control-lg (40) cells space-1 apart in a
+   the reference whiteboard's bar (4b-12): a card bar control-xl (48) high, control-lg (40) cells space-1 apart in a
    space-1 inset, its groups split by a 1px border rule that runs the bar's full height, touching
    its top and bottom edges (space-1 clear of the cells either side). The block type, a glyph
-   dropdown and the font draw no chevron, as on Miro. Placed by JS against the selection (centered above it, space-4 from it, flipped below near
+   dropdown and the font draw no chevron, as on the reference whiteboard. Placed by JS against the selection (centered above it, space-4 from it, flipped below near
    the top edge, kept space-2 inside the viewport); its open popup hangs space-2 under it, lined up
    with the open cell's start. */
 .nui-context-toolbar {
@@ -12462,7 +12462,7 @@ a.nui-board-card { cursor: pointer; }
 }
 .nui-context-toolbar__step:hover { background: var(--accent); }
 .nui-context-toolbar__step:disabled { color: var(--subtle-foreground); background: transparent; }
-/* Thickness, inline as on Miro's pen: a space-16 slider in a space-2 inset. */
+/* Thickness, inline as on the reference whiteboard's pen: a space-16 slider in a space-2 inset. */
 .nui-context-toolbar__stroke {
   box-sizing: border-box;
   display: inline-flex;
@@ -12485,8 +12485,8 @@ a.nui-board-card { cursor: pointer; }
   background: var(--nui-swatch, var(--foreground));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
 }
-/* Miro's appearance pair: the fill is a solid icon-lg disc of the fill, the border a hollow icon-lg
-   ring (a donut) of the border color, stroke-ring wide. "No color" is Miro's slashed swatch: the
+/* The reference whiteboard's appearance pair: the fill is a solid icon-lg disc of the fill, the border a hollow icon-lg
+   ring (a donut) of the border color, stroke-ring wide. "No color" is the reference whiteboard's slashed swatch: the
    card with a muted diagonal inside a border-strong edge. A faint edge keeps a white disc or ring
    visible on the white bar. */
 .nui-context-toolbar__swatch,
@@ -12572,8 +12572,8 @@ a.nui-board-card { cursor: pointer; }
 }
 
 /* ---------- StylePopover ----------
-   Miro's popover (4b-12), 196 wide: four swatch-lg (32) swatches space-3 apart in a space-4 inset.
-   Top to bottom, space-3 apart (Miro's rhythm): line style as a segmented row of three control-lg cells (the
+   the reference whiteboard's popover (4b-12), 196 wide: four swatch-lg (32) swatches space-3 apart in a space-4 inset.
+   Top to bottom, space-3 apart (the reference whiteboard's rhythm): line style as a segmented row of three control-lg cells (the
    current on accent with its line in selection); Thickness and Opacity as the kit's SliderField,
    the track first with a space-1 dot at every step (the part before the knob in the slider's on
    color, the rest in border-strong), a space-3 knob and a stroke-emphasis line, its name under the

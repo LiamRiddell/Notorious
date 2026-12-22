@@ -3,11 +3,12 @@
  * A sticky's card as the kit draws it: the kit's Sticky in the sticky's own color when it has
  * one (its fill, with the color's paired ink, #214), otherwise in the board's sticky tone
  * (tone.ts), holding its title, when it has one, as a bold first line of its text, laid out as
- * its style says (centered by default, as Miro does). The sticky keeps its stored width and
- * height, and its text is fitted inside it (#106, shared/fittedText.ts): the largest size that fits with font
- * size Auto, the same size the canvas draws below 35%; text that does not fit even at the
- * smallest size is clipped with a fade, its whole text kept in the editor and in exports. Its tags
- * show as chips along its bottom edge (#231, ADR-0123), its text fitted in the room above them.
+ * its style says (centered by default, as the reference whiteboard does). The sticky keeps its
+ * stored width and height, and its text is fitted inside it (#106, shared/fittedText.ts): the
+ * largest size that fits with font size Auto, the same size the canvas draws below 35%; text that
+ * does not fit even at the smallest size is clipped with a fade, its whole text kept in the editor
+ * and in exports. Its tags show as chips along its bottom edge (#231, ADR-0123), its text fitted in
+ * the room above them.
  */
 import { memo, type ReactNode, useContext } from "react";
 import type { TextMark } from "@notorious/model/blocks";

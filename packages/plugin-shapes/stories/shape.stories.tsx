@@ -111,13 +111,14 @@ export const SelectionFollowsTheOutline: Story<BoardStoryArgs> = {
  */
 export const Drag: Story<BoardStoryArgs> = {
   name: "Drag a shape",
-  // Miro's basic shapes only, so the rhombus stays where the drag finds it.
+  // The reference whiteboard's basic shapes only, so the rhombus stays where the drag finds it.
   args: { fixture: "basic-shapes" },
   play: dragMovesAShape,
 };
 
 /**
- * The rail's Shapes slot opens its flyout: Miro's five outlines, then More shapes (#63).
+ * The rail's Shapes slot opens its flyout: the reference whiteboard's five outlines, then More
+ * shapes (#63).
  */
 export const ShapesFlyout: Story<BoardStoryArgs> = {
   name: "Shapes flyout",

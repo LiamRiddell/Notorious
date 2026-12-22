@@ -102,7 +102,8 @@ export const MERMAID = defineBlock({
   fields: {
     title: "none",
     body: true,
-    // It folds to its summary strip, as Miro's diagram does (#1905, diagram.md section 6).
+    // It folds to its summary strip, as the reference whiteboard's diagram does (#1905, diagram.md
+    // section 6).
     collapsible: true,
     target: false,
     maxText: MAX_MERMAID_SOURCE,

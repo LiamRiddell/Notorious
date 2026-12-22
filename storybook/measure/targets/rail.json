@@ -1,7 +1,7 @@
 {
   "version": 1,
   "surface": "rail",
-  "description": "The tool rail and its flyouts against Miro's measured rail (fiveStars 02, parity/rail.md).",
+  "description": "The tool rail and its flyouts against the reference whiteboard's measured rail (fiveStars 02, parity/rail.md).",
   "stories": [
     {
       "id": "board-toolrail--default"
@@ -16,7 +16,7 @@
       "id": "board-toolrail--shapes-flyout-at-rest"
     }
   ],
-  "miroShot": "28-frame-flyout.png",
+  "referenceShot": "28-frame-flyout.png",
   "rows": [
     {
       "name": "Rail inset from the board",
@@ -27,7 +27,7 @@
         "selector": "[aria-label='Rail story board']"
       },
       "token": "chrome-inset",
-      "source": "Miro audit §1; fiveStars parity/rail.md (Miro's island 8 from the edge)"
+      "source": "The reference whiteboard audit §1; fiveStars parity/rail.md (the reference whiteboard's island 8 from the edge)"
     },
     {
       "name": "Rail island width",
@@ -35,7 +35,7 @@
       "property": "width",
       "expect": 48,
       "token": "island-size",
-      "source": "Miro audit §1 (48 wide)"
+      "source": "The reference whiteboard audit §1 (48 wide)"
     },
     {
       "name": "Rail island radius",
@@ -43,7 +43,7 @@
       "property": "radius",
       "expect": 16,
       "token": "radius-island",
-      "source": "Miro audit §1; parity/rail.md (radius 16)"
+      "source": "The reference whiteboard audit §1; parity/rail.md (radius 16)"
     },
     {
       "name": "Rail island padding",
@@ -51,7 +51,7 @@
       "property": "padding-top",
       "expect": 4,
       "token": "island-padding",
-      "source": "Miro audit §1 (padding 2 plus a 2 px wrapper)"
+      "source": "The reference whiteboard audit §1 (padding 2 plus a 2 px wrapper)"
     },
     {
       "name": "Rail island edge",
@@ -59,7 +59,7 @@
       "property": "border-width",
       "expect": 1,
       "token": "border-subtle",
-      "source": "Miro audit §1 (a 1 px edge)"
+      "source": "The reference whiteboard audit §1 (a 1 px edge)"
     },
     {
       "name": "Rail button width",
@@ -67,7 +67,7 @@
       "property": "width",
       "expect": 40,
       "token": "island-control",
-      "source": "Miro audit §2.1 (40 by 40)"
+      "source": "The reference whiteboard audit §2.1 (40 by 40)"
     },
     {
       "name": "Rail button height",
@@ -75,7 +75,7 @@
       "property": "height",
       "expect": 40,
       "token": "island-control",
-      "source": "Miro audit §2.1 (40 by 40)"
+      "source": "The reference whiteboard audit §2.1 (40 by 40)"
     },
     {
       "name": "Rail button radius",
@@ -83,7 +83,7 @@
       "property": "radius",
       "expect": 12,
       "token": "radius-island-item",
-      "source": "Miro audit §2.1; parity/rail.md (radius 12)"
+      "source": "The reference whiteboard audit §2.1; parity/rail.md (radius 12)"
     },
     {
       "name": "Rail button place in the island",
@@ -102,7 +102,7 @@
       "property": "width",
       "expect": 24,
       "token": "icon-xl",
-      "source": "Miro audit §2.1 (24 px glyph)"
+      "source": "The reference whiteboard audit §2.1 (24 px glyph)"
     },
     {
       "name": "Rail button hover motion",
@@ -110,7 +110,7 @@
       "property": "transition-duration",
       "expect": 120,
       "token": "duration-fast",
-      "source": "parity/titleBar.md (Miro's button color over 120 ms)"
+      "source": "parity/titleBar.md (the reference whiteboard's button color over 120 ms)"
     },
     {
       "name": "Undo and Redo island radius",
@@ -118,7 +118,7 @@
       "property": "radius",
       "expect": 16,
       "token": "radius-island",
-      "source": "Miro audit §2.1 (its own undo and redo island)"
+      "source": "The reference whiteboard audit §2.1 (its own undo and redo island)"
     },
     {
       "name": "Flyout gap from the rail",
@@ -184,7 +184,7 @@
       "expect": 240,
       "story": "board-toolrail--shapes-flyout-at-rest",
       "token": "flyout-width",
-      "source": "parity/rail/common.md (Miro's list flyouts are 240 wide)"
+      "source": "parity/rail/common.md (the reference whiteboard's list flyouts are 240 wide)"
     },
     {
       "name": "Flyout top level with the tools island",
@@ -195,7 +195,7 @@
         "selector": "[data-tool-rail] .nui-tool-rail__tools"
       },
       "story": "board-toolrail--flyout-at-rest",
-      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+      "source": "parity/rail/common.md (the reference whiteboard's flyout top is the island's top)"
     },
     {
       "name": "Frame flyout width",
@@ -258,7 +258,7 @@
         "selector": "[data-tool-rail] .nui-tool-rail__tools"
       },
       "story": "board-toolrail--pen-strip-at-rest",
-      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+      "source": "parity/rail/common.md (the reference whiteboard's flyout top is the island's top)"
     },
     {
       "name": "Pen strip button width",
@@ -323,7 +323,7 @@
       "expect": 240,
       "token": "flyout-width",
       "story": "board-toolrail--shapes-flyout-at-rest",
-      "source": "parity/rail/common.md (Miro's list flyouts are 240 wide)"
+      "source": "parity/rail/common.md (the reference whiteboard's list flyouts are 240 wide)"
     },
     {
       "name": "Shapes flyout top level with the tools island",
@@ -334,7 +334,7 @@
         "selector": "[data-tool-rail] .nui-tool-rail__tools"
       },
       "story": "board-toolrail--shapes-flyout-at-rest",
-      "source": "parity/rail/common.md (Miro's flyout top is the island's top)"
+      "source": "parity/rail/common.md (the reference whiteboard's flyout top is the island's top)"
     },
     {
       "name": "Rail glyph place across",

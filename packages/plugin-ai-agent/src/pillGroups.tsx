@@ -4,7 +4,7 @@
  * small cards of icon buttons at the top of the floating panel, the docked column and full screen.
  * Which buttons a group holds depends on the shape and the screen, and each button runs a
  * registered command through `runChatCommand`, so a press is the command a key or an agent would
- * run. Only the layout group exists in this step; the title, history, new chat and more groups arrive
+ * run. The layout group and New chat (ADR-0670) exist; the title, history and more groups arrive
  * with the steps that build what they do, since a button that does nothing is not drawn. Every
  * button has a name equal to its tooltip's first line, and every state of the kit's ghost button.
  */
@@ -25,13 +25,24 @@ export interface PillSpec {
     | "agentChat.pill.fullScreen"
     | "agentChat.pill.exitFullScreen"
     | "agentChat.pill.collapse"
-    | "agentChat.pill.close";
+    | "agentChat.pill.close"
+    | "agentChat.pill.new";
   readonly command: string;
   /**
    * The key the command is bound to, shown in the tooltip.
    */
   readonly keys?: string;
 }
+
+/**
+ * The New chat button (section 6, ADR-0670): it runs `app.chat.new`.
+ */
+export const NEW_CHAT_PILL: PillSpec = {
+  id: "new-chat",
+  icon: "square-pen",
+  word: "agentChat.pill.new",
+  command: "app.chat.new",
+};
 
 /**
  * The layout group's buttons for `shape` on `screen` (section 5.6): the panel docks, goes full
@@ -134,6 +145,11 @@ export function PillButton(
     readonly spec: PillSpec;
     readonly translate: AiAgentTranslate;
     readonly run: (command: string) => void;
+    /**
+     * Whether the button is unavailable now; it stays drawn, named and in the tab order's reach of a
+     * pointer for its tip, but presses nothing.
+     */
+    readonly disabled?: boolean;
   },
 ): ReactNode {
   const { spec, translate } = props;
@@ -146,6 +162,7 @@ export function PillButton(
       aria-label={name}
       data-tip={name}
       data-chat-pill={spec.id}
+      disabled={props.disabled === true}
       {...(spec.keys === undefined ? {} : { "aria-keyshortcuts": ariaKeyshortcuts(spec.keys) })}
       onClick={() => props.run(spec.command)}
     />
@@ -161,6 +178,10 @@ export function PillGroups(
     readonly shape: ChatShape;
     readonly screen: ChatScreen;
     readonly narrow: boolean;
+    /**
+     * Whether New chat is available: something is said and no turn is running.
+     */
+    readonly canStartAgain: boolean;
     readonly onRun: (command: string) => void;
   },
 ): ReactNode {
@@ -168,10 +189,20 @@ export function PillGroups(
   const pills = layoutPills(props.shape, props.screen, props.narrow);
   if (pills.length === 0) return null;
   return (
-    <PillGroup label={translate("agentChat.pill.layout")}>
-      {pills.map((spec) => (
-        <PillButton key={spec.id} spec={spec} translate={translate} run={props.onRun} />
-      ))}
-    </PillGroup>
+    <>
+      <PillGroup label={translate("agentChat.pill.chat")}>
+        <PillButton
+          spec={NEW_CHAT_PILL}
+          translate={translate}
+          run={props.onRun}
+          disabled={!props.canStartAgain}
+        />
+      </PillGroup>
+      <PillGroup label={translate("agentChat.pill.layout")}>
+        {pills.map((spec) => (
+          <PillButton key={spec.id} spec={spec} translate={translate} run={props.onRun} />
+        ))}
+      </PillGroup>
+    </>
   );
 }

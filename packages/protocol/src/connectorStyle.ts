@@ -1,12 +1,13 @@
 /**
  * @module
- * How a connector is drawn (ADR-0100), as Miro's connector style names it: the cap on each end
- * (`startCap`, `endCap`), whether the line is solid, dashed or dotted (`stroke`), its width in
- * board units from 1 to 24, its color and its opacity. A field left out reads as its default (no
- * start cap, a stealth arrowhead at the end, a solid line 2 units wide in the theme's connector
- * color, opaque), so a connector from before styles draws as it did. The protocol checks only the
- * shape: a color is a lower-case name or a hex code, written lower case with six digits. Which
- * names are colors is the board's to say (`@notorious/model`), and it refuses the rest by name.
+ * How a connector is drawn (ADR-0100), as the reference whiteboard's connector style names it: the
+ * cap on each end (`startCap`, `endCap`), whether the line is solid, dashed or dotted (`stroke`),
+ * its width in board units from 1 to 24, its color and its opacity. A field left out reads as its
+ * default (no start cap, a stealth arrowhead at the end, a solid line 2 units wide in the theme's
+ * connector color, opaque), so a connector from before styles draws as it did. The protocol checks
+ * only the shape: a color is a lower-case name or a hex code, written lower case with six digits.
+ * Which names are colors is the board's to say (`@notorious/model`), and it refuses the rest by
+ * name.
  *
  * ```mermaid
  * flowchart LR
@@ -27,9 +28,9 @@ import {
 import { BORDER_STYLES, STYLE_FIELD_VALUES, STYLE_LIMITS } from "./style.ts";
 
 /**
- * Every cap an end may take, by Miro's names (its Web SDK's `startStrokeCap` and `endStrokeCap`):
- * none, the arrowheads, the triangles, diamonds and ovals (filled or open), and the entity
- * relationship caps.
+ * Every cap an end may take, by the reference whiteboard's names (its Web SDK's `startStrokeCap`
+ * and `endStrokeCap`): none, the arrowheads, the triangles, diamonds and ovals (filled or open),
+ * and the entity relationship caps.
  */
 export const CONNECTOR_CAPS = Object.freeze(
   [
@@ -75,8 +76,8 @@ export function isConnectorCap(value: unknown): value is ConnectorCap {
 export const LINE_STROKES = BORDER_STYLES;
 
 /**
- * How a connector runs between its ends, as Miro's line types: straight, at right angles
- * (`elbowed`, #57), or curved (#85).
+ * How a connector runs between its ends, as the reference whiteboard's line types: straight, at
+ * right angles (`elbowed`, #57), or curved (#85).
  */
 export const LINE_SHAPES = Object.freeze(["straight", "elbowed", "curved"] as const);
 
@@ -123,7 +124,7 @@ export const LINE_AVOIDS = Object.freeze(["off", "on"] as const);
 export type LineAvoid = (typeof LINE_AVOIDS)[number];
 
 /**
- * The narrowest and widest a connector is, in board units, as Miro allows.
+ * The narrowest and widest a connector is, in board units, as the reference whiteboard allows.
  */
 export const LINE_WIDTH_LIMITS = Object.freeze({ min: 1, max: 24 });
 

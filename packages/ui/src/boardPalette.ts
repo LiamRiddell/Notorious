@@ -57,7 +57,8 @@ export const BOARD_PALETTE_NAMES = Object.freeze(
 export type BoardPaletteName = (typeof BOARD_PALETTE_NAMES)[number];
 
 /**
- * The sticky colors, in Miro's order, two rows of eight: the same list as `@notorious/model`'s
+ * The sticky colors, in the reference whiteboard's order, two rows of eight: the same list as
+ * `@notorious/model`'s
  * `STICKY_COLORS`, which a test holds equal. A sticky takes only these (#214).
  */
 export const STICKY_PALETTE_NAMES = Object.freeze(

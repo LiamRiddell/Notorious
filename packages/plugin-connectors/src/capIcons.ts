@@ -35,7 +35,7 @@ const HALF_LINE = ICON_LINE / 2;
 
 /**
  * The width the cap is worked out at: wider than the icon's line, so a cap reads at 24 pixels as
- * Miro's pickers draw it, larger than on a thin line.
+ * the reference whiteboard's pickers draw it, larger than on a thin line.
  */
 const CAP_WIDTH = 104;
 
@@ -85,7 +85,8 @@ function curvedRun(): BandPoint[] {
 
 /**
  * Each line type's icon drawing as path data in Material's box: a line from the bottom left to the
- * top right, straight, turning at right angles or curving, as Miro's line type picker draws them.
+ * top right, straight, turning at right angles or curving, as the reference whiteboard's line type
+ * picker draws them.
  */
 const SHAPE_RUNS: Readonly<Record<"straight" | "elbowed" | "curved", readonly BandPoint[]>> = Object
   .freeze({

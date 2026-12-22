@@ -1,11 +1,11 @@
 /**
  * @module
- * The Pen flyout as Miro draws it (ADR-0469, parity/rail/pen.md): a vertical strip of icon
- * buttons, 48 wide, in the kit's card toolbar, beside the rail and level with its tools island.
- * From the top: the pen, the highlighter, Smart drawing as a toggle, the eraser, the precision
- * eraser and the lasso, then after a rule the three presets of the tool in use as dots. Each
- * button has a tooltip with its name and key, after the rail's own delay. A press on a tool picks
- * it and closes the strip; Smart drawing flips and the strip stays; a preset dot chooses the
+ * The Pen flyout as the reference whiteboard draws it (ADR-0469, parity/rail/pen.md): a vertical
+ * strip of icon buttons, 48 wide, in the kit's card toolbar, beside the rail and level with its
+ * tools island. From the top: the pen, the highlighter, Smart drawing as a toggle, the eraser, the
+ * precision eraser and the lasso, then after a rule the three presets of the tool in use as dots.
+ * Each button has a tooltip with its name and key, after the rail's own delay. A press on a tool
+ * picks it and closes the strip; Smart drawing flips and the strip stays; a preset dot chooses the
  * preset and picks its tool, and a second press on it, or Right, opens the editor of its color,
  * thickness and the pen's pressure in the strip's place.
  *

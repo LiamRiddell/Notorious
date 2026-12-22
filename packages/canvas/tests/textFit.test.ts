@@ -328,7 +328,7 @@ Deno.test("text fit: widths are taken at the size tried, as an optical size axis
   assertEquals([...new Set(sizes)], [17], "a set size is measured at that size");
 });
 
-Deno.test("fit range: a sticky fits every whole size from 64 down to 6, as Miro's does (ADR-0442)", () => {
+Deno.test("fit range: a sticky fits every whole size from 64 down to 6, as the reference whiteboard's does (ADR-0442)", () => {
   const box = { w: 151, h: 151 };
   const style = { leading: STICKY_LEADING, titleEnd: 0 };
   // One short word takes the cap, 64, where the ladder would go on to 120.

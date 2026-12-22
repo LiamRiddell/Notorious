@@ -49,7 +49,7 @@
       "selector": ".nui-comment-leader",
       "property": "height",
       "expect": 1,
-      "source": "#1804 (a 1 px border leader line, as Miro draws)"
+      "source": "#1804 (a 1 px border leader line, as the reference whiteboard draws)"
     },
     {
       "name": "Card width",

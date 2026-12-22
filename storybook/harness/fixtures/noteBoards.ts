@@ -76,8 +76,8 @@ export function notesBoard(): HarnessBoard {
 /**
  * The styles board (#213): a note for each border style, notes filled at 0%, 50% and 100%, a
  * note in a custom color, stickies in two of their colors and frames in a palette color and a
- * custom one. A sticky and a frame take no border, as in Miro, so the border styles are drawn on
- * notes. Each block's id names what it shows.
+ * custom one. A sticky and a frame take no border, as in the reference whiteboard, so the border
+ * styles are drawn on notes. Each block's id names what it shows.
  */
 export function stylesBoard(): HarnessBoard {
   return {
@@ -350,8 +350,9 @@ export function tagsBoard(): HarnessBoard {
 }
 
 /**
- * The sticky colors board (#214): a sticky in each of Miro's sixteen colors, two rows of eight
- * (`sticky-<color>`), and three plain light yellow stickies under them (`sticky-a`, `sticky-b`,
+ * The sticky colors board (#214): a sticky in each of the reference whiteboard's sixteen colors,
+ * two rows of eight (`sticky-<color>`), and three plain light yellow stickies under them
+ * (`sticky-a`, `sticky-b`,
  * `sticky-c`) for the play that colors three at once.
  */
 export function stickyColorsBoard(): HarnessBoard {

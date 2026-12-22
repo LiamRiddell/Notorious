@@ -1,10 +1,10 @@
 /**
  * @module
- * Basic UML outlines (#994, ADR-0241), under names of our own with a `uml_` prefix, as Miro's API
- * has none: a class and an interface with their compartments, an actor, a use case, a component,
- * a package, a note with its corner folded, a lifeline and a state. Each is a polygon in a block's
- * own coordinates, the lines drawn inside it, and the box its text sits in, as the basic outlines
- * are (shapeOutlines.ts).
+ * Basic UML outlines (#994, ADR-0241), under names of our own with a `uml_` prefix, as the
+ * reference whiteboard's API has none: a class and an interface with their compartments, an actor,
+ * a use case, a component, a package, a note with its corner folded, a lifeline and a state. Each
+ * is a polygon in a block's own coordinates, the lines drawn inside it, and the box its text sits
+ * in, as the basic outlines are (shapeOutlines.ts).
  *
  * ```mermaid
  * flowchart LR

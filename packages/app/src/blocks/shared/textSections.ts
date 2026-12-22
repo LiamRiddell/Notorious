@@ -4,10 +4,11 @@
  * and style declaration, so a kind offers only the formats its export can carry.
  *
  * - **While a block is edited**, its `text` sections take the bar's place (selectionToolbar.ts):
- *   the size, bold to strikethrough, the alignment, a text block's lists and the link, as Miro's
- *   text toolbar; a note's row is Markdown (`MARKDOWN_SECTIONS`): its text style, bold, italic,
- *   strikethrough, code, lists and link, each written into its text as typing would. The marks,
- *   lists and Markdown run the same view commands as their keys (`app.text.format`,
+ *   the size, bold to strikethrough, the alignment, a text block's lists and the link, as the
+ *   reference whiteboard's text toolbar; a note's row is Markdown (`MARKDOWN_SECTIONS`): its text
+ *   style, bold, italic, strikethrough, code, lists and link, each written into its text as typing
+ *   would. The marks, lists and Markdown run the same view commands as their keys
+ *   (`app.text.format`,
  *   `app.text.list`, `app.text.link`, `app.text.markdown`), on the selection or at the caret, and
  *   show their state there (`EditedText`): on, off, or mixed over a partly bold run. The size and
  *   the alignment are the kind's style items, one `board.block.style` for the block.
@@ -176,8 +177,9 @@ const LIST_LOOKS_WHOLE: FormatLook = Object.freeze({
 });
 
 /**
- * How much the bar wants each mark's toggle (#1794): Bold as much as Miro's bar shows it, the rest
- * less, so a bar held to its width folds Italic, Underline and Strikethrough into More one by one.
+ * How much the bar wants each mark's toggle (#1794): Bold as much as the reference whiteboard's bar
+ * shows it, the rest less, so a bar held to its width folds Italic, Underline and Strikethrough
+ * into More one by one.
  */
 const MARK_PRIORITY: Readonly<Record<ToggledMark, number>> = Object.freeze({
   bold: 17,
@@ -240,8 +242,8 @@ function wholeTextList(id: string, look: FormatLook, list: "bullet" | "check"): 
 
 /**
  * A bulleted list or a checklist over the whole text of each selected text block (#1794, #1740),
- * as Miro's text bar offers: one `board.text.list` a block, every line of it a bulleted or a
- * checklist item.
+ * as the reference whiteboard's text bar offers: one `board.text.list` a block, every line of it a
+ * bulleted or a checklist item.
  */
 export const TEXT_LIST_SECTION: ToolbarSection = Object.freeze({
   id: "text.list",

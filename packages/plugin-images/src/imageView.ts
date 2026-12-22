@@ -101,11 +101,11 @@ export function imageAccessibleSummary(block: SceneBlock): string {
 }
 
 /**
- * The image's menu rows for the selection (#1896), the first of Miro's image menu: Crop (Enter),
- * Replace as a submenu of its two sources, and Edit alt text (Ctrl+Alt+A), the kind rows the
- * image's interaction row declares, and under Export Save picture as and Copy picture, the
- * original file written through the save dialog and put on the clipboard. They are for one image;
- * a selection of several offers none of them.
+ * The image's menu rows for the selection (#1896), the first of the reference whiteboard's image
+ * menu: Crop (Enter), Replace as a submenu of its two sources, and Edit alt text (Ctrl+Alt+A), the
+ * kind rows the image's interaction row declares, and under Export Save picture as and Copy
+ * picture, the original file written through the save dialog and put on the clipboard. They are for
+ * one image; a selection of several offers none of them.
  */
 export function imageMenuRows(blocks: readonly SceneBlock[]): readonly MenuRow[] {
   const [only, second] = blocks;
@@ -195,7 +195,7 @@ export const IMAGE_VIEW: BlockKindView<"image"> = Object.freeze({
   opens: cropCall,
   makes: IMAGE_MAKES,
   toolbar: IMAGE_TOOLBAR,
-  // The most its bar is wide (#1794): Miro's image bar is 822 (docs/research/miro/image.md); 10% more is 904.
+  // The most its bar is wide (#1794): the reference whiteboard's image bar is 822; 10% more is 904.
   toolbarWidth: 904,
   accessibleName: imageAccessibleName,
   accessibleSummary: imageAccessibleSummary,

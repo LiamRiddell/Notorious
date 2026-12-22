@@ -1,12 +1,12 @@
 /**
  * @module
- * Moving the view from the minimap (#146), as Miro's map does: a click outside the view's ring
- * glides the view there (`app.view.center_on`), a press on the ring drags the view live, a press
- * outside it and a drag first jumps the ring under the pointer and then drags, and the wheel
- * zooms about the board point under the pointer with the canvas wheel's own steps. Escape, a lost
- * pointer capture, a canceled pointer and the window losing focus put the camera back where the
- * press found it. With the map focused, the arrows move the view a tenth of itself (Shift: half),
- * plus and minus zoom and Enter fits the board, each a registered view command.
+ * Moving the view from the minimap (#146), as the reference whiteboard's map does: a click outside
+ * the view's ring glides the view there (`app.view.center_on`), a press on the ring drags the view
+ * live, a press outside it and a drag first jumps the ring under the pointer and then drags, and
+ * the wheel zooms about the board point under the pointer with the canvas wheel's own steps.
+ * Escape, a lost pointer capture, a canceled pointer and the window losing focus put the camera
+ * back where the press found it. With the map focused, the arrows move the view a tenth of itself
+ * (Shift: half), plus and minus zoom and Enter fits the board, each a registered view command.
  */
 import { containsPoint } from "@notorious/common";
 import {

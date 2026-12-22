@@ -2,10 +2,10 @@
  * @module
  * A vault made with every held feature still opens and exports as it was written (#1911, E7,
  * ADR-0421): a development run, with the developer switch, writes a board holding what the alpha
- * holds back (an outline past Miro's nine basic shapes, a line that flows, a reaction on a block),
- * and the public build, with no switch, opens the same vault and reads the same blocks, exports the
- * same files with the same bytes and leaves every change file as it found it. Holding a feature
- * back changes what a person is offered, never what a vault keeps.
+ * holds back (an outline past the reference whiteboard's nine basic shapes, a line that flows, a
+ * reaction on a block), and the public build, with no switch, opens the same vault and reads the
+ * same blocks, exports the same files with the same bytes and leaves every change file as it found
+ * it. Holding a feature back changes what a person is offered, never what a vault keeps.
  */
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
@@ -19,7 +19,8 @@ import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
 import { boardInProject } from "./projectKit.ts";
 
 /**
- * The outline the alpha holds back that the board draws: a BPMN task, outside Miro's nine.
+ * The outline the alpha holds back that the board draws: a BPMN task, outside the reference
+ * whiteboard's nine.
  */
 const HELD_OUTLINE = "bpmn_task";
 

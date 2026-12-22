@@ -4,4 +4,45 @@
 : "${MALLOC_ARENA_MAX:=2}"
 export MALLOC_ARENA_MAX
 here=$(dirname "$(readlink -f "$0")")
+notorious_program="$here/lib/notorious"
+notorious_say() {
+  printf '%s\n' "$1" >&2
+  if [ ! -t 2 ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then
+    if command -v zenity > /dev/null 2>&1; then
+      zenity --error --title=Notorious --text="$1" > /dev/null 2>&1 || true
+    elif command -v kdialog > /dev/null 2>&1; then
+      kdialog --title Notorious --error "$1" > /dev/null 2>&1 || true
+    elif command -v notify-send > /dev/null 2>&1; then
+      notify-send --urgency=critical Notorious "$1" > /dev/null 2>&1 || true
+    fi
+  fi
+}
+if command -v ldd > /dev/null 2>&1; then
+  notorious_missing=$(ldd "$notorious_program" 2>&1 | grep 'not found' || true)
+  if [ -n "$notorious_missing" ]; then
+    case "$notorious_missing" in
+      *GLIBC* | *CXXABI*)
+        notorious_say 'Notorious cannot start because this system is too old.
+It needs the C library 2.34 and the C++ library of GCC 12, which come with Ubuntu 22.04
+and Debian 12 or newer. Your vaults and boards are not changed.' ;;
+      *libwebkit2gtk* | *libjavascriptcoregtk*)
+        notorious_say 'Notorious cannot start because WebKitGTK 4.1 is not installed.
+Install it, then start Notorious again.
+  Debian, Ubuntu: sudo apt install libwebkit2gtk-4.1-0
+  Fedora: sudo dnf install webkit2gtk4.1
+Your vaults and boards are not changed.' ;;
+      *libgtk-3* | *libgdk-3*)
+        notorious_say 'Notorious cannot start because GTK 3 is not installed.
+Install it, then start Notorious again.
+  Debian, Ubuntu: sudo apt install libgtk-3-0
+  Fedora: sudo dnf install gtk3
+Your vaults and boards are not changed.' ;;
+      *)
+        notorious_say 'Notorious cannot start because a library it needs is missing.
+Run ldd on the notorious program in a terminal to see which one, install it with your
+package manager, and start Notorious again. Your vaults and boards are not changed.' ;;
+    esac
+    exit 1
+  fi
+fi
 exec "$here/lib/notorious" "$@"

@@ -3,8 +3,8 @@
  * A feature held back inside a plugin that ships, on the page (ADR-0421): the page holds what the
  * core's snapshot names under `features.unreleased`, so the held command is not shown and a menu
  * row that runs it is dropped, and the line toolbar's Insert into the line control goes while Add
- * object at the end, which Miro has and runs the same command, and the rest of the bar stay
- * (ADR-0459). The page holds nothing the core did not name, and a crafted snapshot
+ * object at the end, which reference whiteboard has and runs the same command, and the rest of the
+ * bar stay (ADR-0459). The page holds nothing the core did not name, and a crafted snapshot
  * that names a prototype word, a look-alike or a plugin holds nothing back.
  */
 import { assert, assertEquals, assertFalse } from "@std/assert";

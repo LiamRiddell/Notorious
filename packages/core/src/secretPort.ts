@@ -26,10 +26,14 @@
 import { NotSupportedError } from "@notorious/validation/errors";
 
 /**
- * How long the core waits for one request: starting the worker and Windows' answer, with room
- * for a slow start on a busy computer.
+ * How long the core waits for one request: starting the worker and the store's answer, with room
+ * for a slow start on a busy computer and for a person. On Linux the Secret Service asks for a
+ * password the first time (it makes the default keyring) and whenever the keyring is locked, and a
+ * request ends only when that is answered, so the limit is two minutes, not fifteen seconds.
+ * A store that never answers still ends in a fixed sentence, and the callers carry on as they do
+ * for any store failure.
  */
-export const SECRET_TIMEOUT_MS = 15_000;
+export const SECRET_TIMEOUT_MS = 120_000;
 
 /**
  * What every failure of the credential store says, on each side of the host. It names no

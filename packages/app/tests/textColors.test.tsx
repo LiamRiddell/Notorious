@@ -209,7 +209,7 @@ const TEXT_BLOCK_TEXT: EditedText = {
 Deno.test("text color: an edit's bar shows the color and the highlight where the person is", () => {
   const editing = bar([block("t1", "textBlock")], { editing: true, text: TEXT_BLOCK_TEXT });
   const ids = editing.map((section) => section.id);
-  // In Miro's text order (K4, #1740): after the marks, before the alignment.
+  // In the reference whiteboard's text order (K4, #1740): after the marks, before the alignment.
   assert(ids.indexOf("edit.textColor") > ids.indexOf("edit.marks.bold.italic.underline.strike"));
   assert(ids.indexOf("edit.textColor") < ids.indexOf("edit.style.align.textAlign"));
   assert(ids.indexOf("edit.highlight") > ids.indexOf("edit.textColor"));

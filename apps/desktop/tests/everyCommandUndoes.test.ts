@@ -52,6 +52,7 @@ const EXAMPLES: Readonly<Record<string, unknown>> = Object.freeze({
   "board.block.align": { ids: ["x1", "x2"], edge: "left" },
   "board.block.link": { ids: ["k"], href: "https://example.com" },
   "board.block.react": { id: "k", emoji: "\u{1F44D}", on: true },
+  "board.block.restack": { blocks: [{ id: "k", z: null }] },
   "board.connector.add": { id: "c2", from: "k", to: "x1" },
   "board.frame.preset": { id: "fr", preset: "a4" },
   "board.layer.add": { name: "Second" },

@@ -144,8 +144,9 @@ export async function controlsTabInOrder(): Promise<void> {
 }
 
 /**
- * The minimap has no button in the card (Miro's card holds five tools in 238 by 48, ADR-0462): the
- * zoom menu's Show minimap row is checked while the map shows, and a press asks to hide it.
+ * The minimap has no button in the card (the reference whiteboard's card holds five tools in 238 by
+ * 48, ADR-0462): the zoom menu's Show minimap row is checked while the map shows, and a press asks
+ * to hide it.
  */
 export async function controlsMinimapToggle(): Promise<void> {
   await controlsReady();

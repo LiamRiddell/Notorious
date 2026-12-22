@@ -19,7 +19,7 @@ import { proximityCalls } from "./proximityConnect.ts";
  */
 export const LINES_VIEW: LinesPart = Object.freeze<LinesPart>({
   toolbar: CONNECTOR_SECTIONS,
-  // The most its bar is wide (#1794): Miro's connector bar is 578 (docs/research/miro/lines-and-pen.md);
+  // The most its bar is wide (#1794): the reference whiteboard's connector bar is 578;
   // 10% more is 635.
   toolbarWidth: 635,
   menu: connectorRows,

@@ -18,9 +18,10 @@
  *   REACH --> SERVER["the collaboration server"]
  * ```
  */
-import type { Transport } from "@notorious/protocol";
+import { refusal, type Transport } from "@notorious/protocol";
+import { ownField } from "@notorious/validation";
 import { agentEdit } from "./agentEdits.ts";
-import { agentForward, type AgentReach } from "./agentReach.ts";
+import { agentForward, type AgentReach, reachLimitRefusal } from "./agentReach.ts";
 import { withoutGrants } from "./pointerGrants.ts";
 
 /**
@@ -43,6 +44,14 @@ export interface AgentConnectionParts {
 }
 
 /**
+ * The id a message asks to be answered under, or null when it holds none.
+ */
+function runId(message: unknown): number | null {
+  const id = ownField(message, "id");
+  return typeof id === "number" && Number.isSafeInteger(id) ? id : null;
+}
+
+/**
  * The agent's transport over `transport`, the server's end of its connection.
  */
 export function agentTransport(transport: Transport, parts: AgentConnectionParts): Transport {
@@ -56,6 +65,12 @@ export function agentTransport(transport: Transport, parts: AgentConnectionParts
         const answer = parts.refusal(edited, message);
         if (answer !== null) {
           for (const handler of handlers) handler(answer);
+          return;
+        }
+        const over = reachLimitRefusal(message);
+        if (over !== null) {
+          // The words say the limit and what to do; the server's one refusal would say neither.
+          for (const handler of handlers) handler(refusal(runId(message), "too_large", over));
           return;
         }
         parts.worked(edited);

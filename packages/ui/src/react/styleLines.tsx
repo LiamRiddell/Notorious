@@ -1,12 +1,12 @@
 /**
  * @module
- * The style popover's line parts (#202, ADR-0076), as Miro's popover shows them and drawn with the
- * kit StylePopover's classes: a row of three line styles (solid, dashed, dotted), then a slider
- * with its name under the track, the Thickness of a border from 1 to 24 and the Opacity from 0 to
- * 100% in steps of 10, its percent at the row's end. A line style commits at once; a slider
- * previews as it moves and commits once, when it is let go (the pointer up, or the key that moved
- * it coming up). A mixed selection shows no style pressed and a slider with no thumb, reading
- * Mixed, until it is moved.
+ * The style popover's line parts (#202, ADR-0076), as the reference whiteboard's popover shows them
+ * and drawn with the kit StylePopover's classes: a row of three line styles (solid, dashed,
+ * dotted), then a slider with its name under the track, the Thickness of a border from 1 to 24 and
+ * the Opacity from 0 to 100% in steps of 10, its percent at the row's end. A line style commits at
+ * once; a slider previews as it moves and commits once, when it is let go (the pointer up, or the
+ * key that moved it coming up). A mixed selection shows no style pressed and a slider with no
+ * thumb, reading Mixed, until it is moved.
  *
  * ```mermaid
  * flowchart LR
@@ -345,10 +345,11 @@ const PRESET_STYLE: CSSProperties = Object.freeze({
 });
 
 /**
- * The Thickness slider's field and presets (#202), as the spec sets them beside Miro's slider:
- * the thickness typed and set with Enter (outlined in red, and not set, when it is not a whole 1
- * to 24), and presets 1, 2, 4 and 8, each previewed under the pointer and set at a press. The
- * presets share the row's width past the field, each at least the 24 pixel hit target (#1317).
+ * The Thickness slider's field and presets (#202), as the spec sets them beside the reference
+ * whiteboard's slider: the thickness typed and set with Enter (outlined in red, and not set, when
+ * it is not a whole 1 to 24), and presets 1, 2, 4 and 8, each previewed under the pointer and set
+ * at a press. The presets share the row's width past the field, each at least the 24 pixel hit
+ * target (#1317).
  */
 export function ThicknessPresets(props: ThicknessPresetsProps): ReactNode {
   const shown = props.value === "mixed" ? "" : String(wholeThickness(props.value));

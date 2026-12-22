@@ -5,7 +5,8 @@ import { BLOCK_DEFINITIONS } from "@notorious/model/blocks";
 import { MOST_ZOOMED_SIZE, sizedToZoom } from "../src/editing/entryRequests.ts";
 
 Deno.test("sized to zoom: a click makes a sticky the size it shows at 100%, whatever the zoom", () => {
-  // 200 by 200 at 100% shows 200 px; at 15% it is made about 6.7 times larger, as Miro's is.
+  // 200 by 200 at 100% shows 200 px; at 15% it is made about 6.7 times larger, as the reference
+  // whiteboard's is.
   assertEquals(sizedToZoom("sticky", {}, 1), {});
   assertEquals(sizedToZoom("sticky", {}, 0.15), { width: 1333, height: 1333 });
   // At 400% it would be 50 square, under its smallest width: it is held at 80, still square.

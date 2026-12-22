@@ -12,6 +12,14 @@ import { create } from "zustand";
 import { MAX_KEPT_RECENT, remember } from "./navModel.ts";
 
 /**
+ * What a notice offers to do beside its words: a short label and what pressing it runs.
+ */
+export interface NoticeAction {
+  readonly label: string;
+  run(): void;
+}
+
+/**
  * The column the Go to panel starts in.
  */
 export type NavColumn = "vault" | "projects" | "boards";
@@ -70,6 +78,11 @@ export interface NavState {
    */
   readonly notice: string | null;
   /**
+   * The one thing the notice offers to do (Copy address, ADR-0676), or null: its label and what
+   * pressing it runs. It goes when the notice does.
+   */
+  readonly noticeAction: NoticeAction | null;
+  /**
    * The vault dialog open over the window, or null.
    */
   readonly vaultDialog: VaultDialog | null;
@@ -91,7 +104,10 @@ export interface NavState {
    */
   setRecent(boards: readonly string[]): void;
   forget(): void;
-  setNotice(notice: string | null): void;
+  /**
+   * Says `notice`, offering `action` beside it when given; null clears both.
+   */
+  setNotice(notice: string | null, action?: NoticeAction): void;
   setVaultDialog(dialog: VaultDialog | null): void;
 }
 
@@ -105,6 +121,7 @@ export const useNavStore = create<NavState>()((set, get) => ({
   exportable: true,
   recent: [],
   notice: null,
+  noticeAction: null,
   vaultDialog: null,
   openPanel: (panel) => set({ panel }),
   closePanel: () => set({ panel: null }),
@@ -127,7 +144,8 @@ export const useNavStore = create<NavState>()((set, get) => ({
     if (!same) set({ recent: boards });
   },
   forget: () => set({ recent: [], panel: null, intent: null }),
-  setNotice: (notice) => set({ notice }),
+  setNotice: (notice, action) =>
+    set({ notice, noticeAction: notice === null ? null : action ?? null }),
   setVaultDialog: (vaultDialog) => set({ vaultDialog }),
 }));
 
