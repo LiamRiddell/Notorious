@@ -279,9 +279,30 @@ export class PreviewPainter {
   /**
    * Something was edited in the shown vault, by a person or an agent, an agent asked for a
    * picture, or a window opened a board (#1469): the painter waits `IDLE_MS` from now.
+   *
+   * When `board` is given, it is the board that was edited. Its picture is out of date, so it is
+   * looked at in the next quiet, even when the painter is resting until its next pass: a board an
+   * agent made or filled while no window showed it gets its picture within the idle wait, not up
+   * to `RESCAN_MS` later (#3973).
    */
-  noteActivity(): void {
+  noteActivity(board?: string): void {
     this.#lastActivity = this.#ports.now();
+    const vault = this.#vault;
+    if (board === undefined || vault === null || this.#pause === "stopped") return;
+    const vaultBoards = this.#ports.boards(vault);
+    if (!vaultBoards.includes(board)) return;
+    this.#given.delete(board);
+    this.#empty.delete(board);
+    this.#fresh.delete(board);
+    if (this.#queue !== null) {
+      // A pass is under way: the board goes first in it, even if the pass had already gone by it.
+      this.#queue = [board, ...this.#queue.filter((queued) => queued !== board)];
+    }
+    // Only a resting painter has no pass to wait for, so it starts one, with the board first and
+    // then the rest, after the idle wait.
+    if (this.#pause !== "resting") return;
+    this.#queue = [board, ...vaultBoards.filter((other) => other !== board)];
+    this.#schedule(this.#timing.idleMs + this.#timing.checkGapMs);
   }
 
   /**

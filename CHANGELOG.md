@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.28 (2026-12-23)
+
+### Fixed
+
+- A board an agent makes or fills now gets its picture on Home soon after the agent stops, instead of showing an empty card until somebody opens it. The app paints the picture in the background once you and the agent have both been quiet for 15 seconds, however long ago it last looked.
+
 ## 0.35.27 (2026-12-23)
 
 ### Fixed

@@ -191,9 +191,12 @@ Deno.test("design: a reply that is not the strict JSON is an honest refusal, and
       assert(await waitFor(async () => (await variations.fold(first.id)).phase === "refused"));
       const refused = await variations.fold(first.id);
       assertStringIncludes(refused.reason ?? "", "not one JSON object");
+      // The words come just after the refusal is stored, so they are waited for.
       assert(
-        (await parts.store.get(first.id)).history.some((entry) =>
-          entry.text.includes("not one JSON")
+        await waitFor(async () =>
+          (await parts.store.get(first.id)).history.some((entry) =>
+            entry.text.includes("not one JSON")
+          )
         ),
       );
       const second = await designRequest(parts.store);

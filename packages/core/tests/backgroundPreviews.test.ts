@@ -111,6 +111,7 @@ async function withCore(
   host: PreviewHost = new PreviewHost(),
   render = true,
   idleMs = 120,
+  rescanMs = 150,
 ): Promise<void> {
   // A core with short timing, a vault the stand-in host paints for, and its events kept.
   const root = await Deno.makeTempDir({ prefix: "notorious-bgpreview-" });
@@ -127,7 +128,7 @@ async function withCore(
         powerRetryMs: 300,
         gapMs: 20,
         checkGapMs: 1,
-        rescanMs: 150,
+        rescanMs,
         maxFailures: 3,
       },
     },
@@ -253,6 +254,32 @@ Deno.test("background previews: a board found empty and filled later gets its pi
     const got = await until(async () => (await core.readBoardPreview(board, "light")).preview);
     assert(got !== null, "the board was painted once it held a note");
   });
+});
+
+Deno.test("background previews: a board filled while the painter rests is painted soon, not at the next pass (#3973)", async () => {
+  // The next pass is a minute away: only the edit itself can bring the painter back to the board.
+  await withCore(
+    async (core, host) => {
+      const made = await boardInProject(core, "Made by an agent");
+      assert(made.board !== null);
+      const board = made.board;
+      await wait(900);
+      assertEquals(host.requests.length, 0);
+      await addNote(core, board, "from an agent");
+      // Well inside the minute to the next pass, so only the edit can have brought the painter back.
+      const got = await eventually(
+        async () => (await core.readBoardPreview(board, "light")).preview,
+        "the picture of a board an agent filled",
+        20_000,
+        40,
+      );
+      assert(got !== null, "the board was painted soon after the agent filled it");
+    },
+    new PreviewHost(),
+    true,
+    120,
+    60_000,
+  );
 });
 
 Deno.test("background previews: battery saver holds everything back, and lifting it paints", async () => {

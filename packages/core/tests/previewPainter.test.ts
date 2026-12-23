@@ -490,3 +490,87 @@ Deno.test("painter: a board that always fails is tried again each pass until thr
   assertEquals(h.painted, ["a", "a", "a"]);
   assertEquals(h.pause, "stopped");
 });
+
+Deno.test("painter: a board edited while it rests is painted after the idle wait, not at the next pass (#3973)", async () => {
+  // An agent makes a board while no window shows it: the board has no picture until the painter
+  // looks, and the next pass is minutes away.
+  const h = shown({ rescanMs: 100_000 });
+  await h.advance(3_000);
+  assertEquals(h.pause, "resting");
+  h.boards = [...h.boards, "made"];
+  h.painter.noteActivity("made");
+  await h.advance(500);
+  assertEquals(h.painted.includes("made"), false);
+  await h.advance(1_500);
+  assertEquals(h.saved.at(-1), "made");
+  assertEquals(h.pause, "resting");
+});
+
+Deno.test("painter: a board edited again while it rests waits for the quiet, and is painted once", async () => {
+  const h = shown({ rescanMs: 100_000 });
+  await h.advance(3_000);
+  const before = h.saved.length;
+  h.stamps.set("b2", "second");
+  for (let edit = 0; edit < 5; edit++) {
+    h.painter.noteActivity("b2");
+    await h.advance(600);
+    assertEquals(h.saved.length, before);
+  }
+  await h.advance(2_000);
+  assertEquals(h.saved.slice(before), ["b2"]);
+});
+
+Deno.test("painter: a board found empty is looked at again when it is edited, at once if it rests (#3973)", async () => {
+  const h = shown({ rescanMs: 100_000 });
+  h.paintResult = (board) => board === "b2" ? "empty" : PICTURE;
+  await h.advance(3_000);
+  assertEquals(h.pause, "resting");
+  assertEquals(h.saved.includes("b2"), false);
+  h.paintResult = () => PICTURE;
+  h.painter.noteActivity("b2");
+  await h.advance(3_000);
+  assertEquals(h.saved.includes("b2"), true);
+});
+
+Deno.test("painter: an edit to a board a pass has already gone by puts it back in that pass", async () => {
+  const h = shown({ rescanMs: 100_000 });
+  h.boards = ["a", "b", "c"];
+  h.paintDelay = (board) => {
+    // While "b" is painted, "a" (already done in this pass) is edited.
+    if (board === "b") {
+      h.stamps.set("a", "again");
+      h.painter.noteActivity("a");
+    }
+  };
+  await h.advance(10_000);
+  assertEquals(h.saved.filter((board) => board === "a").length, 2);
+});
+
+Deno.test("painter: an edit to a board that is not in the vault, to a stopped session or to no vault changes nothing", async () => {
+  const h = shown({ rescanMs: 100_000 });
+  await h.advance(3_000);
+  const before = h.saved.length;
+  h.painter.noteActivity("__proto__");
+  h.painter.noteActivity("elsewhere");
+  h.painter.noteActivity();
+  await h.advance(5_000);
+  assertEquals(h.saved.length, before);
+  h.painter.vaultClosed();
+  h.painter.noteActivity("b1");
+  await h.advance(5_000);
+  assertEquals(h.pause, "stopped");
+  assertEquals(h.saved.length, before);
+});
+
+Deno.test("painter: edits to a board never make the painter paint more than the session allows", async () => {
+  const h = shown({ rescanMs: 100_000, maxAttempts: 5 });
+  h.boards = ["a"];
+  await h.advance(3_000);
+  for (let edit = 0; edit < 30; edit++) {
+    h.stamps.set("a", `stamp${edit}`);
+    h.painter.noteActivity("a");
+    await h.advance(2_000);
+  }
+  assert(h.painted.length <= 5);
+  assertEquals(h.pause, "stopped");
+});

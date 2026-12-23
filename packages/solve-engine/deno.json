@@ -1,6 +1,6 @@
 {
   "name": "@notorious/solve-engine",
-  "version": "0.35.27",
+  "version": "0.35.28",
   "exports": {
     ".": "./module.ts",
     "./engine": "./engine.ts"

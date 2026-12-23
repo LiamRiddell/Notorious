@@ -213,8 +213,9 @@ export abstract class AppCoreVaults extends AppCoreSettings {
       const key = summaryKey(board);
       const before = readSummary(await this.options.appState.getSetting(key));
       const editedAt = sent.edited ? new Date().toISOString() : before?.editedAt ?? null;
-      // An edit, by a person or an agent, keeps the background previews waiting (ADR-0280).
-      if (sent.edited) this.painter?.noteActivity();
+      // An edit, by a person or an agent, keeps the background previews waiting and puts that
+      // board in line for a new picture (ADR-0280, #3973).
+      if (sent.edited) this.painter?.noteActivity(board);
       const summary: BoardSummary = { ...sent.summary, editedAt };
       if (!current()) return;
       await this.options.appState.setSetting(key, JSON.stringify(summary));
