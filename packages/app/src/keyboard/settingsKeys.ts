@@ -35,10 +35,11 @@ export interface SettingsPress {
 
 /**
  * Whether a press opens Settings: Ctrl+, (Cmd+, on a Mac), with no Alt, while focus is outside
- * any text field, editor, menu or dialog.
+ * any menu or dialog. A text field, the empty board's prompt box included, keeps the chord: it
+ * means nothing to a field, as the navigation chords do not (ADR-0279).
  */
 export function opensSettings(press: SettingsPress, focus: KeyFocus): boolean {
-  if (focus === "text" || focus === "layer") return false;
+  if (focus === "layer") return false;
   return (press.ctrlKey || press.metaKey) && !press.altKey && press.key === ",";
 }
 

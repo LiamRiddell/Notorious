@@ -44,11 +44,11 @@ function sendKey(parts: Partial<SettingsPress>): boolean {
   return event.defaultPrevented;
 }
 
-Deno.test("opensSettings: Ctrl+, or Cmd+, outside text fields, editors and layers", () => {
+Deno.test("opensSettings: Ctrl+, or Cmd+, from anywhere but a menu or dialog, a text field included", () => {
   const ctrl = press(",", { ctrlKey: true });
   const meta = press(",", { metaKey: true });
   const opened = FOCUSES.filter((focus) => opensSettings(ctrl, focus));
-  assertEquals(opened, ["toolbar", "control", "board"]);
+  assertEquals(opened, ["toolbar", "control", "text", "board"]);
   assertEquals(FOCUSES.filter((focus) => opensSettings(meta, focus)), opened);
 });
 

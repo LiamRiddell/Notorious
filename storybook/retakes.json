@@ -2541,6 +2541,15 @@
   },
   {
     "stories": [
+      "app-screens--empty-board-prompt",
+      "app-screens--empty-board-prompt-setup",
+      "app-screens--empty-board-prompt-wheel"
+    ],
+    "reason": "The empty board's hint now says what works from the prompt box (Pick a tool on the left, or press Escape, then its letter), so the three prompt pictures show the longer hint; the light pictures leave knownDifferences.json with their retake. Viewed in both themes",
+    "issue": 4000
+  },
+  {
+    "stories": [
       "app-boardtoasthint--frame-deleted-with-its-hint"
     ],
     "reason": "New story: the toast after a frame is deleted shows its first sentence as the title and the Ctrl+Backspace hint as its description, none of it cut off; first pictures, viewed in both themes",

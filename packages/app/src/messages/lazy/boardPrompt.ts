@@ -6,7 +6,7 @@
  */
 export const BOARD_PROMPT_MESSAGES = {
   "boardPrompt.hints":
-    "Paste or drop anything onto the board · Pick a tool on the left, or press its letter",
+    "Paste or drop anything onto the board · Pick a tool on the left, or press Escape, then its letter",
   "boardPrompt.more": "More",
   "boardPrompt.templates": "Templates",
   "boardPrompt.templatesDescription": "Place blocks saved from a board",

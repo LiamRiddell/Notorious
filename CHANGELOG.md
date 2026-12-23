@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.24 (2026-12-23)
+
+### Fixed
+
+- On an empty board the hint under the prompt box now says that Escape, then a tool's letter, picks a tool, and Ctrl+, opens Settings while the prompt box has the keyboard.
+
 ## 0.35.23 (2026-12-23)
 
 ### Fixed
