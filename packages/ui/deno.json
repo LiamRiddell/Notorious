@@ -1,6 +1,6 @@
 {
   "name": "@notorious/ui",
-  "version": "0.35.22",
+  "version": "0.35.23",
   "exports": {
     ".": "./module.ts",
     "./react": "./react.ts",

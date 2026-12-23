@@ -27,6 +27,7 @@ import {
   TimeoutError,
 } from "@notorious/validation/errors";
 import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
+import { type BoardFiles, describeSome, type NoteFacts, readBoardFiles } from "./whereabouts.ts";
 
 /**
  * How a run goes.
@@ -109,6 +110,13 @@ export interface ChaosReport {
    * Boards where a writer's replica and the core's disagree.
    */
   readonly disagreements: readonly string[];
+  /**
+   * One line for each note a problem above is about, saying who wrote it, whether they were told
+   * done, and where it is: the core's board, a chunk or the crash journal before the core closed,
+   * the chunks after it closed, a fresh start's board, and the writers' replicas that hold it
+   * (#4096). Empty when the run found nothing wrong.
+   */
+  readonly details: readonly string[];
 }
 
 /**
@@ -385,6 +393,32 @@ export async function setupStep(
 }
 
 /**
+ * Creates the run's vault in `root` with `count` boards, each in a project of its own, and answers
+ * the boards' ids.
+ */
+async function createBoards(core: AppCore, root: string, count: number): Promise<string[]> {
+  await core.runCommand("app.vault.create", { name: "Chaos", location: root });
+  const boards: string[] = [];
+  for (let index = 0; index < count; index++) {
+    const project = await setupStep(() =>
+      core.runCommand("vault.project.create", { name: `Project ${index + 1}` })
+    );
+    const made = await setupStep(() =>
+      core.runCommand("vault.board.create", {
+        name: `Board ${index + 1}`,
+        parent: ownField(project, "created"),
+      })
+    );
+    const board = ownField(made, "board");
+    if (typeof board !== "string") {
+      throw new FormatError({ message: "vault.board.create answered no board" });
+    }
+    boards.push(board);
+  }
+  return boards;
+}
+
+/**
  * Runs the suite in `root` and answers what it found.
  */
 export async function runChaos(
@@ -401,24 +435,7 @@ export async function runChaos(
       journalFolder: join(root, "app data", "journal"),
     }, () => newId());
   const core = await start();
-  await core.runCommand("app.vault.create", { name: "Chaos", location: root });
-  const boards: string[] = [];
-  for (let index = 0; index < options.boards; index++) {
-    const project = await setupStep(() =>
-      core.runCommand("vault.project.create", { name: `Project ${index + 1}` })
-    );
-    const made = await setupStep(() =>
-      core.runCommand("vault.board.create", {
-        name: `Board ${index + 1}`,
-        parent: ownField(project, "created"),
-      })
-    );
-    const board = ownField(made, "board");
-    if (typeof board !== "string") {
-      throw new FormatError({ message: "vault.board.create answered no board" });
-    }
-    boards.push(board);
-  }
+  const boards = await createBoards(core, root, options.boards);
   const writers: ChaosWriter[] = Array.from({ length: options.writers }, (_, index) => ({
     name: index === 0 ? "person" : `agent${index}`,
     board: boardAt(boards, index % boards.length),
@@ -447,22 +464,54 @@ export async function runChaos(
     ...writers.map((writer) => write(core, writer, () => working)),
   ]);
   const kills = { board: killed.board, vault: killed.vault + restarted };
-  return await check(core, start, boards, writers, kills);
+  return await check(core, start, boards, writers, kills, {
+    root,
+    journalFolder: join(root, "app data", "journal"),
+  });
 }
 
 /**
- * After the run: every live replica agrees with the core, and a fresh start has every note a
- * writer was told was added.
+ * What the run found on one board when it ended, before the core closed.
  */
-async function check(
-  core: AppCore,
-  start: () => Promise<AppCore>,
-  boards: readonly string[],
+interface BoardLook {
+  /**
+   * The notes the core's board held once it held every note told done, or when the wait ended.
+   */
+  readonly core: readonly string[];
+  /**
+   * Each live writer's replica of the board, as its notes.
+   */
+  readonly replicas: ReadonlyMap<string, ReadonlySet<string>>;
+  /**
+   * The writers whose replica differed from the core's when the wait ended.
+   */
+  readonly apart: readonly string[];
+  /**
+   * What the board's chunks and crash journal held before the core closed.
+   */
+  readonly files: BoardFiles;
+}
+
+/**
+ * The notes each live writer's replica of `board` holds, by writer's name.
+ */
+function replicaNotes(
   writers: readonly ChaosWriter[],
-  kills: { board: number; vault: number },
-): Promise<ChaosReport> {
-  // A connection to a worker killed after its writer's last note is left behind; only live
-  // connections have replicas that must agree.
+  board: string,
+): Map<string, ReadonlySet<string>> {
+  const replicas = new Map<string, ReadonlySet<string>>();
+  for (const writer of writers) {
+    const replica = writer.board === board ? writer.client?.replica(board) : undefined;
+    if (replica !== undefined) replicas.set(writer.name, new Set(replica.blocks().keys()));
+  }
+  return replicas;
+}
+
+/**
+ * Ends the connections that died after their writer's last note was told done: a connection to a
+ * worker killed then is left behind, and only live ones have replicas that must agree.
+ */
+async function dropDeadConnections(writers: readonly ChaosWriter[]): Promise<void> {
   await Promise.all(writers.map(async (writer) => {
     if (writer.client === null) return;
     // A connection that fails with a typed error is dead; anything else is logged as well.
@@ -475,31 +524,138 @@ async function check(
       writer.client = null;
     }
   }));
-  const disagreements: string[] = [];
-  const expected = new Map<string, string[]>();
-  for (const board of boards) {
-    const agreed = await agreement(() => coreNotes(core, board), board, writers);
-    expected.set(board, agreed.notes);
-    disagreements.push(...agreed.apart.map((name) => `${name} on ${board}`));
-  }
+}
+
+/**
+ * Where a run's files are, so the end of it can be read from them.
+ */
+interface RunFiles {
+  readonly root: string;
+  readonly journalFolder: string;
+}
+
+/**
+ * A board as the run left it: the core's notes, every live replica, and the files.
+ */
+async function lookAt(
+  core: AppCore,
+  board: string,
+  writers: readonly ChaosWriter[],
+  where: RunFiles,
+): Promise<BoardLook> {
+  const agreed = await agreement(() => coreNotes(core, board), board, writers);
+  return {
+    core: agreed.notes,
+    replicas: replicaNotes(writers, board),
+    apart: agreed.apart,
+    files: await readBoardFiles(where.root, where.journalFolder, board),
+  };
+}
+
+/**
+ * What is known of one note of `board`: who wrote it and whether they were told done, and where it
+ * is. `fresh` is the notes a fresh start's board holds, and `after` the files once the core closed.
+ */
+function factsOf(
+  note: string,
+  look: BoardLook,
+  writers: readonly ChaosWriter[],
+  held: { readonly fresh: ReadonlySet<string> | null; readonly after: BoardFiles | null },
+): NoteFacts {
+  const told = writers.find((writer) => writer.acknowledged.includes(note));
+  const named = /^(.*)-\d+$/.exec(note)?.[1] ?? null;
+  return {
+    note,
+    writer: told?.name ?? named,
+    toldDone: told !== undefined,
+    inCore: look.core.includes(note),
+    inFreshStart: held.fresh === null ? null : held.fresh.has(note),
+    before: look.files,
+    after: held.after,
+    clients: [...look.replicas].filter(([, notes]) => notes.has(note)).map(([name]) => name),
+  };
+}
+
+/**
+ * The lines that say what each writer whose replica differed from the core's lacks and holds
+ * extra, and where those notes are.
+ */
+function replicaDetails(
+  board: string,
+  look: BoardLook,
+  describe: (note: string) => NoteFacts,
+): string[] {
+  const core = new Set(look.core);
+  return look.apart.flatMap((name) => {
+    const replica = look.replicas.get(name) ?? new Set<string>();
+    const lacks = look.core.filter((note) => !replica.has(note));
+    const extra = [...replica].filter((note) => !core.has(note)).sort();
+    return [
+      `${name}'s replica of ${board} lacks ${lacks.length} notes the core holds and holds ${extra.length} the core lacks`,
+      ...describeSome(lacks, describe).map((line) => `  lacks ${line}`),
+      ...describeSome(extra, describe).map((line) => `  holds ${line}`),
+    ];
+  });
+}
+
+/**
+ * After the run: every live replica agrees with the core, and a fresh start has every note a
+ * writer was told was added. When one does not, `details` says where each note in question is:
+ * a chunk, the crash journal, the core's board or a writer's replica.
+ */
+async function check(
+  core: AppCore,
+  start: () => Promise<AppCore>,
+  boards: readonly string[],
+  writers: readonly ChaosWriter[],
+  kills: { board: number; vault: number },
+  where: RunFiles,
+): Promise<ChaosReport> {
+  await dropDeadConnections(writers);
+  const looks = new Map<string, BoardLook>();
+  for (const board of boards) looks.set(board, await lookAt(core, board, writers, where));
   for (const writer of writers) writer.client?.close();
   await core.close();
-  const fresh = await start();
+  const closedFiles = new Map<string, BoardFiles>();
+  for (const board of boards) {
+    closedFiles.set(board, await readBoardFiles(where.root, where.journalFolder, board));
+  }
   const missing: string[] = [];
+  const disagreements: string[] = [];
+  const details: string[] = [];
+  for (const [board, look] of looks) {
+    disagreements.push(...look.apart.map((name) => `${name} on ${board}`));
+    details.push(
+      ...replicaDetails(
+        board,
+        look,
+        (note) =>
+          factsOf(note, look, writers, { fresh: null, after: closedFiles.get(board) ?? null }),
+      ),
+    );
+  }
+  const fresh = await start();
   try {
     await fresh.reopenLast();
-    for (const board of boards) {
+    for (const [board, look] of looks) {
       const onDisk = new Set(await coreNotes(fresh, board));
-      for (const writer of writers.filter((each) => each.board === board)) {
-        missing.push(...writer.acknowledged.filter((id) => !onDisk.has(id)));
-      }
-      const live = new Set(expected.get(board) ?? []);
+      const describe = (note: string) =>
+        factsOf(note, look, writers, { fresh: onDisk, after: closedFiles.get(board) ?? null });
+      const lost = writers.filter((each) => each.board === board)
+        .flatMap((writer) => writer.acknowledged.filter((id) => !onDisk.has(id)));
+      missing.push(...lost);
+      details.push(...describeSome(lost, describe).map((line) => `missing ${line}`));
+      const live = new Set(look.core);
       const onlyOnDisk = [...onDisk].filter((id) => !live.has(id));
-      const onlyInCore = [...live].filter((id) => !onDisk.has(id));
+      const onlyInCore = look.core.filter((id) => !onDisk.has(id));
       if (onlyOnDisk.length + onlyInCore.length > 0) {
         // The notes that differ are named, so a failing run says which writer's note it was.
         disagreements.push(
           `the disk and the core on ${board}: only on disk [${onlyOnDisk}], only in core [${onlyInCore}]`,
+        );
+        details.push(
+          ...describeSome(onlyOnDisk, describe).map((line) => `only on disk ${line}`),
+          ...describeSome(onlyInCore, describe).map((line) => `only in core ${line}`),
         );
       }
     }
@@ -507,17 +663,36 @@ async function check(
     await fresh.close();
   }
   const acknowledged = writers.reduce((total, writer) => total + writer.acknowledged.length, 0);
-  return { acknowledged, kills, missing, disagreements };
+  return { acknowledged, kills, missing, disagreements, details };
+}
+
+/**
+ * The number after `flag` in `args`, or `fallback` when the flag is absent or no positive whole
+ * number follows it.
+ */
+export function numberAfter(args: readonly string[], flag: string, fallback: number): number {
+  const at = args.indexOf(flag);
+  const value = at < 0 ? Number.NaN : Number(args[at + 1]);
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback;
 }
 
 if (import.meta.main) {
-  const seconds = Number(Deno.args[Deno.args.indexOf("--seconds") + 1] ?? 60) || 60;
-  const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
-  try {
-    const report = await runChaos(root, { ...SMALL_RUN, seconds, seed: Date.now() % 100_000 });
-    Deno.stdout.writeSync(new TextEncoder().encode(`${JSON.stringify(report)}\n`));
-    Deno.exitCode = report.missing.length === 0 && report.disagreements.length === 0 ? 0 : 1;
-  } finally {
-    await Deno.remove(root, { recursive: true });
+  // `--seconds` is how long the killer runs, `--seed` fixes which workers it kills and when, and
+  // `--runs` repeats the run (each on the next seed) until one finds something wrong.
+  const seconds = numberAfter(Deno.args, "--seconds", 60);
+  const first = numberAfter(Deno.args, "--seed", Date.now() % 100_000);
+  const runs = numberAfter(Deno.args, "--runs", 1);
+  for (let run = 0; run < runs; run++) {
+    const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
+    try {
+      const seed = first + run;
+      const report = await runChaos(root, { ...SMALL_RUN, seconds, seed });
+      Deno.stdout.writeSync(new TextEncoder().encode(`${JSON.stringify({ seed, ...report })}\n`));
+      const sound = report.missing.length === 0 && report.disagreements.length === 0;
+      Deno.exitCode = sound ? 0 : 1;
+      if (!sound) break;
+    } finally {
+      await Deno.remove(root, { recursive: true });
+    }
   }
 }

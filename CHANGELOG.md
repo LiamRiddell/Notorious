@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.23 (2026-12-23)
+
+### Fixed
+
+- A board shown in a window, or read by an agent, no longer misses a note that arrives right behind the board's own answer when it connects. After a board restarted while others were writing, a connection could be left without a note that was saved, until the board was opened again.
+
 ## 0.35.22 (2026-12-23)
 
 ### Fixed

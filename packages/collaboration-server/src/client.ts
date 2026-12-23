@@ -5,6 +5,7 @@
  * build on it; the simulation and the benchmark use it as their writers.
  */
 import { InvalidOperationError } from "@notorious/validation/errors";
+import { logFailure } from "@notorious/validation/errorReports";
 import { Board, CrdtDocument, freeInTurn } from "@notorious/model";
 import {
   applyLockChanges,
@@ -30,6 +31,7 @@ import {
   type RelationshipQuery,
   type SelectedMessage,
   type ServerMessage,
+  type SubscribedMessage,
   type TransactionStep,
   type Transport,
   type VoteState,
@@ -71,6 +73,11 @@ interface Replica {
 export class CollaborationClient {
   readonly #transport: Transport;
   readonly #pending = new Map<number, (message: ServerMessage) => void>();
+  /**
+   * The board each subscribe still waiting asked for, by request id: only an answer to one of
+   * these builds a replica, and under the board that was asked for.
+   */
+  readonly #subscribing = new Map<number, string>();
   readonly #replicas = new Map<string, Replica>();
   readonly #listeners = new Set<(message: ServerMessage) => void>();
   readonly #earlyVotes = new Map<string, VoteState | null>();
@@ -104,6 +111,7 @@ export class CollaborationClient {
       const why = this.#endedBecause;
       for (const resolve of this.#pending.values()) resolve(notAnswered(null, why));
       this.#pending.clear();
+      this.#subscribing.clear();
     });
   }
 
@@ -126,6 +134,14 @@ export class CollaborationClient {
     // Broadcasts update the board's replica; every other message answers a request, and
     // settles the promise that request is waiting on. Listeners see every message either way.
     switch (message.type) {
+      case "subscribed": {
+        // The replica is built now, as the answer arrives, never later by the code waiting on it:
+        // the link hands over every message that came in one run, so a change the server sent right
+        // behind this answer reaches this end before that code runs, and one that found no replica
+        // was dropped and left the replica short of it for good (#4096).
+        this.#subscribed(message);
+        break;
+      }
       case "changes": {
         const replica = this.#replicas.get(message.board);
         if (replica !== undefined) {
@@ -146,22 +162,69 @@ export class CollaborationClient {
         break;
       }
       case "votes": {
-        // The server sends it right after `subscribed`, before the replica is built, so it waits.
+        // A vote that comes before the board's replica exists waits for it.
         const replica = this.#replicas.get(message.board);
         if (replica !== undefined) replica.vote = message.vote;
         else this.#earlyVotes.set(message.board, message.vote);
         break;
       }
-      default: {
-        const id = "id" in message ? message.id : null;
-        if (id !== null) {
-          const resolve = this.#pending.get(id);
-          this.#pending.delete(id);
-          resolve?.(message);
-        }
-      }
+      default:
+        this.#answer(message);
     }
     for (const listener of this.#listeners) listener(message);
+  }
+
+  /**
+   * Builds the replica a `subscribed` answer carries, if it answers a subscribe still waiting, and
+   * answers that request. A state this end cannot read answers the subscribe as a refusal, and a
+   * failure that is more than a refusal is logged. An answer to a request that was no subscribe
+   * builds nothing and answers that request as it is, and one to a request no longer waiting is
+   * dropped.
+   */
+  #subscribed(message: SubscribedMessage): void {
+    const board = this.#subscribing.get(message.id);
+    if (board === undefined) {
+      this.#answer(message);
+      return;
+    }
+    try {
+      this.#replicas.set(board, this.#replicaOf(board, message));
+    } catch (error) {
+      logFailure(error);
+      this.#answer(notAnswered(message.id, "the board's state could not be read"));
+      return;
+    }
+    this.#answer(message);
+  }
+
+  /**
+   * Answers the request a message replies to, if one is still waiting for it.
+   */
+  #answer(message: ServerMessage): void {
+    const id = "id" in message ? message.id : null;
+    if (id === null) return;
+    const resolve = this.#pending.get(id);
+    this.#pending.delete(id);
+    this.#subscribing.delete(id);
+    resolve?.(message);
+  }
+
+  /**
+   * The replica of `board` a `subscribed` answer builds: the board as the server sent it.
+   */
+  #replicaOf(board: string, reply: SubscribedMessage): Replica {
+    const document = CrdtDocument.create();
+    document.import(reply.state);
+    const replica: Replica = {
+      document,
+      board: Board.open(document),
+      seq: reply.seq,
+      locks: reply.locks,
+      presence: reply.presence,
+      vote: this.#earlyVotes.get(board) ?? null,
+    };
+    this.#earlyVotes.delete(board);
+    return replica;
   }
 
   /**
@@ -175,12 +238,17 @@ export class CollaborationClient {
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         this.#pending.delete(id);
+        this.#subscribing.delete(id);
         resolve(notAnswered(id, "the server did not answer in time"));
       }, this.#deadlineMs);
       this.#pending.set(id, (reply) => {
         clearTimeout(timer);
         resolve(reply);
       });
+      const board = message["board"];
+      if (message["type"] === "subscribe" && typeof board === "string") {
+        this.#subscribing.set(id, board);
+      }
       this.#transport.send({ ...message, id });
     });
   }
@@ -231,18 +299,14 @@ export class CollaborationClient {
         message: `subscribe refused: ${describe(reply)}`,
       });
     }
-    const document = CrdtDocument.create();
-    document.import(reply.state);
-    const replica: Replica = {
-      document,
-      board: Board.open(document),
-      seq: reply.seq,
-      locks: reply.locks,
-      presence: reply.presence,
-      vote: this.#earlyVotes.get(board) ?? null,
-    };
-    this.#earlyVotes.delete(board);
-    this.#replicas.set(board, replica);
+    // Built as the answer arrived (`#receive`), so the changes that came behind it are in it.
+    const replica = this.#replicas.get(board);
+    if (replica === undefined) {
+      throw new InvalidOperationError({
+        code: "board.refused",
+        message: "subscribe refused: the board's copy was let go before it was handed over",
+      });
+    }
     return replica.board;
   }
 

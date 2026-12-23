@@ -26,8 +26,10 @@ Deno.test("chaos: fifteen writers, workers killed at random, nothing acknowledge
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
   try {
     const report = await runChaos(root, SMALL_RUN);
-    assertEquals(report.missing, []);
-    assertEquals(report.disagreements, []);
+    // A run that finds something says where each note in question is (#4096).
+    const where = report.details.join("\n");
+    assertEquals(report.missing, [], where);
+    assertEquals(report.disagreements, [], where);
     assert(report.kills.board + report.kills.vault >= 3, JSON.stringify(report.kills));
     assert(report.acknowledged >= 100, `only ${report.acknowledged} notes were acknowledged`);
   } finally {
@@ -212,8 +214,9 @@ Deno.test("chaos: the vault worker also restarted at random, as the supervisor w
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
   try {
     const report = await runChaos(root, SUPERVISED_RUN);
-    assertEquals(report.missing, []);
-    assertEquals(report.disagreements, []);
+    const where = report.details.join("\n");
+    assertEquals(report.missing, [], where);
+    assertEquals(report.disagreements, [], where);
     assert(report.kills.vault >= 3, JSON.stringify(report.kills));
     assert(report.acknowledged >= 100, `only ${report.acknowledged} notes were acknowledged`);
   } finally {
