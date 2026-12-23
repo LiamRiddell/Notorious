@@ -2531,5 +2531,12 @@
     ],
     "reason": "First pictures of the crash notice on the welcome step: the toast stands above Open an existing vault and Get started and says only that Notorious closed unexpectedly; viewed in light and dark",
     "issue": 3971
+  },
+  {
+    "stories": [
+      "blocks-note--editing-a-failing-line"
+    ],
+    "reason": "First pictures of a note edited with a line it cannot answer: the message sits on its own row under the line and every answer stays inside the note; viewed in light and dark",
+    "issue": 3975
   }
 ]

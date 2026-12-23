@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.10 (2026-12-23)
+
+### Fixed
+
+- Editing a note that has a line it cannot answer, such as a currency conversion without rates, no longer cuts off every answer on the right or adds a scrollbar under the last line. The message now sits on its own row under that line, as it does when you read the note.
+
 ## 0.35.9 (2026-12-23)
 
 ### Fixed

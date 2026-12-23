@@ -38,6 +38,7 @@ export {
   STICKY_PALETTE_NAMES,
   type StickyPaletteName,
 } from "./src/boardPalette.ts";
+export { NOTE_EDITOR_ERROR_CSS } from "./src/kitNoteEditorError.ts";
 export { NOTE_FACE_CSS, NOTE_PROSE_FONT_TOKEN } from "./src/kitNoteFace.ts";
 export {
   STICKY_EDGE,

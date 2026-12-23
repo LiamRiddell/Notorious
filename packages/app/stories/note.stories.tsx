@@ -33,6 +33,7 @@ import {
   multiSelectionShowsTheSharedBar,
   proseWithNumbersIsText,
 } from "../../../storybook/harness/noteBlockStates.ts";
+import { failingLineKeepsTheEditorInsideItsNote } from "../../../storybook/harness/noteEditFitPlays.ts";
 import {
   changedLineIsAtOnceWhenReduced,
   changedResultCrossFades,
@@ -84,6 +85,16 @@ export const Selected: Story<BoardStoryArgs> = {
 export const Editing: Story<BoardStoryArgs> = {
   name: "Editing",
   play: () => doubleClickTypeEscape("kind-note"),
+};
+
+/**
+ * The note edited with a line that cannot be answered: its message sits on its own row, the
+ * answers stay inside the note and no scrollbar runs under the last line (#3975).
+ */
+export const EditingAFailingLine: Story<BoardStoryArgs> = {
+  name: "Editing a failing line",
+  args: { solve: true },
+  play: () => failingLineKeepsTheEditorInsideItsNote("kind-note"),
 };
 
 /**

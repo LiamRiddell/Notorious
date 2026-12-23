@@ -25,6 +25,7 @@ import { MEDIA_PANEL_CSS } from "./kitMediaPanel.ts";
 import { MOTION_DEMO_CSS, SWAP_STACK_CSS } from "./kitMotionDemo.ts";
 import { CHAT_STREAM_CSS } from "./kitChatStream.ts";
 import { MENU_SCROLL_CSS } from "./kitMenuScroll.ts";
+import { NOTE_EDITOR_ERROR_CSS } from "./kitNoteEditorError.ts";
 import { NOTE_FACE_CSS } from "./kitNoteFace.ts";
 import { NAVIGATION_PANEL_CSS, RADIO_TARGET_CSS, SETTINGS_SIDEBAR_CSS } from "./kitNavigation.ts";
 import { ROW_DRAG_CSS } from "./kitRowDrag.ts";
@@ -979,6 +980,7 @@ export const KIT_AMENDMENTS_CSS: string = [
   CHAT_STREAM_CSS,
   MENU_SCROLL_CSS,
   NOTE_FACE_CSS,
+  NOTE_EDITOR_ERROR_CSS,
   ROW_DRAG_CSS,
   FORCED_COLORS_CSS,
   TITLE_BAR_FORCED_COLORS_CSS,
