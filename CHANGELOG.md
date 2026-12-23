@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.34 (2026-12-23)
+
+### Fixed
+
+- The Export dialog's file name now ends in the format you chose. A name typed with another picture, PDF or canvas ending is written with the chosen one, and the File row shows the name that is written.
+
 ## 0.35.33 (2026-12-23)
 
 ### Fixed

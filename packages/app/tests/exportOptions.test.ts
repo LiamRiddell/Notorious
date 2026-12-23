@@ -9,6 +9,7 @@ import {
   commandFormat,
   EXPORT_KINDS,
   MAX_PICTURE_PIXELS,
+  nameWithExtension,
   ofSelectionOnly,
   paintsBoard,
   pictureSize,
@@ -169,11 +170,85 @@ Deno.test("a drawn rectangle is one an export may be of: finite, each side from 
 });
 
 Deno.test("choosing another file type keeps the folder and the name a person typed", () => {
-  assertEquals(withExtension("D:\Out\Trip.png", "jpg"), "D:\Out\Trip.jpg");
-  assertEquals(withExtension("D:\Out\Trip.PDF", "svg"), "D:\Out\Trip.svg");
-  assertEquals(withExtension("D:\Out\Trip", "canvas"), "D:\Out\Trip.canvas");
-  assertEquals(withExtension("D:\Out\v1.2.png", "pdf"), "D:\Out\v1.2.pdf");
+  assertEquals(withExtension("D:\\Out\\Trip.png", "jpg"), "D:\\Out\\Trip.jpg");
+  assertEquals(withExtension("D:\\Out\\Trip.PDF", "svg"), "D:\\Out\\Trip.svg");
+  assertEquals(withExtension("D:\\Out\\Trip", "canvas"), "D:\\Out\\Trip.canvas");
+  assertEquals(withExtension("D:\\Out\\v1.2.png", "pdf"), "D:\\Out\\v1.2.pdf");
   // Only the five extensions the dialog writes are swapped; any other stays part of the name.
-  assertEquals(withExtension("D:\Out\Notes.txt", "png"), "D:\Out\Notes.txt.png");
-  assertEquals(withExtension("", "png"), ".png");
+  assertEquals(withExtension("D:\\Out\\Notes.txt", "png"), "D:\\Out\\Notes.txt.png");
+  assertEquals(withExtension("", "png"), "");
+});
+
+Deno.test("nameWithExtension: another ending the dialog writes is replaced, any other dot stays (#4116)", () => {
+  // The report: PNG was chosen, `Checkout service.svg` was typed, then SVG was chosen.
+  assertEquals(nameWithExtension("Checkout service.svg", "png"), "Checkout service.png");
+  assertEquals(nameWithExtension("Checkout service.svg", "svg"), "Checkout service.svg");
+  for (const ending of ["canvas", "png", "jpg", "svg", "pdf"]) {
+    assertEquals(
+      nameWithExtension("Plan.pdf", ending),
+      ending === "pdf" ? "Plan.pdf" : `Plan.${ending}`,
+    );
+  }
+  // Dots that are not one of the five endings are part of the name.
+  assertEquals(nameWithExtension("v1.2 plan", "png"), "v1.2 plan.png");
+  assertEquals(nameWithExtension("Notes.txt", "svg"), "Notes.txt.svg");
+  assertEquals(nameWithExtension("My.png.notes", "jpg"), "My.png.notes.jpg");
+  assertEquals(nameWithExtension("Trip", "pdf"), "Trip.pdf");
+});
+
+Deno.test("nameWithExtension: a name with two endings loses both, capitals are kept only when they already fit", () => {
+  assertEquals(nameWithExtension("Checkout service.svg.png", "svg"), "Checkout service.svg");
+  assertEquals(nameWithExtension("Checkout service.svg.png", "png"), "Checkout service.svg.png");
+  assertEquals(nameWithExtension("Trip.png.svg", "png"), "Trip.png");
+  assertEquals(nameWithExtension("Trip.PNG.Svg.jpg", "pdf"), "Trip.pdf");
+  assertEquals(nameWithExtension("Trip.PNG", "png"), "Trip.PNG");
+  assertEquals(nameWithExtension("Trip.SVG", "png"), "Trip.png");
+  assertEquals(nameWithExtension("Trip.Canvas", "canvas"), "Trip.Canvas");
+});
+
+Deno.test("nameWithExtension: a name that is only an ending takes the board's name, an empty one stays empty", () => {
+  assertEquals(nameWithExtension(".svg", "png", "Trip budget"), "Trip budget.png");
+  assertEquals(nameWithExtension(".png", "png", "Trip budget"), "Trip budget.png");
+  assertEquals(nameWithExtension(".SVG.png", "jpg", "Trip budget"), "Trip budget.jpg");
+  assertEquals(nameWithExtension(".svg", "png"), "Untitled.png");
+  assertEquals(nameWithExtension("", "png", "Trip budget"), "");
+  assertEquals(nameWithExtension("   ", "png", "Trip budget"), "");
+  // Dots and spaces at the end are not kept, so a name never ends in a dot before its extension.
+  assertEquals(nameWithExtension("Trip.", "png"), "Trip.png");
+  assertEquals(nameWithExtension("Trip.svg. ", "png"), "Trip.png");
+  assertEquals(nameWithExtension("...", "png", "Trip budget"), "Trip budget.png");
+  assertEquals(nameWithExtension("Trip .svg", "png"), "Trip.png");
+});
+
+Deno.test("nameWithExtension: hostile names give a name, never a crash or a slow match", () => {
+  const long = "a".repeat(100_000);
+  assertEquals(nameWithExtension(`${long}.svg`, "png"), `${long}.png`);
+  const endings = ".png".repeat(50_000);
+  assertEquals(nameWithExtension(`Trip${endings}`, "svg"), "Trip.svg");
+  assertEquals(nameWithExtension(endings, "svg", "Board"), "Board.svg");
+  assertEquals(nameWithExtension(".pn.pn.pn".repeat(20_000), "png").endsWith(".png"), true);
+  // Prototype names and script-shaped text are only text.
+  assertEquals(nameWithExtension("__proto__", "png"), "__proto__.png");
+  assertEquals(nameWithExtension("constructor.svg", "png"), "constructor.png");
+  assertEquals(nameWithExtension("<script>x</script>.svg", "png"), "<script>x</script>.png");
+  // A look-alike letter is not one of the endings.
+  assertEquals(nameWithExtension("Trip.\u0455vg", "png"), "Trip.\u0455vg.png");
+  assertEquals(nameWithExtension("Trip.pn\u0261", "svg"), "Trip.pn\u0261.svg");
+});
+
+Deno.test("withExtension: the folder is kept as typed and the name follows nameWithExtension (#4116)", () => {
+  assertEquals(
+    withExtension("D:\\Exports\\Checkout service.svg", "png"),
+    "D:\\Exports\\Checkout service.png",
+  );
+  assertEquals(withExtension("D:/Exports/v1.2 plan", "pdf"), "D:/Exports/v1.2 plan.pdf");
+  assertEquals(
+    withExtension("D:\\Exports\\.svg", "png", "Trip budget"),
+    "D:\\Exports\\Trip budget.png",
+  );
+  // A folder alone is not given a name; the export asks for one.
+  assertEquals(withExtension("D:\\Exports\\", "png", "Trip budget"), "D:\\Exports\\");
+  // A folder with a dot in it is not read as an ending.
+  assertEquals(withExtension("D:\\Old.svg\\Trip", "png"), "D:\\Old.svg\\Trip.png");
+  assertEquals(withExtension("Trip.svg", "png"), "Trip.png");
 });

@@ -41,6 +41,10 @@ export function Destination(
     readonly folder: string;
     readonly error: string | undefined;
     readonly onFile: (value: string) => void;
+    /**
+     * The file row was left: its text is put as the name that is written.
+     */
+    readonly onFileCommit: () => void;
     readonly onFolder: (value: string) => void;
     readonly onFailure: (message: string | undefined) => void;
   },
@@ -59,6 +63,7 @@ export function Destination(
             typeName={translate(FILE_TYPE_IDS[extension])}
             invalid={error !== undefined}
             onChange={props.onFile}
+            onCommit={props.onFileCommit}
             onFailure={props.onFailure}
           />
         </Nui.Field>

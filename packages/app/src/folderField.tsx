@@ -98,6 +98,10 @@ export function FileField(
     readonly extension: string;
     readonly typeName: string;
     readonly invalid?: boolean;
+    /**
+     * Called when the field is left, so its text can be put as the name that is written.
+     */
+    readonly onCommit?: () => void;
     readonly onFailure?: (message: string) => void;
   },
 ): ReactNode {
@@ -131,6 +135,7 @@ export function FileField(
         value={props.value}
         invalid={props.invalid === true}
         onChange={(event) => props.onChange(event.target.value)}
+        onBlur={() => props.onCommit?.()}
       />
       {choose === null ? null : (
         <Nui.Button

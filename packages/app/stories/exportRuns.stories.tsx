@@ -15,10 +15,11 @@ import { type ReactNode, useRef, useState } from "react";
 import { EXPORT_PROBLEMS } from "@notorious/protocol/exportProblems";
 import { expectEqual, expectTrue } from "../../../storybook/harness/assertions.ts";
 import { waitUntil } from "../../../storybook/harness/editSteps.ts";
+import { typeInto } from "../../../storybook/harness/canvasControlsPlays.ts";
 import { drivesSelect } from "../../../storybook/harness/selectPlays.ts";
 import type { PlayContext, Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts";
 import { BridgeError } from "../src/bridge.ts";
-import { ExportDialog, type ExportOutcome } from "../src/exportDialog.tsx";
+import { ExportDialog, type ExportOutcome, type ExportRequest } from "../src/exportDialog.tsx";
 import { SaveChooserContext } from "../src/folderField.tsx";
 
 /**
@@ -35,7 +36,8 @@ interface RunArgs {
     | "frames"
     | "waiting"
     | "steady"
-    | "short";
+    | "short"
+    | "typedEnding";
 }
 
 const DOCUMENTS = "C:\\Users\\Sam\\Documents";
@@ -78,7 +80,18 @@ async function buttonNamed(
 /**
  * How the export of a story ends: never, or with a refusal after a moment.
  */
-function exportFor(run: RunArgs["run"]): () => Promise<ExportOutcome> {
+function exportFor(
+  run: RunArgs["run"],
+  asked: (fileName: string | null) => void,
+): (request: ExportRequest) => Promise<ExportOutcome> {
+  if (run === "typedEnding") {
+    // The file name the export was asked for is kept on the page for the play to read; the export
+    // itself never finishes, so the dialog stays as a person sees it while it runs.
+    return (request) => {
+      asked(request.fileName);
+      return new Promise(() => {});
+    };
+  }
   if (run === "failsAfterClose" || run === "failsThenChanges") {
     return () =>
       new Promise((_done, reject) =>
@@ -104,6 +117,7 @@ function exportFor(run: RunArgs["run"]): () => Promise<ExportOutcome> {
 function Harness(props: RunArgs): ReactNode {
   const [open, setOpen] = useState(false);
   const [told, setTold] = useState("");
+  const [asked, setAsked] = useState("");
   // What the core last said of its folder window (`folder.waiting`); a story flips it by hand.
   const [waiting, setWaiting] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -121,6 +135,7 @@ function Harness(props: RunArgs): ReactNode {
         Export this board
       </button>
       <p role="status" data-told="">{told}</p>
+      <p className="sr-only" data-asked="">{asked}</p>
       {props.run !== "waiting" ? null : (
         <button
           type="button"
@@ -153,7 +168,7 @@ function Harness(props: RunArgs): ReactNode {
             vaultBackup={listed}
             {...(props.run === "list" ? {} : { initialFormat: format })}
             waiting={waiting}
-            onExport={exportFor(props.run)}
+            onExport={exportFor(props.run, (fileName) => setAsked(fileName ?? ""))}
             onCancel={() => Promise.resolve(false)}
             onDone={() => setOpen(false)}
             onFailed={setTold}
@@ -539,6 +554,61 @@ export const FrameListOpens: Story<RunArgs> = {
             "Budget",
           ) === true,
       "the chosen frame shown as the value",
+    );
+  },
+};
+
+export const TypedEndingFollowsTheFormat: Story<RunArgs> = {
+  name: "A typed ending follows the chosen format, and the File row shows the name that is written",
+  args: { run: "typedEnding" },
+  play: async (context: PlayContext<RunArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    await openFromKeyboard(page);
+    const field = () => {
+      const found = page.querySelector<HTMLInputElement>("#export-file");
+      if (found === null) throw new Error("the File row is there");
+      return found;
+    };
+    const radio = (label: string) =>
+      [...page.querySelectorAll<HTMLElement>("[role='radio']")].find((one) =>
+        one.textContent?.trim() === label
+      );
+    const leave = () => {
+      field().focus();
+      field().blur();
+    };
+    // PNG is chosen. A name typed with another file's ending takes the chosen one when the row is left.
+    typeInto(field(), `${DOCUMENTS}\\Checkout service.svg`);
+    leave();
+    await waitUntil(
+      () => field().value === `${DOCUMENTS}\\Checkout service.png`,
+      "leaving the row puts the PNG ending on the typed name",
+    );
+    // Choosing SVG sets the ending of what was typed, and any other dot in a name is left alone.
+    typeInto(field(), `${DOCUMENTS}\\v1.2 plan`);
+    radio("SVG")?.click();
+    await waitUntil(
+      () => field().value === `${DOCUMENTS}\\v1.2 plan.svg`,
+      "choosing SVG ends the name in .svg and keeps its other dot",
+    );
+    // A name that is only an ending takes the board's name.
+    typeInto(field(), `${DOCUMENTS}\\.png`);
+    leave();
+    await waitUntil(
+      () => field().value === `${DOCUMENTS}\\${NAME}.svg`,
+      "a name that is only an ending becomes the board's name",
+    );
+    // Pressing Export without leaving the row writes the name the row then shows.
+    typeInto(field(), "C:\\Exports\\Checkout service.png");
+    (await buttonNamed(page, "Export")).click();
+    await waitUntil(
+      () => page.querySelector("[data-asked]")?.textContent === "Checkout service.svg",
+      "the export is asked for Checkout service.svg",
+    );
+    expectEqual(
+      field().value,
+      "C:\\Exports\\Checkout service.svg",
+      "the row shows the name that is written",
     );
   },
 };

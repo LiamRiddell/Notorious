@@ -162,8 +162,27 @@ Deno.test("canvasFileName and exportPlace: a picture's file ends in .png and sta
     fileName: "Trip.png",
   });
   assertEquals(exportPlace("D:\\Exports\\Trip.PNG", true, "png").fileName, "Trip.PNG");
-  // A name typed with the other extension gets the right one added, not swapped.
-  assertEquals(exportPlace("D:\\Exports\\Trip.canvas", true, "png").fileName, "Trip.canvas.png");
+  // A name typed with the ending of another file the dialog writes gets this one in its place
+  // (#4116), so the file written is the one the row shows.
+  assertEquals(exportPlace("D:\\Exports\\Trip.canvas", true, "png").fileName, "Trip.png");
+  // The report of #4116: the file written is the typed name with the chosen ending, in either order.
+  assertEquals(
+    exportPlace("D:\\Exports\\Checkout service.svg", true, "png").fileName,
+    "Checkout service.png",
+  );
+  assertEquals(
+    exportPlace("D:\\Exports\\Checkout service.svg", true, "svg").fileName,
+    "Checkout service.svg",
+  );
+  assertEquals(exportPlace("D:\\Exports\\v1.2 plan", true, "png").fileName, "v1.2 plan.png");
+  assertEquals(exportPlace("D:\\Exports\\Trip.svg.png", true, "svg").fileName, "Trip.svg");
+  assertEquals(exportPlace("D:\\Exports\\.svg", true, "png", "Trip budget"), {
+    folder: "D:\\Exports",
+    fileName: "Trip budget.png",
+  });
+  assertEquals(exportPlace("D:\\Exports\\", true, "png", "Trip budget").fileName, null);
+  // A folder export is never given a file name.
+  assertEquals(exportPlace("D:\\Exports\\Trip.svg", false, "png").fileName, null);
   assertEquals(fileExtension("png", false), "png");
   assertEquals(fileExtension("png", true), "png");
   assertEquals(fileExtension("canvas", true), "canvas");

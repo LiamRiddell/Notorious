@@ -260,11 +260,44 @@ export function validArea(area: AreaRect): boolean {
 }
 
 /**
- * A file path with `extension` in place of the one it ends in (`.canvas`, `.png`, `.jpg`, `.svg`
- * or `.pdf`), or after it when it ends in none, so choosing another file type keeps the folder and
- * the name a person typed.
+ * The endings the dialog writes (`.canvas`, `.png`, `.jpg`, `.svg`, `.pdf`), one or several in a
+ * row at the end of a name, in any capitals. Any other dot in a name is part of the name.
  */
-export function withExtension(path: string, extension: string): string {
-  const stem = path.replace(/\.(?:canvas|png|jpg|svg|pdf)$/i, "");
-  return `${stem}.${extension}`;
+const WRITTEN_ENDINGS = /(?:\.(?:canvas|png|jpg|svg|pdf))+$/i;
+
+/**
+ * A file name that ends in `extension`: a name that ends in another ending the dialog writes
+ * (one or several, `Plan.svg` or `Plan.svg.png`) gets `extension` in their place, a name that
+ * already ends in it is kept as typed (capitals included), and a name with no such ending gets it
+ * after, so `v1.2 plan` becomes `v1.2 plan.png`. A name that is only an ending (`.svg`) is the
+ * `untitled` stem with the extension, and a name with nothing in it stays empty. Dots and spaces
+ * at the end of a name are dropped, since Windows does not keep them.
+ */
+export function nameWithExtension(
+  fileName: string,
+  extension: string,
+  untitled: string = "Untitled",
+): string {
+  if (fileName.trim() === "") return "";
+  const name = fileName.trim().replace(/[. ]+$/, "");
+  if (
+    name.toLowerCase().endsWith(`.${extension.toLowerCase()}`) && name.length > extension.length + 1
+  ) {
+    return name;
+  }
+  const stem = name.replace(WRITTEN_ENDINGS, "").replace(/[. ]+$/, "");
+  return `${stem === "" ? untitled : stem}.${extension}`;
+}
+
+/**
+ * A file path with its name ending in `extension` as `nameWithExtension` says, so choosing
+ * another file type keeps the folder and the name a person typed, and the path shows the name that
+ * is written.
+ */
+export function withExtension(path: string, extension: string, untitled?: string): string {
+  const trimmed = path.trim();
+  const at = Math.max(trimmed.lastIndexOf("\\"), trimmed.lastIndexOf("/"));
+  return `${trimmed.slice(0, at + 1)}${
+    nameWithExtension(trimmed.slice(at + 1), extension, untitled)
+  }`;
 }

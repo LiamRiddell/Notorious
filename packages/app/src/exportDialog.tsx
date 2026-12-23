@@ -27,6 +27,7 @@ import {
   type ExportArea,
   type ExportKind,
   MAX_PICTURE_PIXELS,
+  nameWithExtension,
   ofSelectionOnly,
   paintsBoard,
   pictureSize,
@@ -174,6 +175,13 @@ export function fileExtension(
  * underscore, and the extension after it. The core checks the name again.
  */
 export function canvasFileName(name: string, extension: FileExtension = "canvas"): string {
+  return `${canvasStem(name)}.${extension}`;
+}
+
+/**
+ * The name `canvasFileName` puts the extension after: the board's name made safe for a file.
+ */
+export function canvasStem(name: string): string {
   let stem = [...name.normalize("NFC")]
     .filter((character) => (character.codePointAt(0) ?? 0) >= 0x20)
     .join("")
@@ -185,7 +193,7 @@ export function canvasFileName(name: string, extension: FileExtension = "canvas"
     .trim();
   if (stem === "") stem = "Untitled";
   if (/^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i.test(stem)) stem = `_${stem}`;
-  return `${stem}.${extension}`;
+  return stem;
 }
 
 /**
@@ -197,20 +205,21 @@ export interface ExportPlace {
 }
 
 /**
- * The place a field's text names: a whole path for one file (its folder and its name, with the
- * extension added when the name has none), else the folder as typed.
+ * The place a field's text names: a whole path for one file (its folder and its name, ending in
+ * the extension as `nameWithExtension` says, so a name typed with another file type's ending is
+ * written with this one), else the folder as typed. `untitled` is the stem a name that is only an
+ * ending gets.
  */
 export function exportPlace(
   text: string,
   oneFile: boolean,
   extension: FileExtension = "canvas",
+  untitled?: string,
 ): ExportPlace {
   if (!oneFile) return { folder: text.trim(), fileName: null };
   const { folder, fileName } = splitPath(text);
-  const named = new RegExp(`\\.${extension}$`, "i").test(fileName)
-    ? fileName
-    : `${fileName}.${extension}`;
-  return { folder, fileName: fileName === "" ? null : named };
+  const named = nameWithExtension(fileName, extension, untitled);
+  return { folder, fileName: named === "" ? null : named };
 }
 
 /**
@@ -613,10 +622,24 @@ function useDestination(props: ExportDialogProps, extension: FileExtension | nul
   const [file, setFile] = useState(() =>
     joinPath(props.folder, canvasFileName(props.name, extension ?? "canvas"))
   );
+  // A name that is only an ending takes the board's name, as the first file name does.
+  const untitled = canvasStem(props.name);
   useEffect(() => {
-    if (extension !== null) setFile((current) => withExtension(current, extension));
+    if (extension !== null) setFile((current) => withExtension(current, extension, untitled));
   }, [extension]);
-  return { folder, setFolder, file, setFile, field: extension === null ? folder : file };
+  // Puts the row's name as it is written, which is what leaving the row and pressing Export do.
+  const commit = () => {
+    if (extension !== null) setFile((current) => withExtension(current, extension, untitled));
+  };
+  return {
+    folder,
+    setFolder,
+    file,
+    setFile,
+    commit,
+    untitled,
+    field: extension === null ? folder : file,
+  };
 }
 
 /**
@@ -630,7 +653,12 @@ function useExportState(props: ExportDialogProps) {
   const area = effectiveArea(choices.area, kind, props.picture);
   const extension = singleFileExtension(kind, choices.picture, props.oneFile === true);
   const where = useDestination(props, extension);
-  const place = exportPlace(where.field, extension !== null, extension ?? "canvas");
+  const place = exportPlace(
+    where.field,
+    extension !== null,
+    extension ?? "canvas",
+    where.untitled,
+  );
   const run = useExportRun({
     export: async () => {
       const outcome = await props.onExport(requestOf(kind, choices, area, place));
@@ -712,7 +740,10 @@ function ExportDialogBody(
       onCancel={stoppingNow && props.onCancel !== undefined
         ? () => void run.cancel()
         : props.onClose}
-      onSubmit={() => void run.start()}
+      onSubmit={() => {
+        where.commit();
+        void run.start();
+      }}
       foot={
         <Destination
           name={props.name}
@@ -722,6 +753,7 @@ function ExportDialogBody(
           folder={where.folder}
           error={run.fieldError}
           onFile={where.setFile}
+          onFileCommit={where.commit}
           onFolder={where.setFolder}
           onFailure={run.failField}
         />

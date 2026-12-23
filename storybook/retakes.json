@@ -2688,5 +2688,12 @@
     ],
     "reason": "New stories: opening the Format list leaves the dialog where it was and the page scrolled as it was; in an 800 by 600 window the File row stays in the dialog's foot with the body scrolling above it; first pictures, viewed in both themes",
     "issue": 4048
+  },
+  {
+    "stories": [
+      "app-export-runs--typed-ending-follows-the-format"
+    ],
+    "reason": "New story: a name typed with another file type's ending takes the chosen format's ending, another dot in a name stays, a name that is only an ending takes the board's name, and Export writes the name the File row shows; first pictures, viewed in both themes",
+    "issue": 4116
   }
 ]
