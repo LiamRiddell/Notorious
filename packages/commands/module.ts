@@ -124,6 +124,13 @@ export {
   type NoteFitCommandName,
 } from "./src/noteFitCommands.ts";
 export { hiddenKinds, kindsOfPlugins, pluginsBelowFloor } from "./src/hiddenKinds.ts";
+export {
+  offeredAsCommand,
+  offeredCommand,
+  offeredWithout,
+  unavailableKinds,
+} from "./src/blockKindOffer.ts";
+export { blockAddDescription } from "./src/blockAddDescription.ts";
 export { PLUGIN_COMMANDS, PLUGIN_VALUES } from "./src/pluginCommands.ts";
 export { REPLACE_COMMAND, REPLACE_INPUT } from "./src/replaceCommands.ts";
 export {

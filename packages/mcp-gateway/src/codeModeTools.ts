@@ -22,8 +22,10 @@ import {
   list,
   number,
   object,
+  offeredAsCommand,
   optional,
   text,
+  unavailableKinds,
 } from "@notorious/commands";
 import {
   agentCommands,
@@ -211,9 +213,10 @@ function keptFor(registry: ToolContext["registry"]): Map<string, SessionApi> {
  * scope and the plugins allow, and none that writes for a key that only reads.
  */
 function offeredCommands(context: ToolContext, session: AgentSession): Command[] {
+  const unavailable = unavailableKinds(context.registry);
   return agentCommands(context.registry.list()).filter((command) =>
     mayCall(context, session, command)
-  );
+  ).map((command) => offeredAsCommand(command, unavailable));
 }
 
 /**
@@ -221,7 +224,9 @@ function offeredCommands(context: ToolContext, session: AgentSession): Command[]
  */
 export function sessionApi(context: ToolContext, session: AgentSession): SessionApi {
   const commands = offeredCommands(context, session);
-  const key = commands.map((command) => command.name).sort().join(",");
+  // The kinds that are off are part of the key: a plugin turned off changes the add's words.
+  const key = commands.map((command) => command.name).sort().join(",") +
+    [...unavailableKinds(context.registry)].join(",");
   const kept = keptFor(context.registry);
   const found = kept.get(key);
   if (found !== undefined) return found;

@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const FRAMES_MODEL: ModelPart = Object.freeze({
   plugin: "frames",
-  release: "0.35.30",
+  release: "0.35.31",
   version: 1,
   blockKinds: Object.freeze([
     "frame",

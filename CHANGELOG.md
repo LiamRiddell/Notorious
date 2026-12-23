@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.31 (2026-12-23)
+
+### Fixed
+
+- An agent is no longer told it can add a Mermaid diagram, a table or a stamp when this version has them turned off, so it plans with what it has instead of being refused.
+
 ## 0.35.30 (2026-12-23)
 
 ### Fixed

@@ -3,7 +3,12 @@
  *
  * The vault service: one vault's boards, tree and settings, kept in its folder, with its threads, devices, health, assets and encryption.
  */
-import { ArgumentError, LimitExceededError, toNotoriousError } from "@notorious/validation/errors";
+import {
+  ArgumentError,
+  fallbackWhenExpected,
+  LimitExceededError,
+  toNotoriousError,
+} from "@notorious/validation/errors";
 import { logError, logFailure, loggedFallback } from "@notorious/validation/errorReports";
 import { type ThreadDecision, type ThreadRecord, type ThreadSummary } from "@notorious/model";
 import {
@@ -498,7 +503,16 @@ export class VaultService extends VaultServiceBoards {
     // Step 1: the thread index and the messages, each on its own.
     await attempt("the thread index", () => this.threads.flush());
     await attempt("the threads' messages", () => this.messages.flush());
-    await attempt("the asset registry", async () => await (await this.assetsOpening)?.flush());
+    await attempt("the asset registry", async () => {
+      // An opening still under way is waited for, so nothing is written after the vault has
+      // closed. One the disk refused (a vault moved while it ran) never gave a registry, so it
+      // holds nothing to save and is no failed save: whoever asked for the registry was given
+      // that failure, and the vault's start logged it (#4008). Any other failure still counts.
+      const assets = await this.assetsOpening?.catch((error: unknown) =>
+        fallbackWhenExpected(error, null, ...FILE_SYSTEM_ERRORS)
+      );
+      await assets?.flush();
+    });
     // Step 2: every board, with no timer left to fire after the vault has closed.
     for (const [board, loaded] of this.boards) {
       if (loaded.timer !== null) clearTimeout(loaded.timer);

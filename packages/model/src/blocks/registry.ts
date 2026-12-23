@@ -85,6 +85,11 @@ const DEFINITIONS_BY_KIND = new Map<string, BlockDefinition>(
 let nouns: string | null = null;
 
 /**
+ * No kinds left out of a list of nouns.
+ */
+const NO_KINDS: ReadonlySet<string> = new Set();
+
+/**
  * The definition of a kind, or undefined for anything that is not a kind's name and for a kind
  * whose plugin package this process was not composed with.
  */
@@ -141,9 +146,18 @@ export function isBlockKind(kind: unknown): kind is BlockKind {
 
 /**
  * Every kind this process knows with its article as one choice, for messages and descriptions:
- * "a note, a sticky or a frame", in the protocol's order, a joined kind's included.
+ * "a note, a sticky or a frame", in the protocol's order, a joined kind's included. Kinds named in
+ * `without` are left out (the kinds a build has off, #3980).
  */
-export function kindNouns(): string {
+export function kindNouns(without: ReadonlySet<string> = NO_KINDS): string {
+  // A list that leaves kinds out (those a build has off) is made each time, since it is rare.
+  if (without.size > 0) {
+    return joinChoices(
+      BLOCK_KINDS.filter((kind) => !without.has(kind)).flatMap((kind) =>
+        DEFINITIONS_BY_KIND.get(kind)?.noun.indefinite ?? []
+      ),
+    );
+  }
   nouns ??= joinChoices(
     BLOCK_KINDS.flatMap((kind) => DEFINITIONS_BY_KIND.get(kind)?.noun.indefinite ?? []),
   );

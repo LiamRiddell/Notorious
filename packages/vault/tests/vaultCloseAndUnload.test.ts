@@ -2,6 +2,8 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { Board, CrdtDocument } from "@notorious/model";
+import { ArgumentError } from "@notorious/validation/errors";
+import { VaultAssets } from "../src/vaultAssets.ts";
 import { newId, SAVE_RETRY_MS, THREADS_FOLDER, VaultCloseError, VaultService } from "../module.ts";
 
 /**
@@ -163,6 +165,113 @@ Deno.test("close: a vault moved while open reports every board, tries them all, 
     assertEquals((await vault.retrySaves()).saveProblem, null);
     assertEquals(await notesOnDisk(folder, first), ["note50"]);
     assertEquals(await notesOnDisk(folder, second), ["note60"]);
+  });
+});
+
+/**
+ * How many change files `board` holds on disk, from every device.
+ */
+function chunksOnDisk(folder: string, board: string): number {
+  const changes = join(folder, "docs", board, "changes");
+  let count = 0;
+  for (const replica of Deno.readDirSync(changes)) {
+    count += [...Deno.readDirSync(join(changes, replica.name))].length;
+  }
+  return count;
+}
+
+/**
+ * Holds the asset registry's opening back until `close` is waiting on it, as a busy disk would,
+ * and only then lets `outcome` decide how it ends. The wait is on the opening itself (the second
+ * time something attaches a failure handler to it, the first being the vault's own), so no timing
+ * decides whether `close` sees the opening under way; a backstop of a second ends it anyway, so
+ * a `close` that does not wait on it fails the test and never hangs it. Answers a function that
+ * puts the real opening back.
+ */
+function holdRegistryOpening(outcome: (open: () => Promise<VaultAssets>) => Promise<VaultAssets>) {
+  const original = VaultAssets.open;
+  let resolve: (assets: VaultAssets) => void = () => {};
+  let reject: (reason: unknown) => void = () => {};
+  let attached = 0;
+  let openArguments: Parameters<typeof original> | null = null;
+  const held = new Promise<VaultAssets>((done, failed) => {
+    resolve = done;
+    reject = failed;
+  });
+  let settled = false;
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    outcome(() => original(...present(openArguments))).then(resolve, reject);
+  };
+  const catchOf = Promise.prototype.catch;
+  Reflect.defineProperty(held, "catch", {
+    value: (...given: unknown[]): unknown => {
+      const derived: unknown = Reflect.apply(catchOf, held, given);
+      attached += 1;
+      if (attached === 2) settle();
+      return derived;
+    },
+  });
+  Reflect.set(VaultAssets, "open", (...given: Parameters<typeof original>) => {
+    openArguments = given;
+    return held;
+  });
+  // A close that never attaches (this fix undone) must fail the test, not hang it.
+  const backstop = setTimeout(settle, 1000);
+  return () => {
+    clearTimeout(backstop);
+    Reflect.set(VaultAssets, "open", original);
+  };
+}
+
+Deno.test("close: an asset registry still opening when the vault moves is no failed save, and no edit is lost or saved twice (#4008)", async () => {
+  await withVault(async (vault, folder) => {
+    const board = present((await boards(vault, ["A"]))[0]);
+    await vault.close();
+    // A vault reopened has no registry open: the test asks for it, and the opening ends in the
+    // moved vault, with `close` waiting on it.
+    const reopened = await VaultService.start(folder, newId(), false);
+    await reopened.loadBoard(board);
+    reopened.append(board, await noteAt(reopened, board, 95));
+    const restore = holdRegistryOpening((open) => open());
+    const moved = `${folder} moved`;
+    try {
+      reopened.assets().catch(() => {});
+      await Deno.rename(folder, moved);
+      const error = await assertRejects(() => reopened.close(), VaultCloseError);
+      // Only the board could not be saved: a registry that never opened holds nothing to save.
+      assertEquals(error.failures.length, 1);
+      assert(error.failures[0]?.startsWith(`board ${board}`));
+    } finally {
+      restore();
+      await Deno.rename(moved, folder);
+    }
+    assertEquals(reopened.unsaved().map((change) => change.board), [board]);
+    const before = chunksOnDisk(folder, board);
+    assertEquals((await reopened.retrySaves()).saveProblem, null);
+    assertEquals(chunksOnDisk(folder, board), before + 1);
+    assertEquals(await notesOnDisk(folder, board), ["note95"]);
+  });
+});
+
+Deno.test("close: a registry opening that fails for any other reason is still a failure of close (#4008)", async () => {
+  await withVault(async (vault, folder) => {
+    await vault.close();
+    const reopened = await VaultService.start(folder, newId(), false);
+    const restore = holdRegistryOpening(() =>
+      Promise.reject(
+        new ArgumentError({ code: "vault.bad-id", message: "the registry id is not an id" }),
+      )
+    );
+    try {
+      reopened.assets().catch(() => {});
+      const error = await assertRejects(() => reopened.close(), VaultCloseError);
+      assertEquals(error.failures.length, 1);
+      assert(error.failures[0]?.startsWith("the asset registry"));
+    } finally {
+      restore();
+    }
   });
 });
 

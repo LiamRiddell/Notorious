@@ -34,12 +34,14 @@ import {
   list,
   NO_VAULT_BOARDS,
   object,
+  offeredWithout,
   optional,
   type RequestAnswer,
   type RequestCommand,
   scopedVaultBoards,
   text,
   toolName,
+  unavailableKinds,
   VAULT_SEARCH_INPUT,
   type VaultBoards,
   vaultBoardsOf,
@@ -317,10 +319,9 @@ const OBJECT_JSON_SCHEMA = fieldsOf({
 });
 
 /**
- * A command's input schema with the board, and for an edit the note, added.
+ * A command's input schema (`json`) with the board, and for an edit the note, added.
  */
-function boardSchema(command: Command): JsonSchema {
-  const json = command.input.json;
+function boardSchema(command: Command, json: JsonSchema = command.input.json): JsonSchema {
   // Every command's input is an object schema, so its JSON Schema names its fields and the
   // ones required; one that does not adds nothing but the board.
   const read = check(OBJECT_JSON_SCHEMA, json);
@@ -390,17 +391,21 @@ export function listTools(context: ToolContext, session: AgentSession): Tool[] {
     offered(context, session, command) &&
     (!writes(command) || !session.scope.readOnly)
   );
-  const tools: Tool[] = commands.map((command) => ({
-    name: toolName(command.name),
-    title: command.title,
-    description: command.description,
-    inputSchema: command.kind === "edit" || command.kind === "request" ||
-        command.kind === "selection" || command.kind === "render"
-      ? boardSchema(command)
-      : command.input.json,
-    ...(command.output === undefined ? {} : { outputSchema: command.output.json }),
-    annotations: { readOnlyHint: command.effect === "read" },
-  }));
+  const unavailable = unavailableKinds(context.registry);
+  const tools: Tool[] = commands.map((command) => {
+    const { description, input } = offeredWithout(command, unavailable);
+    return {
+      name: toolName(command.name),
+      title: command.title,
+      description,
+      inputSchema: command.kind === "edit" || command.kind === "request" ||
+          command.kind === "selection" || command.kind === "render"
+        ? boardSchema(command, input)
+        : input,
+      ...(command.output === undefined ? {} : { outputSchema: command.output.json }),
+      annotations: { readOnlyHint: command.effect === "read" },
+    };
+  });
   // Then the gateway's own: the list of boards, and the batch for agents that may write.
   tools.push({
     name: GATEWAY_TOOLS.list,
