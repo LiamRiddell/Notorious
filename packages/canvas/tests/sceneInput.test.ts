@@ -4135,7 +4135,7 @@ Deno.test("scene input: a 200-block Alt drag over 10,000 blocks keeps up with th
   for (let step = 0; step < 120; step++) input.move({ x: 60 + step, y: 60 + step / 2 }, ALT);
   const perMove = (performance.now() - started) / 120;
   assertEquals(scene.copies.at(-1)?.size, 200);
-  assert(perMove < 8, `${perMove.toFixed(2)} ms a move`);
+  assertFasterThan(perMove, 8, `${perMove.toFixed(2)} ms a move`);
   input.up({ x: 180, y: 120 }, ALT);
   assertEquals(drops(scene).length, 1);
 });

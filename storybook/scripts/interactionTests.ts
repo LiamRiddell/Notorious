@@ -36,6 +36,7 @@ import { parseShard, shardedFilters, type ShardSelection, storyFilePaths } from 
 import {
   appendToJobSummary,
   connectionClosed,
+  failedTasks,
   filesBesides,
   filesLostWithConnection,
   lostFilesLine,
@@ -491,11 +492,14 @@ export async function runGroup(
   const lost = filesLostWithConnection(finished, unhandled);
   const errors = unhandled.filter((error) => lost.length === 0 || !connectionClosed(error))
     .map(textOf);
-  const tally = tallyTests(filesBesides(finished, lost));
+  const rest = filesBesides(finished, lost);
+  const tally = tallyTests(rest);
   // Vitest's own count takes in the file over a failed test as well as the test, so a story that
-  // passed alone would leave one behind; it only proves here that no failure went unread.
+  // passed alone would leave one behind; it only proves here that no failure went unread. The
+  // lost files that failed are in it too, and they are counted as lost already.
   const counted = tally.failures.length + tally.broken;
-  const unread = counted === 0 && run.state.getCountOfFailedTests() > 0 ? 1 : 0;
+  const inLost = failedTasks(finished) - failedTasks(rest);
+  const unread = counted === 0 && run.state.getCountOfFailedTests() > inLost ? 1 : 0;
   const failed = counted + unread + errors.length + lost.length;
   const files = finished.length;
   await run.close();

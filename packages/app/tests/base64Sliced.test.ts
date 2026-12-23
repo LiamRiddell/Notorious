@@ -5,8 +5,8 @@
  * holds the page for a keystroke's time. Text that is not base64 is refused, whatever slice it sits
  * in.
  */
-import { assert, assertEquals } from "@std/assert";
-import { loadScale, percentile } from "#test-kit";
+import { assertEquals } from "@std/assert";
+import { assertFasterThan, loadScale, percentile } from "#test-kit";
 import {
   BASE64_SLICE_BYTES,
   BASE64_SLICE_CHARACTERS,
@@ -103,10 +103,14 @@ Deno.test("base64 slices: a slice is a few milliseconds (held to 16 ms by the be
   // The 95th percentile of the slices against a limit that grows with the machine's load (#2986).
   const limit = 50 * loadScale();
   const slow = percentile(slices, 0.95);
-  assert(slow < limit, `a slice of ${BASE64_SLICE_BYTES} bytes took ${slow.toFixed(1)} ms`);
+  assertFasterThan(
+    slow,
+    limit,
+    `a slice of ${BASE64_SLICE_BYTES} bytes took ${slow.toFixed(1)} ms`,
+  );
   slices = [];
   last = performance.now();
   assertEquals((await base64ToBytesSliced(text, timing))?.length, bytes.length);
   const slowText = percentile(slices, 0.95);
-  assert(slowText < limit, `a slice of text took ${slowText.toFixed(1)} ms`);
+  assertFasterThan(slowText, limit, `a slice of text took ${slowText.toFixed(1)} ms`);
 });

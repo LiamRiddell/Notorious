@@ -322,7 +322,7 @@ export abstract class BoardControllerEditing extends BoardControllerEvents {
       scene,
       (ids) => this.select(ids),
       (text, action) => this.chrome.message(text, action),
-      (step, touched, kept) => toldStep(step, touched, kept, stepped.label),
+      (step, touched, kept) => toldStep(this.board, step, touched, kept, stepped.label),
     );
     showStep(host, stepped.step, stepped.touched, stepped.kept);
   }

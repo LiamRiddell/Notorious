@@ -15,7 +15,7 @@ import {
   stickyText,
 } from "#sticky-drawing";
 import { assert, assertEquals } from "@std/assert";
-import { NUMERIC_EDGES, TEXT_EDGES } from "#test-kit";
+import { assertFasterThan, NUMERIC_EDGES, TEXT_EDGES } from "#test-kit";
 import {
   averageWidth,
   type CharacterWidth,
@@ -219,7 +219,7 @@ Deno.test("text fit: 3,000 characters fit within 2 ms a keystroke", () => {
   }
   samples.sort((left, right) => left - right);
   const median = samples[Math.floor(samples.length / 2)] ?? 0;
-  assert(median < 2, `the median fit took ${median.toFixed(2)} ms`);
+  assertFasterThan(median, 2, `the median fit took ${median.toFixed(2)} ms`);
 });
 
 Deno.test("sticky fit: its stored size less the padding, Auto fitting and a set size kept", () => {

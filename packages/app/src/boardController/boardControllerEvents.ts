@@ -183,7 +183,7 @@ export abstract class BoardControllerEvents extends BoardControllerLoading {
     // A picture's pins follow the threads a change touched (#208).
     this.pictureThreads.patch(patch.comments, patch.commentsRemoved);
     // An agent's undo or redo is named in the person's undo toast (#1738).
-    toldAgentSteps(patch.agentSteps);
+    toldAgentSteps(this.board, patch.agentSteps);
     flashAgentEdit(scene, patch.changedByAgents);
     // The plugins' parts hear the patch, as the voting plugin's badges follow a count (#1010).
     eachBoardPart(this.parts, (part) => part.patched?.(patch));

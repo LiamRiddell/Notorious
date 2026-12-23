@@ -8,7 +8,12 @@
  * sessions, a selection that is no list, 10,000 ids, and a rectangle that cannot be measured.
  */
 import { assert, assertEquals, assertFalse } from "@std/assert";
-import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  NUMERIC_EDGES,
+  PROTOTYPE_WORDS,
+} from "#test-kit";
 import type { Camera, Rect } from "../src/camera.ts";
 import {
   drawPeerSelections,
@@ -341,5 +346,5 @@ Deno.test("peer selections: hostile: 15 people with 500 blocks each cost well un
   const started = performance.now();
   for (let frame = 0; frame < 200; frame++) peerSelectionShapes(peers, new Set(), VIEW);
   const perFrame = (performance.now() - started) / 200;
-  assert(perFrame < 0.5, `a frame took ${perFrame} ms`);
+  assertFasterThan(perFrame, 0.5, `a frame took ${perFrame} ms`);
 });

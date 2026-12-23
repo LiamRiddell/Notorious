@@ -231,6 +231,8 @@ function fileNamedBy(error: unknown): string | undefined {
  * named by an unhandled error whose chain says the browser connection was closed, and a file that
  * failed on its own, with no failed test under it, because its import could not be fetched (the
  * page lost the server under it, which the public CI showed with no closed connection reported).
+ * A file the run never came to is lost too: once the page has gone, Vitest says nothing of the
+ * files still waiting, and the public CI ended with 29 of 295 in no count at all.
  * A file that failed for another reason is not lost: it fails. A file that really is broken fails
  * its import too, and is lost the first time and a failure the second: the run it is run again in
  * decides, so nothing a story file does wrong is passed over.
@@ -250,8 +252,38 @@ export function filesLostWithConnection(
     const errors = ownField(ownField(file, "result"), "errors");
     const failed = ownField(ownField(file, "result"), "state") === "fail";
     if (failed && Array.isArray(errors) && errors.some(ownLoss)) lost.add(path);
+    if (neverReached(file)) lost.add(path);
   }
   return [...lost];
+}
+
+/**
+ * Whether the run ended with `file` still waiting: Vitest was to run it (its mode says so, where a
+ * file it leaves out is marked skipped) and it holds no result, or one that says it is waiting or
+ * running still.
+ */
+function neverReached(file: unknown): boolean {
+  const mode = ownField(file, "mode");
+  if (mode !== "run" && mode !== "queued") return false;
+  const state = ownField(ownField(file, "result"), "state");
+  return state === undefined || state === "run" || state === "queued";
+}
+
+/**
+ * How many tasks among `files` say they failed: the files, the suites and the tests, each once, as
+ * Vitest counts them (`getCountOfFailedTests`), so what a lost file left in Vitest's count is known.
+ */
+export function failedTasks(files: readonly unknown[]): number {
+  const seen = new Set<unknown>();
+  const count = (task: unknown, depth: number): number => {
+    if (depth > MAX_TREE_DEPTH || seen.has(task)) return 0;
+    seen.add(task);
+    const own = ownField(ownField(task, "result"), "state") === "fail" ? 1 : 0;
+    const children = ownField(task, "tasks");
+    if (!Array.isArray(children)) return own;
+    return children.reduce((total: number, child) => total + count(child, depth + 1), own);
+  };
+  return files.reduce((total: number, file) => total + count(file, 0), 0);
 }
 
 /**

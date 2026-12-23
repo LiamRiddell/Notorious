@@ -364,7 +364,7 @@ Deno.test("board comments: placing 10,000 pins is one pass over them, not one pe
   const started = performance.now();
   for (let frame = 0; frame < 50; frame++) comments.place();
   const perFrame = (performance.now() - started) / 50;
-  assert(perFrame < 20, `a frame of 10,000 pins took ${perFrame.toFixed(1)} ms`);
+  assertFasterThan(perFrame, 20, `a frame of 10,000 pins took ${perFrame.toFixed(1)} ms`);
   // The pins in view are drawn, the rest hidden.
   assertEquals(written[30]?.get("transform"), "translate(600px, 300px)");
 });

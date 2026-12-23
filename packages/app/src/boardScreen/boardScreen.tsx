@@ -287,7 +287,7 @@ function OpenBoardScreen(
           }
         }}
       />
-      <UndoStepToast step={(step) => void controller?.history(step)} />
+      <UndoStepToast board={props.board} step={(step) => void controller?.history(step)} />
       {controller === null ? null : <PictureInput controller={controller} />}
       {controller === null ? null : <OpenAltTextField edit={controller.altText} />}
       {controller === null ? null : (

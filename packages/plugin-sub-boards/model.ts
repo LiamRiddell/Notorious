@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const SUB_BOARDS_MODEL: ModelPart = Object.freeze({
   plugin: "subBoards",
-  release: "0.35.14",
+  release: "0.35.15",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

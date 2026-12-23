@@ -1,5 +1,6 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import {
+  assertFasterThan,
   expectPrototypeUntouched,
   NUMERIC_EDGES,
   present,
@@ -557,7 +558,7 @@ Deno.test("selection geometry: a marquee over 10,000 blocks runs within a frame"
   }
   const average = (performance.now() - start) / runs;
   // One 60 Hz frame is 16 ms; the marquee may take at most that, a generous bound.
-  assert(average < 16, `a marquee over 10,000 blocks took ${average.toFixed(2)} ms`);
+  assertFasterThan(average, 16, `a marquee over 10,000 blocks took ${average.toFixed(2)} ms`);
 });
 
 Deno.test("selection geometry: a list that cannot be walked is refused, not thrown on", () => {

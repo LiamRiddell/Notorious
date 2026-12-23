@@ -176,7 +176,11 @@ Deno.test("held nudge: 10,000 blocks held for 300 repeats stay well inside a fra
   // The clock reading is the 95th percentile of the repeats against a limit that grows with the
   // machine's load (#3052); the hard 16 ms is held by the solo budget job, never by this test.
   const slow = percentile(repeats, 0.95);
-  assert(slow < scaledLimit(16), `${slow.toFixed(2)} ms at the 95th percentile of the repeats`);
+  assertFasterThan(
+    slow,
+    scaledLimit(16),
+    `${slow.toFixed(2)} ms at the 95th percentile of the repeats`,
+  );
   assert(nudge.release("ArrowDown"));
   const moves = nudge.end(everyBlock) ?? [];
   assertEquals(moves.length, 10_000);

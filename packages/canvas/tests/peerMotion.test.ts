@@ -8,7 +8,12 @@
  * sessions, and 50 people moving at once within a frame.
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  NUMERIC_EDGES,
+  PROTOTYPE_WORDS,
+} from "#test-kit";
 import {
   PEER_IDLE_MS,
   PEER_INTERVAL_MS,
@@ -175,5 +180,5 @@ Deno.test("peer motion: hostile: 50 people moving at once cost well under a fram
     motion.moving(now);
   }
   const perFrame = (performance.now() - started) / 1_000;
-  assert(perFrame < 0.5, `a frame of 50 cursors took ${perFrame} ms`);
+  assertFasterThan(perFrame, 0.5, `a frame of 50 cursors took ${perFrame} ms`);
 });

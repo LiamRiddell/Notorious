@@ -407,7 +407,7 @@ Deno.test("pin placement: 10,000 pins in view cost a few hundred writes a frame,
   for (let frame = 1; frame <= 30; frame++) placement.place(viewAt(frame * 3, frame * 2, 0.6));
   const perFrame = (performance.now() - started) / 30;
   const writes = pins.reduce((total, one) => total + one.writes(), 0) - writesBefore;
-  assert(perFrame < 20, `a frame took ${perFrame.toFixed(1)} ms`);
+  assertFasterThan(perFrame, 20, `a frame took ${perFrame.toFixed(1)} ms`);
   assert(writes / 30 < 500, `${(writes / 30).toFixed(0)} pins written a frame`);
 });
 

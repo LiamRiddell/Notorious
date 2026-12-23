@@ -17,11 +17,11 @@ import {
 } from "../scripts/interactionTests.ts";
 import {
   connectionClosed,
+  failedTasks,
   filesBesides,
   filesLostWithConnection,
   lostFilesLine,
   recoveredFilesLine,
-  tallyTests,
 } from "../scripts/storyRetry.ts";
 
 const ROOT = "D:/a/Notorious/Notorious/packages/app/stories";
@@ -105,7 +105,8 @@ function fakePackages(
           { files: [], unhandled: [] };
         const run: VitestRun = {
           state: {
-            getCountOfFailedTests: () => tallyTests(answer.files).failures.length,
+            // As Vitest counts: every file, suite and test that failed.
+            getCountOfFailedTests: () => failedTasks(answer.files),
             getUnhandledErrors: () => answer.unhandled,
             getFiles: () => answer.files,
           },
@@ -177,6 +178,75 @@ Deno.test("a real failure beside lost files still fails, and is not taken for a 
   const result = await runLostFilesAgain(packages, LIGHT, first, "en", NO_BROWSERS);
   assertEquals(result.failed, 1, "only the story that failed is left");
   assertEquals(calls[1]?.includes(`${ROOT}/note.stories.tsx`), false);
+});
+
+/**
+ * A story file still waiting when the run ended: Vitest was to run it and it has no result.
+ */
+function waiting(path: string, result?: unknown): Record<string, unknown> {
+  return { filepath: path, mode: "run", tasks: [], ...(result === undefined ? {} : { result }) };
+}
+
+Deno.test("files the run never came to after the page went are run again with the lost ones", async () => {
+  // The public CI's run of 2026-12-23: 8 files passed, 3 failed, 255 were left out by their tags
+  // and 29 of 295 were in no count at all.
+  const { files, unhandled } = lostRun();
+  const never = Array.from({ length: 29 }, (_, index) => `${ROOT}/never${index}.stories.tsx`);
+  const leftOut = Array.from({ length: 255 }, (_, index) => ({
+    filepath: `${ROOT}/left${index}.stories.tsx`,
+    mode: "skip",
+    tasks: [],
+  }));
+  const calls: (readonly string[])[] = [];
+  const wanted = [...LOST, ...never].sort();
+  const packages = fakePackages([
+    { files: [...files, ...leftOut, ...never.map((path) => waiting(path))], unhandled },
+    { files: wanted.map((path) => file(path, [["Rest", "pass"]])), unhandled: [] },
+  ], calls);
+  const first = await runGroup(packages, LIGHT, [], "en");
+  assertEquals([...first.lost].sort(), wanted, "a file left out by its tags is not lost");
+  assertEquals(first.failed, 33);
+  const result = await runLostFilesAgain(packages, LIGHT, first, "en", NO_BROWSERS);
+  assertEquals([...(calls[1] ?? [])].sort(), wanted);
+  assertEquals([result.failed, result.lost], [0, []]);
+});
+
+Deno.test("a file still waiting after the second try fails the run, and so does one with no closed connection", async () => {
+  const path = `${ROOT}/never.stories.tsx`;
+  for (const result of [undefined, { state: "run" }, { state: "queued" }, {}]) {
+    const packages = fakePackages([{ files: [waiting(path, result)], unhandled: [] }], []);
+    const first = await runGroup(packages, LIGHT, [], "en");
+    assertEquals([first.failed, first.lost], [1, [path]]);
+    const final = await runLostFilesAgain(packages, LIGHT, first, "en", NO_BROWSERS);
+    assertEquals([final.failed, final.lost], [1, [path]]);
+  }
+});
+
+Deno.test("Vitest's count beyond the lost files' own failures is still a failure nobody read", async () => {
+  const { files, unhandled } = lostRun();
+  const packages = fakePackages([{ files, unhandled }], []);
+  const start = packages.vitest.startVitest;
+  const hidden: RunPackages = {
+    ...packages,
+    vitest: {
+      async startVitest(...given) {
+        const run = await start(...given);
+        const state = { ...run.state, getCountOfFailedTests: () => failedTasks(files) + 1 };
+        return { ...run, state };
+      },
+    },
+  };
+  assertEquals((await runGroup(hidden, LIGHT, [], "en")).failed, 5);
+});
+
+Deno.test("failed tasks are counted once each, through suites, and hostile trees end", () => {
+  const failed = { result: { state: "fail" } };
+  assertEquals(failedTasks([]), 0);
+  assertEquals(failedTasks([{ ...failed, tasks: [{ ...failed, tasks: [failed, failed] }] }]), 3);
+  const loop: Record<string, unknown> = { ...failed };
+  loop["tasks"] = [loop, loop];
+  assertEquals(failedTasks([loop, loop]), 1);
+  assertEquals(failedTasks([null, 5, "x", { tasks: "x" }, { result: "fail" }]), 0);
 });
 
 Deno.test("a file whose import cannot be fetched, with no closed connection reported, is run again once, and fails if it fails again", async () => {

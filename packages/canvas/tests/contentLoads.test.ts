@@ -6,6 +6,7 @@
  * starts, a thousand pointed blocks in view, boxes that are not numbers and prototype ids.
  */
 import { assert, assertEquals } from "@std/assert";
+import { assertFasterThan } from "#test-kit";
 import { IOError, isNotoriousError, type NotoriousError } from "@notorious/validation/errors";
 import {
   type ContentLoadRequest,
@@ -226,7 +227,7 @@ Deno.test("content loads: reranking 10,000 blocks costs under a millisecond a fr
   }
   times.sort((left, right) => left - right);
   const median = times[Math.floor(times.length / 2)] ?? Infinity;
-  assert(median < 1, `reranking took ${median.toFixed(3)} ms`);
+  assertFasterThan(median, 1, `reranking took ${median.toFixed(3)} ms`);
 });
 
 Deno.test("content loads: a pinned block loads first and wherever the view goes", async () => {

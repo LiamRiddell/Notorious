@@ -5,7 +5,13 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  NUMERIC_EDGES,
+  PROTOTYPE_WORDS,
+  VALUE_EDGES,
+} from "#test-kit";
 import { is } from "@notorious/validation";
 import {
   answer,
@@ -220,7 +226,7 @@ Deno.test("instance: a start after a copy that was killed takes over at once, no
     const claim = await claimInstance(folder, () => {});
     const took = performance.now() - began;
     assertEquals(claim.kind, "running");
-    assert(took < CLAIM_WAIT_MS / 3, `a stale lock cost ${Math.round(took)} ms`);
+    assertFasterThan(took, CLAIM_WAIT_MS / 3, `a stale lock cost ${Math.round(took)} ms`);
     if (claim.kind === "running") await claim.instance.release();
   });
 });
@@ -334,7 +340,7 @@ Deno.test("instance: a start on a stale lock whose address is a closed port is r
       const claim = await claimInstance(folder, () => {});
       const took = performance.now() - began;
       assertEquals(claim.kind, "running");
-      assert(took < 300, `ready after ${Math.round(took)} ms`);
+      assertFasterThan(took, 300, `ready after ${Math.round(took)} ms`);
       if (claim.kind === "running") await claim.instance.release();
     });
   }

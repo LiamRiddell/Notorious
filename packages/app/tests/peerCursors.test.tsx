@@ -8,7 +8,12 @@
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  NUMERIC_EDGES,
+  PROTOTYPE_WORDS,
+} from "#test-kit";
 import type { DrawnPeer } from "@notorious/canvas";
 import {
   type CursorElement,
@@ -159,7 +164,7 @@ Deno.test("peer cursors: hostile: 50 cursors moving cost well under a frame", ()
     places.update(sessions.map((session, index) => peer(session, frame + index, frame)), 1);
   }
   const perFrame = (performance.now() - started) / 200;
-  assert(perFrame < 0.5, `a frame of 50 cursors took ${perFrame} ms`);
+  assertFasterThan(perFrame, 0.5, `a frame of 50 cursors took ${perFrame} ms`);
 });
 
 Deno.test("peer cursors: a message changes who is drawn, shows as text under the name, and fades (#985)", () => {

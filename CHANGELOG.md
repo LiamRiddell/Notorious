@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.15 (2026-12-23)
+
+### Fixed
+
+- The "Undid" toast and its Redo button now stay with the board you undid on. Open another board and the toast is gone, so Redo is no longer offered where it could only say "Nothing to redo".
+
 ## 0.35.14 (2026-12-23)
 
 ### Fixed
