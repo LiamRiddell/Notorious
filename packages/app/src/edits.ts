@@ -32,6 +32,7 @@ import {
   type HeldBy,
   joinedCaptures,
 } from "./frameCapture.ts";
+import { freeSpot } from "./freeSpot.ts";
 
 /**
  * One registered command and its input, as `board.run` carries it.
@@ -287,6 +288,33 @@ function addedStyle(
 ): { readonly style?: BlockStyle } {
   if (style !== undefined) return { style };
   return definition.newStyle === undefined ? {} : { style: definition.newStyle };
+}
+
+/**
+ * Where a card made with no press point goes (a key, a menu, an agent's command line): `point`
+ * itself when no card is there, else the nearest spot whose box, with the gap `freeSpot` keeps
+ * around it, meets no card, so a second sticky added from the keyboard never lands on the first
+ * (#3979). Only cards stand in the way: a frame, a line or a drawing under the middle of the view
+ * is no reason to move, and a kind that is not a card keeps `point`. The box is the one
+ * `addBlock` makes: the kind's size, or the placement's, set from the placement's origin.
+ */
+export function clearOfCards(
+  kind: BlockKind,
+  point: Point,
+  blocks: readonly SceneBlock[],
+  placement: AddPlacement = {},
+): Point {
+  const definition = blockDefinition(kind);
+  if (definition === undefined || definition.layer !== "card") return point;
+  const size = placedSize(definition, placement);
+  const origin = placement.origin ?? { x: size.w / 2, y: size.h / 2 };
+  const cards = blocks.filter((block) => {
+    return blockDefinition(block.kind)?.layer === "card";
+  });
+  // `freeSpot` works with centers: the point is moved to the box's center and back.
+  const toCenter = { x: size.w / 2 - origin.x, y: size.h / 2 - origin.y };
+  const center = freeSpot({ x: point.x + toCenter.x, y: point.y + toCenter.y }, size, cards);
+  return { x: center.x - toCenter.x, y: center.y - toCenter.y };
 }
 
 /**

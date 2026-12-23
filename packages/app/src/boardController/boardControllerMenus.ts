@@ -35,7 +35,7 @@ import { type HeaderKeys, headerKeys, moreAnchor } from "../headerKeys.ts";
 import { unlessCoreFailed } from "../bridge.ts";
 import { lockedMessage } from "@notorious/protocol";
 import { isBlankText } from "@notorious/commands";
-import { addBlock, type CommandCall, newItemId } from "../edits.ts";
+import { addBlock, clearOfCards, type CommandCall, newItemId } from "../edits.ts";
 import { type FrameCapture } from "../frameCapture.ts";
 import { startingCalls, type StartingPoint } from "../startingPoints.ts";
 import type { BoardImport } from "@notorious/model/import";
@@ -156,8 +156,10 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
   ): Promise<string | null> {
     const scene = this.scene;
     if (scene === null) return null;
-    const place = at ?? scene.center();
     const placed = addPlacement(kind, at !== undefined, width, height, this.toolChoices.get(kind));
+    // With no press point the block goes to the middle of the view, stepping aside from the cards
+    // there so one added from the keyboard never lands on the last (#3979).
+    const place = at ?? clearOfCards(kind, scene.center(), scene.blocks(), placed);
     // A click makes a block at the size it shows at 100%, whatever the zoom (ADR-0417 P1).
     const placement = at === undefined || width !== undefined
       ? placed

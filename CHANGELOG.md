@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.16 (2026-12-23)
+
+### Fixed
+
+- Adding stickies and notes from the keyboard now puts each one in its own place. Press N and Enter three times and you get three stickies side by side, where before each landed exactly on the last.
+
 ## 0.35.15 (2026-12-23)
 
 ### Fixed
