@@ -7,7 +7,9 @@
  * been, in the danger tone; a cancel that crossed the bridge says the neutral line and clears when
  * a choice changes; a failure clears the same way; a width kept from a picture does not leak into a
  * PDF; while the core has its folder window open the dialog says it waits for the folder, and goes
- * back when the window closes (#4047). Each play drives the keyboard and the real buttons, not the components' functions.
+ * back when the window closes (#4047); a list that opens leaves the dialog where it is, and the File
+ * row stays in the dialog's foot in a window too short for the whole dialog (#4048). Each play drives the
+ * keyboard and the real buttons, not the components' functions.
  */
 import { type ReactNode, useRef, useState } from "react";
 import { EXPORT_PROBLEMS } from "@notorious/protocol/exportProblems";
@@ -31,7 +33,9 @@ interface RunArgs {
     | "failsThenChanges"
     | "list"
     | "frames"
-    | "waiting";
+    | "waiting"
+    | "steady"
+    | "short";
 }
 
 const DOCUMENTS = "C:\\Users\\Sam\\Documents";
@@ -104,7 +108,7 @@ function Harness(props: RunArgs): ReactNode {
   const [waiting, setWaiting] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const diagrams = props.run === "diagrams";
-  const listed = props.run === "list";
+  const listed = props.run === "list" || props.run === "steady" || props.run === "short";
   const format = diagrams ? "svg" : props.run === "failsAfterClose" ? "markdown" : "png";
   return (
     <div className="nui-app nui-root h-screen bg-background p-6">
@@ -147,7 +151,7 @@ function Harness(props: RunArgs): ReactNode {
             }}
             diagrams={diagrams ? 2 : 0}
             vaultBackup={listed}
-            {...(listed ? {} : { initialFormat: format })}
+            {...(props.run === "list" ? {} : { initialFormat: format })}
             waiting={waiting}
             onExport={exportFor(props.run)}
             onCancel={() => Promise.resolve(false)}
@@ -432,8 +436,8 @@ export const WaitsForTheFolder: Story<RunArgs> = {
 
 /**
  * Waits until the note's last line is wholly in view, above the shadow the dialog's body draws at
- * its foot (12 pixels), and not only above the buttons: the line that says where to look is the
- * one that matters, so it must not be half under the shadow.
+ * its foot (12 pixels, drawn only while there is more below), and not only above the buttons: the
+ * line that says where to look is the one that matters, so it must not be half under the shadow.
  */
 async function noteIsClearOfTheFade(page: Document): Promise<void> {
   const note = [...page.querySelectorAll("p")].find((one) =>
@@ -441,9 +445,12 @@ async function noteIsClearOfTheFade(page: Document): Promise<void> {
   );
   const body = note?.closest(".nui-dialog__body");
   if (note === undefined || body === null || body === undefined) throw new Error("no note");
+  // The shadow shows only while there is more below; at the end of the scroll there is none.
+  const atTheEnd = () => body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
   await waitUntil(
     () =>
-      note.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom - 12 &&
+      (note.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom - 12 ||
+        atTheEnd()) &&
       note.getBoundingClientRect().top >= body.getBoundingClientRect().top,
     "the note is wholly in view, clear of the shadow at the body's foot",
   );
@@ -533,5 +540,114 @@ export const FrameListOpens: Story<RunArgs> = {
           ) === true,
       "the chosen frame shown as the value",
     );
+  },
+};
+
+/**
+ * The dialog's panel and its scrolling body.
+ */
+function panelOf(page: Document): { panel: DOMRect; body: HTMLElement } {
+  const panel = page.querySelector<HTMLElement>("[role='dialog']");
+  const body = panel?.querySelector<HTMLElement>(".nui-dialog__body") ?? null;
+  if (panel === null || body === null) throw new Error("the dialog is open");
+  return { panel: panel.getBoundingClientRect(), body };
+}
+
+/**
+ * Waits for the dialog to finish arriving: its enter motion scales it, so its rectangle is read only
+ * once it has been the same for a few frames.
+ */
+async function arrived(page: Document): Promise<void> {
+  let same = 0;
+  let last = "";
+  await waitUntil(() => {
+    const { panel } = panelOf(page);
+    const now = `${panel.top},${panel.height},${panel.width}`;
+    same = now === last ? same + 1 : 0;
+    last = now;
+    return same >= 6;
+  }, "the dialog has arrived");
+}
+
+/**
+ * Opens the Format list by a press and answers once its rows are drawn.
+ */
+async function openFormatList(page: Document): Promise<void> {
+  page.querySelector<HTMLButtonElement>('[role="combobox"][aria-label="Format"]')?.click();
+  await waitUntil(() => page.querySelector("[role='listbox']") !== null, "the Format list opens");
+  // The list is drawn over the form, and a layout it causes settles within a frame or two.
+  await new Promise((resolve) => setTimeout(resolve, 150));
+}
+
+export const FormatListLeavesTheDialogAlone: Story<RunArgs> = {
+  name:
+    "Opening the Format list does not move or resize the dialog, and closing it changes nothing",
+  args: { run: "steady" },
+  play: async (context: PlayContext<RunArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    await openFromKeyboard(page);
+    await waitUntil(
+      () => page.querySelector('[role="combobox"][aria-label="Format"]') !== null,
+      "the Format list",
+    );
+    await arrived(page);
+    const before = panelOf(page);
+    await openFormatList(page);
+    const open = panelOf(page);
+    expectEqual(open.panel.top, before.panel.top, "the dialog keeps its top");
+    expectEqual(open.panel.height, before.panel.height, "the dialog keeps its height");
+    expectTrue(
+      page.querySelector("[role='listbox']")?.getBoundingClientRect().bottom !== undefined &&
+        (page.querySelector("[role='listbox']")?.getBoundingClientRect().bottom ?? 0) <=
+          open.panel.bottom,
+      "the list is drawn inside the dialog, whole",
+    );
+    escape(page);
+    await waitUntil(() => page.querySelector("[role='listbox']") === null, "Escape closes it");
+    const after = panelOf(page);
+    expectEqual(after.panel.top, before.panel.top, "the dialog is where it was");
+    expectEqual(after.panel.height, before.panel.height, "and as tall as it was");
+    expectEqual(after.body.scrollTop, 0, "the form is scrolled as it was");
+  },
+};
+
+export const FileRowStaysInAShortWindow: Story<RunArgs> = {
+  name:
+    "In a window too short for the dialog the File row stays in its foot, and a list leaves the scroll as it was",
+  args: { run: "short" },
+  parameters: { layout: "fullscreen", screenSize: "small" },
+  play: async (context: PlayContext<RunArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    await openFromKeyboard(page);
+    await waitUntil(
+      () => page.querySelector("[data-export-destination]") !== null,
+      "the File row",
+    );
+    await arrived(page);
+    const { panel, body } = panelOf(page);
+    expectTrue(
+      body.scrollHeight > body.clientHeight,
+      "the window is too short for the whole dialog, so the body scrolls",
+    );
+    // The row is in the dialog's fixed foot: below the scrolling body, inside the panel, and where
+    // it is whether the body is at the top or the foot, so nothing scrolls under it.
+    const row = () => page.querySelector("[data-export-destination]")?.getBoundingClientRect();
+    const view = body.getBoundingClientRect();
+    const placed = row();
+    expectTrue(
+      placed !== undefined && placed.top >= view.bottom - 1 && placed.bottom <= panel.bottom + 1,
+      "the File row is in the foot, under the body and inside the dialog",
+    );
+    body.scrollTop = body.scrollHeight;
+    expectEqual(row()?.top, placed?.top, "the File row stays put with the body at the foot");
+    body.scrollTop = 0;
+    // A list opens inside the dialog without moving it, and the scroll goes back when it closes.
+    const top = panel.top;
+    await openFormatList(page);
+    expectEqual(panelOf(page).panel.top, top, "the dialog keeps its place");
+    expectEqual(panelOf(page).panel.height, panel.height, "and its height");
+    escape(page);
+    await waitUntil(() => page.querySelector("[role='listbox']") === null, "Escape closes it");
+    expectEqual(panelOf(page).body.scrollTop, 0, "the form is scrolled back to the Format row");
   },
 };

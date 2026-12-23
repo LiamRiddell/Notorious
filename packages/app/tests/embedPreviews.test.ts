@@ -5,7 +5,11 @@
  * or hostile answer says.
  */
 import { assert, assertEquals } from "@std/assert";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  unhandledRejectionsOf as unhandled,
+} from "#test-kit";
 import { BridgeError } from "../src/bridge.ts";
 import {
   EmbedPreviewDirectory,
@@ -277,26 +281,6 @@ Deno.test("embed previews page: prototype words as addresses change nothing", as
   });
   assertEquals(directory.size, 0);
 });
-
-/**
- * The rejections nothing handled while `run` ran, which the page's watchdog hears: each is caught
- * here, so none ends the test.
- */
-async function unhandled(run: () => Promise<void>): Promise<unknown[]> {
-  const heard: unknown[] = [];
-  const listener = (event: PromiseRejectionEvent) => {
-    event.preventDefault();
-    heard.push(event.reason);
-  };
-  globalThis.addEventListener("unhandledrejection", listener);
-  try {
-    await run();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  } finally {
-    globalThis.removeEventListener("unhandledrejection", listener);
-  }
-  return heard;
-}
 
 Deno.test("hostile: a read that fails for a fault of the page is thrown on to the watchdog", async () => {
   const faulty = ports(() => {

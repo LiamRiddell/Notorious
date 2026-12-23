@@ -2653,5 +2653,40 @@
     ],
     "reason": "New stories: while the core has the folder window open, the Export dialog's bar says it waits for the folder, with its note on where to look, wholly in view and clear of the shadow at the body's foot (also in an 800 by 600 window), and goes back when the window closes; first pictures, viewed in light and dark",
     "issue": 4047
+  },
+  {
+    "stories": [
+      "app-export-runs--cancel-through-the-bridge",
+      "app-export-runs--failure-clears-on-a-choice",
+      "app-export-runs--format-list-opens",
+      "app-export-runs--frame-list-opens",
+      "app-export-runs--width-does-not-leak-into-a-pdf",
+      "app-languages-dialogs--export-accented-and-longer",
+      "app-screens--export-board",
+      "app-screens--export-board-small-window",
+      "app-screens--export-board-zoomed",
+      "app-screens--export-cancel",
+      "app-screens--export-every-part",
+      "app-screens--export-jpg",
+      "app-screens--export-markdown",
+      "app-screens--export-markdown-selection",
+      "app-screens--export-no-space",
+      "app-screens--export-pdf",
+      "app-screens--export-picture",
+      "app-screens--export-picture-short-window",
+      "app-screens--export-progress",
+      "app-screens--export-project",
+      "app-screens--export-svg"
+    ],
+    "reason": "The Export dialog's File and Folder row moves to the dialog's fixed foot, above Cancel and Export and outside the scrolling body, so every Export picture shows it under the body's end with Cancel and Export a row lower, and the body is that much shorter; an open list no longer changes the dialog's size. Viewed in both themes",
+    "issue": 4048
+  },
+  {
+    "stories": [
+      "app-export-runs--file-row-stays-in-a-short-window",
+      "app-export-runs--format-list-leaves-the-dialog-alone"
+    ],
+    "reason": "New stories: opening the Format list leaves the dialog where it was and the page scrolled as it was; in an 800 by 600 window the File row stays in the dialog's foot with the body scrolling above it; first pictures, viewed in both themes",
+    "issue": 4048
   }
 ]

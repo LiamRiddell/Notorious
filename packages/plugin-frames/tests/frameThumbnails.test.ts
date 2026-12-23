@@ -10,7 +10,11 @@
  */
 import "#plugin-words";
 import { assert, assertEquals } from "@std/assert";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  unhandledRejectionsOf as unhandled,
+} from "#test-kit";
 import { FALLBACK_THEME, type SceneBlock } from "@notorious/canvas/plugin";
 import type { FramePicturePorts, FramePictureWatcher } from "@notorious/app/plugin";
 import { NO_STYLE } from "@notorious/model/blocks";
@@ -213,25 +217,6 @@ Deno.test("thumbnails: the scale fits the box at any size and is never zero", ()
     assert(each > 0 && each <= THUMBNAIL_DENSITY, `${size}: ${each}`);
   }
 });
-
-/**
- * The rejections nothing handled while `run` ran, which the page's watchdog hears: each is caught
- * here, so none ends the test.
- */
-async function unhandled(run: () => Promise<void>): Promise<unknown[]> {
-  const heard: unknown[] = [];
-  const listener = (event: PromiseRejectionEvent) => {
-    event.preventDefault();
-    heard.push(event.reason);
-  };
-  globalThis.addEventListener("unhandledrejection", listener);
-  try {
-    await run();
-  } finally {
-    globalThis.removeEventListener("unhandledrejection", listener);
-  }
-  return heard;
-}
 
 Deno.test("thumbnails: a canvas the page may not encode keeps what it had; a fault of the page is thrown on", async () => {
   const fake = fakePorts(frames(1));

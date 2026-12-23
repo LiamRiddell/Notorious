@@ -4,6 +4,7 @@
  * `page.unhandled`, so a test can say a failure was reported and none ends the test as an
  * uncaught error.
  */
+import { unhandledRejectionsOf } from "#test-kit";
 
 /**
  * What `run` handed to `reportError` while it ran, each report caught here and kept in order.
@@ -31,19 +32,6 @@ export async function reported(run: () => unknown): Promise<unknown[]> {
  * kept in order, so a test can say a failure that is not the expected one was thrown on (the
  * page's watchdog hears an unhandled rejection) and none ends the test as an uncaught error.
  */
-export async function unhandled(run: () => unknown): Promise<unknown[]> {
-  const heard: unknown[] = [];
-  const listener = (event: PromiseRejectionEvent) => {
-    event.preventDefault();
-    heard.push(event.reason);
-  };
-  globalThis.addEventListener("unhandledrejection", listener);
-  try {
-    await run();
-    // A rejection is said to be unhandled once the tasks queued with it have run.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  } finally {
-    globalThis.removeEventListener("unhandledrejection", listener);
-  }
-  return heard;
+export function unhandled(run: () => unknown): Promise<unknown[]> {
+  return unhandledRejectionsOf(run);
 }

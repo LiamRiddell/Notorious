@@ -12,6 +12,7 @@ import {
   present,
   PROTOTYPE_WORDS,
   scaledLimit,
+  unhandledRejectionsOf,
 } from "../adversarial.ts";
 import { ArgumentOutOfRangeError } from "@notorious/validation/errors";
 
@@ -116,4 +117,57 @@ Deno.test("load scale: never below 1, finite, and a limit grows with it and neve
   assertEquals(Number.isFinite(scale) && scale >= 1, true);
   assertEquals(scaledLimit(16) >= 16, true);
   assertEquals(scaledLimit(0), 0);
+});
+
+/**
+ * Runs `run` while every timer set blocks the thread for `stallMs` right after it is set, as a
+ * busy or paused machine does between setting a timer and the event loop's next turn.
+ */
+async function withStalledTimers(stallMs: number, run: () => Promise<void>): Promise<void> {
+  const real = globalThis.setTimeout;
+  const stalled = (handler: () => void, delay?: number) => {
+    const id = real(handler, delay);
+    const end = performance.now() + stallMs;
+    while (performance.now() < end) { /* the thread is not given back */ }
+    return id;
+  };
+  Reflect.set(globalThis, "setTimeout", stalled);
+  try {
+    await run();
+  } finally {
+    Reflect.set(globalThis, "setTimeout", real);
+  }
+}
+
+Deno.test("unhandledRejectionsOf: hears a rejection a failing handler leaves, even when the machine stalls between a timer and the next turn (#4008)", async () => {
+  await withStalledTimers(20, async () => {
+    for (let round = 0; round < 3; round++) {
+      const heard = await unhandledRejectionsOf(async () => {
+        // The shape of a promise handler that throws on a failure it does not expect.
+        Promise.reject(new TypeError("a bug in the page")).then(
+          () => {},
+          (error) => {
+            throw error;
+          },
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      assertEquals(heard.length, 1);
+      assertEquals(heard[0] instanceof TypeError, true);
+    }
+  });
+});
+
+Deno.test("unhandledRejectionsOf: hears none when nothing is left unhandled, and every one when several are", async () => {
+  assertEquals(await unhandledRejectionsOf(() => Promise.resolve(1)), []);
+  assertEquals(await unhandledRejectionsOf(() => Promise.reject(1).catch(() => {})), []);
+  const heard = await unhandledRejectionsOf(() => {
+    Promise.reject(new RangeError("one"));
+    Promise.reject(new SyntaxError("two"));
+  });
+  assertEquals(heard.map((reason) => (reason instanceof Error ? reason.message : "")).sort(), [
+    "one",
+    "two",
+  ]);
 });

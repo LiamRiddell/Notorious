@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.33 (2026-12-23)
+
+### Fixed
+
+- The Export dialog no longer jumps when you open the Format list, and its File row stays on screen in a small window.
+
 ## 0.35.32 (2026-12-23)
 
 ### Fixed

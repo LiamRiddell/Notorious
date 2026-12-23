@@ -259,6 +259,12 @@ export function Dialog(
      */
     readonly onCancel?: () => void;
     readonly onSubmit: () => void;
+    /**
+     * Fields that keep to the dialog's fixed foot, above Cancel and the confirm button, so they
+     * are on screen however far the body is scrolled and nothing scrolls under them. They are
+     * inside the dialog's form, so Enter in one confirms as it does in the body.
+     */
+    readonly foot?: ReactNode;
     readonly children: ReactNode;
   },
 ): ReactNode {
@@ -285,6 +291,7 @@ export function Dialog(
           if (value === "cancel") (props.onCancel ?? props.onClose)();
         },
       })}
+      {...(props.foot === undefined ? {} : { footerStart: props.foot })}
       autoFocus
       onSubmit={(event) => {
         event.preventDefault();

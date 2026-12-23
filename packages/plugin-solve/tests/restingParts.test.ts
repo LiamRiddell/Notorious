@@ -9,7 +9,12 @@
  * wanting their lines inside a frame.
  */
 import { assert, assertEquals } from "@std/assert";
-import { assertFasterThan, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  unhandledRejectionsOf as unhandled,
+} from "#test-kit";
 import { BridgeError, type NoteRow } from "@notorious/app/plugin";
 import { type Later, MAX_RESTING_NOTES, RestingParts } from "../src/restingParts.ts";
 import {
@@ -20,27 +25,6 @@ import {
   type ReadTokens,
 } from "../src/solveTokens.ts";
 import { restingLines } from "../src/solveNotes.ts";
-
-/**
- * The reasons of the promises left rejected with no handler while `run` ran, each caught here, so
- * a test can say a failure that is not the expected one was thrown on and none ends the test.
- */
-async function unhandled(run: () => unknown): Promise<unknown[]> {
-  const heard: unknown[] = [];
-  const listener = (event: PromiseRejectionEvent) => {
-    event.preventDefault();
-    heard.push(event.reason);
-  };
-  globalThis.addEventListener("unhandledrejection", listener);
-  try {
-    await run();
-    // A rejection with no handler is told on a later turn.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  } finally {
-    globalThis.removeEventListener("unhandledrejection", listener);
-  }
-  return heard;
-}
 
 /**
  * A store whose questions are noted in `asked` and answered by `answer`, and whose later runs

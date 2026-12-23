@@ -211,6 +211,33 @@ export async function reportsOf(run: () => unknown): Promise<unknown[]> {
 }
 
 /**
+ * The reasons of the promises left rejected with no handler while `run` ran, which the page's
+ * watchdog hears as an unhandled rejection: each is caught here, so none ends the test as an
+ * uncaught error, and a test can say that a failure that is not the expected one was thrown on.
+ *
+ * The runtime tells an unhandled rejection in its own turn of the event loop, after the timers of
+ * that turn have run, so a single timer is not enough: when the machine stalls between the timer
+ * being set and the loop's next turn the timer is already due, runs first and removes the listener
+ * before the rejection is told, and the runtime reports it as uncaught. Two timers one after the
+ * other hold the listener through a turn that follows a full one.
+ */
+export async function unhandledRejectionsOf(run: () => unknown): Promise<unknown[]> {
+  const heard: unknown[] = [];
+  const listener = (event: PromiseRejectionEvent) => {
+    event.preventDefault();
+    heard.push(event.reason);
+  };
+  globalThis.addEventListener("unhandledrejection", listener);
+  try {
+    await run();
+    for (let turn = 0; turn < 2; turn++) await new Promise((resolve) => setTimeout(resolve, 0));
+  } finally {
+    globalThis.removeEventListener("unhandledrejection", listener);
+  }
+  return heard;
+}
+
+/**
  * What the calibration loop of `loadScale` takes on a quiet machine, in milliseconds.
  */
 const CALIBRATION_QUIET_MS = 2;

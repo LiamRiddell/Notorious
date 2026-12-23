@@ -7,7 +7,9 @@
  * the dialog behind it, and a press anywhere else only closes it (the press and the click after it
  * are swallowed, so a scrim never dismisses the dialog under a list). The kit draws a closed Select
  * as the trigger alone and an open one inside a box, so the trigger is drawn anew with every open
- * and close: the keyboard is placed again after each draw, never before it. The kit's own option
+ * and close: the keyboard is placed again after each draw, never before it. The box keeps the
+ * trigger's width, and it is the list that is at least as wide as its longest names, so opening it
+ * does not wrap what sits beside the trigger (#4048). The kit's own option
  * rows carry the arrows, Home, End, Enter and Space.
  */
 import {
@@ -22,6 +24,7 @@ import {
 } from "react";
 import { Nui } from "@notorious/ui/kit";
 import { foreignEvent } from "./keyboard/eventOrigin.ts";
+import { scrollingHolder, showInRoom } from "./scrollIntoRoom.ts";
 
 /**
  * What a Select that opens takes: everything the kit's Select takes but the open state.
@@ -145,33 +148,38 @@ function useOpenList(box: RefObject<HTMLElement | null>, listed: boolean) {
 }
 
 /**
- * The height an open list's box must keep so the list sits inside what scrolls, in pixels: from the
- * top of the box to the foot of the list, never less than the box's own height. The kit draws an
- * open list on top of what follows it, so inside a dialog's scrolling body the list was cut at the
- * body's foot; a box this tall makes the body grow to hold the list.
+ * Where a scrolling holder goes back to when its list closes: where it was before the list opened,
+ * when the list's own scrolling into view is all that moved it, and where it is now when the person
+ * scrolled it since. A position that is not a number is left where it is, so the form the person was
+ * on is never scrolled away from the row they were using.
  */
-export function roomForList(boxTop: number, boxHeight: number, listBottom: number): number {
-  if (![boxTop, boxHeight, listBottom].every(Number.isFinite)) return Math.max(0, boxHeight);
-  return Math.max(boxHeight, Math.ceil(listBottom - boxTop));
+export function scrollAfterList(before: number, afterOpening: number, now: number): number {
+  if (![before, afterOpening, now].every(Number.isFinite)) return now;
+  return now === afterOpening ? Math.max(0, before) : now;
 }
 
 /**
- * Keeps `box` tall enough for its open list while `open`, and as the kit draws it when closed.
+ * Keeps the open list reachable without moving the dialog it opens in. The list is drawn over what
+ * follows it and the dialog's body scrolls to hold it, so nothing changes size and the dialog keeps
+ * its place: the body is scrolled to the list when it opens and back to where it was when it
+ * closes, unless the person scrolled it meanwhile.
  */
-function useRoomForList(box: RefObject<HTMLElement | null>, open: boolean): void {
+function useScrollForList(box: RefObject<HTMLElement | null>, open: boolean): void {
   useLayoutEffect(() => {
     const element = box.current;
-    if (element === null) return;
-    element.style.minHeight = "";
+    if (element === null || !open) return;
     const list = element.querySelector<HTMLElement>(".nui-select__list");
-    if (!open || list === null) return;
-    const own = element.getBoundingClientRect();
-    const room = roomForList(own.top, own.height, list.getBoundingClientRect().bottom);
-    element.style.minHeight = `${room}px`;
-    // The scrolling body grows with the box; a list near its foot is brought into view.
-    list.scrollIntoView({ block: "nearest" });
+    if (list === null) return;
+    const holder = scrollingHolder(element);
+    const before = holder?.scrollTop ?? 0;
+    // A list near the foot of a scrolling body is brought wholly into view, clear of the shadow the
+    // body draws at its foot.
+    showInRoom(list);
+    const afterOpening = holder?.scrollTop ?? 0;
     return () => {
-      element.style.minHeight = "";
+      if (holder !== null && holder.isConnected) {
+        holder.scrollTop = scrollAfterList(before, afterOpening, holder.scrollTop);
+      }
     };
   }, [open, box]);
 }
@@ -184,7 +192,7 @@ export function OpenSelect(props: OpenSelectProps): ReactNode {
   const { onValueChange, onClick, ...rest } = props;
   const box = useRef<HTMLDivElement | null>(null);
   const list = useOpenList(box, Nui.Select.options(props.options).length > 0);
-  useRoomForList(box, list.open);
+  useScrollForList(box, list.open);
   // Read on the box, since the kit's trigger takes no key handler.
   const keys = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const onTrigger = event.target instanceof Element &&
@@ -200,7 +208,7 @@ export function OpenSelect(props: OpenSelectProps): ReactNode {
   return (
     <div
       ref={box}
-      className="relative [&_.nui-select\_\_root]:min-w-[calc(var(--space-unit)*48)]"
+      className="relative [&_.nui-select\_\_list]:end-auto [&_.nui-select\_\_list]:min-w-[calc(var(--space-unit)*48)] [&_.nui-select\_\_list]:scroll-mb-[var(--space-6)]"
       onKeyDown={keys}
     >
       <Nui.Select

@@ -713,6 +713,19 @@ function ExportDialogBody(
         ? () => void run.cancel()
         : props.onClose}
       onSubmit={() => void run.start()}
+      foot={
+        <Destination
+          name={props.name}
+          title={title}
+          extension={extension}
+          field={where.field}
+          folder={where.folder}
+          error={run.fieldError}
+          onFile={where.setFile}
+          onFolder={where.setFolder}
+          onFailure={run.failField}
+        />
+      }
     >
       <FailureNotice status={run.status} />
       <FormatFields kinds={kinds} kind={kind} choices={choices} change={change}>
@@ -734,17 +747,6 @@ function ExportDialogBody(
         run={run}
         progress={props.progress ?? null}
         waiting={props.waiting === true}
-      />
-      <Destination
-        name={props.name}
-        title={title}
-        extension={extension}
-        field={where.field}
-        folder={where.folder}
-        error={run.fieldError}
-        onFile={where.setFile}
-        onFolder={where.setFolder}
-        onFailure={run.failField}
       />
     </Dialog>
   );
