@@ -70,7 +70,8 @@ export function readContextInput(): ContextInput {
     ? null
     : {
       id: entry.documentId,
-      name: entry.name,
+      // A rename lands in the vault's list; the entry the board was opened with keeps its old name.
+      name: app?.entries.find((each) => each.id === entry.id)?.name ?? entry.name,
       blocks: blocksOf(host),
       selection: useBoardStore.getState().selection,
       project: parent === undefined ? null : { id: parent.id, name: parent.name },
