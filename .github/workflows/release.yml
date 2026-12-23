@@ -10,9 +10,16 @@ name: Release
 # The tag must be `v` and the desktop app's version (apps/desktop/deno.json), which each package
 # task also checks. Windows, Linux and both macOS downloads are built on their own runners, as an
 # archive and an installer each (a setup .exe, a .deb and an AppImage, two .dmg files), each with
-# its .sha256, and attached to one release. It is never marked a prerelease, because GitHub's
-# latest release, which the app's update check and every download link read, leaves those out
-# (ADR-0669).
+# its .sha256, and attached to one release. The release is published as soon as Windows and Linux
+# are built, with a line in its notes saying the macOS files follow; each macOS build adds its own
+# files when it finishes, and once all are there the line is taken out of the notes. A rerun adds
+# the files that are missing and replaces nothing that is there. The Apple silicon build runs on
+# GitHub's arm64 label, which is often short of machines, and the Intel build runs on the Intel
+# label, so the release never waits for either (ADR-0679, docs/architecture/release-builds.md). It is
+# never a prerelease, and this workflow never marks it the latest release (`--latest=false`):
+# GitHub's latest release is what the app's update check and the download links read, so the
+# publish script marks it once the website offers it, and a fresh download is never told at its
+# first start that it is already old (ADR-0678, docs/owner-checks/hotfix.md).
 # Nothing is signed (ADR-0347): no signing secret is read, so the Windows task prints that its
 # build is unsigned, and the macOS app carries only an ad-hoc signature, which names no one.
 on:
@@ -27,6 +34,11 @@ permissions:
 concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
+
+env:
+  # The line the notes carry while a macOS download is missing; the last job takes it out. One
+  # line, so taking it out is one exact match.
+  MAC_PENDING_NOTE: The macOS downloads are still being built and are added to this release as each one finishes. This line goes when all are here.
 
 jobs:
   notes:
@@ -89,9 +101,10 @@ jobs:
           retention-days: 7
 
   build:
-    # One runner per platform. Each job runs the package task, which builds the app and writes the
-    # archive and its .sha256 into dist/, then the installer task, which makes the installers from
-    # that build. It runs on a tag, on a push to main and on a manual run; only a tag publishes.
+    # One runner per platform, Windows and Linux here and each Mac in its own job below. Each job
+    # runs the package task, which builds the app and writes the archive and its .sha256 into
+    # dist/, then the installer task, which makes the installers from that build. It runs on a tag,
+    # on a push to main and on a manual run; only a tag publishes.
     name: build ${{ matrix.name }}
     needs: notes
     runs-on: ${{ matrix.os }}
@@ -112,18 +125,6 @@ jobs:
             arguments: ""
             suffix: linux-x64.tar.gz
             installer_task: installer:linux
-          - name: macos-arm64
-            os: macos-latest
-            task: package:mac
-            arguments: "--arch arm64"
-            suffix: macos-arm64.zip
-            installer_task: installer:mac
-          - name: macos-x64
-            os: macos-latest
-            task: package:mac
-            arguments: "--arch x64"
-            suffix: macos-x64.zip
-            installer_task: installer:mac
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -191,10 +192,81 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  build-macos-arm64:
+    # The Apple silicon build in a job of its own, so the release does not wait for it and its files are
+    # attached the moment it finishes (#3994). The Intel label is GitHub's, with machines of its
+    # own; the arm64 label is the one GitHub is often short of.
+    name: build macos-arm64
+    needs: notes
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+          cache: true
+      - name: deno install
+        run: deno install
+      - name: Build, pack and make the installer
+        shell: bash
+        env:
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          deno task package:mac --version "${VERSION}" --arch arm64
+          deno task installer:mac --version "${VERSION}" --arch arm64
+          ls -l dist
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: package-macos-arm64
+          # The archive, the installer and their checksums, never the build folder beside them.
+          path: dist/notorious-${{ needs.notes.outputs.version }}-macos-arm64*
+          if-no-files-found: error
+          retention-days: 7
+
+  build-macos-x64:
+    # The Intel build in a job of its own, so the release does not wait for it and its files are
+    # attached the moment it finishes (#3994). The Intel label is GitHub's, with machines of its
+    # own; the arm64 label is the one GitHub is often short of.
+    name: build macos-x64
+    needs: notes
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+          cache: true
+      - name: deno install
+        run: deno install
+      - name: Build, pack and make the installer
+        shell: bash
+        env:
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          deno task package:mac --version "${VERSION}" --arch x64
+          deno task installer:mac --version "${VERSION}" --arch x64
+          ls -l dist
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: package-macos-x64
+          # The archive, the installer and their checksums, never the build folder beside them.
+          path: dist/notorious-${{ needs.notes.outputs.version }}-macos-x64*
+          if-no-files-found: error
+          retention-days: 7
+
   release:
-    # The only job that can write, and only for a version tag. It runs no code from the repository:
-    # it checks each checksum, then creates the release with every file attached, or updates the
-    # one that exists.
+    # Writes the release once Windows and Linux are built, with a line in the notes that the macOS
+    # files follow, and only for a version tag. It runs no code from the repository: it checks each
+    # checksum, then creates the release, or adds to the one that exists what it lacks. On a release
+    # that exists it replaces no file and leaves the notes alone.
     name: publish the release
     if: github.ref_type == 'tag'
     needs: [notes, build]
@@ -205,8 +277,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
-          pattern: package-*
-          merge-multiple: true
+          name: package-windows-x64
+          path: release
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: package-linux-x64
           path: release
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
@@ -219,14 +294,14 @@ jobs:
         run: |
           set -euo pipefail
           cd release
-          for suffix in windows-x64.zip linux-x64.tar.gz macos-arm64.zip macos-x64.zip \
-            windows-x64-setup.exe linux-x64.deb linux-x64.AppImage macos-arm64.dmg macos-x64.dmg; do
+          for suffix in windows-x64.zip linux-x64.tar.gz \
+            windows-x64-setup.exe linux-x64.deb linux-x64.AppImage; do
             test -f "notorious-${VERSION}-${suffix}"
             test -f "notorious-${VERSION}-${suffix}.sha256"
             sha256sum --check "notorious-${VERSION}-${suffix}.sha256"
           done
           ls -l
-      - name: Create or update the release and attach the downloads
+      - name: Create the release, or add the files it lacks
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -241,13 +316,160 @@ jobs:
             jq -r --arg tag "${TAG}" '.[] | select(.draft and .tag_name == $tag) | .id' |
             while read -r id; do gh api -X DELETE "repos/${GH_REPO}/releases/${id}"; done
           if gh release view "${TAG}" > /dev/null 2>&1; then
-            gh release edit "${TAG}" --title "Notorious ${TAG}" --notes-file notes/notes.md \
-              --prerelease=false --latest
-            # --clobber replaces an earlier upload, so a rerun after a failed attach is safe.
-            gh release upload "${TAG}" release/notorious-"${VERSION}"-* --clobber
+            # A rerun: a file that began uploading and did not finish is removed so it can be sent
+            # again, and every file that is not there is added. Nothing that is there is replaced,
+            # and the notes, which may have been corrected, are not written again.
+            gh release view "${TAG}" --json assets |
+              jq -r --arg windows "notorious-${VERSION}-windows-x64" --arg linux "notorious-${VERSION}-linux-x64" \
+                '.assets[] | select(.state != "uploaded" and (.name | startswith($windows) or startswith($linux))) | .name' |
+              while read -r name; do gh release delete-asset "${TAG}" "${name}" --yes; done
+            have="$(gh release view "${TAG}" --json assets --jq '.assets[].name')"
+            missing=()
+            for file in release/notorious-"${VERSION}"-*; do
+              if ! grep -qxF "$(basename "${file}")" <<< "${have}"; then missing+=("${file}"); fi
+            done
+            if [ "${#missing[@]}" -gt 0 ]; then gh release upload "${TAG}" "${missing[@]}"; fi
           else
-            # With files given, gh creates the release as a draft, uploads them, then publishes it,
-            # so a release is never public with a download missing.
+            # The notes say the macOS files follow, until the last job finds them all there. With
+            # files given, gh creates the release as a draft, uploads them, then publishes it, so a
+            # release is never public with a Windows or Linux download missing.
+            { cat notes/notes.md; printf '\n%s\n' "${MAC_PENDING_NOTE}"; } > notes/body.md
             gh release create "${TAG}" release/notorious-"${VERSION}"-* --verify-tag \
-              --title "Notorious ${TAG}" --notes-file notes/notes.md --latest
+              --title "Notorious ${TAG}" --notes-file notes/body.md --latest=false
+          fi
+
+  attach-macos-arm64:
+    # Adds the arm64 files to the release once the release is published and this build is done, so
+    # a Mac file is there the moment it is built and the release never waits for it. Like the
+    # release job it runs no code from the repository. It adds what is missing and replaces
+    # nothing that is there.
+    name: attach macos-arm64
+    if: github.ref_type == 'tag'
+    needs: [notes, release, build-macos-arm64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: package-macos-arm64
+          path: release
+      - name: Check each download against its checksum and add what the release lacks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release
+          for suffix in macos-arm64.zip macos-arm64.dmg; do
+            test -f "notorious-${VERSION}-${suffix}"
+            test -f "notorious-${VERSION}-${suffix}.sha256"
+            sha256sum --check "notorious-${VERSION}-${suffix}.sha256"
+          done
+          # A file of this Mac that began uploading and did not finish is removed first, so it can be sent
+          # again, among this job's own files only, since another job may be sending its files at this
+          # moment; a file that is there whole is never touched.
+          gh release view "${TAG}" --json assets |
+            jq -r --arg own "notorious-${VERSION}-macos-arm64" \
+              '.assets[] | select(.state != "uploaded" and (.name | startswith($own))) | .name' |
+            while read -r name; do gh release delete-asset "${TAG}" "${name}" --yes; done
+          have="$(gh release view "${TAG}" --json assets --jq '.assets[].name')"
+          missing=()
+          for file in notorious-"${VERSION}"-macos-arm64*; do
+            if ! grep -qxF "${file}" <<< "${have}"; then missing+=("${file}"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            gh release upload "${TAG}" "${missing[@]}"
+          fi
+
+  attach-macos-x64:
+    # Adds the x64 files to the release once the release is published and this build is done, so
+    # a Mac file is there the moment it is built and the release never waits for it. Like the
+    # release job it runs no code from the repository. It adds what is missing and replaces
+    # nothing that is there.
+    name: attach macos-x64
+    if: github.ref_type == 'tag'
+    needs: [notes, release, build-macos-x64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: package-macos-x64
+          path: release
+      - name: Check each download against its checksum and add what the release lacks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release
+          for suffix in macos-x64.zip macos-x64.dmg; do
+            test -f "notorious-${VERSION}-${suffix}"
+            test -f "notorious-${VERSION}-${suffix}.sha256"
+            sha256sum --check "notorious-${VERSION}-${suffix}.sha256"
+          done
+          # A file of this Mac that began uploading and did not finish is removed first, so it can be sent
+          # again, among this job's own files only, since another job may be sending its files at this
+          # moment; a file that is there whole is never touched.
+          gh release view "${TAG}" --json assets |
+            jq -r --arg own "notorious-${VERSION}-macos-x64" \
+              '.assets[] | select(.state != "uploaded" and (.name | startswith($own))) | .name' |
+            while read -r name; do gh release delete-asset "${TAG}" "${name}" --yes; done
+          have="$(gh release view "${TAG}" --json assets --jq '.assets[].name')"
+          missing=()
+          for file in notorious-"${VERSION}"-macos-x64*; do
+            if ! grep -qxF "${file}" <<< "${have}"; then missing+=("${file}"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            gh release upload "${TAG}" "${missing[@]}"
+          fi
+
+  finish:
+    # Takes the line that says the macOS files follow out of the notes once every file is on the
+    # release, and only then; when a Mac build fails the line stays, and a rerun of the failed job
+    # adds its files and this job runs again. It runs no code from the repository, and it takes out
+    # the one line only, so notes a person has edited keep their edits.
+    name: correct the notes
+    if: ${{ always() && github.ref_type == 'tag' && needs.release.result == 'success' }}
+    needs: [notes, release, attach-macos-arm64, attach-macos-x64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Take the line out when every file is there
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.notes.outputs.version }}
+        run: |
+          set -euo pipefail
+          have="$(gh release view "${TAG}" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')"
+          for suffix in windows-x64.zip linux-x64.tar.gz macos-arm64.zip macos-x64.zip \
+            windows-x64-setup.exe linux-x64.deb linux-x64.AppImage macos-arm64.dmg macos-x64.dmg; do
+            for name in "notorious-${VERSION}-${suffix}" "notorious-${VERSION}-${suffix}.sha256"; do
+              if ! grep -qxF "${name}" <<< "${have}"; then
+                echo "${name} is not on the release yet; the notes keep their line."
+                exit 0
+              fi
+            done
+          done
+          gh release view "${TAG}" --json body --jq .body | tr -d '\r' > notes.md
+          if grep -qxF "${MAC_PENDING_NOTE}" notes.md; then
+            # The line and the blank line before it, then any blank lines left at the end.
+            grep -vxF "${MAC_PENDING_NOTE}" notes.md |
+              sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > corrected.md
+            gh release edit "${TAG}" --notes-file corrected.md
           fi

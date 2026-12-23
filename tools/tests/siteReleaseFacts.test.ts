@@ -159,3 +159,45 @@ Deno.test("an address built from the site's own address never takes one from the
     assert(download.url.startsWith(`${GITHUB_URL}/releases/download/v0.35.4/`));
   }
 });
+
+Deno.test("a release with no macOS file keeps the macOS downloads the site holds, at their version", () => {
+  const current = releaseFromAnswer(answer("0.35.4"), "0.35.4", GITHUB_URL);
+  const withoutMacs = assetsOf("0.35.6").filter((asset) => !asset.name.includes("-macos-"));
+  const next = releaseFromAnswer(
+    answer("0.35.6", { assets: withoutMacs }),
+    "0.35.6",
+    GITHUB_URL,
+    current,
+  );
+  assertEquals([next.version, next.macosVersion], ["0.35.6", "0.35.4"]);
+  assertEquals(next.macosArm64, current.macosArm64);
+  assertEquals(next.macosX64, current.macosX64);
+  assert(next.windows.installer.file.includes("0.35.6"));
+  assert(next.linux.deb.file.includes("0.35.6"));
+  // When its own macOS files arrive, the same command moves them on.
+  const whole = releaseFromAnswer(answer("0.35.6"), "0.35.6", GITHUB_URL, next);
+  assertEquals(whole.macosVersion, "0.35.6");
+  assert(whole.macosX64.archive.file.includes("0.35.6"));
+});
+
+Deno.test("macOS files that came in part, or a site with none to keep, are refused", () => {
+  const current = releaseFromAnswer(answer("0.35.4"), "0.35.4", GITHUB_URL);
+  const assets = assetsOf("0.35.6");
+  // Only the Intel files, then only one stray checksum file.
+  const partly = assets.filter((asset) => !asset.name.includes("-macos-arm64"));
+  const stray = assets.filter((asset) =>
+    !asset.name.includes("-macos-") || asset.name.endsWith("macos-x64.zip.sha256")
+  );
+  for (const some of [partly, stray]) {
+    assertThrows(() =>
+      releaseFromAnswer(answer("0.35.6", { assets: some }), "0.35.6", GITHUB_URL, current)
+    );
+  }
+  const none = assets.filter((asset) => !asset.name.includes("-macos-"));
+  assertThrows(() => releaseFromAnswer(answer("0.35.6", { assets: none }), "0.35.6", GITHUB_URL));
+  // A site already ahead of the release would hold macOS files newer than it.
+  const later = releaseFromAnswer(answer("0.35.7"), "0.35.7", GITHUB_URL);
+  assertThrows(() =>
+    releaseFromAnswer(answer("0.35.6", { assets: none }), "0.35.6", GITHUB_URL, later)
+  );
+});

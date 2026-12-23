@@ -19,6 +19,8 @@ import {
   escapeHtml,
   expandIncludes,
   fillPlaceholders,
+  isNewerVersion,
+  macosNote,
   monoFontPreloads,
   pageVariables,
   PUBLISHED_WITH_RELEASE,
@@ -45,6 +47,7 @@ function download(file: string, size: number | null, sha256: string | null) {
 
 const release: ReleaseDetails = {
   version: "1.2.3",
+  macosVersion: "1.2.3",
   released: "2026-12-20",
   windows: {
     installer: download("notorious-1.2.3-windows-x64-setup.exe", 134_902_801, "a".repeat(64)),
@@ -205,6 +208,37 @@ Deno.test("checkRelease: refuses a file or address that does not match the versi
     Error,
     "does not end",
   );
+});
+
+Deno.test("isNewerVersion: compares number by number, not as text", () => {
+  assert(isNewerVersion("0.35.10", "0.35.9"));
+  assert(isNewerVersion("1.0.0", "0.99.99"));
+  assert(!isNewerVersion("0.35.9", "0.35.10"));
+  assert(!isNewerVersion("0.35.4", "0.35.4"));
+  assert(!isNewerVersion("0.9.9", "1.0.0"));
+});
+
+Deno.test("macosNote: speaks only while the macOS files are of an earlier version", () => {
+  assertEquals(macosNote(release), "");
+  const note = macosNote({ ...release, version: "1.2.4" });
+  assert(note.includes("1.2.4") && note.includes("macOS"));
+});
+
+Deno.test("checkRelease: macOS files may be older than the release, never newer", () => {
+  assertThrows(
+    () => checkRelease({ ...release, macosVersion: "1.2.4" }),
+    Error,
+    "newer than the release",
+  );
+  // The macOS names follow the macOS version, so an older one with the release's names is refused.
+  assertThrows(
+    () => checkRelease({ ...release, macosVersion: "1.2.2" }),
+    Error,
+    "does not match",
+  );
+  for (const macosVersion of ["", "1.2", "<script>1.2.3", "v1.2.3"]) {
+    assert(!check(releaseSchema, { ...release, macosVersion }).ok, macosVersion);
+  }
 });
 
 Deno.test("fillPlaceholders: escapes values and refuses a name nobody defined", () => {

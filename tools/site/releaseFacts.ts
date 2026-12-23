@@ -10,6 +10,9 @@
  * Nothing is written unless the release is published (not a draft, not a prerelease), its tag is `v` and
  * the version, and every download and its `.sha256` file is attached once with a checksum GitHub
  * computed from the upload. Then `deno task site:build` makes the pages from the file.
+ *
+ * A release with no macOS file at all, because GitHub has no free Mac machine yet, keeps the macOS
+ * downloads the file already holds, at their own version. Run the tool again when they have arrived.
  */
 import { fromFileUrl, join } from "@std/path";
 import {
@@ -139,25 +142,39 @@ function fileNames(version: string) {
 }
 
 /**
+ * Whether GitHub's answer lists no macOS file at all, so the Macs have not been built. One macOS file
+ * is enough to say no: a release with only some of them is refused, never offered in part.
+ */
+function hasNoMacosFile(answer: unknown, version: string): boolean {
+  const reading = check(GITHUB_RELEASE, answer);
+  return reading.ok &&
+    !reading.value.assets.some((asset) => asset.name.startsWith(`notorious-${version}-macos-`));
+}
+
+/**
  * The release file for `version` from GitHub's answer for its tag: the version, the date and every
  * download's file name, address, size and checksum. The addresses are built on `githubUrl` and the
- * tag. Throws when the answer is not a published release of that version with every file attached,
- * and writes nothing.
+ * tag. When the answer has no macOS file, the macOS downloads of `current`, the file the site holds
+ * now, stay. Throws when the answer is not a published release of that version with every other file
+ * attached, and writes nothing.
  */
 export function releaseFromAnswer(
   answer: unknown,
   version: string,
   githubUrl: string,
+  current: ReleaseDetails | null = null,
 ): ReleaseDetails {
   // Every download by name first, so one that is missing refuses the whole release.
   const names = fileNames(version);
+  const kept = current !== null && hasNoMacosFile(answer, version) ? current : null;
   const published = readPublishedFiles(
     answer,
     version,
     [
       ...Object.values(names.windows),
-      ...Object.values(names.macosArm64),
-      ...Object.values(names.macosX64),
+      ...(kept === null
+        ? [...Object.values(names.macosArm64), ...Object.values(names.macosX64)]
+        : []),
       ...Object.values(names.linux),
     ],
   );
@@ -170,16 +187,17 @@ export function releaseFromAnswer(
   // Then the file the site reads, checked as the site checks it.
   return checkRelease(read(releaseSchema, {
     version,
+    macosVersion: kept?.macosVersion ?? version,
     released: published.released,
     windows: {
       installer: download(names.windows.installer),
       archive: download(names.windows.archive),
     },
-    macosArm64: {
+    macosArm64: kept?.macosArm64 ?? {
       installer: download(names.macosArm64.installer),
       archive: download(names.macosArm64.archive),
     },
-    macosX64: {
+    macosX64: kept?.macosX64 ?? {
       installer: download(names.macosX64.installer),
       archive: download(names.macosX64.archive),
     },
@@ -207,9 +225,16 @@ async function main(args: readonly string[]): Promise<void> {
     "site.json",
   );
   const answer: unknown = JSON.parse(await new Response(Deno.stdin.readable).text());
-  const next = releaseFromAnswer(answer, version, settings.githubUrl);
+  // The file the site holds now lends its macOS downloads to a release whose own are not built yet.
+  const current = checkRelease(
+    read(releaseSchema, JSON.parse(await Deno.readTextFile(releasePath)), "release.json"),
+  );
+  const next = releaseFromAnswer(answer, version, settings.githubUrl, current);
   await Deno.writeTextFile(releasePath, JSON.stringify(next, null, 2) + "\n");
   printLine(`site/release.json now holds ${next.version}, released ${next.released}`);
+  if (next.macosVersion !== next.version) {
+    printLine(`macOS stays at ${next.macosVersion}: run this again when its files are attached`);
+  }
 }
 
 if (import.meta.main) {

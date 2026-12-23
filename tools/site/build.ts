@@ -74,9 +74,13 @@ function downloadSchema(pattern: RegExp) {
  * and `macosX64` (a dmg and a zip each) and `linux` (a deb, an AppImage and a tar.gz), all built
  * by the release workflow (ADR-0651). Each download has a `.sha256` file beside it on the release,
  * at its address plus `.sha256`. A size or a checksum is `null` until it is known.
+ *
+ * `macosVersion` is the version of the four macOS files. It is `version`, or an earlier one while the
+ * macOS files of `version` are still being built, so a fix reaches Windows and Linux at once.
  */
 export const releaseSchema = object({
   version: text({ max: 16, pattern: VERSION }),
+  macosVersion: text({ max: 16, pattern: VERSION }),
   released: nullable(text({ min: 10, max: 10, pattern: ISO_DATE })),
   windows: object({
     installer: downloadSchema(WINDOWS_INSTALLER_NAME),
@@ -228,6 +232,7 @@ export function releaseDownloads(
   release: ReleaseDetails,
 ): ReadonlyArray<{ name: string; expected: string; download: ReleaseDownload }> {
   const base = `notorious-${release.version}`;
+  const macosBase = `notorious-${release.macosVersion}`;
   // Windows first, then both macOS builds, then Linux: the order the download page lists them.
   return [
     {
@@ -242,22 +247,22 @@ export function releaseDownloads(
     },
     {
       name: "macosArm64Installer",
-      expected: `${base}-macos-arm64.dmg`,
+      expected: `${macosBase}-macos-arm64.dmg`,
       download: release.macosArm64.installer,
     },
     {
       name: "macosArm64Archive",
-      expected: `${base}-macos-arm64.zip`,
+      expected: `${macosBase}-macos-arm64.zip`,
       download: release.macosArm64.archive,
     },
     {
       name: "macosX64Installer",
-      expected: `${base}-macos-x64.dmg`,
+      expected: `${macosBase}-macos-x64.dmg`,
       download: release.macosX64.installer,
     },
     {
       name: "macosX64Archive",
-      expected: `${base}-macos-x64.zip`,
+      expected: `${macosBase}-macos-x64.zip`,
       download: release.macosX64.archive,
     },
     { name: "linuxDeb", expected: `${base}-linux-x64.deb`, download: release.linux.deb },
@@ -271,10 +276,34 @@ export function releaseDownloads(
 }
 
 /**
+ * Whether `version` is newer than `other`, both `major.minor.patch`, compared number by number.
+ */
+export function isNewerVersion(version: string, other: string): boolean {
+  const others = other.split(".").map(Number);
+  const parts = version.split(".").map(Number);
+  // The first part that differs settles it.
+  const index = parts.findIndex((part, position) => part !== others[position]);
+  return index !== -1 && (parts[index] ?? 0) > (others[index] ?? 0);
+}
+
+/**
+ * What the download page says where the macOS files are of an earlier version than the rest, or
+ * nothing where they are the same.
+ */
+export function macosNote(release: ReleaseDetails): string {
+  return release.macosVersion === release.version
+    ? ""
+    : `Version ${release.version} for macOS is still being built and will be here when it is ready.`;
+}
+
+/**
  * Refuses a release whose file name or address does not match its version, so a copied checksum
- * can never sit beside the wrong download.
+ * can never sit beside the wrong download, and macOS files newer than the release.
  */
 export function checkRelease(release: ReleaseDetails): ReleaseDetails {
+  if (isNewerVersion(release.macosVersion, release.version)) {
+    throw new ArgumentError({ message: "the macOS files are newer than the release" });
+  }
   for (const { expected, download } of releaseDownloads(release)) {
     if (download.file !== expected) {
       throw new ArgumentError({ message: "release file name does not match its version" });
@@ -323,6 +352,8 @@ export function pageVariables(
     ["githubUrl", settings.githubUrl],
     ["siteUrl", settings.siteUrl.replace(/\/$/, "")],
     ["version", release.version],
+    ["macosVersion", release.macosVersion],
+    ["macosNote", macosNote(release)],
     ["released", releasedText(release.released)],
   ]);
   // Each download names its file, address, the address of its checksum file, size and checksum.
