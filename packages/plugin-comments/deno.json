@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-comments",
-  "version": "0.35.16",
+  "version": "0.35.17",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

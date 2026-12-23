@@ -1,6 +1,6 @@
 {
   "name": "@notorious/collaboration-server",
-  "version": "0.35.16",
+  "version": "0.35.17",
   "exports": {
     ".": "./module.ts",
     "./testing": "./testing.ts",

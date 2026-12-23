@@ -101,3 +101,50 @@ Deno.test("fit: ten thousand blocks are framed in one pass", () => {
   const camera = fitCamera(blocks, SCREEN, { x: 64, y: 0, w: 900, h: 800 });
   assert(camera.zoom < 0.05);
 });
+
+Deno.test("fit: of several rooms the content is framed in the one that shows it largest, the first when alike (#3978)", () => {
+  const grid = (columns: number, rows: number): FramedBlock[] =>
+    Array.from({ length: columns * rows }, (_, index) => ({
+      rect: { x: (index % columns) * 210, y: Math.floor(index / columns) * 210, w: 200, h: 200 },
+      header: false,
+    }));
+  // Two ways round a card at the foot end: the room above it keeps the full width, the room
+  // beside it keeps the full height.
+  const aboveCard: Rect = { x: 64, y: 96, w: 1216, h: 480 };
+  const besideCard: Rect = { x: 64, y: 96, w: 960, h: 724 };
+  // A wide strip is framed above the card, where the width is.
+  const strip = grid(8, 1);
+  assertEquals(
+    fitCamera(strip, SCREEN, [besideCard, aboveCard]),
+    fitCamera(strip, SCREEN, aboveCard),
+  );
+  assert(fitCamera(strip, SCREEN, aboveCard).zoom > fitCamera(strip, SCREEN, besideCard).zoom);
+  // 40 stickies, 8 by 5, are framed beside it, where the height is, and a tall column too.
+  const stickies = grid(8, 5);
+  assertEquals(
+    fitCamera(stickies, SCREEN, [aboveCard, besideCard]),
+    fitCamera(stickies, SCREEN, besideCard),
+  );
+  assert(
+    fitCamera(stickies, SCREEN, besideCard).zoom > fitCamera(stickies, SCREEN, aboveCard).zoom,
+  );
+  const column: FramedBlock[] = [{ rect: { x: 0, y: 0, w: 200, h: 3000 }, header: false }];
+  assertEquals(
+    fitCamera(column, SCREEN, [aboveCard, besideCard]),
+    fitCamera(column, SCREEN, besideCard),
+  );
+  // Two rooms that frame it alike: the first listed.
+  const moved = { ...aboveCard, x: 10 };
+  assertEquals(fitCamera(strip, SCREEN, [moved, aboveCard]), fitCamera(strip, SCREEN, moved));
+  // One room in a list is that room; an empty list is the canvas.
+  assertEquals(fitCamera(strip, SCREEN, [aboveCard]), fitCamera(strip, SCREEN, aboveCard));
+  assertEquals(fitCamera(strip, SCREEN, []), fitCamera(strip, SCREEN));
+});
+
+Deno.test("fit: a list of rooms with none usable, or hostile ones, never throws and falls to the home camera", () => {
+  const blocks: FramedBlock[] = [{ rect: { x: 0, y: 0, w: 100, h: 100 }, header: false }];
+  const bad: Rect[] = [{ x: 0, y: 0, w: 0, h: 0 }, { x: Number.NaN, y: 0, w: 10, h: 10 }];
+  assertEquals(fitCamera(blocks, SCREEN, bad), HOME_CAMERA);
+  const mixed = fitCamera(blocks, SCREEN, [...bad, { x: 0, y: 0, w: 800, h: 600 }]);
+  assertEquals(mixed, fitCamera(blocks, SCREEN, { x: 0, y: 0, w: 800, h: 600 }));
+});

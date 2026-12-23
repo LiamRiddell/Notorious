@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.17 (2026-12-23)
+
+### Fixed
+
+- Fit to screen now frames your blocks in the space no floating control covers, so the last stickies are no longer hidden under the minimap, the zoom card or the board name. Hide the minimap and Fit uses the space it gave back.
+
 ## 0.35.16 (2026-12-23)
 
 ### Fixed

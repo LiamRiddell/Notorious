@@ -199,10 +199,100 @@ export function readClearOfChrome(
 }
 
 /**
+ * The least room, in pixels across and high, a floating part may leave when the fit steps round it:
+ * a part that would leave less (a small window, a card wider than the board) is left to cover what
+ * it covers, since a room too small to frame anything in is worse than a corner under a card.
+ */
+export const LEAST_FIT_ROOM = 160;
+
+/**
+ * Whether two rectangles share any area.
+ */
+function sharesArea(one: Rect, other: Rect): boolean {
+  return one.x < other.x + other.w && other.x < one.x + one.w && one.y < other.y + other.h &&
+    other.y < one.y + one.h;
+}
+
+/**
+ * The rooms `room` leaves when every floating part that covers some of it is stepped round
+ * (#3978): the zoom card with its minimap, the board's name, the banners. A part in the way gives
+ * the room's side above it, below it, left of it and right of it, each at least `LEAST_FIT_ROOM`
+ * across and high; the next part cuts each of those in turn, and a room that lies inside another is
+ * dropped. The result is the largest first. A part that does not touch a room, has no area or is
+ * not finite changes nothing, and a part that no side of a room could clear (a small window, a
+ * card wider than the board) is left to cover what it covers. Parts along an edge are not here:
+ * `safeArea` took them off already. The fit tries each room and keeps the one that shows its
+ * content largest (`fitCamera`), so a wide grid is not narrowed to make room under a card it
+ * would clear by height, nor a tall one the other way.
+ */
+export function roomsClearOfFloating(room: Rect, insets: readonly CanvasInset[]): Rect[] {
+  const floating = insets.filter((inset) =>
+    inset.edge === "none" && usableRect(inset.rect) && inset.rect.w > 0 && inset.rect.h > 0 &&
+    Number.isFinite(inset.rect.x + inset.rect.w) && Number.isFinite(inset.rect.y + inset.rect.h)
+  ).map((inset) => inset.rect).sort((one, other) => other.w * other.h - one.w * one.h);
+  let rooms: Rect[] = [room];
+  for (const part of floating) {
+    rooms = rooms.flatMap((kept) => sidesClearOf(kept, part));
+    rooms = withoutContained(rooms);
+  }
+  return rooms.sort((one, other) => other.w * other.h - one.w * one.h);
+}
+
+/**
+ * The sides of `room` that clear `part`: `room` itself when the part does not touch it or no side
+ * is big enough, else the sides of it above, below, left and right of the part that are at least
+ * `LEAST_FIT_ROOM` across and high.
+ */
+function sidesClearOf(room: Rect, part: Rect): Rect[] {
+  if (!sharesArea(room, part)) return [room];
+  const right = room.x + room.w;
+  const bottom = room.y + room.h;
+  const sides = [
+    { x: room.x, y: room.y, w: room.w, h: part.y - room.y },
+    { x: room.x, y: part.y + part.h, w: room.w, h: bottom - (part.y + part.h) },
+    { x: room.x, y: room.y, w: part.x - room.x, h: room.h },
+    { x: part.x + part.w, y: room.y, w: right - (part.x + part.w), h: room.h },
+  ].filter((side) => side.w >= LEAST_FIT_ROOM && side.h >= LEAST_FIT_ROOM);
+  return sides.length === 0 ? [room] : sides;
+}
+
+/**
+ * `rooms` less every room that lies wholly inside another (or repeats one).
+ */
+function withoutContained(rooms: readonly Rect[]): Rect[] {
+  return rooms.filter((room, index) =>
+    !rooms.some((other, at) =>
+      at !== index && other.x <= room.x && other.y <= room.y &&
+      other.x + other.w >= room.x + room.w && other.y + other.h >= room.y + room.h &&
+      (at < index || other.w * other.h > room.w * room.h)
+    )
+  );
+}
+
+/**
+ * `room` less every floating part that covers some of it, as the one room with the most area
+ * (the largest of `roomsClearOfFloating`).
+ */
+export function roomClearOfFloating(room: Rect, insets: readonly CanvasInset[]): Rect {
+  return roomsClearOfFloating(room, insets)[0] ?? room;
+}
+
+/**
  * The room a camera move that frames content gives it (design specification §4.18.8, #1705): the
  * canvas less the parts along its edges, in the canvas's own pixels, so a fit, a zoom to the
  * selection or a link's glide never leaves a block, or its header, under the rail or a panel.
  */
 export function fitRoom(scene: ReadingScene, insets: CanvasInsets): Rect {
   return safeArea(scene.viewport, insets.list());
+}
+
+/**
+ * The rooms a fit may frame its content in (#3978): the room of `fitRoom` stepped round every
+ * floating part, each way round it that leaves room (`roomsClearOfFloating`). The scene frames the
+ * content in the one that shows it largest, so the last stickies are not under the minimap and a
+ * hidden minimap, which registers nothing, gives its space back.
+ */
+export function fitRooms(scene: ReadingScene, insets: CanvasInsets): Rect[] {
+  const list = insets.list();
+  return roomsClearOfFloating(safeArea(scene.viewport, list), list);
 }

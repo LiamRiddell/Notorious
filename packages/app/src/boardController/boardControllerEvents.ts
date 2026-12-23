@@ -19,7 +19,7 @@ import { flashAgentEdit } from "../historyStep.ts";
 import { toldAgentSteps } from "../undoToastStore.ts";
 import { refusalMessage, tooLargeRefusal } from "../refusalMessages.ts";
 import { watchAnswer, type WriteAnswer } from "../changeWatch.ts";
-import { fitRoom } from "../canvasInsets.ts";
+import { fitRooms } from "../canvasInsets.ts";
 import type { ReplaceOutcome } from "../boardFind.ts";
 import { ConnectorOffers } from "../connectorOffers.ts";
 import { type PageEvent, readEventData } from "../bridge.ts";
@@ -517,7 +517,7 @@ export abstract class BoardControllerEvents extends BoardControllerLoading {
     const showing = this.showing;
     if (showing === null || !showing.every((id) => scene.block(id) !== undefined)) return;
     this.showing = null;
-    if (this.fitShowing) scene.fit(true, fitRoom(scene, this.insets));
+    if (this.fitShowing) scene.fit(true, fitRooms(scene, this.insets));
     else scene.revealBlocks(showing);
     this.fitShowing = false;
   }

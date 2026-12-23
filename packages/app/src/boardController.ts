@@ -45,7 +45,7 @@ import { toggleSelectionLock } from "./lockSelection.ts";
 import { type KeyPress } from "./keyboard/keyPress.ts";
 import { CLIPBOARD_REFUSED } from "./boardClipboard.ts";
 import { PLAIN_PASTE_COMMAND, readClipboardText } from "./editing/pasteEditing.ts";
-import { fitRoom } from "./canvasInsets.ts";
+import { fitRooms } from "./canvasInsets.ts";
 import { linePresetStyle, lineSnapStep } from "./linePresets.ts";
 import { addBlock, moveBlocks, newItemId } from "./edits.ts";
 import type { MarkdownFormat } from "@notorious/commands";
@@ -389,7 +389,7 @@ export class BoardController extends BoardControllerSelection {
    */
   override goToBlocks(ids: readonly string[]): void {
     this.select(ids);
-    if (this.scene !== null) this.scene.fit(true, fitRoom(this.scene, this.insets));
+    if (this.scene !== null) this.scene.fit(true, fitRooms(this.scene, this.insets));
     this.scene?.flash(ids);
   }
 
@@ -409,7 +409,7 @@ export class BoardController extends BoardControllerSelection {
     const scene = this.scene;
     if (scene === null || scene.block(id)?.kind !== FRAME.kind) return false;
     this.select([id]);
-    scene.fit(true, fitRoom(scene, this.insets));
+    scene.fit(true, fitRooms(scene, this.insets));
     return true;
   }
 
@@ -542,7 +542,7 @@ export class BoardController extends BoardControllerSelection {
    * Glides to show every block, or only the selection when `selection` is true.
    */
   fit(selection = false): void {
-    if (this.scene !== null) this.scene.fit(selection, fitRoom(this.scene, this.insets));
+    if (this.scene !== null) this.scene.fit(selection, fitRooms(this.scene, this.insets));
   }
 
   /**

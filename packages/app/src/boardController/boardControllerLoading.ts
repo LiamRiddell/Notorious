@@ -19,7 +19,7 @@ import {
 import { type ShownPeer, shownPeers } from "../shownPeers.ts";
 import { showHere } from "../blockLinks.ts";
 import { heldChanges } from "../heldBlocks.ts";
-import { fitRoom } from "../canvasInsets.ts";
+import { fitRooms } from "../canvasInsets.ts";
 import { BridgeError, type PageEvent, readEventData } from "../bridge.ts";
 import { mergePatches } from "../eventFrames.ts";
 import {
@@ -158,7 +158,7 @@ export abstract class BoardControllerLoading extends BoardControllerParts {
     // An arrival's own camera is its own; any other opening view follows the canvas's size.
     this.opening.hold(() => {
       const camera = this.openingCamera(scene, arrival, kept);
-      if (camera === null) scene.fit(false, fitRoom(scene, this.insets));
+      if (camera === null) scene.fit(false, fitRooms(scene, this.insets));
       else scene.setCamera(camera);
     }, (arrival?.camera ?? null) === null);
     // The blocks of the first view are on the canvas: the cached preview fades out (#160).

@@ -211,9 +211,10 @@ export abstract class BoardSceneCamera extends BoardSceneReads {
 
   /**
    * Glides to show every block (Shift 1), or the selection when `selection` is true and there is
-   * one (Shift 2), each with its header, inside `room` (the canvas less the chrome, #1705).
+   * one (Shift 2), each with its header, inside `room` (the canvas less the chrome, #1705), or
+   * the one of several rooms that shows it largest (#3978).
    */
-  fit(selection = false, room?: Rect): void {
+  fit(selection = false, room?: Rect | readonly Rect[]): void {
     const ids = selection && this.internalSelection.length > 0
       ? this.internalSelection
       : [...this.internalBlocks.keys()];

@@ -64,12 +64,52 @@ function usable({ rect }: FramedBlock): boolean {
  * canvas `screen` pixels across, `margin` inside it, never closer than 1: the content, bands
  * included, is centered in the room. The home camera when there is nothing usable to frame or the
  * room has no size.
+ *
+ * A list of rooms is the choices the chrome leaves (the canvas less a floating card on one side or
+ * the other, #3978): the camera is the one that frames the content largest, the first listed when
+ * two frame it alike, so a wide grid keeps the full width and a tall one the full height. An empty
+ * list is the canvas.
  */
 export function fitCamera(
   blocks: readonly FramedBlock[],
   screen: { readonly width: number; readonly height: number },
-  room?: Rect,
+  room?: Rect | readonly Rect[],
   margin = FIT_MARGIN,
+): Camera {
+  const rooms: readonly (Rect | undefined)[] = room === undefined
+    ? [undefined]
+    : "x" in room
+    ? [room]
+    : room.length === 0
+    ? [undefined]
+    : room;
+  // A room with no size or no place is no choice while another is: it would only frame at home.
+  const sized = rooms.filter((each) =>
+    each === undefined ||
+    ([each.x, each.y, each.w, each.h].every(Number.isFinite) && each.w > 0 && each.h > 0)
+  );
+  let best: Camera | null = null;
+  for (const each of sized.length > 0 ? sized : rooms.slice(0, 1)) {
+    const camera = fitCameraIn(blocks, screen, each, margin);
+    if (best === null || camera.zoom > best.zoom + ZOOM_TIE) best = camera;
+  }
+  return best ?? HOME_CAMERA;
+}
+
+/**
+ * How much larger a zoom must be to win over an earlier room's: a thousandth, so rounding never
+ * moves the content between two rooms that frame it alike.
+ */
+const ZOOM_TIE = 0.001;
+
+/**
+ * The camera that frames `blocks` inside the one `room`.
+ */
+function fitCameraIn(
+  blocks: readonly FramedBlock[],
+  screen: { readonly width: number; readonly height: number },
+  room: Rect | undefined,
+  margin: number,
 ): Camera {
   const framed = blocks.filter(usable);
   const area = room ?? { x: 0, y: 0, w: screen.width, h: screen.height };
