@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-frames",
-  "version": "0.35.6",
+  "version": "0.35.7",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

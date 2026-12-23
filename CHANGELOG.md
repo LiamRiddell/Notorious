@@ -2,6 +2,16 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.7 (2026-12-23)
+
+### Fixed
+
+- Opening Notorious after it was ended without a clean exit (a crash, a forced end, a power loss) no longer waits several seconds before the window shows.
+
+### Changed
+
+- A new version now reaches Windows and Linux as soon as their builds are done, without waiting for a Mac build machine. The macOS downloads are added to the release when they are built, and the release notes say they follow until they are all there.
+
 ## 0.35.6 (2026-12-22)
 
 ### Fixed

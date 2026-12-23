@@ -117,14 +117,50 @@ export function sameKey(given: string, expected: string): boolean {
 export type AllowForeground = (pid: number) => void;
 
 /**
- * Asks the copy at `address` to open its window, first letting it come to the front, and tells
- * it what this start was started on; answers whether it said it would.
+ * What asking the copy at an address came to: it said it would open its window; the copy that
+ * wrote the address is gone (nothing listens there, or something answers that does not know its
+ * key, which is not that copy); or something listens there and did not answer in time, which may
+ * be a copy too busy to answer, so it is waited for.
  */
-export async function askToOpen(
+export type Asked = "opened" | "gone" | "unanswered";
+
+/**
+ * Whether nobody listens on `port` of 127.0.0.1, found by listening on it for an instant. Asking
+ * a port nobody listens on is not quick everywhere: Windows took 2 s to refuse the connection,
+ * past `ASK_TIMEOUT_MS`, so the ask always timed out and a stale address was never read as gone
+ * (#3991). A listener holds its port exclusively on Windows, Linux and macOS (Deno does not
+ * share it), so a bind that works means no copy is there; a bind refused for any reason (in use,
+ * a port Windows keeps back, no right to it) answers false, and the port is asked as before, so
+ * the answer is never wrong, only slower.
+ */
+export function portIsFree(port: number): boolean {
+  // Port 0 asks for any free port and would always work; a number that is no port is not free.
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) return false;
+  try {
+    Deno.listen({ hostname: "127.0.0.1", port }).close();
+    return true;
+  } catch (error) {
+    // A port in use or held back is not free; anything else is logged, and also is not known free.
+    if (
+      !(error instanceof Deno.errors.AddrInUse || error instanceof Deno.errors.PermissionDenied)
+    ) {
+      logError(UnexpectedError.from(error, "shell"));
+    }
+    return false;
+  }
+}
+
+/**
+ * Asks the copy at `address` to open its window, first letting it come to the front, and tells
+ * it what this start was started on; answers what came of it. A port nobody listens on is
+ * answered at once, without a connection.
+ */
+export async function askToOpenAs(
   address: InstanceAddress,
   allow: AllowForeground = () => {},
   launch: LaunchRequest = NO_LAUNCH,
-): Promise<boolean> {
+): Promise<Asked> {
+  if (portIsFree(address.port)) return "gone";
   try {
     if (address.pid !== null) allow(address.pid);
     const response = await fetch(`http://127.0.0.1:${address.port}/open`, {
@@ -134,13 +170,27 @@ export async function askToOpen(
       signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
     });
     await response.body?.cancel();
-    return response.status === 204;
+    // An answer that is not the copy's own (it refuses the key) is from another program that has
+    // taken the port since; the copy that wrote the address is gone.
+    return response.status === 204 ? "opened" : "gone";
   } catch (error) {
-    // A copy that is gone or does not answer in time (a refused connection, the timeout) is
-    // how a stale address reads, and answers false; anything else is logged, and answers false.
+    // A refused or broken connection is how a copy that is gone reads; one that does not answer
+    // in time is not known to be gone; anything else is logged, and is not known to be gone either.
+    if (error instanceof TypeError) return "gone";
     if (!isUnanswered(error)) logError(UnexpectedError.from(error, "shell"));
-    return false;
+    return "unanswered";
   }
+}
+
+/**
+ * Asks the copy at `address` to open its window; answers whether it said it would.
+ */
+export async function askToOpen(
+  address: InstanceAddress,
+  allow: AllowForeground = () => {},
+  launch: LaunchRequest = NO_LAUNCH,
+): Promise<boolean> {
+  return (await askToOpenAs(address, allow, launch)) === "opened";
 }
 
 /**
@@ -186,16 +236,28 @@ async function currentAddress(folder: string): Promise<InstanceAddress | null> {
 }
 
 /**
- * Takes the lock file; answers false when another start holds it.
+ * How many times, and how far apart in milliseconds, taking the lock tries again when Windows
+ * refuses it for a lock another start has just removed and not yet let go of.
+ */
+const LOCK_RETRIES = 10;
+const LOCK_RETRY_MS = 20;
+
+/**
+ * Takes the lock file; answers false when another start holds it. Windows refuses a file that
+ * is being removed (a start has removed it and its handle is not yet closed) as access denied,
+ * which is tried again a few times; a refusal that stays is thrown.
  */
 async function takeLock(folder: string): Promise<boolean> {
-  try {
-    const file = await Deno.open(join(folder, LOCK_FILE), { write: true, createNew: true });
-    file.close();
-    return true;
-  } catch (error) {
-    if (error instanceof Deno.errors.AlreadyExists) return false;
-    throw error;
+  for (let attempt = 0;; attempt++) {
+    try {
+      const file = await Deno.open(join(folder, LOCK_FILE), { write: true, createNew: true });
+      file.close();
+      return true;
+    } catch (error) {
+      if (error instanceof Deno.errors.AlreadyExists) return false;
+      if (!(error instanceof Deno.errors.PermissionDenied) || attempt >= LOCK_RETRIES) throw error;
+      await delay(LOCK_RETRY_MS);
+    }
   }
 }
 
@@ -211,11 +273,16 @@ export async function claimInstance(
   launch: LaunchRequest = NO_LAUNCH,
 ): Promise<Claim> {
   const existing = await currentAddress(folder);
-  if (existing !== null && await askToOpen(existing, allow, launch)) {
-    return { kind: "handed-over" };
+  const asked = existing === null ? null : await askToOpenAs(existing, allow, launch);
+  if (asked === "opened") return { kind: "handed-over" };
+  if (asked === "gone") {
+    // The copy that held the lock is gone, which the address it wrote shows: no wait (#3991).
+    const stale = await staleLockTest(folder);
+    if (stale !== null) await takeOverLock(folder, stale);
   }
   if (!(await takeLock(folder))) {
     // Another start holds the lock: wait for it to say how to reach it, then hand over.
+    const waitedOn = await lockModified(folder);
     const until = performance.now() + CLAIM_WAIT_MS;
     while (performance.now() < until) {
       await delay(100);
@@ -224,11 +291,108 @@ export async function claimInstance(
         return { kind: "handed-over" };
       }
     }
-    // Nobody answered: the lock was left by a copy that stopped without releasing it.
-    await removeIfThere(join(folder, LOCK_FILE));
+    // Nobody answered: the lock was left by a copy that stopped without releasing it, unless a
+    // start took a new one while this waited, which is left alone.
+    if (waitedOn !== null) await takeOverLock(folder, (modified) => modified === waitedOn);
     if (!(await takeLock(folder))) return await claimInstance(folder, open, allow, launch);
   }
   return { kind: "running", instance: await serveInstance(folder, open) };
+}
+
+/**
+ * When the lock file was last written, in milliseconds, or null when there is none.
+ */
+function lockModified(folder: string): Promise<number | null> {
+  return fileModified(join(folder, LOCK_FILE));
+}
+
+/**
+ * How to tell the lock file left by the copy whose address file is there, from a lock taken
+ * since: the address is written after the lock is taken, so a lock no newer than the address
+ * belongs to that copy, and a newer one was taken by a start that has not written its address
+ * yet, which is waited for. Null when there is no lock or no address to judge by.
+ */
+async function staleLockTest(folder: string): Promise<((modified: number) => boolean) | null> {
+  const addressModified = await fileModified(join(folder, INSTANCE_FILE));
+  if (addressModified === null || await lockModified(folder) === null) return null;
+  return (modified) => modified <= addressModified;
+}
+
+/**
+ * Held for the moment a start takes an old lock away, so two starts that both decided the same
+ * old lock must go cannot each remove the other's new one.
+ */
+export const TAKEOVER_FILE = "instance.lock.takeover";
+
+/**
+ * How long a take over guard may stand before it is taken to be left by a start that ended in the
+ * middle of it. It is held for a few milliseconds.
+ */
+export const TAKEOVER_STALE_MS = 10_000;
+
+/**
+ * Takes the guard for taking the lock away; false when another start holds it, which is then
+ * taking the lock over, and this start goes the waiting way. A guard older than
+ * `TAKEOVER_STALE_MS` was left by a start that ended inside it and is cleared first.
+ */
+async function takeGuard(folder: string): Promise<boolean> {
+  const path = join(folder, TAKEOVER_FILE);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      (await Deno.open(path, { write: true, createNew: true })).close();
+      return true;
+    } catch (error) {
+      // A guard being removed reads as access denied on Windows: another start has it.
+      if (error instanceof Deno.errors.PermissionDenied) return false;
+      if (!(error instanceof Deno.errors.AlreadyExists)) {
+        // A folder that cannot be written is logged; the lock is then waited for as any held one.
+        if (!(error instanceof Deno.errors.NotFound)) {
+          logError(UnexpectedError.from(error, "shell"));
+        }
+        return false;
+      }
+    }
+    const modified = await fileModified(path);
+    if (modified === null || Date.now() - modified < TAKEOVER_STALE_MS) return false;
+    await removeIfThere(path);
+  }
+  return false;
+}
+
+/**
+ * When the file at `path` was last written, in milliseconds, or null when it is gone or has no
+ * time. A file being removed reads as access denied on Windows, and is as good as gone.
+ */
+async function fileModified(path: string): Promise<number | null> {
+  try {
+    return (await Deno.stat(path)).mtime?.getTime() ?? null;
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound || error instanceof Deno.errors.PermissionDenied) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Takes the lock file away if `isOld` says the lock as written at its time is the one meant to
+ * go. The look and the removal are made holding a guard that one start at a time can take, and
+ * the lock is looked at again once it is held: a start that decided on an old lock and then
+ * lost the race finds the other's new lock, which `isOld` does not name, and leaves it alone. A
+ * start that does not get the guard removes nothing; the one that has it is taking the lock
+ * over, and this start waits for it as for any held lock.
+ */
+export async function takeOverLock(
+  folder: string,
+  isOld: (modified: number) => boolean,
+): Promise<void> {
+  if (!(await takeGuard(folder))) return;
+  try {
+    const modified = await lockModified(folder);
+    if (modified !== null && isOld(modified)) await removeIfThere(join(folder, LOCK_FILE));
+  } finally {
+    await removeIfThere(join(folder, TAKEOVER_FILE));
+  }
 }
 
 /**

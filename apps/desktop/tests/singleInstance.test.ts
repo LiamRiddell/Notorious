@@ -3,20 +3,27 @@
  * copy, two starts at once settle on one, a stale file or lock is taken over, and nothing
  * without the key opens a window.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
 import { is } from "@notorious/validation";
 import {
   answer,
+  ASK_TIMEOUT_MS,
+  askToOpenAs,
+  CLAIM_WAIT_MS,
   claimInstance,
   INSTANCE_ADDRESS,
   INSTANCE_FILE,
   LOCK_FILE,
   MAX_INSTANCE_FILE,
   newKey,
+  portIsFree,
   readAddress,
   sameKey,
+  TAKEOVER_FILE,
+  TAKEOVER_STALE_MS,
+  takeOverLock,
 } from "../singleInstance.ts";
 import { type LaunchRequest, MAX_LAUNCH_BODY, NO_LAUNCH } from "../launchRequest.ts";
 
@@ -192,6 +199,170 @@ Deno.test("instance: a copy that stopped without releasing is taken over", async
   });
 });
 
+/**
+ * A stale start's files as a copy that stopped without releasing leaves them: its lock, then its
+ * address, which nothing answers at.
+ */
+async function leaveStale(folder: string): Promise<void> {
+  await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+  await new Promise((done) => setTimeout(done, 30));
+  await Deno.writeTextFile(join(folder, INSTANCE_FILE), JSON.stringify({ port: 9, key: newKey() }));
+  // A start after it is later than its address, by more than the file times can blur.
+  await new Promise((done) => setTimeout(done, 30));
+}
+
+Deno.test("instance: a start after a copy that was killed takes over at once, not after the wait (#3991)", async () => {
+  await withFolder(async (folder) => {
+    await leaveStale(folder);
+    const began = performance.now();
+    const claim = await claimInstance(folder, () => {});
+    const took = performance.now() - began;
+    assertEquals(claim.kind, "running");
+    assert(took < CLAIM_WAIT_MS / 3, `a stale lock cost ${Math.round(took)} ms`);
+    if (claim.kind === "running") await claim.instance.release();
+  });
+});
+
+Deno.test("instance: a lock newer than the address is a start in progress and is waited for", async () => {
+  await withFolder(async (folder) => {
+    // The address is of a copy long gone, and a start took the lock after it and has not yet
+    // written its own address: it is not taken over at once.
+    await Deno.writeTextFile(
+      join(folder, INSTANCE_FILE),
+      JSON.stringify({ port: 9, key: newKey() }),
+    );
+    await new Promise((done) => setTimeout(done, 30));
+    await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+    const began = performance.now();
+    const claim = await claimInstance(folder, () => {});
+    const took = performance.now() - began;
+    assertEquals(claim.kind, "running");
+    assert(took >= CLAIM_WAIT_MS - 200, `taken over after ${Math.round(took)} ms`);
+    if (claim.kind === "running") await claim.instance.release();
+  });
+});
+
+Deno.test("instance: a lock with no address file is a start in progress and is waited for", async () => {
+  await withFolder(async (folder) => {
+    await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+    const began = performance.now();
+    const claim = await claimInstance(folder, () => {});
+    assert(performance.now() - began >= CLAIM_WAIT_MS - 200);
+    assertEquals(claim.kind, "running");
+    if (claim.kind === "running") await claim.instance.release();
+  });
+});
+
+/**
+ * A port nothing listens on: one that was listened on and let go.
+ */
+function closedPort(): number {
+  const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
+  const port = portOf(listener);
+  listener.close();
+  return port;
+}
+
+/**
+ * The port a TCP listener holds.
+ */
+function portOf(listener: Deno.Listener): number {
+  const address = listener.addr;
+  if (address.transport !== "tcp") throw new TypeError("a TCP listener has a TCP address");
+  return address.port;
+}
+
+Deno.test("instance: nothing listening reads as gone, a stranger that refuses the key too, a silent listener does not (#3991)", async () => {
+  const key = newKey();
+  assertEquals(await askToOpenAs({ port: closedPort(), key, pid: null }), "gone");
+  // Another program has taken the port since: it answers, and does not know the key.
+  const stranger = Deno.serve(
+    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
+    (request) => answer(request, newKey(), () => {}),
+  );
+  try {
+    assertEquals(await askToOpenAs({ port: stranger.addr.port, key, pid: null }), "gone");
+  } finally {
+    await stranger.shutdown();
+  }
+  // One that never answers may be a copy too busy to: not known to be gone, so it is waited for.
+  let release: (response: Response) => void = () => {};
+  const silent = Deno.serve(
+    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
+    () => new Promise<Response>((done) => release = done),
+  );
+  try {
+    const began = performance.now();
+    assertEquals(await askToOpenAs({ port: silent.addr.port, key, pid: null }), "unanswered");
+    assert(performance.now() - began < ASK_TIMEOUT_MS + 1_000);
+  } finally {
+    // The held request is answered so the server can stop.
+    release(new Response(null, { status: 204 }));
+    await silent.shutdown();
+  }
+});
+
+Deno.test("instance: a port is free only when nothing listens on it, and never for a number that is no port (#3991)", () => {
+  assertEquals(portIsFree(closedPort()), true);
+  const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
+  try {
+    const port = portOf(listener);
+    assertEquals(portIsFree(port), false);
+    // Finding it free listened for an instant and let go: the real listener is untouched.
+    assertEquals(portIsFree(port), false);
+  } finally {
+    listener.close();
+  }
+  for (const odd of [0, -1, 65_536, 1.5, Number.NaN, Infinity, ...NUMERIC_EDGES]) {
+    if (!Number.isInteger(odd) || odd < 1 || odd > 65_535) assertEquals(portIsFree(odd), false);
+  }
+});
+
+Deno.test("instance: a start on a stale lock whose address is a closed port is ready in under 300 ms, real ports and real files (#3991)", async () => {
+  for (let round = 0; round < 5; round++) {
+    await withFolder(async (folder) => {
+      await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+      await new Promise((done) => setTimeout(done, 30));
+      await Deno.writeTextFile(
+        join(folder, INSTANCE_FILE),
+        JSON.stringify({ port: closedPort(), key: newKey() }),
+      );
+      await new Promise((done) => setTimeout(done, 30));
+      const began = performance.now();
+      const claim = await claimInstance(folder, () => {});
+      const took = performance.now() - began;
+      assertEquals(claim.kind, "running");
+      assert(took < 300, `ready after ${Math.round(took)} ms`);
+      if (claim.kind === "running") await claim.instance.release();
+    });
+  }
+});
+
+Deno.test("instance: a start on a stale lock whose port another program took, that answers wrongly, is also quick (#3991)", async () => {
+  await withFolder(async (folder) => {
+    const stranger = Deno.serve(
+      { hostname: "127.0.0.1", port: 0, onListen: () => {} },
+      (request) => answer(request, newKey(), () => {}),
+    );
+    try {
+      await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+      await new Promise((done) => setTimeout(done, 30));
+      await Deno.writeTextFile(
+        join(folder, INSTANCE_FILE),
+        JSON.stringify({ port: stranger.addr.port, key: newKey() }),
+      );
+      await new Promise((done) => setTimeout(done, 30));
+      const began = performance.now();
+      const claim = await claimInstance(folder, () => {});
+      assertEquals(claim.kind, "running");
+      assert(performance.now() - began < 500);
+      if (claim.kind === "running") await claim.instance.release();
+    } finally {
+      await stranger.shutdown();
+    }
+  });
+});
+
 Deno.test("instance: a second start hands over the vault it was started on", async () => {
   await withFolder(async (folder) => {
     const launches: LaunchRequest[] = [];
@@ -255,4 +426,92 @@ Deno.test("instance: a request without the key is refused before its body is rea
   const refused = await answer(request, key, () => {});
   assertEquals(refused.status, 403);
   assertEquals(request.bodyUsed, false);
+});
+
+Deno.test("instance: two starts at once on a stale lock end with one running and one handed over, 50 times (#3991)", async () => {
+  for (let round = 0; round < 50; round++) {
+    await withFolder(async (folder) => {
+      await leaveStale(folder);
+      // Both read the same dead address and find the same old lock at the same moment.
+      const claims = await Promise.all([
+        claimInstance(folder, () => {}),
+        claimInstance(folder, () => {}),
+      ]);
+      const kinds = claims.map((claim) => claim.kind).sort();
+      assertEquals(kinds, ["handed-over", "running"], `round ${round}`);
+      for (const claim of claims) if (claim.kind === "running") await claim.instance.release();
+    });
+  }
+});
+
+Deno.test("instance: a start that decided on the old lock before another took a new one leaves the new one alone, 50 times (#3991)", async () => {
+  for (let round = 0; round < 50; round++) {
+    await withFolder(async (folder) => {
+      await leaveStale(folder);
+      // The second start decided, from the old address, that the old lock goes.
+      const addressModified = (await Deno.stat(join(folder, INSTANCE_FILE))).mtime?.getTime() ?? 0;
+      const isOld = (modified: number) => modified <= addressModified;
+      // The first removes it and takes a new one; only then does the second act on its decision.
+      await takeOverLock(folder, isOld);
+      await new Promise((done) => setTimeout(done, 5));
+      await Deno.writeTextFile(join(folder, LOCK_FILE), "", { createNew: true });
+      await takeOverLock(folder, isOld);
+      // The new lock is still there, so the second start cannot take one, and nothing is left over.
+      await assertRejects(
+        () => Deno.writeTextFile(join(folder, LOCK_FILE), "", { createNew: true }),
+        Deno.errors.AlreadyExists,
+      );
+      const names: string[] = [];
+      for await (const entry of Deno.readDir(folder)) names.push(entry.name);
+      assertEquals(names.sort(), [INSTANCE_FILE, LOCK_FILE]);
+    });
+  }
+});
+
+Deno.test("instance: starts taking an old lock over at the same moment remove it once and the guard is never left (#3991)", async () => {
+  for (let round = 0; round < 50; round++) {
+    await withFolder(async (folder) => {
+      await leaveStale(folder);
+      const addressModified = (await Deno.stat(join(folder, INSTANCE_FILE))).mtime?.getTime() ?? 0;
+      const isOld = (modified: number) => modified <= addressModified;
+      await Promise.all([
+        takeOverLock(folder, isOld),
+        takeOverLock(folder, isOld),
+        takeOverLock(folder, isOld),
+      ]);
+      const names: string[] = [];
+      for await (const entry of Deno.readDir(folder)) names.push(entry.name);
+      assertEquals(names, [INSTANCE_FILE]);
+    });
+  }
+});
+
+Deno.test("instance: taking over an old lock is harmless with no lock, a lock not named, a guard left behind and a missing folder (#3991)", async () => {
+  await withFolder(async (folder) => {
+    // No lock at all: nothing to take, nothing thrown, nothing left behind.
+    await takeOverLock(folder, () => true);
+    assertEquals([...Deno.readDirSync(folder)].length, 0);
+    // A lock `isOld` does not name stays, as it was taken since.
+    await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+    await takeOverLock(folder, () => false);
+    assertEquals([...Deno.readDirSync(folder)].map((entry) => entry.name), [LOCK_FILE]);
+    // One it names goes.
+    await takeOverLock(folder, () => true);
+    assertEquals([...Deno.readDirSync(folder)].length, 0);
+    // A guard held by a start that is taking over now: this start removes nothing.
+    await Deno.writeTextFile(join(folder, LOCK_FILE), "");
+    await Deno.writeTextFile(join(folder, TAKEOVER_FILE), "");
+    await takeOverLock(folder, () => true);
+    assertEquals(
+      [...Deno.readDirSync(folder)].map((entry) => entry.name).sort(),
+      [LOCK_FILE, TAKEOVER_FILE],
+    );
+    // A guard left by a start that ended inside it, long ago: cleared, and the lock goes.
+    const long = new Date(Date.now() - TAKEOVER_STALE_MS - 1_000);
+    await Deno.utime(join(folder, TAKEOVER_FILE), long, long);
+    await takeOverLock(folder, () => true);
+    assertEquals([...Deno.readDirSync(folder)].length, 0);
+    // A folder that is not there is a refusal, never a throw.
+    await takeOverLock(join(folder, "missing"), () => true);
+  });
 });
