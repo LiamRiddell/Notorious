@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const LAYERS_MODEL: ModelPart = Object.freeze({
   plugin: "layers",
-  release: "0.35.13",
+  release: "0.35.14",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

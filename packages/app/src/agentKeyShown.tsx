@@ -27,6 +27,7 @@ import {
 import { mcpConfigs } from "./agentKeyWords.ts";
 import { useTranslate } from "./language.ts";
 import { inSlice } from "./inSlice.tsx";
+import { AgentAddress } from "./onboarding.tsx";
 import type { MessageId } from "./messages/english.ts";
 
 /**
@@ -40,6 +41,12 @@ export interface AgentKeyShownProps {
    * How the agent's client will be offered the commands, said under the configuration.
    */
   readonly mode: McpMode;
+  /**
+   * Whether the agent endpoint is open. When it is not, the dialog says so in the words Settings
+   * uses and offers none of the commands, which could not work; the key is still shown once. Open
+   * unless given.
+   */
+  readonly endpointOpen?: boolean;
   /**
    * Where Copy writes; the page's clipboard unless given (a story or a test gives its own).
    */
@@ -93,6 +100,7 @@ function AgentKeyDialog(props: AgentKeyShownProps): ReactNode {
   const done = translate("agentKeys.done");
   const clipboard = props.clipboard ?? pageClipboard();
   const configs = mcpConfigs(props.url, props.keyText);
+  const endpointOpen = props.endpointOpen !== false;
   return (
     <Nui.Dialog
       open
@@ -106,6 +114,42 @@ function AgentKeyDialog(props: AgentKeyShownProps): ReactNode {
       onClose={props.onDone}
     >
       <CopyRow label="agentKeys.keyLabel" value={props.keyText} clipboard={clipboard} />
+      {endpointOpen ? null : <ClosedEndpoint />}
+      {endpointOpen
+        ? <ConfigRows configs={configs} mode={props.mode} clipboard={clipboard} />
+        : null}
+    </Nui.Dialog>
+  );
+}
+
+/**
+ * What the dialog says when the agent endpoint could not open: the Settings warning, and that the
+ * key stays good for when it does.
+ */
+function ClosedEndpoint(): ReactNode {
+  const translate = useTranslate();
+  return (
+    <>
+      <AgentAddress endpoint={null} inSettings />
+      <p className="text-small m-0 text-muted-foreground">{translate("agentKeys.closedKey")}</p>
+    </>
+  );
+}
+
+/**
+ * The configuration to paste for each client, and how the client will be offered the commands.
+ */
+function ConfigRows(
+  props: {
+    readonly configs: ReturnType<typeof mcpConfigs>;
+    readonly mode: McpMode;
+    readonly clipboard: ClipboardWriter | undefined;
+  },
+): ReactNode {
+  const translate = useTranslate();
+  const { configs, clipboard } = props;
+  return (
+    <>
       <p className="text-small m-0 text-muted-foreground">{translate("agentKeys.config")}</p>
       <CopyRow
         label="agentKeys.config.claudeCode"
@@ -125,6 +169,6 @@ function AgentKeyDialog(props: AgentKeyShownProps): ReactNode {
           props.mode === "code" ? "agentKeys.config.mode.code" : "agentKeys.config.mode.tools",
         )}
       </p>
-    </Nui.Dialog>
+    </>
   );
 }

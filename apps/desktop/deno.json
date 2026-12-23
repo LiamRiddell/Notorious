@@ -1,5 +1,5 @@
 {
   "name": "@notorious/desktop",
-  "version": "0.35.13",
+  "version": "0.35.14",
   "exports": "./main.ts"
 }

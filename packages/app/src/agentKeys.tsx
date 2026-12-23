@@ -40,6 +40,11 @@ export interface AgentKeysProps {
   readonly entries: readonly TreeEntry[];
   readonly actions: AgentKeyActions;
   readonly clipboard?: ClipboardWriter;
+  /**
+   * The address agents connect to, or null when the app could not open it (the snapshot's
+   * `agentEndpoint`). Left out, the endpoint is taken as open.
+   */
+  readonly endpoint?: string | null;
 }
 
 /**
@@ -171,6 +176,7 @@ function OpenDialog(
         keyText={open.made.key}
         url={open.made.url}
         mode={open.made.agent.mcpMode}
+        endpointOpen={props.endpoint !== null}
         {...(props.clipboard === undefined ? {} : { clipboard: props.clipboard })}
         onDone={close}
       />

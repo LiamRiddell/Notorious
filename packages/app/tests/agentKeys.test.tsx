@@ -243,6 +243,31 @@ Deno.test("agent keys: the key dialog names the mode the client will be offered"
   assert(!tools.includes("notorious_run"), "a key in tools mode is not told of Code Mode's tools");
 });
 
+Deno.test("agent keys: with the endpoint not open the dialog says so as Settings does and offers no command", () => {
+  const closed = renderToStaticMarkup(
+    <AgentKeyShown
+      name="Scout"
+      keyText={KEY}
+      url={URL}
+      mode="code"
+      endpointOpen={false}
+      onDone={() => {}}
+    />,
+  );
+  assertStringIncludes(closed, "Agents can&#x27;t connect right now");
+  assertStringIncludes(closed, "another app is using its port");
+  assertStringIncludes(closed, KEY, "the key is still shown once");
+  for (const command of ["claude mcp add", "mcp-remote", "47321", "Authorization"]) {
+    assert(!closed.includes(command), `no ${command} while nothing answers`);
+  }
+  // Open, or not told, is the dialog as it was.
+  const open = renderToStaticMarkup(
+    <AgentKeyShown name="Scout" keyText={KEY} url={URL} mode="code" onDone={() => {}} />,
+  );
+  assertStringIncludes(open, "claude mcp add");
+  assert(!open.includes("can&#x27;t connect"), "an open endpoint says nothing of it");
+});
+
 Deno.test("revealReason: a refusal under a long form is scrolled into view, and nothing throws without a node", () => {
   const seen: unknown[] = [];
   revealReason({

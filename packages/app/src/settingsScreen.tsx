@@ -263,9 +263,8 @@ function SectionPage(
   const { app, actions, storage: Storage } = props;
   const translate = useTranslate();
   const preferences = shownPreferences(app);
-  // The Sections keep their own rhythm (section-padding above and below, 48 between two), so
-  // the column adds no gap. A page's hidden heading sits outside it, so the first Section is
-  // still the column's first child and starts with no padding above (#1178).
+  // The Sections keep their own rhythm (section-padding, 48 between two), so the column adds no gap;
+  // a page's hidden heading sits outside it, so the first Section starts with no padding (#1178).
   const page = (
     title: MessageId,
     description: string,
@@ -876,6 +875,7 @@ function Agents(
               vaultName={vault.name}
               entries={props.app.entries ?? []}
               actions={props.actions.agentKeys}
+              endpoint={props.app.agentEndpoint ?? null}
             />
           )}
         <AgentAddress endpoint={props.app.agentEndpoint ?? null} inSettings />

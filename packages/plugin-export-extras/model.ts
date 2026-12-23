@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const EXPORT_EXTRAS_MODEL: ModelPart = Object.freeze({
   plugin: "exportExtras",
-  release: "0.35.13",
+  release: "0.35.14",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

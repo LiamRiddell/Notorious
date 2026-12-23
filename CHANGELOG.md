@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.14 (2026-12-23)
+
+### Fixed
+
+- When Notorious could not open the address agents connect to, the dialog that shows a new agent's key now says so, in the same words as Settings, and no longer hands out commands that cannot work.
+
 ## 0.35.13 (2026-12-23)
 
 ### Fixed

@@ -89,6 +89,8 @@ export const AGENTS_MESSAGES = {
   "agentKeys.keyTitle": "The key for {name}",
   "agentKeys.keyDescription":
     "Copy it now. Notorious keeps only a fingerprint of it and can't show it again. If you lose it, make a new key.",
+  "agentKeys.closedKey":
+    "This key is made and will work once the address shows. Copy it now: it can't be shown again, and if you lose it you can make a new key.",
   "agentKeys.keyLabel": "Key",
   "agentKeys.copy": "Copy",
   "agentKeys.copied": "Copied",

@@ -2541,6 +2541,13 @@
   },
   {
     "stories": [
+      "app-settings-agents--key-with-endpoint-closed"
+    ],
+    "reason": "New story: making an agent key while the address agents connect to is closed; first pictures, viewed in both themes",
+    "issue": 3998
+  },
+  {
+    "stories": [
       "app-onboardingback--back-keeps-what-was-typed"
     ],
     "reason": "New story: Back to the welcome and Get started again keep the name and the location typed; first pictures, viewed in both themes",

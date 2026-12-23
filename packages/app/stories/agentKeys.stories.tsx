@@ -23,7 +23,7 @@ import type { TreeEntry } from "../src/types.ts";
  * What a story draws.
  */
 interface AgentKeysArgs {
-  readonly screen: "empty" | "listed";
+  readonly screen: "empty" | "listed" | "closed";
 }
 
 /**
@@ -149,6 +149,7 @@ function AgentKeysStory(props: AgentKeysArgs): ReactNode {
         entries={ENTRIES}
         actions={memoryActions(props.screen === "listed" ? LISTED : [])}
         clipboard={CLIPBOARD}
+        {...(props.screen === "closed" ? { endpoint: null } : {})}
       />
     </div>
   );
@@ -285,6 +286,35 @@ export const AddFlow: Story<AgentKeysArgs> = {
     await until(() => !pageText(context).includes("The key for Writer"), "the dialog to close");
     expectTrue(!page.documentElement.outerHTML.includes(SECRET), "the key has left the page");
     expectTrue(pageText(context).includes("Writer"), "the agent is listed");
+  },
+};
+
+/**
+ * With the agent endpoint not open the key dialog says so in the Settings words, shows the key once
+ * and offers no command.
+ */
+export const KeyWithEndpointClosed: Story<AgentKeysArgs> = {
+  name: "The key dialog when the agent endpoint is not open",
+  args: { screen: "closed" },
+  play: async (context) => {
+    const page = context.canvasElement.ownerDocument;
+    await until(() => button(page, "Add agent") !== undefined, "Add agent");
+    button(page, "Add agent")?.click();
+    await until(() => pageText(context).includes("What it can reach"), "the form");
+    const name = expectDefined(
+      page.querySelector<HTMLInputElement>("[role='dialog'] input") ?? undefined,
+      "the name field",
+    );
+    typeInto(name, "Writer");
+    button(page, "Add agent")?.click();
+    await until(() => pageText(context).includes("The key for Writer"), "the key dialog");
+    const html = page.documentElement.outerHTML;
+    expectTrue(html.includes(SECRET), "the key is shown");
+    expectTrue(pageText(context).includes("Agents can't connect right now"), "the warning");
+    expectTrue(!html.includes("claude mcp add"), "no command that cannot work");
+    expectTrue(!html.includes("mcp-remote"), "no configuration that cannot work");
+    button(page, "Done")?.click();
+    await until(() => !pageText(context).includes("The key for Writer"), "the dialog to close");
   },
 };
 
