@@ -11,8 +11,9 @@
  * the version, and every download and its `.sha256` file is attached once with a checksum GitHub
  * computed from the upload. Then `deno task site:build` makes the pages from the file.
  *
- * A release with no macOS file at all, because GitHub has no free Mac machine yet, keeps the macOS
- * downloads the file already holds, at their own version. Run the tool again when they have arrived.
+ * A release that lacks any of its macOS files, because GitHub had no free Mac machine for one of the
+ * two builds or both, keeps the macOS downloads the file already holds, at their own version. Run the
+ * tool again when they have all arrived.
  */
 import { fromFileUrl, join } from "@std/path";
 import {
@@ -142,19 +143,22 @@ function fileNames(version: string) {
 }
 
 /**
- * Whether GitHub's answer lists no macOS file at all, so the Macs have not been built. One macOS file
- * is enough to say no: a release with only some of them is refused, never offered in part.
+ * Whether GitHub's answer lacks any of the four macOS downloads or their checksum files, so a Mac is
+ * still to be built or its upload has not finished. The two Macs are offered together or not at all.
  */
-function hasNoMacosFile(answer: unknown, version: string): boolean {
+function lacksMacosFile(answer: unknown, version: string): boolean {
   const reading = check(GITHUB_RELEASE, answer);
-  return reading.ok &&
-    !reading.value.assets.some((asset) => asset.name.startsWith(`notorious-${version}-macos-`));
+  if (!reading.ok) return false;
+  const names = fileNames(version);
+  const attached = new Set(reading.value.assets.map((asset) => asset.name));
+  return [...Object.values(names.macosArm64), ...Object.values(names.macosX64)]
+    .some((name) => !attached.has(name) || !attached.has(`${name}.sha256`));
 }
 
 /**
  * The release file for `version` from GitHub's answer for its tag: the version, the date and every
  * download's file name, address, size and checksum. The addresses are built on `githubUrl` and the
- * tag. When the answer has no macOS file, the macOS downloads of `current`, the file the site holds
+ * tag. When the answer lacks a macOS file, the macOS downloads of `current`, the file the site holds
  * now, stay. Throws when the answer is not a published release of that version with every other file
  * attached, and writes nothing.
  */
@@ -166,7 +170,7 @@ export function releaseFromAnswer(
 ): ReleaseDetails {
   // Every download by name first, so one that is missing refuses the whole release.
   const names = fileNames(version);
-  const kept = current !== null && hasNoMacosFile(answer, version) ? current : null;
+  const kept = current !== null && lacksMacosFile(answer, version) ? current : null;
   const published = readPublishedFiles(
     answer,
     version,

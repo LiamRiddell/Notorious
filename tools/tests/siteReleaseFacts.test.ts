@@ -180,7 +180,7 @@ Deno.test("a release with no macOS file keeps the macOS downloads the site holds
   assert(whole.macosX64.archive.file.includes("0.35.6"));
 });
 
-Deno.test("macOS files that came in part, or a site with none to keep, are refused", () => {
+Deno.test("macOS files that came in part keep the ones the site holds, and with none to keep are refused", () => {
   const current = releaseFromAnswer(answer("0.35.4"), "0.35.4", GITHUB_URL);
   const assets = assetsOf("0.35.6");
   // Only the Intel files, then only one stray checksum file.
@@ -188,11 +188,25 @@ Deno.test("macOS files that came in part, or a site with none to keep, are refus
   const stray = assets.filter((asset) =>
     !asset.name.includes("-macos-") || asset.name.endsWith("macos-x64.zip.sha256")
   );
-  for (const some of [partly, stray]) {
-    assertThrows(() =>
-      releaseFromAnswer(answer("0.35.6", { assets: some }), "0.35.6", GITHUB_URL, current)
+  // And a download whose own checksum file has not come yet.
+  const unsummed = assets.filter((asset) => !asset.name.endsWith("macos-arm64.dmg.sha256"));
+  for (const some of [partly, stray, unsummed]) {
+    const next = releaseFromAnswer(
+      answer("0.35.6", { assets: some }),
+      "0.35.6",
+      GITHUB_URL,
+      current,
     );
+    assertEquals([next.version, next.macosVersion], ["0.35.6", "0.35.4"]);
+    assertEquals([next.macosArm64, next.macosX64], [current.macosArm64, current.macosX64]);
+    // With nothing to keep, half a set is still refused.
+    assertThrows(() => releaseFromAnswer(answer("0.35.6", { assets: some }), "0.35.6", GITHUB_URL));
   }
+  // A download attached twice is a broken release, whatever the site holds.
+  const doubled = [...assets, ...assets.filter((asset) => asset.name.endsWith("macos-x64.dmg"))];
+  assertThrows(() =>
+    releaseFromAnswer(answer("0.35.6", { assets: doubled }), "0.35.6", GITHUB_URL, current)
+  );
   const none = assets.filter((asset) => !asset.name.includes("-macos-"));
   assertThrows(() => releaseFromAnswer(answer("0.35.6", { assets: none }), "0.35.6", GITHUB_URL));
   // A site already ahead of the release would hold macOS files newer than it.
