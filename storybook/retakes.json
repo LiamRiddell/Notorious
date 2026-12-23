@@ -2524,5 +2524,12 @@
     ],
     "reason": "First pictures of the eight stories the 0.35.4 fixes added: the count of models, a reply cut short, New chat, a link that could not be opened, a board card as a Tab stop, the navigation holding the keyboard, and prose with numbers; viewed in light and dark",
     "issue": 3928
+  },
+  {
+    "stories": [
+      "app-crashnoticeonwelcome--on-the-welcome-step"
+    ],
+    "reason": "First pictures of the crash notice on the welcome step: the toast stands above Open an existing vault and Get started and says only that Notorious closed unexpectedly; viewed in light and dark",
+    "issue": 3971
   }
 ]

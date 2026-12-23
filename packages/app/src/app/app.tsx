@@ -440,6 +440,7 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
                 <CoreRecovery bridge={bridge} />
                 <CrashNotice
                   crash={app?.crash}
+                  hasVault={app?.vault !== null && app?.vault !== undefined}
                   log={crashLogOf(bridge)}
                   version={app?.version ?? ""}
                   onSeen={() => runApp("app.crash.seen")}

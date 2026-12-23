@@ -10,6 +10,7 @@
  */
 import { MAKE_STILL_MS, type MakingStage, makingStage } from "./vaultMaking.ts";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useToastClearAbove } from "./toastClearAbove.ts";
 import { Nui } from "@notorious/ui/kit";
 import { rowActions } from "./buttonRow.tsx";
 import { FolderField } from "./folderField.tsx";
@@ -130,9 +131,13 @@ function WelcomeScreen(
   const explorer = useExplorer();
   const translate = useTranslate();
   const { recent } = props.app;
+  // A toast after a crash stands above the screen's buttons, never over them (#3971).
+  const screen = useRef<HTMLElement>(null);
+  useToastClearAbove(screen);
   return (
     <div className="nui-workspace">
       <main
+        ref={screen}
         className="nui-lifted flex min-h-0 flex-1 flex-col overflow-y-auto p-[var(--page-padding)]"
         aria-label={translate("welcome.label")}
       >

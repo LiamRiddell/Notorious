@@ -29,11 +29,22 @@ export interface CrashReport {
 
 /**
  * The toast's words: the restart's when Windows started Notorious again, the crash's otherwise.
+ * "Your work was saved" is said only when there is a vault, which keeps every change before it
+ * counts: with none (the welcome screens) there is no work, and the words say only what happened
+ * (#3971).
  */
 export function crashNoticeTitle(
   crash: CrashReport,
-): "crashNotice.restarted" | "crashNotice.title" {
-  return crash.restarted === true ? "crashNotice.restarted" : "crashNotice.title";
+  hasVault: boolean = true,
+):
+  | "crashNotice.restarted"
+  | "crashNotice.title"
+  | "crashNotice.restartedNoVault"
+  | "crashNotice.noVault" {
+  if (crash.restarted === true) {
+    return hasVault ? "crashNotice.restarted" : "crashNotice.restartedNoVault";
+  }
+  return hasVault ? "crashNotice.title" : "crashNotice.noVault";
 }
 
 /**
@@ -55,6 +66,11 @@ export const CrashNotice = inVaultMessages(CrashNoticeBody);
 interface CrashNoticeProps {
   readonly crash: CrashReport | null | undefined;
   readonly version: string;
+  /**
+   * Whether a vault is open, which decides whether the words say the work was saved. Taken as
+   * open when left out.
+   */
+  readonly hasVault?: boolean | undefined;
   /**
    * The crash log, whose entries since the last seen Details shows (#1272).
    */
@@ -88,7 +104,7 @@ function CrashNoticeBody(props: CrashNoticeProps): ReactNode {
     <ToastLayer>
       <Nui.Toast
         tone="neutral"
-        title={say(crashNoticeTitle(crash))}
+        title={say(crashNoticeTitle(crash, props.hasVault !== false))}
         action={say("vaultHealth.details")}
         onAction={() => {
           setDetails(crashFacts(crash, props.version));

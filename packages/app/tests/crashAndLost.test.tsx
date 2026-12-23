@@ -43,6 +43,29 @@ Deno.test("crash: the toast's words follow restarted exactly, never a look-alike
   assertEquals(crashNoticeTitle({ startedAt, restarted: undefined }), "crashNotice.title");
 });
 
+Deno.test("crash: before there is a vault the toast does not say work was saved (#3971)", () => {
+  const startedAt = "2026-10-30T11:00:00.000Z";
+  assertEquals(crashNoticeTitle({ startedAt }, false), "crashNotice.noVault");
+  assertEquals(
+    crashNoticeTitle({ startedAt, restarted: true }, false),
+    "crashNotice.restartedNoVault",
+  );
+  // With a vault, or when the caller does not say, the words are the ones that held before.
+  assertEquals(crashNoticeTitle({ startedAt }, true), "crashNotice.title");
+  assertEquals(crashNoticeTitle({ startedAt, restarted: true }), "crashNotice.restarted");
+  const crash = { startedAt };
+  const none = renderToStaticMarkup(<CrashNotice crash={crash} version="0.3.0" hasVault={false} />);
+  assertStringIncludes(none, "Notorious closed unexpectedly.");
+  assertEquals(none.includes("saved"), false);
+  const restarted = renderToStaticMarkup(
+    <CrashNotice crash={{ startedAt, restarted: true }} version="0.3.0" hasVault={false} />,
+  );
+  assertStringIncludes(restarted, "Notorious closed unexpectedly and restarted.");
+  assertEquals(restarted.includes("saved"), false);
+  const kept = renderToStaticMarkup(<CrashNotice crash={crash} version="0.3.0" hasVault />);
+  assertStringIncludes(kept, "Your work was saved.");
+});
+
 const APP: AppSnapshot = {
   vault: null,
   entries: [],

@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.6 (2026-12-22)
+
+### Fixed
+
+- If Notorious closed unexpectedly before you had a vault, the notice no longer sits over "Open an existing vault" and "Get started", and it no longer says your work was saved when there was none yet.
+
 ## 0.35.5 (2026-12-22)
 
 ### Fixed

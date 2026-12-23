@@ -389,6 +389,9 @@ export const VAULT_MESSAGES = {
   // After a crash.
   "crashNotice.title": "Notorious closed unexpectedly. Your work was saved.",
   "crashNotice.restarted": "Notorious closed unexpectedly and restarted. Your work was saved.",
+  // Before there is a vault there is no work to say is saved (#3971).
+  "crashNotice.noVault": "Notorious closed unexpectedly.",
+  "crashNotice.restartedNoVault": "Notorious closed unexpectedly and restarted.",
   // The crash screen and its Details (#1282).
   "crash.title": "Notorious crashed",
   // The banner while the core restarts by itself, and once it is back (#1273).
