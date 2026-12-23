@@ -35,6 +35,10 @@ const BLACK = cssHex(0);
  */
 export interface TextMeasure {
   font: string;
+  /**
+   * Which line of the text the font's box is measured from, as on a canvas.
+   */
+  textBaseline: CanvasTextBaseline;
   measureText(text: string): TextMeasurement;
 }
 
@@ -217,6 +221,10 @@ export class SvgContext implements PaintingContext {
   readonly #path = new SvgPath();
   readonly #saved: Saved[] = [];
   readonly #pictures = new Map<CanvasImageSource, number>();
+  /**
+   * How far each font's letters stand under the line a text is drawn from, by baseline and font.
+   */
+  readonly #drops = new Map<string, number | null>();
   #characters = 0;
   #font = "14px sans-serif";
   #transform: Transform = IDENTITY;
@@ -410,17 +418,18 @@ export class SvgContext implements PaintingContext {
 
   fillText(text: string, x: number, y: number): void {
     if (!Number.isFinite(x) || !Number.isFinite(y) || text === "") return;
-    // Text keeps its font, its place and its turn: the transform, the anchor and the baseline.
+    // Text keeps its font, its place and its turn: the transform and the anchor, set by its letters.
     const paint = colorOf(this.fillStyle) ?? { color: BLACK, opacity: 1 };
     const font = fontParts(this.#font);
     const at = this.#transform;
+    const drop = this.#letterDrop();
     this.#push(
       `<text transform="matrix(${
         [at.scaleX, at.shearY, at.shearX, at.scaleY, at.shiftX, at.shiftY].map(formatNumber).join(
           " ",
         )
       })" ` +
-        `x="${formatNumber(x)}" y="${formatNumber(y)}" fill="${paint.color}"${
+        `x="${formatNumber(x)}" y="${formatNumber(y + (drop ?? 0))}" fill="${paint.color}"${
           this.#opacity("fill-opacity", paint.opacity)
         } ` +
         `font-family="${escapeXml(font.family)}" font-size="${formatNumber(font.size)}" ` +
@@ -433,7 +442,7 @@ export class SvgContext implements PaintingContext {
             : ` text-anchor="${ANCHORS[this.textAlign] ?? "start"}"`
         }` +
         `${
-          this.textBaseline === "alphabetic"
+          drop !== null
             ? ""
             : ` dominant-baseline="${BASELINES[this.textBaseline] ?? "alphabetic"}"`
         }` +
@@ -441,9 +450,41 @@ export class SvgContext implements PaintingContext {
     );
   }
 
+  /**
+   * How far under the line this context draws text from its letters stand, in the text's own units,
+   * so the document can place every text by its letters. A canvas draws from the top of the em box,
+   * which SVG has no word for (its `text-before-edge` is the font's box, which is taller), and many
+   * programs that open an SVG ignore `dominant-baseline`. Both boxes are measured from the same
+   * font, so the difference of what lies above them is the way down. Null when it cannot be
+   * measured: the nearest SVG word is written then.
+   */
+  #letterDrop(): number | null {
+    if (this.textBaseline === "alphabetic") return 0;
+    const key = `${this.textBaseline} ${this.#font}`;
+    const known = this.#drops.get(key);
+    if (known !== undefined) return known;
+    const from = this.measureText("M").fontBoundingBoxAscent;
+    const letters = this.#measuredFrom("alphabetic", "M").fontBoundingBoxAscent;
+    const drop = from === undefined || letters === undefined ? Number.NaN : letters - from;
+    const kept = Number.isFinite(drop) ? drop : null;
+    this.#drops.set(key, kept);
+    return kept;
+  }
+
   measureText(text: string): TextMeasurement {
+    return this.#measuredFrom(this.textBaseline, text);
+  }
+
+  /**
+   * Measures `text` in this font from `baseline`, as a canvas set to both does: the font's box is
+   * told from the baseline, so a measure left on another one puts the words in the wrong place.
+   */
+  #measuredFrom(baseline: CanvasTextBaseline, text: string): TextMeasurement {
     const measure = this.#options.measure;
-    if (measure !== undefined) return measure.measureText(text);
+    if (measure !== undefined) {
+      measure.textBaseline = baseline;
+      return measure.measureText(text);
+    }
     return { width: [...text].length * fontParts(this.#font).size * 0.5 };
   }
 

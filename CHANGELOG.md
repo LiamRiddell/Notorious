@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.27 (2026-12-23)
+
+### Fixed
+
+- Text in a board exported as SVG sits where it does on the board. It was drawn too low in shapes, stickies and notes.
+
 ## 0.35.26 (2026-12-23)
 
 ### Fixed

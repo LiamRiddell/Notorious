@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-solve",
-  "version": "0.35.26",
+  "version": "0.35.27",
   "exports": {
     ".": "./module.ts",
     "./commands": "./commands.ts",

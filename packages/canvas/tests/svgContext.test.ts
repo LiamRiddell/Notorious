@@ -5,7 +5,7 @@
  * reach the document as markup. Hostile input is drawn as text, held to the limits, or ignored.
  */
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
-import { colorOf, escapeXml, fontParts, SvgContext } from "../src/svgContext.ts";
+import { colorOf, escapeXml, fontParts, SvgContext, type TextMeasure } from "../src/svgContext.ts";
 import { cornerRadii, formatNumber, IDENTITY, SvgPath, sweepOf } from "../src/svgPath.ts";
 
 /**
@@ -185,6 +185,66 @@ Deno.test("svg context: text is escaped, aligned and set in its font", () => {
   none.fillText("", 0, 0);
   none.fillText("x", Number.NaN, 0);
   assertFalse(none.svg(5, 5).includes("<text"));
+});
+
+/**
+ * A stand-in measure of a font whose box reaches 1.069 sizes over the letters and 0.293 under them
+ * (Noto Sans), told from the baseline it is set to as a canvas does: "top" is the em box's top.
+ */
+function notoMeasure(): TextMeasure {
+  return {
+    font: "10px sans-serif",
+    textBaseline: "alphabetic",
+    measureText(text) {
+      const { size } = fontParts(this.font);
+      // How far the letters stand under each line a text can be drawn from.
+      const drop = this.textBaseline === "top" ? 0.88 : this.textBaseline === "middle" ? 0.38 : 0;
+      return {
+        width: text.length * size * 0.5,
+        fontBoundingBoxAscent: (1.069 - drop) * size,
+        fontBoundingBoxDescent: (0.293 + drop) * size,
+      };
+    },
+  };
+}
+
+Deno.test("svg context: text drawn from its top is placed by its letters, where the canvas puts them", () => {
+  const context = new SvgContext({ measure: notoMeasure() });
+  context.font = '100px "Noto Sans"';
+  context.textBaseline = "top";
+  // The font's box is told from the top of the em box, not from the letters.
+  assertEquals(Math.round(context.measureText("M").fontBoundingBoxAscent ?? 0), 19);
+  context.fillText("Web app", 10, 50);
+  context.textBaseline = "middle";
+  context.fillText("Chip", 10, 50);
+  context.textBaseline = "alphabetic";
+  context.fillText("Plain", 10, 50);
+  const svg = context.svg(200, 200);
+  assertStringIncludes(svg, 'x="10" y="138"');
+  assertStringIncludes(svg, 'x="10" y="88"');
+  assertStringIncludes(svg, 'x="10" y="50"');
+  assertFalse(svg.includes("dominant-baseline"), "programs that ignore it place the text the same");
+  assertWellFormed(svg);
+});
+
+Deno.test("svg context: a font whose box is missing or no number keeps the nearest SVG baseline", () => {
+  for (const ascent of [undefined, Number.NaN, Number.POSITIVE_INFINITY]) {
+    const measure: TextMeasure = {
+      font: "",
+      textBaseline: "alphabetic",
+      measureText: () =>
+        ascent === undefined ? { width: 1 } : {
+          width: 1,
+          fontBoundingBoxAscent: ascent,
+        },
+    };
+    const context = new SvgContext({ measure });
+    context.textBaseline = "top";
+    context.fillText("x", 1, 7);
+    const svg = context.svg(10, 10);
+    assertStringIncludes(svg, 'y="7"');
+    assertStringIncludes(svg, 'dominant-baseline="text-before-edge"');
+  }
 });
 
 Deno.test("svg context: right to left text, emoji and a name made of quotes stay text", () => {
