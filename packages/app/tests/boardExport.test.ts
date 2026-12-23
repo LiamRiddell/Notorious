@@ -8,7 +8,12 @@ import { assertEquals, assertFalse } from "@std/assert";
 import type { SceneBlock } from "@notorious/canvas";
 import { NO_STYLE } from "@notorious/model/blocks";
 import { assertFasterThan, PROTOTYPE_WORDS } from "#test-kit";
-import { blocksOfArea, boardExportInput, boundsOfArea } from "../src/boardExport.tsx";
+import {
+  blocksOfArea,
+  boardExportInput,
+  boundsOfArea,
+  firstExportFormat,
+} from "../src/boardExport.tsx";
 import type { ExportRequest } from "../src/exportDialog.tsx";
 
 /**
@@ -155,4 +160,11 @@ Deno.test("a board of 10,000 blocks is sized by walking its frames once, for a s
   assertEquals(selected?.x, 500 - 16);
   assertEquals(everything?.x, -16);
   assertFasterThan(took, 250, `three sizes of 10,000 blocks took ${took} ms`);
+});
+
+Deno.test("the dialog opens on the format a menu asked for, else the last used, else PNG (#4005)", () => {
+  assertEquals(firstExportFormat(undefined, null), "png");
+  assertEquals(firstExportFormat(null, null), "png");
+  assertEquals(firstExportFormat(null, "canvas"), "canvas");
+  assertEquals(firstExportFormat("jpg", "canvas"), "jpg");
 });

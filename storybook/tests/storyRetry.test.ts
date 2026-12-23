@@ -22,6 +22,7 @@ import {
   tallyTests,
   unsteadyLine,
 } from "../scripts/storyRetry.ts";
+import { reportFiles } from "./vitestReporting.ts";
 
 /**
  * A finished test of Vitest's shape.
@@ -166,7 +167,9 @@ function fakePackages(answers: readonly FakeAnswer[], calls: FakeCall[]): RunPac
       startVitest(filters, options) {
         calls.push({ filters, options });
         const answer = answers[Math.min(next++, answers.length - 1)];
-        return Promise.resolve(runOf(answer ?? { failed: [], passed: 0, unhandled: 0 }));
+        const run = runOf(answer ?? { failed: [], passed: 0, unhandled: 0 });
+        reportFiles(options, run.state.getFiles());
+        return Promise.resolve(run);
       },
     },
     plugin: { storybookTest: () => Promise.resolve([]) },

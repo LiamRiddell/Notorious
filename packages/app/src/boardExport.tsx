@@ -8,7 +8,7 @@
  */
 import { type ReactNode, useMemo, useState } from "react";
 import { blocksBounds, type SceneBlock } from "@notorious/canvas";
-import { AGENT_STOPPED, EXPORT_RESULT } from "@notorious/protocol";
+import { AGENT_STOPPED, type BoardExportFormat, EXPORT_RESULT } from "@notorious/protocol";
 import type { Bridge } from "./bridge.ts";
 import type { BoardController } from "./boardController.ts";
 import { showsDiagram } from "./boardDiagrams.ts";
@@ -33,6 +33,22 @@ export function documentsFolder(vaultLocation: string): string {
  * Where the last export went in this session, offered first the next time.
  */
 let lastExportFolder: string | null = null;
+
+/**
+ * The board format the last export of this session asked for, offered first the next time.
+ */
+let lastExportFormat: BoardExportFormat | null = null;
+
+/**
+ * The format the dialog opens on: the one a menu asked for (a frame's picture), else the last one
+ * used this session, else PNG, the picture most first exports want (#4005).
+ */
+export function firstExportFormat(
+  asked: BoardExportFormat | null | undefined,
+  last: BoardExportFormat | null,
+): BoardExportFormat {
+  return asked ?? last ?? "png";
+}
 
 /**
  * The block ids a part of the board names: the selection's, a frame and what it holds, or none
@@ -151,7 +167,7 @@ export function BoardExport(
   return (
     <ExportDialog
       name={picture?.name ?? props.name}
-      {...(picture === null ? {} : { initialFormat: picture.format ?? "png" })}
+      initialFormat={firstExportFormat(picture === null ? null : picture.format, lastExportFormat)}
       diagrams={blocks.filter(showsDiagram).length}
       folder={lastExportFolder ?? documentsFolder(documents)}
       oneFile
@@ -160,6 +176,7 @@ export function BoardExport(
       progress={progress}
       onExport={(request) => {
         useAppStore.getState().setExportProgress(null);
+        if (request.format !== null) lastExportFormat = request.format;
         // A backup is the whole vault in JSON Canvas, in a folder of its own.
         if (request.format === null) {
           return props.bridge.command(

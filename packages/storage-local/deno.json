@@ -1,5 +1,5 @@
 {
   "name": "@notorious/storage-local",
-  "version": "0.35.24",
+  "version": "0.35.25",
   "exports": "./module.ts"
 }

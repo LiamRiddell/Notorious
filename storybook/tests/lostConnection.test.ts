@@ -9,6 +9,7 @@
 import { assert, assertEquals } from "@std/assert";
 import {
   type GroupResult,
+  hostedWatch,
   type ProjectPlan,
   runGroup,
   runLostFilesAgain,
@@ -23,6 +24,7 @@ import {
   lostFilesLine,
   recoveredFilesLine,
 } from "../scripts/storyRetry.ts";
+import { reportFiles } from "./vitestReporting.ts";
 
 const ROOT = "D:/a/Notorious/Notorious/packages/app/stories";
 const LOST = ["connectFrame", "pictureText", "toolbarKeyboardOnly", "selectAll"].map((name) =>
@@ -99,10 +101,11 @@ function fakePackages(
   let next = 0;
   return {
     vitest: {
-      startVitest(filters) {
+      startVitest(filters, options) {
         calls.push([...filters]);
         const answer = answers[Math.min(next++, answers.length - 1)] ??
           { files: [], unhandled: [] };
+        reportFiles(options, answer.files);
         const run: VitestRun = {
           state: {
             // As Vitest counts: every file, suite and test that failed.
@@ -152,6 +155,19 @@ Deno.test("a group that lost files counts each once, and a second try that runs 
     "only the lost files were run again",
   );
   assertEquals([result.failed, result.lost, result.passed], [0, [], 6]);
+});
+
+Deno.test("the watchdog a hosted runner adds hears the run, and counts no failure of its own", async () => {
+  const { files, unhandled } = lostRun();
+  const packages = fakePackages([
+    { files, unhandled },
+    { files: LOST.map((path) => file(path, [["Rest", "pass"]])), unhandled: [] },
+  ], []);
+  const first = await runGroup(packages, LIGHT, [], "en", undefined, hostedWatch(true));
+  assertEquals([first.failed, first.silent], [4, false]);
+  const again = hostedWatch(true);
+  const result = await runLostFilesAgain(packages, LIGHT, first, "en", NO_BROWSERS, again);
+  assertEquals([result.failed, result.silent], [0, false]);
 });
 
 Deno.test("files lost again are failures, and they are run again once and no more", async () => {

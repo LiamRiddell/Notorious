@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.25 (2026-12-23)
+
+### Fixed
+
+- The Export dialog now opens on PNG, or the format you last used, instead of JSON Canvas.
+
 ## 0.35.24 (2026-12-23)
 
 ### Fixed

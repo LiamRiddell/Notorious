@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const GROUPS_MODEL: ModelPart = Object.freeze({
   plugin: "groups",
-  release: "0.35.24",
+  release: "0.35.25",
   version: 1,
   blockKinds: Object.freeze([
     "group",
