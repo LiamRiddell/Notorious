@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.21 (2026-12-23)
+
+### Fixed
+
+- Closing the Windows folder dialog that an export opens no longer shows "Something went wrong": the Export dialog says the export was canceled and nothing was written.
+
 ## 0.35.20 (2026-12-23)
 
 ### Changed

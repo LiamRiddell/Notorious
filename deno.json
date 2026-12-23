@@ -327,6 +327,7 @@
     "storybook:build:steps": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A npm:storybook@10.6.1 build --config-dir configuration --output-dir ../dist/storybook/static --quiet",
     "storybook:build:unlock": "deno run -A storybook/scripts/buildStamp.ts unlock",
     "storybook:test": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A scripts/interactionTests.ts",
+    "storybook:silent-proof": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A scripts/silentBrowserProof.ts",
     "storybook:screenshots": "deno task storybook:build && cd storybook && deno install --frozen && deno run -A scripts/screenshots.ts",
     "storybook:affected": "deno run --allow-read --allow-run --allow-env --allow-sys=hostname storybook/scripts/affectedRun.ts",
     "storybook:affected-replay": "deno run --allow-read --allow-run --allow-env --allow-sys=hostname storybook/scripts/affectedReplay.ts",

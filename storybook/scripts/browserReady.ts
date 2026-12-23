@@ -117,6 +117,35 @@ export function staleBrowserIds(rows: readonly ProcessRow[]): number[] {
 }
 
 /**
+ * The ids of the browsers this run started: a main browser process Playwright drives through a
+ * pipe that sits under `root` (this process) in the tree of processes, however many helpers lie
+ * between. A helper of a browser, a browser whose parent chain does not reach `root` (the person's
+ * own browser, another run's) and any other process are never listed, and a tree that loops is read
+ * once.
+ */
+export function ownBrowserIds(rows: readonly ProcessRow[], root: number): number[] {
+  const parentOf = new Map(rows.map((row) => [row.id, row.parent]));
+  const underRoot = (id: number): boolean => {
+    const seen = new Set<number>();
+    for (let at = parentOf.get(id); at !== undefined; at = parentOf.get(at)) {
+      if (at === root) return true;
+      if (seen.has(at)) return false;
+      seen.add(at);
+    }
+    return false;
+  };
+  return rows
+    .filter((row) =>
+      row.id !== root &&
+      BROWSER_NAMES.has(row.name) &&
+      row.command.includes(DRIVEN_SWITCH) &&
+      !row.command.includes(HELPER_SWITCH) &&
+      underRoot(row.id)
+    )
+    .map((row) => row.id);
+}
+
+/**
  * Whether `error` is a command that ran out of its time: the timeout signal's own error, or the
  * abort a process spawn answers with.
  */
@@ -170,6 +199,19 @@ export async function clearStaleBrowsers(): Promise<number> {
     await answerOf("taskkill", ["/T", "/F", "/PID", String(id)]);
   }
   return stale.length;
+}
+
+/**
+ * Ends the browsers this run started, with the helpers of each, and says how many main browsers
+ * were ended. A browser the run did not start is never touched (`ownBrowserIds`). Only Windows lists
+ * processes here, so elsewhere none are ended.
+ */
+export async function endOwnBrowsers(root: number = Deno.pid): Promise<number> {
+  const own = ownBrowserIds(await listProcesses(), root);
+  for (const id of own) {
+    await answerOf("taskkill", ["/T", "/F", "/PID", String(id)]);
+  }
+  return own.length;
 }
 
 /**

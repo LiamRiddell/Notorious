@@ -109,6 +109,11 @@ const configuration = {
     ...(Deno.env.get("NOTORIOUS_DEV_FEEDBACK") === "on"
       ? ["../../tools/devFeedback/stories/*.stories.tsx"]
       : []),
+    // The stories that make the browser go silent are the proof of the story run's watchdog, and
+    // join only a run that asks for them (storybook/fixtures/silentBrowser.stories.tsx).
+    ...(Deno.env.get("NOTORIOUS_STORYBOOK_FIXTURES") === "silent-browser"
+      ? ["../fixtures/silentBrowser.stories.tsx"]
+      : []),
   ],
   addons: ["@storybook/addon-a11y", "@storybook/addon-vitest"],
   framework: { name: "@storybook/react-vite", options: {} },

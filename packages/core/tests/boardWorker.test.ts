@@ -11,10 +11,11 @@ import {
   CollaborationClient,
   portTransport,
   readRelationshipsMessage,
+  SUMMARY_DELAY_MS,
 } from "@notorious/collaboration-server";
 import { readSummaryMessage } from "../src/boardSummary.ts";
 import { type CorePaths, THREAD_SPECIFICATIONS, workerOptions } from "../src/threads.ts";
-import { eventually, present } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, present } from "#test-kit";
 import { TransportLink } from "@notorious/protocol";
 
 const BOARD = "01JB8Q00000000000000000WRK";
@@ -157,18 +158,37 @@ Deno.test("the board worker sends a board's summary on its second port once chan
     const agent = new CollaborationClient(portTransport(channel.port1));
     await agent.hello({ kind: "agent", name: "Research agent" });
     await agent.subscribe(BOARD);
-    // Ten quick changes, then the board rests: one summary of all of them, after the opening's.
+    // Ten quick changes, then the board rests: one summary of all of them, after the opening's. The
+    // gap between the changes is measured: one summary is claimed only for a burst that was a burst
+    // on this machine, since a machine that stalls past the board's rest between two changes gives
+    // each rest its own summary, which is right and not what this test is about (#1223).
+    let longestGap = 0;
     for (let index = 0; index < 10; index++) {
+      const asked = performance.now();
       await agent.command(BOARD, [{
         action: "add",
         block: { id: `n${index}`, kind: "note", x: index, y: 0, w: 100, h: 50, text: "" },
       }]);
+      longestGap = Math.max(longestGap, performance.now() - asked);
     }
-    await new Promise((done) => setTimeout(done, 1_500));
-    const edited = received.filter((message) => message["edited"] === true);
-    assertEquals(edited.length, 1, JSON.stringify(received));
-    assertEquals(readSummaryMessage(edited[0], BOARD)?.summary.notes, 10);
-    assertEquals(edited[0]?.["board"], BOARD);
+    const edited = () => received.filter((message) => message["edited"] === true);
+    await eventually(
+      () => readSummaryMessage(edited().at(-1), BOARD)?.summary.notes === 10,
+      "the summary of all ten",
+      EVENTUALLY_LIMIT_MS,
+      25,
+    );
+    // Past another rest, so a second summary of the same burst would have come by now.
+    await new Promise((done) => setTimeout(done, SUMMARY_DELAY_MS + 800));
+    const burst = longestGap < SUMMARY_DELAY_MS / 4;
+    if (burst) assertEquals(edited().length, 1, JSON.stringify(received));
+    assertEquals(readSummaryMessage(edited().at(-1), BOARD)?.summary.notes, 10);
+    assertEquals(
+      edited().filter((message) => readSummaryMessage(message, BOARD)?.summary.notes === 10).length,
+      1,
+      "the whole board is told once",
+    );
+    assertEquals(edited().at(-1)?.["board"], BOARD);
     agent.close();
     summaries.port1.close();
     vault.port1.close();

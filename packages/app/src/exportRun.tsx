@@ -76,12 +76,21 @@ export interface RunPorts {
 }
 
 /**
+ * The problem the core sends when the person closes the system's folder dialog an export opened
+ * to confirm a typed folder (ADR-0170): a choice, not a failure (#4004).
+ */
+const FOLDER_NOT_CHOSEN = "not_chosen";
+
+/**
  * Whether a failure is the person's own Cancel reaching the export: a CanceledError by its code,
- * or the core's answer to the page with the `canceled` problem (the error crossed the bridge as a
- * refusal, so only its problem is left).
+ * or the core's answer to the page with the `canceled` problem, or with `not_chosen` when the
+ * system's folder dialog was closed (the error crossed the bridge as a refusal, so only its
+ * problem is left).
  */
 export function isCanceled(failure: unknown): boolean {
-  if (failure instanceof BridgeError) return failure.problem === EXPORT_PROBLEMS.canceled;
+  if (failure instanceof BridgeError) {
+    return failure.problem === EXPORT_PROBLEMS.canceled || failure.problem === FOLDER_NOT_CHOSEN;
+  }
   return isNotoriousError(failure) && failure.code === "operation.canceled";
 }
 

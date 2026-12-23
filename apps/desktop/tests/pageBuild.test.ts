@@ -20,7 +20,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { check } from "@notorious/validation";
 import { AppCore, PageBridge } from "@notorious/core";
 import { type PageAssets, pageBuild } from "../ui/appPage.ts";
-import { PageSource } from "../ui/pageSource.ts";
+import { PageSource, PLATFORM_TIMERS, type SettleTimers } from "../ui/pageSource.ts";
 import { readFontManifestText } from "../ui/fontFiles.ts";
 import { windowOpener } from "../window.ts";
 import { cursorNow, follow, nextEvent } from "@notorious/core/testing";
@@ -151,9 +151,53 @@ Deno.test("page source: refreshes run one at a time, in order", async () => {
   await source.close();
 });
 
+/**
+ * A settle timer the test fires by hand, so how many events make a burst never depends on how fast
+ * the machine is: the timer runs only when `fire` says, and counts what it was asked to do.
+ */
+class ManualTimers implements SettleTimers {
+  /**
+   * How many times a timer was set.
+   */
+  sets = 0;
+  /**
+   * The delay of the last timer set.
+   */
+  delay = -1;
+  #pending = new Map<number, () => void>();
+
+  set(callback: () => void, milliseconds: number): unknown {
+    this.sets++;
+    this.delay = milliseconds;
+    this.#pending.set(this.sets, callback);
+    return this.sets;
+  }
+
+  clear(handle: unknown): void {
+    if (typeof handle === "number") this.#pending.delete(handle);
+  }
+
+  /**
+   * How many timers are waiting to fire.
+   */
+  get waiting(): number {
+    return this.#pending.size;
+  }
+
+  /**
+   * Fires every waiting timer, as the settle time passing would.
+   */
+  fire(): void {
+    const due = [...this.#pending.values()];
+    this.#pending.clear();
+    for (const callback of due) callback();
+  }
+}
+
 Deno.test("page source: watching reads the bundle once its ready marker is written", async () => {
   const folder = await Deno.makeTempDir({ prefix: "notorious-generated-" });
   const script = join(folder, "page.js");
+  const marker = join(folder, "page.ready");
   await Deno.writeTextFile(script, "console.log(1)");
   let reads = 0;
   const source = await PageSource.open({
@@ -165,24 +209,75 @@ Deno.test("page source: watching reads the bundle once its ready marker is writt
   });
   const heard: string[] = [];
   source.onChange((page) => heard.push(page.html));
+  // Every watcher the source starts is counted, and the paths of the events it has finished with
+  // are listed, so the test waits for the source to have dealt with an event instead of for a time
+  // to pass. A generator resumes only when the source asks for the next event.
+  const watchFileSystem = Deno.watchFs;
+  let watchers = 0;
+  const dealtWith: string[] = [];
+  Deno.watchFs = (...args: Parameters<typeof Deno.watchFs>) => {
+    watchers++;
+    const real = watchFileSystem(...args);
+    return new Proxy(real, {
+      get(target, property) {
+        if (property === Symbol.asyncIterator) {
+          return async function* () {
+            for await (const event of target) {
+              yield event;
+              dealtWith.push(...event.paths.map((path) => join(path)));
+            }
+          };
+        }
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  };
+  const timers = new ManualTimers();
   try {
-    source.watch(toFileUrl(join(folder, "page.ready")), 20);
-    source.watch(toFileUrl(join(folder, "page.ready")), 20);
-    // The script alone is not the bundle finished: nothing is read until the marker.
+    assert(source.watch(toFileUrl(marker), 20, timers));
+    assert(source.watch(toFileUrl(marker), 20, timers));
+    assertEquals(watchers, 1, "watching twice starts no second watcher");
+    // The script alone is not the bundle finished: nothing is read until the marker. The source has
+    // dealt with the script's event before anything is checked.
     await Deno.writeTextFile(script, "console.log(2)");
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    assertEquals(reads, 1);
-    // A burst of marker writes is read once.
+    await until(() => dealtWith.includes(join(script)), "the script's event");
+    assertEquals([reads, timers.sets], [1, 0], "no read and no timer for the script alone");
+    // A burst of marker writes sets and resets one timer; it never fires by itself, so the burst is
+    // one however slowly the writes land.
     for (let index = 0; index < 5; index++) {
-      await Deno.writeTextFile(join(folder, "page.ready"), String(index));
+      const before = dealtWith.filter((path) => path === join(marker)).length;
+      await Deno.writeTextFile(marker, String(index));
+      await until(
+        () => dealtWith.filter((path) => path === join(marker)).length > before,
+        "the marker event",
+      );
     }
+    assertEquals([reads, timers.waiting, timers.delay], [1, 1, 20], "one timer for the burst");
+    // The settle time passes: one read, whatever the burst held.
+    timers.fire();
     await until(() => heard.length === 1, "the new page");
     assertEquals(heard, ["console.log(2)"]);
     assertEquals(reads, 2);
   } finally {
+    Deno.watchFs = watchFileSystem;
     await source.close();
     await Deno.remove(folder, { recursive: true });
   }
+});
+
+Deno.test("page source: the platform timers fire once, a cleared one never, and a handle that is not a timer is ignored", async () => {
+  let fired = 0;
+  const kept = PLATFORM_TIMERS.set(() => fired++, 1);
+  const dropped = PLATFORM_TIMERS.set(() => fired += 100, 1);
+  PLATFORM_TIMERS.clear(dropped);
+  // Hostile handles: nothing a person or a test could pass in may throw or end another timer.
+  for (const handle of [undefined, null, "1", {}, [], ...PROTOTYPE_WORDS, Number.NaN]) {
+    PLATFORM_TIMERS.clear(handle);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assertEquals(fired, 1, "the kept timer fired once and the cleared one never");
+  PLATFORM_TIMERS.clear(kept);
 });
 
 Deno.test("page bridge: the app topic says which build the core serves, after its snapshot", async () => {

@@ -1,5 +1,5 @@
 {
   "name": "@notorious/i18n",
-  "version": "0.35.20",
+  "version": "0.35.21",
   "exports": "./module.ts"
 }

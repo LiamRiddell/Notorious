@@ -136,6 +136,8 @@ export async function treeHash(root: URL): Promise<string> {
 export const BUILD_SWITCHES: readonly { readonly name: string; readonly value: string }[] = [
   // The dev feedback overlay's script is part of the preview (ADR-0562).
   { name: "NOTORIOUS_DEV_FEEDBACK", value: "on" },
+  // The proof of the story run's watchdog adds a story that hangs the page.
+  { name: "NOTORIOUS_STORYBOOK_FIXTURES", value: "silent-browser" },
   // A build for profiles keeps its code readable instead of minified.
   { name: "STORYBOOK_READABLE_BUILD", value: "1" },
 ];

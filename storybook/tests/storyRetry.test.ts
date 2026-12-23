@@ -222,6 +222,7 @@ function firstRun(failed: readonly string[], unhandled = 0): GroupResult {
     passed: tally.passed,
     unhandled,
     lost: [],
+    silent: false,
   };
 }
 

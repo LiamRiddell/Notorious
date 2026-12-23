@@ -19,6 +19,7 @@ import {
 } from "../src/exportDialog.tsx";
 import { OpenSelect, opensList } from "../src/openSelect.tsx";
 import { isCanceled } from "../src/exportRun.tsx";
+import { BridgeError } from "../src/bridge.ts";
 import { areaChoices, frameLabels, showsArea } from "../src/exportFields.tsx";
 import { formatsFit } from "../src/exportFormat.tsx";
 import { SaveChooserContext } from "../src/folderField.tsx";
@@ -250,6 +251,16 @@ Deno.test("a cancel is told from a failure by its code, never by its words", () 
   assertFalse(isCanceled(new Error("operation.canceled")));
   for (const value of [null, undefined, "operation.canceled", { code: "operation.canceled" }]) {
     assertFalse(isCanceled(value));
+  }
+});
+
+Deno.test("closing the system's folder dialog is a cancel, and no other refusal is (#4004)", () => {
+  assert(isCanceled(new BridgeError("Choose the folder in the dialog to use it", "not_chosen")));
+  assert(isCanceled(new BridgeError("canceled", "canceled")));
+  for (
+    const problem of ["no_space", "invalid", "Not_Chosen", "not_chosen ", "__proto__", undefined]
+  ) {
+    assertFalse(isCanceled(new BridgeError("refused", problem)), String(problem));
   }
 });
 

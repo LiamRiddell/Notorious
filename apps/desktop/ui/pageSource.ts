@@ -106,6 +106,50 @@ export interface ServedPage {
 export const WATCH_SETTLE_MS = 300;
 
 /**
+ * The timer a page source settles its reads with. Production uses the platform's; a test hands in
+ * one it fires by hand, so what it proves about a burst never depends on how fast the machine is.
+ */
+export interface SettleTimers {
+  /**
+   * Calls `callback` after `milliseconds`; answers a handle for `clear`.
+   */
+  set(callback: () => void, milliseconds: number): unknown;
+  /**
+   * Cancels a call `set` made; a handle that already fired is ignored.
+   */
+  clear(handle: unknown): void;
+}
+
+/**
+ * The platform's timers. A handle is a number of ours, so a value that is not one this made is
+ * ignored by `clear`, whatever else is passed.
+ */
+export const PLATFORM_TIMERS: SettleTimers = (() => {
+  const live = new Map<number, ReturnType<typeof setTimeout>>();
+  let issued = 0;
+  return {
+    set: (callback, milliseconds) => {
+      const handle = ++issued;
+      live.set(
+        handle,
+        setTimeout(() => {
+          live.delete(handle);
+          callback();
+        }, milliseconds),
+      );
+      return handle;
+    },
+    clear: (handle) => {
+      if (typeof handle !== "number") return;
+      const timer = live.get(handle);
+      if (timer === undefined) return;
+      live.delete(handle);
+      clearTimeout(timer);
+    },
+  };
+})();
+
+/**
  * Where a page source reads its bundle and how it builds the page around it.
  */
 export interface PageSourceOptions {
@@ -147,7 +191,8 @@ export class PageSource {
   readonly #styleListeners = new Set<(page: ServedPage) => void>();
   #refreshing: Promise<boolean> = Promise.resolve(false);
   #watcher: Deno.FsWatcher | null = null;
-  #timer: ReturnType<typeof setTimeout> | undefined;
+  #timer: unknown = undefined;
+  #timers: SettleTimers = PLATFORM_TIMERS;
 
   private constructor(
     page: ServedPage,
@@ -258,9 +303,14 @@ export class PageSource {
    * Watches for `deno task bundle` to finish (its ready marker changing) and refreshes once
    * the writes settle. Answers whether it watches: a folder that cannot be watched (missing,
    * or inside a build's own files) leaves the page served now in place. Watching twice
-   * changes nothing.
+   * changes nothing. `timers` is the clock the settle time runs on: the platform's, unless a
+   * test fires it by hand.
    */
-  watch(ready: URL = PAGE_READY_URL, settleMs: number = WATCH_SETTLE_MS): boolean {
+  watch(
+    ready: URL = PAGE_READY_URL,
+    settleMs: number = WATCH_SETTLE_MS,
+    timers: SettleTimers = PLATFORM_TIMERS,
+  ): boolean {
     if (this.#watcher !== null) return true;
     const marker = fromFileUrl(ready);
     let watcher: Deno.FsWatcher;
@@ -272,13 +322,14 @@ export class PageSource {
       return false;
     }
     this.#watcher = watcher;
+    this.#timers = timers;
     void (async () => {
       try {
         for await (const event of watcher) {
           // Only the marker counts: the script and the style sheet are written before it.
           if (!event.paths.some((path) => join(path) === join(marker))) continue;
-          clearTimeout(this.#timer);
-          this.#timer = setTimeout(() => void this.refresh(), settleMs);
+          this.#timers.clear(this.#timer);
+          this.#timer = this.#timers.set(() => void this.refresh(), settleMs);
         }
       } catch (error) {
         // The watcher was closed, or its folder went away: the page served now stays. Anything
@@ -295,7 +346,7 @@ export class PageSource {
    * Stops watching and waits for a refresh under way.
    */
   async close(): Promise<void> {
-    clearTimeout(this.#timer);
+    this.#timers.clear(this.#timer);
     this.#watcher?.close();
     this.#watcher = null;
     this.#listeners.clear();

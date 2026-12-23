@@ -32,6 +32,15 @@ import type { Affected } from "./affectedStories.ts";
 import { clearStaleBrowsers, ensureBrowserLaunches } from "./browserReady.ts";
 import { browserLaunch, hasFunctions, loadStorybookPackage } from "./storybookPackages.ts";
 import { isHostedRunner } from "../../tools/hostedRunner.ts";
+import {
+  deafLine,
+  SILENCE_LIMIT_VARIABLE,
+  silenceReporter,
+  silenceSettings,
+  SilenceWatch,
+  SILENT_HEADING,
+  silentAgainLine,
+} from "./silentBrowser.ts";
 import { parseShard, shardedFilters, type ShardSelection, storyFilePaths } from "./storyShards.ts";
 import {
   appendToJobSummary,
@@ -450,6 +459,11 @@ export interface GroupResult {
    * as a failure in `failed` until it is run again (`runLostFilesAgain`).
    */
   readonly lost: readonly string[];
+  /**
+   * Whether the watchdog found the run silent and ended its browsers (silentBrowser.ts). The story
+   * files that were running are in `lost`, and the run is a failure unless they run in a second try.
+   */
+  readonly silent: boolean;
 }
 
 /**
@@ -460,36 +474,26 @@ function textOf(reported: unknown): string {
 }
 
 /**
- * Runs the projects of `group` together, once, and answers what came of them.
+ * The watchdog of a run, on a hosted runner only (silentBrowser.ts): none elsewhere, where a person
+ * is looking and ends a run that hangs. The variable `NOTORIOUS_SILENCE_LIMIT_SECONDS` may shorten its
+ * limit, never lengthen it.
  */
-export async function runGroup(
-  packages: RunPackages,
-  group: readonly ProjectPlan[],
-  filters: readonly string[],
-  language: StoryLanguage,
-  testName: string | undefined = undefined,
-): Promise<GroupResult> {
-  const projects = await Promise.all(
-    group.map((plan) =>
-      themeProject(plan.theme, packages.plugin, packages.provider, plan.ratio, language)
-    ),
+export function hostedWatch(hosted: boolean = isHostedRunner()): SilenceWatch | null {
+  if (!hosted) return null;
+  return new SilenceWatch(
+    silenceSettings(BROWSER_CONNECT_TIMEOUT_MS, Deno.env.get(SILENCE_LIMIT_VARIABLE)),
   );
-  // No configuration file: everything the run needs is above, so nothing else is read.
-  const run = await packages.vitest.startVitest([...filters], {
-    run: true,
-    reporters: ["verbose"],
-    watch: false,
-    config: false,
-    root: REPOSITORY_ROOT,
-    ...(testName === undefined ? {} : { testNamePattern: testName }),
-  }, {
-    test: { projects },
-  });
+}
+
+/**
+ * Reads a finished run: its failures, the story files that ran, and the files a lost connection (or
+ * a browser the watchdog ended, `silentFiles`) stopped, which count once, as lost, and are not read
+ * for failures: they never ran, and the unhandled error each left says no more than that.
+ */
+function readRun(run: VitestRun, silentFiles: readonly string[], wentSilent: boolean): GroupResult {
   const unhandled = run.state.getUnhandledErrors();
   const finished = run.state.getFiles();
-  // A file a closed browser connection stopped is counted once, as lost, and is not read for
-  // failures: it never ran, and its unhandled error says no more than that.
-  const lost = filesLostWithConnection(finished, unhandled);
+  const lost = [...new Set([...filesLostWithConnection(finished, unhandled), ...silentFiles])];
   const errors = unhandled.filter((error) => lost.length === 0 || !connectionClosed(error))
     .map(textOf);
   const rest = filesBesides(finished, lost);
@@ -500,9 +504,10 @@ export async function runGroup(
   const counted = tally.failures.length + tally.broken;
   const inLost = failedTasks(finished) - failedTasks(rest);
   const unread = counted === 0 && run.state.getCountOfFailedTests() > inLost ? 1 : 0;
-  const failed = counted + unread + errors.length + lost.length;
+  // A silent run with no file to name is a failure all the same: a browser went silent.
+  const unnamed = wentSilent && lost.length === 0 ? 1 : 0;
+  const failed = counted + unread + errors.length + lost.length + unnamed;
   const files = finished.length;
-  await run.close();
   return {
     failed,
     files,
@@ -512,7 +517,60 @@ export async function runGroup(
     passed: tally.passed,
     unhandled: errors.length,
     lost,
+    silent: wentSilent,
   };
+}
+
+/**
+ * `result`, with one more failure when story files ran and the watchdog heard nothing of them: its
+ * hooks would then have named no story file, and a silence it ended would not have been told apart
+ * from a run that went well.
+ */
+function unheard(result: GroupResult, watch: SilenceWatch | null): GroupResult {
+  if (watch === null || watch.heard || result.files === 0) return result;
+  printError(deafLine());
+  return { ...result, failed: result.failed + 1 };
+}
+
+/**
+ * Runs the projects of `group` together, once, and answers what came of them. On a hosted runner
+ * (`watch`, by default made for one) a run whose browser goes silent has its browsers ended, so
+ * Vitest reports the files it was running as lost and the second try runs them (silentBrowser.ts).
+ */
+export async function runGroup(
+  packages: RunPackages,
+  group: readonly ProjectPlan[],
+  filters: readonly string[],
+  language: StoryLanguage,
+  testName: string | undefined = undefined,
+  watch: SilenceWatch | null = hostedWatch(),
+): Promise<GroupResult> {
+  const projects = await Promise.all(
+    group.map((plan) =>
+      themeProject(plan.theme, packages.plugin, packages.provider, plan.ratio, language)
+    ),
+  );
+  try {
+    watch?.start();
+    // No configuration file: everything the run needs is above, so nothing else is read.
+    const run = await packages.vitest.startVitest([...filters], {
+      run: true,
+      reporters: watch === null ? ["verbose"] : ["verbose", silenceReporter(watch)],
+      watch: false,
+      config: false,
+      root: REPOSITORY_ROOT,
+      ...(testName === undefined ? {} : { testNamePattern: testName }),
+    }, {
+      test: { projects },
+    });
+    const result = readRun(run, watch?.silentFiles ?? [], watch?.wentSilent ?? false);
+    await run.close();
+    return unheard(result, watch);
+  } finally {
+    // The grace period spans the close too: a Vitest that cannot close after its browsers were
+    // ended is as stuck as one that cannot finish.
+    watch?.stop();
+  }
 }
 
 /**
@@ -540,7 +598,8 @@ async function runGroupWithRetry(
  * a story, and says so; answers the group's result with the second try in place of the lost files,
  * so a file that runs this time no longer counts, and one that is lost or fails again does. A file
  * is run again once only. A group that lost nothing is answered as it was, and nothing is run. The
- * browsers an earlier run left behind are ended first, by `clearBrowsers`.
+ * browsers an earlier run left behind are ended first, by `clearBrowsers`; `watch` is the second
+ * try's own watchdog (silentBrowser.ts), made for a hosted runner by default.
  */
 export async function runLostFilesAgain(
   packages: RunPackages,
@@ -548,12 +607,19 @@ export async function runLostFilesAgain(
   result: GroupResult,
   language: StoryLanguage,
   clearBrowsers: () => Promise<number> = clearStaleBrowsers,
+  watch: SilenceWatch | null = hostedWatch(),
 ): Promise<GroupResult> {
   if (result.lost.length === 0) return result;
   const names = group.map((plan) => projectName(plan.theme, plan.ratio)).join(", ");
   printError(`${lostFilesLine(result.lost)} (${names}).`);
   await clearBrowsers();
-  const again = await runGroup(packages, group, result.lost, language);
+  const again = await runGroup(packages, group, result.lost, language, undefined, watch);
+  if (again.silent) {
+    // A browser that goes silent in the second try as well is not tried a third time.
+    const line = silentAgainLine(result.lost, names);
+    printError(line);
+    appendToJobSummary([line], SILENT_HEADING);
+  }
   // Files that ran clean the second time are told as a warning and in the job summary, as a story
   // that passed alone is (ADR-0663); files lost again or failing stay failures.
   if (again.failed === 0) {
@@ -570,6 +636,7 @@ export async function runLostFilesAgain(
     passed: result.passed + again.passed,
     unhandled: result.unhandled + again.unhandled,
     lost: again.lost,
+    silent: result.silent || again.silent,
   };
 }
 

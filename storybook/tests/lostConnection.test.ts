@@ -350,6 +350,7 @@ Deno.test("a group result with nothing lost is answered as it was, and nothing i
     passed: 3,
     unhandled: 0,
     lost: [],
+    silent: false,
   };
   assertEquals(await runLostFilesAgain(packages, LIGHT, clean, "en", NO_BROWSERS), clean);
   assertEquals(calls.length, 0);
