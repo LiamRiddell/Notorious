@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.20 (2026-12-23)
+
+### Changed
+
+- The README, FAQ and website say that other tools called Notorious are not ours. Questions and ideas now have a home in GitHub Discussions.
+
 ## 0.35.19 (2026-12-23)
 
 ### Fixed

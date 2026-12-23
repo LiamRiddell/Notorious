@@ -54,3 +54,11 @@ Some kinds are held back until they meet the quality bar. Work you already made 
 ## How do I report a security issue?
 
 Use the private "Report a vulnerability" form on the GitHub repository, not a public issue. The aim is to answer within three working days. The [security policy](../../SECURITY.md) says what to send.
+
+## Is this the same as other tools called Notorious?
+
+No. A few other projects share the name, some of them also for notes. We do not own them and are not connected to them. Get ours only from [this repository](https://github.com/LiamRiddell/Notorious/releases/latest) or [our website](https://liamriddell.github.io/Notorious/download.html). In winget ours is called Notorious Canvas, `LiamRiddell.NotoriousCanvas`, once Microsoft has accepted it.
+
+## Where can I ask something or share a board?
+
+In [Discussions](https://github.com/LiamRiddell/Notorious/discussions). If something is broken, open an [issue](https://github.com/LiamRiddell/Notorious/issues).

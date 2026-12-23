@@ -1,5 +1,5 @@
 {
   "name": "@notorious/sync",
-  "version": "0.35.19",
+  "version": "0.35.20",
   "exports": "./module.ts"
 }

@@ -11,6 +11,7 @@
 [Download](https://github.com/LiamRiddell/Notorious/releases/latest) |
 [Website](https://liamriddell.github.io/Notorious/) |
 [Docs](https://liamriddell.github.io/Notorious/docs/) |
+[Discussions](https://github.com/LiamRiddell/Notorious/discussions) |
 [Build from source](#for-developers)
 
 <br />
@@ -21,6 +22,9 @@
 
 > **Public alpha.** Expect rough edges. The downloads are unsigned, and your boards are files in
 > a folder you choose. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for what works and what is held back.
+
+> Other tools are called Notorious too. We do not own them and are not connected to them. Ours comes only from
+> this repository and [our website](https://liamriddell.github.io/Notorious/).
 
 Notorious is a local-first infinite canvas where you and an AI agent work on the same board, with
 the same commands.

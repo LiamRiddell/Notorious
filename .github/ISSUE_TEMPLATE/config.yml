@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Question, idea or something to show
+    url: https://github.com/LiamRiddell/Notorious/discussions
+    about: Discussions is the place for questions, ideas and boards you want to share.
   - name: Documentation
     url: https://github.com/LiamRiddell/Notorious/blob/HEAD/docs/README.md
     about: The plan, the architecture and the user docs. Check here before filing a question.
