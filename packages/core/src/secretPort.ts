@@ -32,6 +32,16 @@ import { NotSupportedError } from "@notorious/validation/errors";
 export const SECRET_TIMEOUT_MS = 15_000;
 
 /**
+ * How long a credential store that did not answer in time is left alone, in milliseconds (#3977):
+ * the requests in that time are refused at once with the same failure, so a store that never
+ * answers (a Linux desktop with no Secret Service running) is waited for once, not for every
+ * read of every vault opened. Thirty seconds covers a vault's key and its device seed read one
+ * after the other when a vault opens, and is short enough that a keyring a person unlocks (a
+ * password box a Linux desktop shows) is asked again soon after. A put is never held back.
+ */
+export const SECRET_SILENT_HOLD_MS = 30_000;
+
+/**
  * What every failure of the credential store says, on each side of the host. It names no
  * credential and no secret.
  */

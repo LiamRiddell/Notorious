@@ -17,7 +17,7 @@ import { DATASET } from "./datasetDocument.ts";
  */
 export const TABLES_MODEL: ModelPart = Object.freeze({
   plugin: "tables",
-  release: "0.35.17",
+  release: "0.35.18",
   version: 1,
   blockKinds: Object.freeze([
     "table",

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-stamps",
-  "version": "0.35.17",
+  "version": "0.35.18",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

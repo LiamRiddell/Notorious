@@ -1,6 +1,6 @@
 {
   "name": "@notorious/search",
-  "version": "0.35.17",
+  "version": "0.35.18",
   "exports": {
     ".": "./module.ts",
     "./index": "./index.ts",

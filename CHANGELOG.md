@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.18 (2026-12-23)
+
+### Fixed
+
+- If your computer's credential store never answers (a Linux desktop with no keyring running), Notorious now waits for it once each time a vault opens and gets on, instead of waiting again on every read. Saving a key always asks the store, so a locked keyring's password box is never skipped.
+
 ## 0.35.17 (2026-12-23)
 
 ### Fixed
