@@ -1460,6 +1460,11 @@
                           "blue"
                         ],
                         "type": "string"
+                      },
+                      "color": {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$"
                       }
                     },
                     "required": [
@@ -8227,6 +8232,11 @@
                               "blue"
                             ],
                             "type": "string"
+                          },
+                          "color": {
+                            "type": "string",
+                            "maxLength": 12,
+                            "pattern": "^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$"
                           }
                         },
                         "required": [
@@ -13829,6 +13839,11 @@
                           "blue"
                         ],
                         "type": "string"
+                      },
+                      "color": {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$"
                       }
                     },
                     "required": [
@@ -22872,6 +22887,11 @@
                           "blue"
                         ],
                         "type": "string"
+                      },
+                      "color": {
+                        "type": "string",
+                        "maxLength": 12,
+                        "pattern": "^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$"
                       }
                     },
                     "required": [
@@ -23130,6 +23150,11 @@
                         "blue"
                       ],
                       "type": "string"
+                    },
+                    "color": {
+                      "type": "string",
+                      "maxLength": 12,
+                      "pattern": "^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$"
                     }
                   },
                   "required": [

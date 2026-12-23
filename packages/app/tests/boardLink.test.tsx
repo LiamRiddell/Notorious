@@ -16,11 +16,16 @@ import {
   PREVIEW_FRAME,
   type SceneBlock,
   type SceneLink,
+  stickyPaperToken,
 } from "@notorious/canvas";
 import { createRegistry } from "@notorious/commands";
 import { NO_STYLE } from "@notorious/model/blocks";
 import { BoardLinkCard, cardCaption } from "../src/blocks/boardLink/card.tsx";
-import { PREVIEW_VIEW_BOX } from "../src/blocks/boardLink/preview.tsx";
+import {
+  PREVIEW_VIEW_BOX,
+  stickyPaperProperty,
+  tilePaint,
+} from "../src/blocks/boardLink/preview.tsx";
 import { LINK_SECTION, linkRows, openRefusal } from "../src/blocks/boardLink/rows.ts";
 import { BOARD_LINK_VIEW } from "../src/blocks/boardLink/view.ts";
 import { BLOCK_VIEWS, viewsInOrder } from "../src/blocks/registry.ts";
@@ -234,6 +239,60 @@ Deno.test("board link card: its preview filling the card, its name on the shared
   }
   assertEquals(PREVIEW_VIEW_BOX.width, PREVIEW_FRAME.width);
   assertEquals(PREVIEW_VIEW_BOX.height, PREVIEW_FRAME.height);
+});
+
+Deno.test("board link card: a sticky's tile is drawn in its own paper in both themes, others in their tone (#4118)", () => {
+  const preview = layoutPreview(BUDGET, [
+    { x: 0, y: 0, w: 30, h: 40, tone: "amber", color: "light_blue" },
+    { x: 40, y: 0, w: 30, h: 40, tone: "amber", color: "light_pink" },
+    { x: 80, y: 0, w: 30, h: 40, tone: "amber", color: "#12ab9f" },
+    { x: 0, y: 50, w: 30, h: 40, tone: "amber" },
+    { x: 40, y: 50, w: 30, h: 40, tone: "neutral" },
+  ]);
+  const shown = card(BUDGET, { link: { ...look("ok"), preview } });
+  for (const theme of ["light", "dark"]) {
+    const html = renderToStaticMarkup(
+      <div data-theme={theme}>
+        <BoardLinkCard block={shown} results={[]} />
+      </div>,
+    );
+    // The theme's own paper decides each color, so the card follows the theme with no work here.
+    assertStringIncludes(html, "var(--board-sticky-light-blue, var(--tone-amber-bg))");
+    assertStringIncludes(html, "var(--board-sticky-light-pink, var(--tone-amber-bg))");
+    assertStringIncludes(html, 'fill="#12ab9f"');
+    assertStringIncludes(html, 'fill="var(--tone-amber-bg)"');
+    assertStringIncludes(html, 'fill="var(--tone-neutral-bg)"');
+  }
+});
+
+Deno.test("board link card: a tile's paint is a sticky's paper, a hex color or its tone, never a stored word", () => {
+  // The canvas names the paper's property the same way, so the two draw one color.
+  for (const name of ["light_yellow", "yellow", "dark_blue", "gray"]) {
+    assertEquals(stickyPaperProperty(name), `--${stickyPaperToken(name)}`);
+  }
+  assertEquals(tilePaint({ tone: "blue" }), {
+    fill: "var(--tone-blue-bg)",
+    edge: "var(--tone-blue-border)",
+  });
+  assertEquals(tilePaint({ tone: "amber", color: "#12ab9f" }), {
+    fill: "#12ab9f",
+    edge: "#12ab9f",
+  });
+  const hostile = [
+    ...PROTOTYPE_WORDS,
+    "",
+    "white",
+    "Yellow",
+    "#FFF",
+    "red;}",
+    "url(javascript:alert(1))",
+    "var(--x)",
+    "<b>",
+    "x".repeat(10_000),
+  ];
+  for (const color of hostile) {
+    assertEquals(tilePaint({ tone: "amber", color }), tilePaint({ tone: "amber" }), color);
+  }
 });
 
 Deno.test("board link card: each state says what it is and offers what it can", () => {

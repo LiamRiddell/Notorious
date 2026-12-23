@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const TAGS_MODEL: ModelPart = Object.freeze({
   plugin: "tags",
-  release: "0.35.35",
+  release: "0.35.36",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

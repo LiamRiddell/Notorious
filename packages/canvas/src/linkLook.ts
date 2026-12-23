@@ -19,7 +19,7 @@
  *   LOOK --> CARD["Card layer: name, project, preview, states"]
  * ```
  */
-import type { LinkState } from "@notorious/model/blocks";
+import { isHexColor, isStickyColor, type LinkState } from "@notorious/model/blocks";
 
 /**
  * The frame a preview is laid out in: 16 by 10, the shape of the vault home's board cards.
@@ -37,7 +37,9 @@ export const PREVIEW_TONES = Object.freeze(["neutral", "amber", "blue"] as const
 export type PreviewTone = (typeof PREVIEW_TONES)[number];
 
 /**
- * One tile of a preview in the frame's units, and its tone.
+ * One tile of a preview in the frame's units, its tone, and its own color when the block it stands
+ * for has one: a sticky color's name or a custom color as `#rrggbb`, which the tile is painted in
+ * instead of its tone (#4118).
  */
 export interface PreviewRect {
   readonly x: number;
@@ -45,6 +47,7 @@ export interface PreviewRect {
   readonly w: number;
   readonly h: number;
   readonly tone: PreviewTone;
+  readonly color?: string;
 }
 
 /**
@@ -74,7 +77,8 @@ export interface SceneLink {
 }
 
 /**
- * A tile as a board summary holds it: in percent of the board's blocks' bounds, with a tone.
+ * A tile as a board summary holds it: in percent of the board's blocks' bounds, with a tone and,
+ * for a sticky, its own color (a summary an older core kept has none).
  */
 export interface SummaryTileLike {
   readonly x: number;
@@ -82,6 +86,7 @@ export interface SummaryTileLike {
   readonly w: number;
   readonly h: number;
   readonly tone: string;
+  readonly color?: string | undefined;
 }
 
 /**
@@ -104,6 +109,14 @@ function toneOf(tone: string): PreviewTone {
 }
 
 /**
+ * A tile's own color when it is one a card can paint: a sticky color's name or `#rrggbb`. Any
+ * other word, `__proto__` and look-alike names included, is none, so the tile keeps its tone.
+ */
+function colorOf(color: string | undefined): string | undefined {
+  return isStickyColor(color) || isHexColor(color) ? color : undefined;
+}
+
+/**
  * Lays a board summary's tiles out in PREVIEW_FRAME, inside its inset, keyed by `key` and the
  * tiles. A tile with no area left after its values are kept in range is dropped, and at most
  * MAX_PREVIEW_TILES are read. Null when no tile is left, so the card shows no preview.
@@ -119,16 +132,20 @@ export function layoutPreview(
     const x = percent(tile.x), y = percent(tile.y);
     const w = Math.min(percent(tile.w), 100 - x), h = Math.min(percent(tile.h), 100 - y);
     if (!(w > 0) || !(h > 0)) continue;
-    laid.push({
+    const color = colorOf(tile.color);
+    const placed = {
       x: inset + (x / 100) * inner.w,
       y: inset + (y / 100) * inner.h,
       w: (w / 100) * inner.w,
       h: (h / 100) * inner.h,
       tone: toneOf(tile.tone),
-    });
+    };
+    laid.push(color === undefined ? placed : { ...placed, color });
   }
   if (laid.length === 0) return null;
-  const shape = laid.map((tile) => `${tile.x},${tile.y},${tile.w},${tile.h},${tile.tone}`);
+  const shape = laid.map((tile) =>
+    `${tile.x},${tile.y},${tile.w},${tile.h},${tile.tone},${tile.color ?? ""}`
+  );
   return Object.freeze({ key: `${key}|${shape.join(";")}`, tiles: Object.freeze(laid) });
 }
 

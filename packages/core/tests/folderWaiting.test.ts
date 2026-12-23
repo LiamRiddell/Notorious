@@ -145,15 +145,17 @@ Deno.test("folder waiting: hostile: a window that fails still ends the wait, and
 Deno.test("folder waiting: boundary: two windows open at once are told as the first opens and the last closes", async () => {
   const { dialog, waiting } = handDialog();
   await withCore(dialog, async (core, { one, two }, heard) => {
-    const first = core.createVault("Trip", one);
-    const second = core.createVault("Work", two);
+    // Both refusals are listened for from the start. The two calls race to the dialog, so each
+    // window is found by the folder it opened in and not by which came first (#4008).
+    const first = assertRejects(() => core.createVault("Trip", one), FolderRefusal);
+    const second = assertRejects(() => core.createVault("Work", two), FolderRefusal);
     await until(() => waiting.length === 2);
     assertEquals(heard.length, 1, "told once as the first opens");
-    waiting[0]?.answer(null);
-    await assertRejects(() => first, FolderRefusal);
+    waiting.find((window) => window.request.startIn === one)?.answer(null);
+    await first;
     assertEquals(heard.length, 1, "still waiting for the second");
-    waiting[1]?.answer(null);
-    await assertRejects(() => second, FolderRefusal);
+    waiting.find((window) => window.request.startIn === two)?.answer(null);
+    await second;
     assertEquals(heard.map((event) => event.type === "folder.waiting" && event.waiting), [
       true,
       false,

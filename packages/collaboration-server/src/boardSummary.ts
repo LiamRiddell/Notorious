@@ -8,6 +8,7 @@
  * the board").
  */
 import { type Block, blockDefinition, FRAME, NOTE } from "@notorious/model";
+import { DEFAULT_STICKY_COLOR, isHexColor, isStickyColor } from "@notorious/model/blocks";
 import {
   BOARD_SUMMARY,
   type BoardSummaryView,
@@ -67,13 +68,29 @@ export function tilesOf(blocks: readonly Block[]): SummaryTile[] {
   const height = Math.max(1, Math.max(...shown.map((block) => block.y + block.h)) - top);
   // Rounded to a tenth of a percent, which is finer than a card can show.
   const percent = (value: number, of: number) => Math.round((value / of) * 1_000) / 10;
-  return shown.map((block) => ({
-    x: percent(block.x - left, width),
-    y: percent(block.y - top, height),
-    w: percent(block.w, width),
-    h: percent(block.h, height),
-    tone: toneOf(block.kind),
-  }));
+  return shown.map((block) => {
+    const tile = {
+      x: percent(block.x - left, width),
+      y: percent(block.y - top, height),
+      w: percent(block.w, width),
+      h: percent(block.h, height),
+      tone: toneOf(block.kind),
+    };
+    const color = colorOf(block);
+    return color === undefined ? tile : { ...tile, color };
+  });
+}
+
+/**
+ * A sticky's own color for its tile: the name of the sticky color it is on (light yellow, the
+ * color a new sticky takes, when it stores none or a value no sticky takes), or its custom color
+ * as `#rrggbb`, so a card of the board tells yellow, blue and pink stickies apart (#4118). Nothing
+ * for any other kind, which its tone draws.
+ */
+function colorOf(block: Block): string | undefined {
+  if (toneOf(block.kind) !== TILE_TONES.sticky) return undefined;
+  const fill: unknown = block.style.fill;
+  return isStickyColor(fill) || isHexColor(fill) ? fill : DEFAULT_STICKY_COLOR;
 }
 
 /**

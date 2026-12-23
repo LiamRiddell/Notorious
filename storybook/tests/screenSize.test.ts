@@ -51,6 +51,7 @@ Deno.test("screen size: the body gets the room the zoom leaves and the page itse
   applyScreenSize(body, SCREEN_SIZES.zoomed);
   assertEquals(body.values.get("width"), "600px");
   assertEquals(body.values.get("height"), "450px");
+  assertEquals(body.values.get("min-height"), "450px");
   assertEquals(body.values.get("overflow"), "hidden");
   assertEquals(body.values.get("transform"), "translateZ(0)");
 });
@@ -64,4 +65,17 @@ Deno.test("screen size: a story with no size puts the page back, and a repeat ch
   assertEquals([...body.values], []);
   applyScreenSize(body, null);
   assertEquals([...body.values], []);
+});
+
+Deno.test("screen size: the height holds against the minimum Vitest's page gives the body (#4008)", () => {
+  // The test page has `body { min-height: 100vh }` (900 pixels), and a minimum beats a height, so
+  // a body given only `height: 600px` was drawn 900 tall and a story for a short window saw a tall
+  // one. Both small and zoomed carry a minimum equal to their height, and nothing is left behind.
+  for (const size of [SCREEN_SIZES.small, SCREEN_SIZES.zoomed]) {
+    const body = fake();
+    applyScreenSize(body, size);
+    assertEquals(body.values.get("min-height"), body.values.get("height"));
+    applyScreenSize(body, null);
+    assertEquals(body.values.has("min-height"), false);
+  }
 });

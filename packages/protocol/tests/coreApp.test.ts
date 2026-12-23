@@ -231,6 +231,22 @@ Deno.test("board summary: tiles are percentages of the card, at most MAX_TILES",
   );
 });
 
+Deno.test("board summary: a tile may carry a sticky color's name or a hex color, nothing else (#4118)", () => {
+  const tile = { x: 0, y: 0, w: 1, h: 1, tone: "amber" };
+  const read = (color: unknown) =>
+    check(BOARD_SUMMARY, { ...SUMMARY, tiles: [{ ...tile, color }] });
+  for (const color of ["light_yellow", "blue", "dark_green", "#a1b2c3"]) {
+    assertEquals(read(color).ok, true, color);
+  }
+  for (
+    const color of ["Blue", "light yellow", "#A1B2C3", "#abc", "red; x", "x".repeat(13), "", 3]
+  ) {
+    assertEquals(read(color).ok, false, String(color));
+  }
+  // A tile with no color is what an older core sends.
+  assertEquals(check(BOARD_SUMMARY, { ...SUMMARY, tiles: [tile] }).ok, true);
+});
+
 Deno.test("update status: none, ready with a version, or failed with a reason", () => {
   assertEquals(check(UPDATE_STATUS, { state: "none" }).ok, true);
   assertEquals(check(UPDATE_STATUS, { state: "ready", version: "0.6.0" }).ok, true);

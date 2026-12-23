@@ -1,6 +1,6 @@
 {
   "name": "@notorious/mcp-code-mode",
-  "version": "0.35.35",
+  "version": "0.35.36",
   "exports": {
     ".": "./module.ts",
     "./child": "./child.ts"

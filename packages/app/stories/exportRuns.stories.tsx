@@ -695,6 +695,12 @@ export const FileRowStaysInAShortWindow: Story<RunArgs> = {
     );
     await arrived(page);
     const { panel, body } = panelOf(page);
+    // The story asks for a window 600 high. A page that draws it taller (the test page's own
+    // minimum height did, #4008) would make the dialog fit, so that is said plainly first.
+    expectTrue(
+      page.body.getBoundingClientRect().height <= 600,
+      "the story's window is as short as it asked for, not as tall as the test window",
+    );
     expectTrue(
       body.scrollHeight > body.clientHeight,
       "the window is too short for the whole dialog, so the body scrolls",

@@ -45,7 +45,7 @@ Deno.test("board summary: counts blocks and notes, keeping the edit time", () =>
       editedAt: "2026-10-06T12:00:00.000Z",
       tiles: [
         { x: 0, y: 0, w: 100, h: 100, tone: "neutral" },
-        { x: 0, y: 0, w: 100, h: 100, tone: "amber" },
+        { x: 0, y: 0, w: 100, h: 100, tone: "amber", color: "light_yellow" },
         { x: 0, y: 0, w: 100, h: 100, tone: "neutral" },
         { x: 0, y: 0, w: 100, h: 100, tone: "blue" },
       ],
@@ -107,11 +107,97 @@ Deno.test("board summary: tiles place the top-level blocks in percent of the are
   ]);
   assertEquals(tiles, [
     { x: 0, y: 0, w: 100, h: 100, tone: "blue" },
-    { x: 50, y: 50, w: 25, h: 50, tone: "amber" },
+    { x: 50, y: 50, w: 25, h: 50, tone: "amber", color: "light_yellow" },
   ]);
   // A block inside a frame is left to the frame's tile.
   const inside = { ...placed("c", "note", 10, 10, 50, 50), parent: "a" };
   assertEquals(summarize([placed("a", "frame", 0, 0, 100, 100), inside], null).tiles.length, 1);
+});
+
+/**
+ * A style as it would arrive from a damaged board: its fill is whatever it is, a value the style
+ * reader never lets through, so the summary's own check is what is under test.
+ */
+const styled = (fill: unknown): Block["style"] => JSON.parse(JSON.stringify({ fill }));
+
+Deno.test("board summary: a sticky's tile carries its own color, so a card tells stickies apart (#4118)", () => {
+  const sticky = (id: string, fill?: unknown): Block => ({
+    ...placed(id, "sticky", 0, 0, 10, 10),
+    style: styled(fill),
+  });
+  const colors = tilesOf([
+    sticky("a", "light_blue"),
+    sticky("b", "light_pink"),
+    sticky("c", "light_green"),
+    sticky("d", "yellow"),
+    sticky("e", "#12ab9f"),
+    sticky("f"),
+  ]).map((tile) => tile.color);
+  assertEquals(colors, [
+    "light_blue",
+    "light_pink",
+    "light_green",
+    "yellow",
+    "#12ab9f",
+    "light_yellow",
+  ]);
+  // Every one of them is still an amber tone, which an older card draws.
+  assertEquals(tilesOf([sticky("a", "light_blue")]).map((tile) => tile.tone), ["amber"]);
+});
+
+Deno.test("board summary: only a sticky has a tile color, and only a color a card can draw", () => {
+  for (const kind of ["note", "frame", "textBlock", "shape", "stroke"] as const) {
+    const tile =
+      tilesOf([{ ...placed("a", kind, 0, 0, 10, 10), style: { fill: "light_blue" } }])[0];
+    assertEquals(tile !== undefined && "color" in tile, false, kind);
+  }
+  // A stored fill that is no sticky color or hex color is the default paper, never copied over.
+  for (
+    const fill of [
+      ...PROTOTYPE_WORDS,
+      "",
+      "Yellow",
+      "none",
+      "#FFF",
+      "#12ab9",
+      "#12ab9fff",
+      "white",
+      7,
+    ]
+  ) {
+    const block = { ...placed("a", "sticky", 0, 0, 10, 10), style: styled(fill) };
+    assertEquals(tilesOf([block])[0]?.color, "light_yellow", String(fill));
+  }
+});
+
+Deno.test("board summary: a stored tile with a color is read, a hostile color drops the tile", () => {
+  const good = { x: 1, y: 2, w: 3, h: 4, tone: "amber" as const, color: "light_blue" };
+  assertEquals(readTiles([good]), [good]);
+  assertEquals(readTiles([{ ...good, color: "#12ab9f" }]).length, 1);
+  // A summary kept before tiles had a color reads as it always did.
+  const old = { x: 1, y: 2, w: 3, h: 4, tone: "amber" as const };
+  assertEquals(readTiles([old]), [old]);
+  for (
+    const color of [
+      "__proto__",
+      "a__b",
+      "Light_Blue",
+      "light-blue",
+      "light_blue_dark",
+      "red;}",
+      "<b>",
+      "#12AB9F",
+      "#12ab9",
+      "#12ab9fa",
+      "url(#a)",
+      "x".repeat(13),
+      "",
+      7,
+      null,
+    ]
+  ) {
+    assertEquals(readTiles([{ ...good, color }]), [], String(color));
+  }
 });
 
 Deno.test("board summary: at most forty tiles, the largest kept, and odd sizes never divide by zero", () => {

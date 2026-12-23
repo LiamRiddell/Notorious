@@ -207,7 +207,7 @@ export {
   type SummaryTileLike,
 } from "./src/linkLook.ts";
 export { paintPreview, type PreviewPainter, PreviewTextures } from "./src/previewTextures.ts";
-export { TILE_EDGE_WIDTH, toneColor } from "./src/previewTiles.ts";
+export { TILE_EDGE_WIDTH, tileColor, toneColor } from "./src/previewTiles.ts";
 export {
   LOADING_PICTURE,
   PICTURE_COPY_SIDE,

@@ -2,7 +2,7 @@
  * @module
  * A linked board's preview on its card (ADR-0072): the board's tiles, laid out by the page in
  * the canvas's 160 by 100 frame (`PREVIEW_FRAME`, linkLook.ts), drawn as SVG on the canvas's own
- * color, each tile in its kit tone. The frame is cropped to the card's shape (`slice`), never
+ * color, each tile in its kit tone, or in its own color when it stands for a sticky. The frame is cropped to the card's shape (`slice`), never
  * stretched, as the scene crops its texture of the same frame. A card whose board was deleted
  * draws it grayed. It is decorative: the card's name says which board it is.
  *
@@ -13,6 +13,7 @@
  */
 import { memo, type ReactNode, useEffect, useState } from "react";
 import type { LinkPreview, PreviewTone } from "@notorious/canvas";
+import { isHexColor, isStickyColor } from "@notorious/model/blocks";
 import { DURATION } from "@notorious/ui/motion";
 
 /**
@@ -36,6 +37,33 @@ const TONE_PAINT: Readonly<Record<PreviewTone, { readonly fill: string; readonly
     amber: { fill: "var(--tone-amber-bg)", edge: "var(--tone-amber-border)" },
     blue: { fill: "var(--tone-blue-bg)", edge: "var(--tone-blue-border)" },
   });
+
+/**
+ * The custom property a sticky color's paper is declared as, `--board-sticky-light-yellow` for
+ * `light_yellow`: the canvas's `stickyPaperToken` with its leading dashes, written here for the
+ * same reason as TILE_EDGE_WIDTH, and held equal to it by a test.
+ */
+export function stickyPaperProperty(name: string): string {
+  return `--board-sticky-${name.replaceAll("_", "-")}`;
+}
+
+/**
+ * A tile's fill and edge: its own color when it has one (a sticky color in the theme's paper, a
+ * custom color as stored, edged in the same color as paper has no edge), else its tone's, the
+ * canvas's `tileColor` for the card. A color that is neither a sticky color nor a hex color reads
+ * as none, so a stored word never reaches a style, and the paper's property falls back to the
+ * tone's fill.
+ */
+export function tilePaint(
+  tile: { readonly tone: PreviewTone; readonly color?: string | undefined },
+): { readonly fill: string; readonly edge: string } {
+  const tone = TONE_PAINT[tile.tone];
+  const own = tile.color;
+  if (isHexColor(own)) return { fill: own, edge: own };
+  if (!isStickyColor(own)) return tone;
+  const paper = `var(${stickyPaperProperty(own)}, ${tone.fill})`;
+  return { fill: paper, edge: paper };
+}
 
 /**
  * The classes of the picture and of the skeleton under it: opacity over `duration-swap` on
@@ -88,7 +116,7 @@ export const LinkPreviewImage = memo(function LinkPreviewImage(
       >
         <rect width={width} height={height} fill="var(--canvas)" />
         {(props.preview?.tiles ?? []).map((tile, index) => {
-          const paint = TONE_PAINT[tile.tone];
+          const paint = tilePaint(tile);
           return (
             <rect
               key={index}

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-connectors",
-  "version": "0.35.35",
+  "version": "0.35.36",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

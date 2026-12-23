@@ -1,6 +1,6 @@
 {
   "name": "@notorious/vault",
-  "version": "0.35.35",
+  "version": "0.35.36",
   "exports": {
     ".": "./module.ts",
     "./worker": "./src/worker.ts",

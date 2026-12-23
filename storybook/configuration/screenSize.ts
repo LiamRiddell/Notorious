@@ -54,13 +54,14 @@ export interface StyledElement {
 /**
  * The properties the size writes to the body.
  */
-const BODY_PROPERTIES = ["width", "height", "overflow", "transform"] as const;
+const BODY_PROPERTIES = ["width", "height", "min-height", "overflow", "transform"] as const;
 
 /**
  * Draws the page in `size`, or back at its own size when `size` is null: the body gets the CSS size
  * (the window's size divided by the zoom, as a zoomed window leaves less room), hides what runs
- * past it, and takes a transform so the fixed layers inside it are placed against it. Nothing is
- * zoomed on the page itself, so the root is not touched.
+ * past it, keeps that height against a taller minimum the page may set, and takes a transform so
+ * the fixed layers inside it are placed against it. Nothing is zoomed on the page itself, so the
+ * root is not touched.
  */
 export function applyScreenSize(
   body: StyledElement,
@@ -72,6 +73,10 @@ export function applyScreenSize(
   }
   body.style.setProperty("width", `${size.width / size.zoom}px`);
   body.style.setProperty("height", `${size.height / size.zoom}px`);
+  // Vitest's browser page gives the body `min-height: 100vh`, which wins over a `height` and drew
+  // every size as tall as the test window (900 pixels) while the width held (#4008), so a story
+  // that needs the window short saw a tall one. A minimum of the size's own height keeps it.
+  body.style.setProperty("min-height", `${size.height / size.zoom}px`);
   body.style.setProperty("overflow", "hidden");
   body.style.setProperty("transform", "translateZ(0)");
 }

@@ -150,7 +150,21 @@ export const TREE_ENTRY = object({
 });
 
 /**
- * One block on a board card's miniature: where it sits in percent of the card, and its color.
+ * What a tile's own color may be: a sticky color's name (lowercase words joined by underscores,
+ * such as `light_blue`) or a custom color as `#rrggbb`. The page draws the name in each theme's
+ * paper, so the card reads in light and in dark, and a name it does not know as the tone.
+ */
+export const TILE_COLOR_PATTERN = /^(?:#[0-9a-f]{6}|[a-z]+(?:_[a-z]+)?)$/;
+
+/**
+ * The longest tile color: the longest sticky color's name, `light_yellow`.
+ */
+export const MAX_TILE_COLOR = 12;
+
+/**
+ * One block on a board card's miniature: where it sits in percent of the card, its tone by the
+ * kind of block, and, for a sticky, its own color. An older core sends no color, and the tile then
+ * takes its tone.
  */
 export const SUMMARY_TILE = object({
   x: PERCENT,
@@ -158,6 +172,7 @@ export const SUMMARY_TILE = object({
   w: PERCENT,
   h: PERCENT,
   tone: oneOf(Object.values(TILE_TONES)),
+  color: optional(text({ max: MAX_TILE_COLOR, pattern: TILE_COLOR_PATTERN })),
 });
 
 /**

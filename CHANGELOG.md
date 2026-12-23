@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.36 (2026-12-23)
+
+### Fixed
+
+- A board's card on another board now shows each sticky in its own color. Before, every sticky on the card was the same pale yellow, so yellow, blue, pink and green stickies could not be told apart. A board you have not opened or changed since this update keeps the old look until you do.
+
 ## 0.35.35 (2026-12-23)
 
 ### Fixed

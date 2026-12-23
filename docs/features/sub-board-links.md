@@ -308,7 +308,7 @@ preview today is the board summary's tiles (the minimap tiles the vault home dra
 once in a 160 by 100 frame (`layoutPreview`, `packages/canvas/src/linkLook.ts`); the scene paints
 each board's frame into one texture shared by every card showing that board
 (`PreviewTextures`, `previewTextures.ts`), lazily, for cards on screen only, at most one a
-frame, and crops it to the card's shape through the texture's frame, never stretched. A preview
+frame, and crops it to the card's shape through the texture's frame, never stretched. A tile of a sticky is painted in that sticky's own color (its sticky color's paper in the theme on screen, or its custom color as stored), so a board of yellow, blue, pink and green stickies reads as four colors on its card, and a tile of any other block is painted in its tone. The color travels in the summary's tile (`color`, optional: an older core sends none and the tile takes its tone), and the scene and the card paint it from the same tokens. A preview
 image from the device-only preview cache will be painted the same way when that cache arrives. A
 copy carries only the `target`, never the look (`sceneFragmentSource`). The 1,000 card board is
 `Canvas/Board/Large board, 1,000 board links`, which `deno task storybook:perf` pans and zooms
