@@ -329,3 +329,78 @@ Deno.test("toolbar placement: a banner part registered as floating chrome keeps 
   assert(unregistered !== null);
   assertEquals(unregistered.side, "above");
 });
+
+/**
+ * The chrome of a 1280 by 820 window with the sidebar open, as the Tester measured it (#3976), in
+ * the canvas's own pixels: the board name pill and the comment button at the top, the minimap and
+ * zoom card at the bottom end corner, the chat bar along the foot, the tool rail on the left.
+ */
+const NARROW_WINDOW = {
+  viewport: { width: 992, height: 772 },
+  bar: { width: 857, height: 44 },
+  pill: { x: 12, y: 12, w: 262, h: 40 },
+  comment: { x: 940, y: 12, w: 40, h: 40 },
+  chrome(): readonly CanvasInset[] {
+    const floating = (rect: Rect): CanvasInset => ({ rect, edge: "none" });
+    return [
+      { rect: { x: 8, y: 160, w: 48, h: 460 }, edge: "left" },
+      floating(this.pill),
+      floating(this.comment),
+      floating({ x: 746, y: 538, w: 238, h: 226 }),
+      floating({ x: 218, y: 714, w: 520, h: 50 }),
+    ];
+  },
+};
+
+Deno.test("toolbar placement: a bar too wide to slide beside the board name goes under it, not over it (#3976)", () => {
+  const { viewport, bar, chrome } = NARROW_WINDOW;
+  const selection = { x: 100, y: -300, w: 600, h: 1_800 };
+  const placed = placeToolbar(selection, bar, viewport, {
+    chrome: chrome.call(NARROW_WINDOW),
+    neighbors: [],
+    keepClear: null,
+  }, null);
+  assert(placed !== null);
+  const box = { x: placed.x, y: placed.y, w: bar.width, h: bar.height };
+  for (const part of chrome.call(NARROW_WINDOW)) {
+    if (part.edge === "none") assert(!overlaps(box, part.rect), JSON.stringify([placed, part]));
+  }
+  assertEquals(placed.side, "pinned");
+  // Under the pill, 8 pixels clear of it, and inside the canvas.
+  assertEquals(placed.y, 12 + 40 + 8);
+  assert(placed.x >= 0 && placed.x + bar.width <= viewport.width);
+});
+
+Deno.test("toolbar placement: lowering under chrome never covers the caret or leaves the canvas (#3976)", () => {
+  const { viewport, bar, pill } = NARROW_WINDOW;
+  const chrome = NARROW_WINDOW.chrome();
+  const selection = { x: 100, y: -300, w: 600, h: 1_800 };
+  // A caret where the lowered bar would go: the bar keeps its old place rather than cover it.
+  const caret = { x: 300, y: pill.y + pill.h + 10, w: 2, h: 20 };
+  const covered = placeToolbar(selection, bar, viewport, {
+    chrome,
+    neighbors: [],
+    keepClear: caret,
+  }, null);
+  assert(covered !== null);
+  assertEquals(covered.side, "pinned");
+  assert(!overlaps({ x: covered.x, y: covered.y, w: bar.width, h: bar.height }, caret));
+  // A canvas with no room under the chrome for the bar still answers a placement, never throws.
+  const short = { width: 992, height: 80 };
+  const squeezed = placeToolbar(
+    selection,
+    bar,
+    short,
+    { chrome, neighbors: [], keepClear: null },
+    null,
+  );
+  assert(squeezed === null || Number.isFinite(squeezed.y));
+  // Chrome with no usable rectangle is left out.
+  const hostile: CanvasInset = { rect: { x: Number.NaN, y: 0, w: 10, h: 10 }, edge: "none" };
+  const fine = placeToolbar(selection, bar, viewport, {
+    chrome: [hostile],
+    neighbors: [],
+    keepClear: null,
+  }, null);
+  assertEquals(fine?.y, 8);
+});

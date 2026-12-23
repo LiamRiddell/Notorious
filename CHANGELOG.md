@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.8 (2026-12-23)
+
+### Fixed
+
+- While you edit a note in a narrow window, its formatting bar no longer slides under the board name or the comments button. Every control on the bar can be reached and clicked.
+
 ## 0.35.7 (2026-12-23)
 
 ### Fixed

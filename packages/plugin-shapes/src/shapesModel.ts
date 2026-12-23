@@ -15,7 +15,7 @@ import { SHAPE } from "./shapeDefinition.ts";
  */
 export const SHAPES_MODEL: ModelPart = Object.freeze({
   plugin: "shapes",
-  release: "0.35.7",
+  release: "0.35.8",
   version: 1,
   blockKinds: Object.freeze([
     "shape",

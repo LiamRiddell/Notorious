@@ -6,10 +6,12 @@
  * only when there is no room above inside the view, as the reference whiteboard's does, even when
  * the room above covers another block (#1794); pinned at the top of the safe area when neither fits
  * (a selection taller than the screen), and at its bottom when the top would cover the caret's line
- * of an edit. It keeps the side it had until that side no longer fits, so it does not jump while a
- * block grows. It stays 8 pixels inside the safe area (the canvas less the chrome along its edges)
- * and slides away from chrome floating in a corner. A selection wholly off screen, or anything that
- * is not a number, hides it. Pure, so every edge is tested without a screen.
+ * of an edit, and lowered under the chrome it meets when a bar too wide to slide beside it has no
+ * clear place at either end (#3976). It keeps the side it had until that side no longer fits, so it
+ * does not jump while a block grows. It stays 8 pixels inside the safe area (the canvas less the
+ * chrome along its edges) and slides away from chrome floating in a corner. A selection wholly off
+ * screen, or anything that is not a number, hides it. Pure, so every edge is tested without a
+ * screen.
  *
  * ```mermaid
  * flowchart TB
@@ -231,7 +233,8 @@ function choose(
 
 /**
  * The toolbar pinned inside the safe area over a selection too tall for either side: at its top,
- * or at its bottom when the top would cover the caret's line or chrome it cannot slide off.
+ * or at its bottom when the top would cover the caret's line or chrome it cannot slide off, or
+ * lowered under that chrome when the bottom is no better (#3976).
  */
 function pinned(
   start: { readonly x: number; readonly size: Size; readonly safe: Rect },
@@ -242,6 +245,38 @@ function pinned(
   if (top.box !== null) return { side: "pinned", box: top.box };
   const bottomY = Math.max(safe.y + TOOLBAR_GAP, safe.y + safe.h - TOOLBAR_GAP - size.height);
   const bottom = candidate("pinned", bottomY, true, start, obstacles);
-  const fallback = { x: start.x, y: safe.y + TOOLBAR_GAP, w: size.width, h: size.height };
-  return { side: "pinned", box: bottom.box ?? fallback };
+  if (bottom.box !== null) return { side: "pinned", box: bottom.box };
+  // A bar too wide to slide beside the chrome at the top, and chrome at the foot too: lowered
+  // under the chrome it meets, so it never sits over a control (#3976).
+  const topBox = { x: start.x, y: safe.y + TOOLBAR_GAP, w: size.width, h: size.height };
+  const lowered = lowerBelowChrome(topBox, obstacles, safe);
+  return { side: "pinned", box: lowered ?? topBox };
+}
+
+/**
+ * The box moved clear of the floating chrome: slid sideways where there is room (as
+ * `clearOfChrome` does), otherwise lowered to 8 pixels under the part it meets, and again for the
+ * next one, staying inside the safe area and off the caret's line. Null when no place is clear.
+ */
+function lowerBelowChrome(box: Rect, obstacles: PlacementObstacles, safe: Rect): Rect | null {
+  const floating = obstacles.chrome.filter((inset) =>
+    inset.edge === "none" && usableRect(inset.rect)
+  );
+  const caret = obstacles.keepClear;
+  const lowest = safe.y + safe.h - TOOLBAR_GAP;
+  let placed = box;
+  // Each part can lower the box once.
+  for (let round = 0; round <= floating.length; round++) {
+    const slid = clearOfChrome(placed, obstacles.chrome, safe);
+    if (slid !== null) {
+      const covers = caret !== null && usableRect(caret) && overlaps(slid, caret);
+      return covers ? null : slid;
+    }
+    const hits = floating.filter((inset) => overlaps(placed, inset.rect));
+    if (hits.length === 0) return placed;
+    const bottom = Math.max(...hits.map((inset) => inset.rect.y + inset.rect.h));
+    placed = { ...placed, y: bottom + TOOLBAR_GAP };
+    if (placed.y + placed.h > lowest) return null;
+  }
+  return null;
 }

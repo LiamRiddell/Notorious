@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-export-extras",
-  "version": "0.35.7",
+  "version": "0.35.8",
   "exports": {
     ".": "./module.ts",
     "./commands": "./commands.ts",
