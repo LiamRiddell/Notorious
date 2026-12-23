@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.35 (2026-12-23)
+
+### Fixed
+
+- A save that a network folder kept but reported as failed no longer leaves a block's content unsaved until the app restarts.
+
 ## 0.35.34 (2026-12-23)
 
 ### Fixed

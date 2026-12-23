@@ -31,7 +31,6 @@ import { fieldsOf, type Infer, oneOf, optional, text } from "@notorious/validati
 import { FORMAT, readFormatFile } from "./formatFile.ts";
 import { ID_PATTERN } from "./ids.ts";
 import {
-  chunkName,
   type ChunkWriting,
   type Coverage,
   encodeChunk,
@@ -70,7 +69,7 @@ import {
 import type { WaitingChunk } from "./dependencyGate.ts";
 import { type Rebuild, rebuildHere } from "./compactionSupervisor.ts";
 import { trustOf, type VaultTrust } from "./trust.ts";
-import { MOST_PASSED_OVER, ownChunkHeld } from "./ownChunkHeld.ts";
+import { writeChunkPassingOver } from "./ownChunkHeld.ts";
 import { latestSeen, writeSeen } from "./seen.ts";
 import {
   createText,
@@ -624,22 +623,21 @@ export class DocumentStore {
     update: Uint8Array,
     writing: ChunkWriting,
   ): Promise<{ readonly path: string; readonly number: number }> {
-    for (let passed = 0;; passed++) {
-      const number = this.#nextChunk;
-      const path = `${this.folder}/changes/${this.replica}/${chunkName(number)}`;
-      try {
-        await this.storage.create(path, await encodeChunk(this.replica, number, update, writing));
-        return { path, number };
-      } catch (error) {
-        const taken = error instanceof StorageExistsError && passed < MOST_PASSED_OVER &&
-          await ownChunkHeld(this.storage, this.document, path, { replica: this.replica, number });
-        if (!taken) throw error;
+    const written = await writeChunkPassingOver(this.storage, {
+      folder: this.folder,
+      replica: this.replica,
+      first: this.#nextChunk,
+      encode: (number) => encodeChunk(this.replica, number, update, writing),
+      held: (payload) => this.document.includes(payload),
+      passedOver: (number) => {
+        // The number is this replica's own whole chunk, so the run of numbers goes on past it.
         if ((this.#contiguous.get(this.replica) ?? 0) === number - 1) {
           this.#contiguous.set(this.replica, number);
         }
         this.#nextChunk = number + 1;
-      }
-    }
+      },
+    });
+    return written;
   }
 
   /**

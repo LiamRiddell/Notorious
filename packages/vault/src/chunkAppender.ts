@@ -4,20 +4,17 @@
  * document (ADR-0414 §3, ADR-0436): the content actor cuts each chunk from its live copy.
  */
 import { type VaultStorage } from "@notorious/storage";
-import {
-  chunkName,
-  encodeChunk,
-  type InventoryEntry,
-  MAX_CHUNK_PAYLOAD,
-  VaultFileError,
-} from "./files.ts";
+import { encodeChunk, type InventoryEntry, MAX_CHUNK_PAYLOAD, VaultFileError } from "./files.ts";
+import { carriedBy, writeChunkPassingOver } from "./ownChunkHeld.ts";
 import { trustOf } from "./trust.ts";
 
 /**
  * Appends chunks another thread cut to one replica's folder of a document, holding no copy of the
  * document (ADR-0414 §3, ADR-0436): the content actor cuts each chunk from its live copy and hands
  * the bytes over. Appends run one at a time, in the order asked, so two never take one number; a
- * write that fails leaves the number for the next, and the chunks before it on disk.
+ * write that fails leaves the number for the next, and the chunks before it on disk. A number
+ * taken by this replica's own whole chunk whose edits the updates being written hold is passed
+ * over, the disk having kept a file it reported as failed (#3960).
  */
 export class ChunkAppender {
   readonly #storage: VaultStorage;
@@ -86,11 +83,20 @@ export class ChunkAppender {
       inventory: this.#inventory(),
     };
     for (const update of updates) {
-      const number = this.#nextChunk;
-      const path = `${this.folder}/changes/${this.replica}/${chunkName(number)}`;
-      await this.#storage.create(path, await encodeChunk(this.replica, number, update, writing));
-      this.#nextChunk = number + 1;
-      paths.push(path);
+      const written = await writeChunkPassingOver(this.#storage, {
+        folder: this.folder,
+        replica: this.replica,
+        first: this.#nextChunk,
+        encode: (number) => encodeChunk(this.replica, number, update, writing),
+        // The appender holds no copy of the document, so what it holds is what it was asked to
+        // write: a chunk the disk kept whose edits are all in those updates is that earlier save.
+        held: (payload) => carriedBy(payload, updates),
+        passedOver: (number) => {
+          this.#nextChunk = number + 1;
+        },
+      });
+      this.#nextChunk = written.number + 1;
+      paths.push(written.path);
     }
     return paths;
   }

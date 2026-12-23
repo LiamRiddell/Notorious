@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { seededRandom } from "@notorious/model";
+import { type CrdtDocument, seededRandom } from "@notorious/model";
 import { StorageExistsError, StorageFailedError, type VaultStorage } from "@notorious/storage";
 import { boardFolder, createBoard, createVault, openBoard, TEMPORARY_SUFFIX } from "../module.ts";
 import { ownChunkHeld } from "../src/ownChunkHeld.ts";
@@ -44,6 +44,13 @@ async function withDisk(
   } finally {
     await removeWithRetry(root);
   }
+}
+
+/**
+ * What a payload must be for `ownChunkHeld`: every edit of it is in `document`.
+ */
+function held(document: CrdtDocument): (payload: Uint8Array) => boolean {
+  return (payload) => document.includes(payload);
 }
 
 /**
@@ -294,16 +301,19 @@ Deno.test("save faults: ownChunkHeld answers true only for a whole chunk of its 
     assert(path !== null);
     const number = (await chunkNumbers(folder, id)).length;
     const expected = { replica: REPLICA, number };
-    assertEquals(await ownChunkHeld(storage, store.document, path, expected), true);
+    assertEquals(await ownChunkHeld(storage, held(store.document), path, expected), true);
     // A file that is not there, a number it does not belong to and another replica's name.
     const missing = path.replace(/\d{6}\.chg$/, "000099.chg");
-    assertEquals(await ownChunkHeld(storage, store.document, missing, expected), false);
+    assertEquals(await ownChunkHeld(storage, held(store.document), missing, expected), false);
     assertEquals(
-      await ownChunkHeld(storage, store.document, path, { replica: REPLICA, number: number + 1 }),
+      await ownChunkHeld(storage, held(store.document), path, {
+        replica: REPLICA,
+        number: number + 1,
+      }),
       false,
     );
     assertEquals(
-      await ownChunkHeld(storage, store.document, path, {
+      await ownChunkHeld(storage, held(store.document), path, {
         replica: "01JB8Q00000000000000000CCC",
         number,
       }),
@@ -311,6 +321,6 @@ Deno.test("save faults: ownChunkHeld answers true only for a whole chunk of its 
     );
     // A document that lacks what the chunk holds is not the one that wrote it.
     const stranger = await createBoard(storage, "01JB8Q00000000000000000DDD");
-    assertEquals(await ownChunkHeld(storage, stranger.store.document, path, expected), false);
+    assertEquals(await ownChunkHeld(storage, held(stranger.store.document), path, expected), false);
   });
 });
