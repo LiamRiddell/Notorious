@@ -1,19 +1,19 @@
 {
-  "version": "0.35.28",
+  "version": "0.35.29",
   "macosVersion": "0.35.27",
   "released": "2026-12-23",
   "windows": {
     "installer": {
-      "file": "notorious-0.35.28-windows-x64-setup.exe",
-      "size": 105683171,
-      "sha256": "e9055946b66b8ef91d4eca190b7fe702ce80d29cdada185dd6db41ea01bbaa32",
-      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.28/notorious-0.35.28-windows-x64-setup.exe"
+      "file": "notorious-0.35.29-windows-x64-setup.exe",
+      "size": 105688783,
+      "sha256": "65152d2c5b7648da50a4ce13e47402d5749f2063a85707465461c4a31341ea0d",
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.29/notorious-0.35.29-windows-x64-setup.exe"
     },
     "archive": {
-      "file": "notorious-0.35.28-windows-x64.zip",
-      "size": 158267392,
-      "sha256": "c4757d8d507891937d334d29f74e2885bb1f7fb551d7aa37e380949ea040dc10",
-      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.28/notorious-0.35.28-windows-x64.zip"
+      "file": "notorious-0.35.29-windows-x64.zip",
+      "size": 158270968,
+      "sha256": "6411bf366700e1b45c1d4c3f435617bc6ad5df0e7d5f5334e1d3f59cddac6b7f",
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.29/notorious-0.35.29-windows-x64.zip"
     }
   },
   "macosArm64": {
@@ -46,22 +46,22 @@
   },
   "linux": {
     "deb": {
-      "file": "notorious-0.35.28-linux-x64.deb",
-      "size": 109818888,
-      "sha256": "14592f004e84ba95fcca642adff513f502192b94771653cbadb5bd9db3e65bc3",
-      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.28/notorious-0.35.28-linux-x64.deb"
+      "file": "notorious-0.35.29-linux-x64.deb",
+      "size": 109828416,
+      "sha256": "9db4f769a76ded59de237a541ebcee1d48f57ddd3fe1c87b651fcf30349d0da4",
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.29/notorious-0.35.29-linux-x64.deb"
     },
     "appImage": {
-      "file": "notorious-0.35.28-linux-x64.AppImage",
-      "size": 151529976,
-      "sha256": "e9b813301bb2121162a3e1b1f5f3cb0460e07be8c9f06dc54e34090138e50477",
-      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.28/notorious-0.35.28-linux-x64.AppImage"
+      "file": "notorious-0.35.29-linux-x64.AppImage",
+      "size": 151579128,
+      "sha256": "49a695d673d2610d78f7d21f1d2e6c90e7cfde95aecf5127bbcf99f69be460bf",
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.29/notorious-0.35.29-linux-x64.AppImage"
     },
     "archive": {
-      "file": "notorious-0.35.28-linux-x64.tar.gz",
-      "size": 162753571,
-      "sha256": "94cab2cb8aa65319465107fe0fa6a8aaaee3e901d5eacaf17b076fd73ca36a2e",
-      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.28/notorious-0.35.28-linux-x64.tar.gz"
+      "file": "notorious-0.35.29-linux-x64.tar.gz",
+      "size": 162757237,
+      "sha256": "886e7cd303780e77bf3bfe8f9ac51880ede46d0ddc4a8f72025331cd7db3155e",
+      "url": "https://github.com/LiamRiddell/Notorious/releases/download/v0.35.29/notorious-0.35.29-linux-x64.tar.gz"
     }
   }
 }
