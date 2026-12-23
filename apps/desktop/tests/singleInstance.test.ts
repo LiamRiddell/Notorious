@@ -13,6 +13,7 @@ import {
   askToOpenAs,
   CLAIM_WAIT_MS,
   claimInstance,
+  foundCopy,
   INSTANCE_ADDRESS,
   INSTANCE_FILE,
   LOCK_FILE,
@@ -21,6 +22,7 @@ import {
   portIsFree,
   readAddress,
   sameKey,
+  staleLockTest,
   TAKEOVER_FILE,
   TAKEOVER_STALE_MS,
   takeOverLock,
@@ -442,6 +444,43 @@ Deno.test("instance: two starts at once on a stale lock end with one running and
       for (const claim of claims) if (claim.kind === "running") await claim.instance.release();
     });
   }
+});
+
+Deno.test("instance: a start that read the dead address, and acts only after another start runs, leaves its lock alone", async () => {
+  await withFolder(async (folder) => {
+    await leaveStale(folder);
+    // The slow start reads the dead copy's address, then nothing of it runs for a while.
+    const found = await foundCopy(folder);
+    assert(found.address !== null && found.written !== null);
+    // Another start takes the old lock over, runs, and writes an address of its own.
+    const first = await claimInstance(folder, () => {});
+    assertEquals(first.kind, "running");
+    const taken = (await Deno.stat(join(folder, LOCK_FILE))).mtime?.getTime();
+    // Now the slow start acts on what it read. The new lock is not the old one, so it stays.
+    const isOld = staleLockTest(found.written);
+    assert(isOld !== null);
+    await takeOverLock(folder, isOld);
+    assertEquals((await Deno.stat(join(folder, LOCK_FILE))).mtime?.getTime(), taken);
+    const second = await claimInstance(folder, () => {});
+    assertEquals(second.kind, "handed-over");
+    if (first.kind === "running") await first.instance.release();
+  });
+});
+
+Deno.test("foundCopy and staleLockTest: nothing there, a file that is no address, and the times at the edge", async () => {
+  await withFolder(async (folder) => {
+    assertEquals(await foundCopy(folder), { address: null, written: null });
+    // A file that is no address still has a time, and gives no copy to ask.
+    await Deno.writeTextFile(join(folder, INSTANCE_FILE), "__proto__");
+    const odd = await foundCopy(folder);
+    assertEquals(odd.address, null);
+    assert(odd.written !== null);
+  });
+  assertEquals(staleLockTest(null), null);
+  const isOld = staleLockTest(1_000);
+  assertEquals([999, 1_000, 1_001].map((time) => isOld?.(time)), [true, true, false]);
+  // A lock whose time is no number is never taken for the old one.
+  assertEquals(isOld?.(Number.NaN), false);
 });
 
 Deno.test("instance: a start that decided on the old lock before another took a new one leaves the new one alone, 50 times (#3991)", async () => {

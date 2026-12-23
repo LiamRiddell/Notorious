@@ -272,12 +272,12 @@ export async function claimInstance(
   allow: AllowForeground = () => {},
   launch: LaunchRequest = NO_LAUNCH,
 ): Promise<Claim> {
-  const existing = await currentAddress(folder);
+  const { address: existing, written } = await foundCopy(folder);
   const asked = existing === null ? null : await askToOpenAs(existing, allow, launch);
   if (asked === "opened") return { kind: "handed-over" };
   if (asked === "gone") {
     // The copy that held the lock is gone, which the address it wrote shows: no wait (#3991).
-    const stale = await staleLockTest(folder);
+    const stale = staleLockTest(written);
     if (stale !== null) await takeOverLock(folder, stale);
   }
   if (!(await takeLock(folder))) {
@@ -307,15 +307,34 @@ function lockModified(folder: string): Promise<number | null> {
 }
 
 /**
- * How to tell the lock file left by the copy whose address file is there, from a lock taken
- * since: the address is written after the lock is taken, so a lock no newer than the address
- * belongs to that copy, and a newer one was taken by a start that has not written its address
- * yet, which is waited for. Null when there is no lock or no address to judge by.
+ * The copy a start found: the address it read, and when that address file was written, in
+ * milliseconds, or null for either when there is none.
  */
-async function staleLockTest(folder: string): Promise<((modified: number) => boolean) | null> {
-  const addressModified = await fileModified(join(folder, INSTANCE_FILE));
-  if (addressModified === null || await lockModified(folder) === null) return null;
-  return (modified) => modified <= addressModified;
+export interface FoundCopy {
+  readonly address: InstanceAddress | null;
+  readonly written: number | null;
+}
+
+/**
+ * Reads the address file and when it was written. The time is read first, on purpose: another
+ * start may replace the file at any moment, and a time older than the address read is harmless,
+ * while a newer one would make that start's new lock look like the old one (`staleLockTest`).
+ */
+export async function foundCopy(folder: string): Promise<FoundCopy> {
+  const written = await fileModified(join(folder, INSTANCE_FILE));
+  return { written, address: await currentAddress(folder) };
+}
+
+/**
+ * How to tell the lock file left by the copy whose address was `written` then, from a lock taken
+ * since: the address is written after the lock is taken, so a lock no newer than the address
+ * belongs to that copy, and a newer one was taken by a start that is running or about to, which
+ * is waited for. `written` is the time found with the address, never one read later: by then
+ * another start may have taken a new lock and written its own address, and both would run. Null
+ * when there is no time to judge by.
+ */
+export function staleLockTest(written: number | null): ((modified: number) => boolean) | null {
+  return written === null ? null : (modified) => modified <= written;
 }
 
 /**

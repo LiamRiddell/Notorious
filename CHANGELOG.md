@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.12 (2026-12-23)
+
+### Fixed
+
+- Starting Notorious twice at the same moment after a crash could leave two copies running. One start now always hands over to the other.
+
 ## 0.35.11 (2026-12-23)
 
 ### Fixed
