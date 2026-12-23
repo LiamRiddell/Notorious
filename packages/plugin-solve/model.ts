@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const SOLVE_MODEL: ModelPart = Object.freeze({
   plugin: "solve",
-  release: "0.35.12",
+  release: "0.35.13",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

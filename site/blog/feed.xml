@@ -29,6 +29,13 @@
       <description>A real deno desktop app on Windows, macOS and Linux: its layout, permissions, builds and installers, and when to pick Electron or Tauri instead.</description>
     </item>
     <item>
+      <title>JSON Canvas export: what survives and what is lost</title>
+      <link>https://liamriddell.github.io/Notorious/blog/json-canvas-export.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/json-canvas-export.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>What Notorious writes to a .canvas file for each block, what the JSON Canvas format cannot hold, and whether we import .canvas files. With real output.</description>
+    </item>
+    <item>
       <title>Local first app architecture: how we keep a board</title>
       <link>https://liamriddell.github.io/Notorious/blog/local-first-app-architecture.html</link>
       <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/local-first-app-architecture.html</guid>
@@ -41,6 +48,13 @@
       <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/undo-for-ai-agents.html</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
       <description>Approval and rollback are two different jobs for an AI agent. How we built both, and what undo still cannot put back.</description>
+    </item>
+    <item>
+      <title>Whiteboard MCP server: what to check before you pick one</title>
+      <link>https://liamriddell.github.io/Notorious/blog/whiteboard-mcp-server.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/whiteboard-mcp-server.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Six checks for any whiteboard MCP server: read back, change, authorship, undo, where it runs and what its key reaches. Our answers, with real calls.</description>
     </item>
     <item>
       <title>Notorious public alpha: what it is and what is not done</title>

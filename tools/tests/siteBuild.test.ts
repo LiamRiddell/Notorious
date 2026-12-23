@@ -448,6 +448,7 @@ const POST_SOURCES = [
   "https://docs.deno.com/",
   "https://www.electronjs.org/docs/",
   "https://v2.tauri.app/",
+  "https://jsoncanvas.org/",
 ];
 
 Deno.test("site: every link and file reference resolves, and GitHub has one address", async () => {

@@ -1,0 +1,214 @@
+<!-- title: JSON Canvas export: what survives and what is lost -->
+<!-- description: What Notorious writes to a .canvas file for each block, what the JSON Canvas format cannot hold, and whether we import .canvas files. With real output. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<style>
+.figure > svg {
+  width: 100%;
+  height: auto;
+  max-width: calc(var(--space-unit) * 110);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+
+.canvas-box {
+  fill: var(--card);
+  stroke: var(--border-strong);
+}
+
+.canvas-file {
+  fill: var(--secondary);
+  stroke: var(--border-strong);
+}
+
+.canvas-own {
+  fill: var(--secondary);
+  stroke: var(--selection);
+}
+
+.canvas-line {
+  stroke: var(--muted-foreground-more);
+  fill: none;
+}
+
+.canvas-arrow {
+  fill: var(--muted-foreground-more);
+}
+
+.canvas-title {
+  fill: var(--foreground);
+  font-weight: 650;
+}
+
+.canvas-note {
+  fill: var(--muted-foreground-more);
+}
+
+.canvas-text {
+  fill: var(--foreground);
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">Your board as a .canvas file.</h1>
+        <p
+          class="lede text-card-title">What we write for each block, what the format cannot hold, and whether we read it back.</p>
+        <p
+          class="text-small muted">Notorious public alpha, version {{ version }}. For anyone with .canvas files, or who wants their boards readable elsewhere.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="docs-body">
+        <p>JSON Canvas is an open file format for infinite canvases. A file ends in <code>.canvas</code> and holds plain JSON. Notorious exports a board as one, and imports one. The format is defined at <a href="https://jsoncanvas.org/spec/1.0/">jsoncanvas.org</a>, which is the source for every statement about it here.</p>
+        <p>We build Notorious, a free, open source, local first infinite canvas where people and agents work on the same board. The files below were made by running our export code on a small board, not written by hand.</p>
+
+        <h2>The format fits in one small file</h2>
+        <p>A file has two lists, <code>nodes</code> and <code>edges</code>. A node is a <code>text</code>, <code>file</code>, <code>link</code> or <code>group</code>, with an <code>id</code>, a place and a size in whole numbers, and an optional <code>color</code>. An edge joins two nodes by id, and may name a side, an arrowhead, a color and a label. Nodes are listed lowest first, so the last one draws on top. This is the whole export of a board with a frame, a note and a sticky joined by one connector:</p>
+        <pre><code>{
+  "nodes": [
+    { "id": "frame1", "x": 0, "y": 0, "width": 700, "height": 400,
+      "type": "group", "label": "Launch week" },
+    { "id": "note1", "x": 40, "y": 60, "width": 280, "height": 140,
+      "type": "text", "text": "# Plan\n\nShip on **Tuesday**" },
+    { "id": "sticky1", "x": 400, "y": 80, "width": 200, "height": 200,
+      "type": "text", "text": "Tell people", "color": "3" }
+  ],
+  "edges": [
+    { "id": "edge1", "fromNode": "note1", "toNode": "sticky1",
+      "fromSide": "right", "toSide": "left", "label": "then" }
+  ]
+}</code></pre>
+        <p>The file is shown with its lines folded to fit. The values are the ones the export wrote. The note's title became a Markdown heading, the sticky became a text node with color <code>"3"</code>, which the format's own palette calls yellow, and the frame became a group.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 420 268" role="img" aria-labelledby="map-title map-desc" font-size="15">
+            <title id="map-title">A board and its .canvas file, block by block</title>
+            <desc
+              id="map-desc">Four rows, each joining a thing on the board to what the file holds. A frame becomes a group node with a label. A note becomes a text node of Markdown. A sticky becomes a text node with color 3. A connector becomes an edge with fromNode, toNode and a label.</desc>
+            <defs>
+              <marker id="map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"
+                markerHeight="8" orient="auto">
+                <path class="canvas-arrow" d="M0 0 L8 4 L0 8 z" />
+              </marker>
+            </defs>
+            <text class="canvas-note" x="4" y="16" font-size="14">On the board</text>
+            <text class="canvas-note" x="232" y="16" font-size="14">In the file</text>
+            <g class="canvas-box" stroke-width="1">
+              <rect x="4" y="26" width="168" height="46" rx="8" />
+              <rect x="4" y="88" width="168" height="46" rx="8" />
+              <rect x="4" y="150" width="168" height="46" rx="8" />
+              <rect x="4" y="212" width="168" height="46" rx="8" />
+            </g>
+            <g class="canvas-file" stroke-width="1">
+              <rect x="232" y="26" width="184" height="46" rx="8" />
+              <rect x="232" y="88" width="184" height="46" rx="8" />
+              <rect x="232" y="150" width="184" height="46" rx="8" />
+              <rect x="232" y="212" width="184" height="46" rx="8" />
+            </g>
+            <g class="canvas-title">
+              <text x="16" y="54">Frame</text>
+              <text x="16" y="116">Note</text>
+              <text x="16" y="178">Sticky</text>
+              <text x="16" y="240">Connector</text>
+            </g>
+            <g class="canvas-text">
+              <text x="244" y="46">group node<tspan x="244" dy="18">with a label</tspan></text>
+              <text x="244" y="108">text node<tspan x="244" dy="18">holding Markdown</tspan></text>
+              <text x="244" y="170">text node<tspan x="244" dy="18">with color "3"</tspan></text>
+              <text x="244"
+                y="232">edge: fromNode,<tspan x="244" dy="18">toNode and label</tspan></text>
+            </g>
+            <g class="canvas-line" stroke-width="1">
+              <path d="M172 49 H228" marker-end="url(#map-arrow)" />
+              <path d="M172 111 H228" marker-end="url(#map-arrow)" />
+              <path d="M172 173 H228" marker-end="url(#map-arrow)" />
+              <path d="M172 235 H228" marker-end="url(#map-arrow)" />
+            </g>
+          </svg>
+          <figcaption>Each thing on the board becomes one entry in the file.</figcaption>
+        </figure>
+
+        <h2>What each block becomes</h2>
+        <ul class="docs-list">
+          <li><span>Note</span><span>A text node: its title as a Markdown heading, then its text.</span></li>
+          <li><span>Sticky</span><span>A text node with color <code>"3"</code>, or its fill as a hex code when you changed it.</span></li>
+          <li><span>Text block</span><span>A text node holding its Markdown.</span></li>
+          <li><span>Shape</span><span>A text node holding its words. The outline is not in the format.</span></li>
+          <li><span>Frame</span><span>A group node whose label is the frame's name, or Untitled frame.</span></li>
+          <li><span>Pen drawing</span><span>A text node whose text is the drawing as SVG source.</span></li>
+          <li><span>Image</span><span>A file node naming <code>images/</code> and the picture's name. The picture is written to that folder beside the file.</span></li>
+          <li><span>Link card</span><span>A link node holding the address.</span></li>
+          <li><span>Board link</span><span>A file node naming the other board's .canvas file, which a single board export does not write.</span></li>
+          <li><span>Connector</span><span>An edge, with sides, a label and arrowheads where they differ from the format's defaults. An end on empty board becomes a one unit text node.</span></li>
+        </ul>
+
+        <h2>What the format cannot hold</h2>
+        <p>JSON Canvas has no place for most of what a board knows. Other tools lose it, or show it wrong:</p>
+        <ul>
+          <li>Frame membership. A group node holds nothing; a reader works out what is inside by position.</li>
+          <li>Shape outlines. A rhombus is a text node to another tool.</li>
+          <li>Pen drawings. The file holds SVG source in a text node, so a viewer gets markup, not a drawing it knows.</li>
+          <li>Turns, flips, locks, fonts, borders and text colors.</li>
+          <li>Board backgrounds. They are left out of the file.</li>
+          <li>Comment threads, and who made and last changed each block.</li>
+        </ul>
+        <p>We do not drop the rest on the floor. The export adds keys that begin with <code>notorious</code>, which the format does not define, so our import can read them back. This is a sticky with a fill, a lock and an author:</p>
+        <pre><code>{ "id": "s1", "x": 0, "y": 0, "width": 200, "height": 200,
+  "type": "text", "text": "Tell people", "color": "#e6f0fd",
+  "notorious": { "kind": "sticky", "style": { "fill": "light_blue" } },
+  "notoriousCreated": { "kind": "agent", "name": "Research agent", "at": 1798002219656 },
+  "notoriousEdited": { "kind": "agent", "name": "Research agent", "at": 1798002229656 },
+  "notoriousLocked": true }</code></pre>
+        <figure class="figure">
+          <svg viewBox="0 0 420 210" role="img" aria-labelledby="layers-title layers-desc"
+            font-size="15">
+            <title id="layers-title">Two readers of one node</title>
+            <desc
+              id="layers-desc">One node drawn as two stacked parts. The top part holds what any tool reads: id, place, size, type, text and color. The bottom part holds what only Notorious reads: the notorious key with the kind and style, and the keys for who made it, who changed it last and a lock.</desc>
+            <text class="canvas-note" x="4" y="16" font-size="14">One node in the file</text>
+            <rect class="canvas-file" x="4" y="26" width="412" height="76" rx="10"
+              stroke-width="1" />
+            <text class="canvas-title" x="18" y="52">Any tool reads</text>
+            <text class="canvas-text" x="18" y="76">id, x, y, width, height,</text>
+            <text class="canvas-text" x="18" y="94">type, text, color</text>
+            <rect class="canvas-own" x="4" y="112" width="412" height="94" rx="10"
+              stroke-width="1" />
+            <text class="canvas-title" x="18" y="138">Only Notorious reads</text>
+            <text class="canvas-text" x="18" y="162">notorious: kind and style</text>
+            <text class="canvas-text" x="18" y="180">notoriousCreated, notoriousEdited</text>
+            <text class="canvas-text" x="18" y="198">notoriousLocked</text>
+          </svg>
+          <figcaption>The top part is the format. The bottom part is ours, and other tools may ignore it.</figcaption>
+        </figure>
+
+        <h2>Do we import .canvas files? Yes</h2>
+        <p>With a board open, choose Import from the File menu, then pick one <code>.canvas</code> file. It becomes a new board beside the one you are on, and opens. A file over 100 MB or with more than 10,000 nodes is refused whole, and nothing is added.</p>
+        <p>A file we wrote comes back as the same kinds of block, because it carries the <code>notorious</code> keys. A file from another tool has none, so we read it as the format says:</p>
+        <ul>
+          <li>A text node becomes a note, with its first heading as the title. A yellow one, color <code>"3"</code>, becomes a sticky.</li>
+          <li>A link node becomes a link card. A file node becomes a note holding the path.</li>
+          <li>A group becomes a frame, holding what lies inside it.</li>
+          <li>An edge becomes a connector, keeping its label, its color and its arrowheads.</li>
+          <li>Node colors other than yellow, and a group's background image, are dropped.</li>
+        </ul>
+        <p>To bring a whole export back with its pictures, use File, Import an exported folder. It makes a board of each .canvas file in the folder and reads the pictures from <code>images/</code>.</p>
+
+        <h2>What we have and have not tried</h2>
+        <p>Our tests check an export of every kind of block against a copy of the 1.0 spec, and read exports back in. We ran the import on a file written to the spec by hand, not on files from other canvas apps, and we have not opened our files in any of them. We have not checked what importing a single file does with its pictures, so use the folder import for those.</p>
+
+        <h2>Read the code</h2>
+        <p>Notorious is open source under the AGPL-3.0. The code is at <a href="{{ githubUrl }}">{{ githubUrl }}</a>.</p>
+        <p>If you keep boards in .canvas files, which block would you most want us to write in a form other tools can show?</p>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

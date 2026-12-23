@@ -2538,5 +2538,12 @@
     ],
     "reason": "First pictures of a note edited with a line it cannot answer: the message sits on its own row under the line and every answer stays inside the note; viewed in light and dark",
     "issue": 3975
+  },
+  {
+    "stories": [
+      "app-onboardingback--back-keeps-what-was-typed"
+    ],
+    "reason": "New story: Back to the welcome and Get started again keep the name and the location typed; first pictures, viewed in both themes",
+    "issue": 4006
   }
 ]

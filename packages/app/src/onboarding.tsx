@@ -66,6 +66,15 @@ function reason(failure: unknown): string {
 }
 
 /**
+ * What the person has typed on the vault step: a field not yet typed in is absent, and shows the
+ * default.
+ */
+export interface VaultDraft {
+  readonly name?: string;
+  readonly location?: string;
+}
+
+/**
  * Onboarding, on its own lifted panel.
  */
 export const Onboarding = inVaultMessages(OnboardingScreen);
@@ -85,10 +94,19 @@ interface OnboardingProps {
 function OnboardingScreen(props: OnboardingProps): ReactNode {
   const translate = useTranslate();
   const { state, actions } = props;
+  // What was typed on the vault step outlives the step, so Back and Get started again find it.
+  const [draft, setDraft] = useState<VaultDraft>({});
   const step = state.step === 1
     ? <WelcomeStep actions={actions} lost={props.app.lostVault ?? null} />
     : state.step === 2
-    ? <VaultStep location={props.app.defaultLocation} actions={actions} />
+    ? (
+      <VaultStep
+        draft={draft}
+        onDraft={setDraft}
+        location={props.app.defaultLocation}
+        actions={actions}
+      />
+    )
     : state.step === 3
     ? <ProjectStep actions={actions} />
     : <AiStep endpoint={props.app.agentEndpoint ?? null} board={state.board} actions={actions} />;
@@ -275,11 +293,18 @@ export function lostName(folder: string): string {
  * Step 2: the vault's name and where it goes, with the whole path it will have.
  */
 function VaultStep(
-  props: { readonly location: string; readonly actions: OnboardingActions },
+  props: {
+    readonly location: string;
+    readonly actions: OnboardingActions;
+    readonly draft: VaultDraft;
+    readonly onDraft: (draft: VaultDraft) => void;
+  },
 ): ReactNode {
   const translate = useTranslate();
-  const [name, setName] = useState(() => translateNow("welcome.defaultName"));
-  const [location, setLocation] = useState(props.location);
+  const name = props.draft.name ?? translateNow("welcome.defaultName");
+  const location = props.draft.location ?? props.location;
+  const setName = (typed: string) => props.onDraft({ ...props.draft, name: typed });
+  const setLocation = (typed: string) => props.onDraft({ ...props.draft, location: typed });
   // A name problem shows under Name and a folder problem under Location (#465).
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);

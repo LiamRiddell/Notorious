@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.13 (2026-12-23)
+
+### Fixed
+
+- Going Back from "Create your vault" and pressing Get started again no longer empties the name and the location you typed.
+
 ## 0.35.12 (2026-12-23)
 
 ### Fixed
