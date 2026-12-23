@@ -214,12 +214,16 @@ Deno.test("agents: an agent starts a session and is offered every command as a t
     for (const command of createRegistry([HISTORY_STAND_INS]).list()) {
       // Window commands need a window and render commands a render runner, neither given here
       // (renderTool.test.ts offers them); app commands and view commands (the person's own
-      // screen) are the person's alone.
+      // screen) are the person's alone, and so is a vault command marked for people only
+      // (accepting an agent's work, #4026).
+      const peopleOnly = command.kind === "vault" && command.peopleOnly !== undefined;
       const offered = command.kind !== "window" && command.kind !== "app" &&
-        command.kind !== "view" && command.kind !== "render";
+        command.kind !== "view" && command.kind !== "render" && !peopleOnly;
       assertEquals(names.includes(toolName(command.name)), offered, command.name);
     }
     assert(names.includes("board_list") && names.includes("board_batch"));
+    // Named here as well, so a mark that went missing from the command fails this test.
+    assert(!names.includes("vault_thread_accept") && names.includes("vault_thread_discard"));
     const move = tools.find((tool) => tool.name === "board_block_move");
     const required = readAs(list(ANY_TEXT, { max: 100 }), move?.inputSchema["required"]);
     assertEquals(required.slice(0, 1), ["board"]);

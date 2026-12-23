@@ -16,14 +16,16 @@ export const PACKAGE_NAME = "@notorious/mcp-code-mode";
 
 /**
  * The commands an agent whose key reaches everything may be offered: every command but the
- * person's own (app commands) and those that drive the person's screen (view commands). A
+ * person's own (app commands), those that drive the person's screen (view commands) and those only
+ * a person may run (`peopleOnly`, accepting a thread's work, #4026). A
  * session's catalog is built from fewer, the ones its scope and the plugins that are on allow;
  * this is the widest, for the reference and the tests that keep the API in step with the
  * registry.
  */
 export function agentCommands(commands: readonly Command[]): Command[] {
   return commands.filter((command) =>
-    command.kind !== "app" && command.kind !== "view" && !collides(command)
+    command.kind !== "app" && command.kind !== "view" && !collides(command) &&
+    !(command.kind === "vault" && command.peopleOnly !== undefined)
   );
 }
 

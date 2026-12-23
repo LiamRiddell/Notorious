@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.9 (2026-12-23)
+
+### Fixed
+
+- An agent can no longer accept work, its own or another agent's, whatever its key reaches. Accepting is for people: the tool is no longer offered to agents, a call to it is refused with the reason, and an agent can still discard its own thread.
+
 ## 0.35.8 (2026-12-23)
 
 ### Fixed

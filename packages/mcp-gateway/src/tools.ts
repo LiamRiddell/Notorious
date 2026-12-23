@@ -351,6 +351,8 @@ export function offered(context: ToolContext, session: AgentSession, command: Co
   if (command.kind === "window") return context.window !== undefined;
   if (command.kind === "render") return context.render !== undefined;
   if (command.kind === "vault") {
+    // Every session is an agent, whatever its key reaches: a person-only command is never offered.
+    if (command.peopleOnly !== undefined) return false;
     return context.vault !== undefined &&
       (session.scope.boards === "all" || command.anyScope === true ||
         command.boardScoped === true);
@@ -737,6 +739,20 @@ async function callRequest(
 }
 
 /**
+ * The refusal a call gets before anything is asked: a person-only command is refused with its
+ * reason whatever the key reaches (#4026), and a write by a key that only reads. Null when neither.
+ */
+function refusedBeforeAsking(session: AgentSession, command: Command): ToolResult | null {
+  if (command.kind === "vault" && command.peopleOnly !== undefined) {
+    return refused("not_allowed", command.peopleOnly);
+  }
+  if (writes(command) && session.scope.readOnly) {
+    return refused("not_allowed", "this agent may only read");
+  }
+  return null;
+}
+
+/**
  * Runs one registered command for an agent.
  */
 async function callCommand(
@@ -746,9 +762,8 @@ async function callCommand(
   args: Readonly<Record<string, unknown>>,
   route?: CallRoute,
 ): Promise<ToolResult> {
-  if (writes(command) && session.scope.readOnly) {
-    return refused("not_allowed", "this agent may only read");
-  }
+  const early = refusedBeforeAsking(session, command);
+  if (early !== null) return early;
   if (!offered(context, session, command)) {
     return refused("not_allowed", "this agent may not run " + command.name);
   }

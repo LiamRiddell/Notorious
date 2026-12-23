@@ -1,6 +1,6 @@
 {
   "name": "@notorious/desktop-plugins",
-  "version": "0.35.8",
+  "version": "0.35.9",
   "exports": {
     "./core": "./core.ts",
     "./page": "./page.ts"

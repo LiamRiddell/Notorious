@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-images",
-  "version": "0.35.8",
+  "version": "0.35.9",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

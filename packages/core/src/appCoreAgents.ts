@@ -234,6 +234,16 @@ export abstract class AppCoreAgents extends AppCoreExports {
         context: { what: "command" },
       });
     }
+    // Accepting a thread's work is a person's: refused here whatever the gateway lists or the key
+    // reaches, so a caller that skips the gateway's refusal still gets none (#4026).
+    const people = this.registry.get(name);
+    if (people?.kind === "vault" && people.peopleOnly !== undefined) {
+      throw new InvalidOperationError({
+        code: "agent.refused",
+        message: people.peopleOnly,
+        context: { what: "command" },
+      });
+    }
     try {
       if (vault !== null) await this.agentVault(vault);
       // An agent is answered the brand colors alone, never the app, which names the person's

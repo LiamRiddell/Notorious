@@ -21,12 +21,12 @@ To find blocks and lay them out, use board.query and board.layout:
 
 Types are checked before the run (not in a session run): a mistake is refused with its line and nothing runs, and a call with wrong input is refused when it runs. A refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says what would help. All edits of one run are one change and one undo step on one board, or nothing if the script fails. Pass preview: true to see the change without applying it. Pass session: true to keep the script's top-level variables, functions and classes for your next run here (a failed run ends the session). Pass recipe: an id from vault_recipe_list in place of script to run a saved script, under your own scope. A script cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, store a picture): the vault_ tools beside notorious_run do that. The script runs in a small sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).
 
-The API has 245 commands. Find what you need before you write the script:
+The API has 244 commands. Find what you need before you write the script:
   notorious_api_search({ query: "move blocks into a frame" })  ranked commands, one line each
   notorious_api_search({ query: "board.block.*" })             one namespace
   notorious_api_describe({ names: ["board.frame.wrap"] })      declarations and an example
 
-Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.tag (4), vault.style (4), board.blocks (3), board.export (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), vault.thread (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1).
+Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.tag (4), vault.style (4), board.blocks (3), board.export (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1), vault.thread (1).
 ```
 
 ## The declarations
@@ -611,11 +611,6 @@ type VaultRecipeReadInput = {
 type VaultTemplateReadInput = {
   /** A template's id (at most 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
   template: string;
-};
-
-type VaultThreadAcceptInput = {
-  /** The thread, by its id (at most 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
-  thread: string;
 };
 
 /** One board's commands. */
@@ -3787,17 +3782,14 @@ interface VaultApi {
   };
   readonly thread: {
     /**
-     * Accept a thread's work. Keeps everything one thread changed as it is, so its work is no longer offered to be discarded. Nothing on the boards changes. A thread whose work was discarded cannot be accepted, and an accepted thread cannot be discarded.
-     * Writes; part of this run's one change and one undo step. Tool: vault_thread_accept.
-     * @example await notorious.vault.thread.accept({ thread: "block1" });
-     */
-    accept(input: VaultThreadAcceptInput): Promise<unknown>;
-    /**
      * Discard a thread's work. Takes back everything one thread changed, on every board it changed, as one change per board by whoever asks, or two when it puts tags back on a block it brought back. Each part another writer changed since stays as it is, and a block someone else took up stays; the answer counts what went back and what stayed.
      * Writes; part of this run's one change and one undo step. Tool: vault_thread_discard.
      * @example await notorious.vault.thread.discard({ thread: "block1" });
      */
-    discard(input: VaultThreadAcceptInput): Promise<unknown>;
+    discard(input: {
+      /** The thread, by its id (at most 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
+      thread: string;
+    }): Promise<unknown>;
   };
 }
 ```

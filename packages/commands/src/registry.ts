@@ -369,6 +369,14 @@ export interface VaultCommand<Input = unknown> extends CommandBase<Input> {
    * markers with its provenance. The core never runs it by name.
    */
   readonly readsContent?: true;
+  /**
+   * Set, with the reason in plain words, for a vault command that only a person may run (#4026):
+   * accepting a thread's work, which promises that a person looked at it. Every MCP session is an
+   * agent, whatever its key reaches, so the gateway never lists the command (tools mode or Code
+   * Mode) and refuses a call to it with this reason, and the core refuses it again where the
+   * command runs for an agent, so no route reaches it by hiding alone.
+   */
+  readonly peopleOnly?: string;
 }
 
 /**

@@ -149,6 +149,9 @@ const WHERE: ReadonlyMap<string, string> = new Map([
  * boards of a scope (a restore, whose board outside the scope is refused).
  */
 function whereWords(command: Command): string {
+  if (command.kind === "vault" && command.peopleOnly !== undefined) {
+    return ` Never offered to agents, and refused to them whatever their key reaches: only a person runs it. ${command.peopleOnly}`;
+  }
   if (command.kind === "vault" && command.anyScope === true) {
     return " Offered to every agent that may run it, whatever boards its scope reaches.";
   }

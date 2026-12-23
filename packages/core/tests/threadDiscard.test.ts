@@ -327,6 +327,63 @@ Deno.test("thread discard through the core: an agent can discard its own thread 
   });
 });
 
+Deno.test("thread accept through the core: an agent with a whole-vault key is refused accept, its own thread's and another's, and may still discard its own (#4026)", async () => {
+  await withBoards(1, async ({ core, bridge, boards: [board = ""] }) => {
+    const other = await agent(core, board, "t-other");
+    await by(core, other, board, add("theirs", 400));
+    other.close();
+    const endpoint = startAgentEndpoint({
+      connect: (target, vault) => core.connectAgent(target, vault),
+      boards: { list: (vault) => core.agentBoards(vault) },
+      vault: (command, input, vault) => core.runAgentCommand(command, input, vault),
+      access: () => FULL_ACCESS,
+      port: 0,
+      newThread: () => "t-mcp",
+    });
+    try {
+      const call = mcpCaller(endpoint.url);
+      await call.start();
+      await call.tool("board_block_add", {
+        board,
+        block: { id: "mine", kind: "note", x: 0, y: 0, w: 320, h: 120 },
+      });
+      await reported(core, board, 2);
+      // The tool is not listed, and a call by its name is refused with the reason.
+      assert(!(await call.listed()).includes("vault_thread_accept"));
+      assert((await call.listed()).includes("vault_thread_discard"));
+      for (const thread of ["t-mcp", "t-other", "../..", PROTOTYPE_WORDS[0] ?? "constructor"]) {
+        const refused = await call.tool("vault_thread_accept", { thread });
+        assert(JSON.stringify(refused).includes('"isError":true'), JSON.stringify(refused));
+        assert(
+          JSON.stringify(refused).includes("Accepting is for people"),
+          JSON.stringify(refused),
+        );
+      }
+      // Where the command runs: the core refuses it for an agent however it was reached.
+      for (const thread of ["t-mcp", "t-other"]) {
+        const failure = await assertRejects(
+          () => core.runAgentCommand("vault.thread.accept", { thread }, null),
+          Error,
+        );
+        assert(failure.message.includes("Accepting is for people"), failure.message);
+      }
+      // Nothing was decided, so the agent's own thread is still its to discard, and another's too
+      // for the person.
+      assertEquals((await statesOf(core))["t-mcp"], "open");
+      assertEquals((await statesOf(core))["t-other"], "open");
+      const discarded = await call.tool("vault_thread_discard", { thread: "t-mcp" });
+      assert(JSON.stringify(discarded).includes("t-mcp"), JSON.stringify(discarded));
+      assertEquals(await blocksOf(core, board), { theirs: 400 });
+      // The person still accepts: the page's own command is not touched.
+      await decide(bridge, "vault.thread.accept", "t-other");
+      assertEquals((await statesOf(core))["t-other"], "accepted");
+      await call.close();
+    } finally {
+      await endpoint.close();
+    }
+  });
+});
+
 Deno.test("thread discard through the core: a thread found only in the vault's index is discarded too", async () => {
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-discard-index-" }));
   const appState = new MemoryAppState();
@@ -431,6 +488,11 @@ function mcpCaller(url: string) {
       const params = { name, arguments: args };
       const reply = await post({ jsonrpc: "2.0", id: id++, method: "tools/call", params });
       return (await reply.json())["result"];
+    },
+    async listed(): Promise<string[]> {
+      const reply = await post({ jsonrpc: "2.0", id: id++, method: "tools/list", params: {} });
+      const tools = (await reply.json())["result"]?.["tools"];
+      return Array.isArray(tools) ? tools.map((one) => String(one?.["name"])) : [];
     },
     async close(): Promise<void> {
       await (await fetch(url, { method: "DELETE", headers })).body?.cancel();

@@ -187,16 +187,20 @@ export const VAULT_COMMANDS: readonly VaultCommand[] = [
       thread: text({ max: 64, pattern: THREAD_ID_PATTERN, description: "The thread, by its id" }),
     }),
   ),
-  vault(
-    "vault.thread.accept",
-    "Accept a thread's work",
-    "Keeps everything one thread changed as it is, so its work is no longer offered to be " +
-      "discarded. Nothing on the boards changes. A thread whose work was discarded cannot be " +
-      "accepted, and an accepted thread cannot be discarded.",
-    object({
-      thread: text({ max: 64, pattern: THREAD_ID_PATTERN, description: "The thread, by its id" }),
-    }),
-  ),
+  {
+    ...vault(
+      "vault.thread.accept",
+      "Accept a thread's work",
+      "Keeps everything one thread changed as it is, so its work is no longer offered to be " +
+        "discarded. Nothing on the boards changes. A thread whose work was discarded cannot be " +
+        "accepted, and an accepted thread cannot be discarded.",
+      object({
+        thread: text({ max: 64, pattern: THREAD_ID_PATTERN, description: "The thread, by its id" }),
+      }),
+    ),
+    peopleOnly: "Accepting is for people: only a person can accept an agent's work, " +
+      "its own or another agent's. An agent may discard its own thread.",
+  },
   {
     ...vault(
       "vault.image.store",

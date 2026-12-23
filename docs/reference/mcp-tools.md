@@ -4147,8 +4147,9 @@ Command `vault.template.save`, changes the board.
 
 Accept a thread's work: Keeps everything one thread changed as it is, so its work is no longer
 offered to be discarded. Nothing on the boards changes. A thread whose work was discarded cannot be
-accepted, and an accepted thread cannot be discarded. Offered to agents whose scope is the whole
-vault.
+accepted, and an accepted thread cannot be discarded. Never offered to agents, and refused to them
+whatever their key reaches: only a person runs it. Accepting is for people: only a person can accept
+an agent's work, its own or another agent's. An agent may discard its own thread.
 
 Command `vault.thread.accept`, changes the board.
 

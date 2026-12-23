@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const VOTING_MODEL: ModelPart = Object.freeze({
   plugin: "voting",
-  release: "0.35.8",
+  release: "0.35.9",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([], [
