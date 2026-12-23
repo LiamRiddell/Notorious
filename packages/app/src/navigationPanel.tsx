@@ -50,6 +50,9 @@ import {
 } from "./menuKeyEcho.ts";
 import { overlayTabTarget, panelKeyHandler } from "./navigationPanelKeys.ts";
 import { vaultRows } from "./goPanelModel.ts";
+import type { NotesSearch } from "./navigationNotes.ts";
+import { useNotes } from "./navigationNotesHook.ts";
+import { openNote } from "./navigationNoteOpen.ts";
 import { type HomeIntent, useNavStore } from "./navStore.ts";
 import type { AppSnapshot } from "./types.ts";
 import {
@@ -90,6 +93,8 @@ function choose(item: PanelItem, toggle: (project: string) => void): void {
       return navActions.newProject();
     case "hit":
       return void navActions.switch(item.hit.kind, item.hit.id);
+    case "foundNote":
+      return openNote(item.note);
     default:
       return;
   }
@@ -139,6 +144,17 @@ const NAV_TONES: readonly NuiTone[] = [
 function headingWords(heading: PanelHeading, t: ReturnType<typeof useTranslate>): string {
   return t(`navPanel.${heading}`);
 }
+
+/**
+ * The words of each line that says nothing is listed.
+ */
+const NONE_WORDS = {
+  results: "navPanel.noResults",
+  names: "navPanel.noNames",
+  projects: "navPanel.noProjects",
+  notesFailed: "navPanel.notesFailed",
+  notesReading: "navPanel.notesReading",
+} as const;
 
 /**
  * One row of the list.
@@ -226,12 +242,33 @@ function Row(
           onClick={press}
         />
       );
-    case "none":
+    case "foundNote":
       return (
-        <p className="nui-nav-panel__empty">
-          {t(item.why === "results" ? "navPanel.noResults" : "navPanel.noProjects")}
-        </p>
+        <Nui.SidebarItem
+          icon="file-text"
+          // The whole line and its board, for a line the row cuts.
+          title={`${item.note.text}\n${item.note.board.name}`}
+          label={
+            <span className="nui-nav-panel__note">
+              {bdi(item.note.text)}
+              <bdi className="nui-nav-panel__name nui-nav-panel__note-board">
+                {item.note.board.name}
+              </bdi>
+            </span>
+          }
+          onClick={press}
+        />
       );
+    case "wait":
+      // Two quiet bars where a note's lines will be, the row's own height: nothing moves when it lands.
+      return (
+        <div className="nui-nav-panel__wait" aria-hidden="true">
+          <span className="nui-nav-panel__bar" />
+          <span className="nui-nav-panel__bar" data-short="true" />
+        </div>
+      );
+    case "none":
+      return <p className="nui-nav-panel__empty">{t(NONE_WORDS[item.why])}</p>;
     case "more":
       return <p className="nui-nav-panel__empty">{t("navPanel.more", { count: item.count })}</p>;
   }
@@ -355,9 +392,9 @@ function List(
               key={item.key}
               data-row={index}
               className="nui-nav-panel__row"
-              role={item.kind === "heading" ? "presentation" : "treeitem"}
+              role={item.kind === "heading" || item.kind === "wait" ? "presentation" : "treeitem"}
               aria-expanded={item.kind === "project" ? item.open : undefined}
-              aria-level={item.kind === "heading"
+              aria-level={item.kind === "heading" || item.kind === "wait"
                 ? undefined
                 : item.kind === "board"
                 ? item.depth + 1
@@ -436,6 +473,11 @@ export interface NavigationPanelProps {
    * The Main menu row was pressed, with the row to open the menu beside.
    */
   readonly onMainMenu: (anchor: HTMLElement) => void;
+  /**
+   * Asks the core for the notes matching a search, on any board of the vault. Without it the
+   * panel searches names only, and its words say so.
+   */
+  readonly searchNotes?: NotesSearch;
 }
 
 /**
@@ -485,6 +527,10 @@ function vaultHandlers(askHome: (intent: HomeIntent) => void): VaultMenuHandlers
 function SearchField(
   props: {
     readonly query: string;
+    /**
+     * Whether the search reads notes too, which the field's words say.
+     */
+    readonly withNotes: boolean;
     readonly onQuery: (query: string) => void;
     readonly onFirst: () => void;
     readonly onEnter: () => void;
@@ -498,8 +544,8 @@ function SearchField(
         type="search"
         icon="search"
         value={props.query}
-        placeholder={t("navPanel.search")}
-        aria-label={t("navPanel.search")}
+        placeholder={t(props.withNotes ? "navPanel.searchNotes" : "navPanel.search")}
+        aria-label={t(props.withNotes ? "navPanel.searchNotes" : "navPanel.search")}
         aria-keyshortcuts="Control+O"
         onChange={(event) => props.onQuery(event.target.value.slice(0, 200))}
         onKeyDown={(event) => {
@@ -621,12 +667,13 @@ export function NavigationPanel(props: NavigationPanelProps): ReactNode {
   );
   const [active, setActive] = useState(-1);
   const [scrollTo, setScrollTo] = useState<number | null>(null);
+  const notes = useNotes(query, props.searchNotes);
   const items = useMemo(() => {
     if (snapshot === null) return [];
     return query.trim() === ""
       ? panelItems(snapshot, recent, open)
-      : searchItems(query, snapshot, recent);
-  }, [snapshot, recent, open, query]);
+      : searchItems(query, snapshot, recent, notes);
+  }, [snapshot, recent, open, query, notes]);
   const toggle = (project: string) =>
     setOpen((now) => {
       const next = new Set(now);
@@ -701,6 +748,7 @@ export function NavigationPanel(props: NavigationPanelProps): ReactNode {
       <VaultHead name={snapshot?.vault?.name ?? ""} rows={vaultEntries} />
       <SearchField
         query={query}
+        withNotes={props.searchNotes !== undefined}
         onQuery={setQuery}
         onFirst={() => {
           const first = stepActive(items, -1, "down");

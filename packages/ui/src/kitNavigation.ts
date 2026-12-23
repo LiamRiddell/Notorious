@@ -96,6 +96,16 @@ export const NAVIGATION_PANEL_CSS: string = [
   ":root .nui-nav-panel__list { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: calc(-1 * (var(--focus-ring-gap) + var(--focus-ring-width))); padding: calc(var(--focus-ring-gap) + var(--focus-ring-width)); }",
   ":root .nui-nav-panel__row { position: absolute; inset-inline: 0; height: var(--control-lg); }",
   ":root .nui-nav-panel__heading { display: flex; align-items: flex-end; box-sizing: border-box; height: var(--control-lg); padding: 0 var(--row-padding-x) var(--space-1); color: var(--muted-foreground); font-family: var(--font-sans); font-size: var(--text-group-label-size); line-height: var(--text-group-label-line); font-weight: 500; }",
+  // A note in the panel's search: its words over its board's name, two lines that fill the row, the
+  // words cut with an ellipsis like every name. The fill under a waiting note is a tint of
+  // the muted text color, because the skeleton fill is one step under the card ground and does not
+  // show on the sidebar's ground.
+  ":root .nui-nav-panel__note { display: flex; flex-direction: column; min-width: 0; text-align: start; }",
+  ":root .nui-nav-panel__note > .nui-nav-panel__name { line-height: var(--text-small-line); }",
+  ":root .nui-nav-panel__note-board { color: var(--muted-foreground); font-size: var(--text-caption-size); line-height: var(--text-caption-line); }",
+  ":root .nui-nav-panel__wait { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); box-sizing: border-box; height: var(--control-lg); padding-inline: var(--row-padding-x); }",
+  ":root .nui-nav-panel__bar { height: var(--skeleton-bar); width: 85%; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--muted-foreground) 18%, transparent); }",
+  ':root .nui-nav-panel__bar[data-short="true"] { width: 50%; }',
   ":root .nui-nav-panel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
   ":root .nui-nav-panel__empty { margin: 0; padding: var(--space-2) var(--row-padding-x); color: var(--muted-foreground); font-family: var(--font-sans); font-size: var(--text-small-size); line-height: var(--text-small-line); }",
   // A row's count keeps its own room beside its More button (#3504): the button is revealed over the

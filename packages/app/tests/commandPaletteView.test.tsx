@@ -142,7 +142,8 @@ Deno.test("optionId: a row's element id follows its command name, prototype name
 
 Deno.test("CommandPalette: with no rows it says so, and says commands wait for a board", () => {
   const markup = drawn(sourceOf([]));
-  assertStringIncludes(markup, "No matches");
+  assertStringIncludes(markup, "No commands match");
+  assertStringIncludes(markup, "not the text in your notes");
   assertStringIncludes(markup, "Some commands wait for a board or a selection.");
   // The kit EmptyState with its one action, Clear search (§4.12, #1712).
   assertStringIncludes(markup, "nui-empty-state");

@@ -2,6 +2,18 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.29 (2026-12-23)
+
+### Fixed
+
+- If you cancel the folder dialog and the path you typed is refused, Notorious now tells you what to do: press Browse, choose the folder, then try again.
+- Stickies and notes you add from the keyboard, the rail or the add menu now land in a free place you can see, clear of the tool rail, the chat bar and the minimap. If nothing in view is free, the board moves to show the new one.
+- Search in the navigation panel now finds the words in your notes on every board. Each result shows its board's name, and choosing it opens that board.
+
+### Changed
+
+- The welcome screen now says "An infinite canvas for you and your agents." under the name.
+
 ## 0.35.28 (2026-12-23)
 
 ### Fixed

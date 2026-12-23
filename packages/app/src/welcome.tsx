@@ -107,7 +107,7 @@ function useRun(): {
     try {
       await action();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(refusalWords(failure));
     } finally {
       setBusy(false);
     }
@@ -692,6 +692,18 @@ function UnlockVaultDialog(props: UnlockVaultProps): ReactNode {
  */
 export function folderProblem(failure: unknown): string | undefined {
   return failure instanceof BridgeError ? failure.problem : undefined;
+}
+
+/**
+ * The line a refusal shows beside the field it is about. A folder the person did not choose in the
+ * folder dialog (they canceled it, #4019) says what to do next in the page's own words, since the
+ * core's line says only that the dialog is needed; any other failure shows its own message.
+ */
+export function refusalWords(failure: unknown): string {
+  if (folderProblem(failure) === "not_chosen") {
+    return translateNow("welcome.folderNotChosen", { browse: translateNow("folderField.browse") });
+  }
+  return failure instanceof Error ? failure.message : String(failure);
 }
 
 /**

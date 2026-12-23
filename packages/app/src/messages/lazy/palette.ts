@@ -10,8 +10,9 @@ export const PALETTE_MESSAGES = {
   "palette.search": "Search commands",
   "palette.commands": "Commands",
   "palette.keyEscape": "Esc",
-  "palette.noMatch": "No matches",
-  "palette.empty": "Try other words. Some commands wait for a board or a selection.",
+  "palette.noMatch": "No commands match",
+  "palette.empty":
+    "This searches commands, not the text in your notes. Some commands wait for a board or a selection.",
   "palette.clear": "Clear search",
   "palette.settings": "Settings",
   "palette.settingsHelp": "Opens Settings: preferences, agents and the vault.",

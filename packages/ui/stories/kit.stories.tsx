@@ -292,7 +292,7 @@ const PARTS: Readonly<Record<string, () => ReactNode>> = {
       step={1}
       steps={4}
       media={<Nui.Logo variant="stacked" size={120} />}
-      description="An infinite canvas where every note calculates."
+      description="An infinite canvas for you and your agents."
       // The kit draws its primary first, so the app hands the two over the other way round, each
       // with its variant named, and Get started is the last of the row (#1281).
       primary={{ label: "Open an existing vault", variant: "outline" }}

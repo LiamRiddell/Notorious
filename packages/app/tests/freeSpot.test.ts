@@ -5,7 +5,7 @@
  * sizes and blocks that are no size are passed over, and a crowded board still answers at once.
  */
 import { assert, assertEquals } from "@std/assert";
-import { FREE_GAP, type FreeBox, freeSpot, freeStart } from "../src/freeSpot.ts";
+import { FREE_GAP, type FreeBox, freeSpot } from "../src/freeSpot.ts";
 import { assertFasterThan } from "#test-kit";
 
 const SIZE = { w: 320, h: 220 };
@@ -38,8 +38,8 @@ Deno.test("free spot: a card over blocks moves to the nearest spot that covers n
   const blocks: FreeBox[] = [{ x: -200, y: -150, w: 400, h: 300 }];
   const spot = freeSpot({ x: 0, y: 0 }, SIZE, blocks);
   assert(!blocks.some((block) => crowds(block, boxAt(spot))), JSON.stringify(spot));
-  // The nearest: the block is wider than one step, so two steps out (straight up), not further.
-  assertEquals(spot, { x: 0, y: -2 * (SIZE.h + FREE_GAP) });
+  // The nearest: the block is wider than one step, so two steps out (straight down, which goes before up), not further.
+  assertEquals(spot, { x: 0, y: 2 * (SIZE.h + FREE_GAP) });
   // A grid of blocks around the middle still finds a free spot, covering none.
   const grid: FreeBox[] = [];
   for (let x = -2; x <= 2; x++) {
@@ -49,23 +49,14 @@ Deno.test("free spot: a card over blocks moves to the nearest spot that covers n
   assert(!grid.some((block) => crowds(block, boxAt(free))), JSON.stringify(free));
 });
 
-Deno.test("free spot: with a selection, the card goes beside it, right of it and level", () => {
-  const selection: FreeBox[] = [{ x: 100, y: 100, w: 200, h: 100 }, {
-    x: 0,
-    y: 300,
-    w: 50,
-    h: 50,
-  }];
-  assertEquals(freeStart({ x: 9, y: 9 }, selection, SIZE), {
-    x: 300 + FREE_GAP + SIZE.w / 2,
-    y: 225,
-  });
-  assertEquals(freeStart({ x: 9, y: 9 }, [], SIZE), { x: 9, y: 9 });
-  // A selection box that is no size is passed over.
-  assertEquals(freeStart({ x: 9, y: 9 }, [{ x: Number.NaN, y: 0, w: 10, h: 10 }], SIZE), {
-    x: 9,
-    y: 9,
-  });
+Deno.test("free spot: spots as near on each side go right first, then below, never left first (#4086)", () => {
+  // A card on the middle: the spots left, right, above and below are all one ring out. A step
+  // across is longer than a step down, so below is nearest, then right before left.
+  const middle: FreeBox[] = [boxAt({ x: 0, y: 0 })];
+  assertEquals(freeSpot({ x: 0, y: 0 }, SIZE, middle), { x: 0, y: SIZE.h + FREE_GAP });
+  const lower: FreeBox[] = [...middle, boxAt({ x: 0, y: SIZE.h + FREE_GAP })];
+  const spot = freeSpot({ x: 0, y: 0 }, SIZE, [...lower, boxAt({ x: 0, y: -(SIZE.h + FREE_GAP) })]);
+  assertEquals(spot, { x: SIZE.w + FREE_GAP, y: 0 });
 });
 
 Deno.test("free spot: hostile sizes and blocks are passed over, and a crowded board answers", () => {

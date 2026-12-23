@@ -23,6 +23,8 @@ import type { Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts"
 import { DockScrim } from "../src/navigationDock.tsx";
 import { NavigationPanel } from "../src/navigationPanel.tsx";
 import { useNavStore } from "../src/navStore.ts";
+import { BridgeError } from "../src/bridge.ts";
+import type { NoteHit, NotesSearch } from "../src/navigationNotes.ts";
 import { useAppStore } from "../src/store/appStore.ts";
 import type { AppSnapshot, TreeEntry } from "../src/types.ts";
 
@@ -42,7 +44,48 @@ interface PanelArgs {
     | "vault-menu"
     | "mirrored"
     | "overlay-asks"
-    | "over-board";
+    | "over-board"
+    | "notes-found"
+    | "notes-waiting"
+    | "notes-failed"
+    | "notes-none"
+    | "notes-reading";
+}
+
+/**
+ * The notes search each notes state stands in with: the core's answer, as it would come, or never.
+ */
+function notesSearchOf(state: PanelArgs["state"]): NotesSearch | undefined {
+  const answer = (hits: NoteHit[], reading = 0) => () => Promise.resolve({ hits, reading });
+  switch (state) {
+    case "notes-found":
+      return answer([
+        {
+          board: "doc-3@1",
+          id: "n1",
+          title: "",
+          snippet: "Book the Leeds trip for Friday, send invoice #1042",
+        },
+        { board: "doc-5@1", id: "n2", title: "", snippet: "Trip notes: bring the adapter" },
+        { board: "doc-2@1", id: "n3", title: "<script>alert(1)</script>", snippet: "" },
+      ]);
+    case "notes-reading":
+      return answer([{
+        board: "doc-5@1",
+        id: "n2",
+        title: "",
+        snippet: "Trip notes: bring the adapter",
+      }], 2);
+    case "notes-none":
+      return answer([]);
+    case "notes-waiting":
+      // The core has not answered: it never does here, so the skeleton stays for the picture.
+      return () => new Promise(() => {});
+    case "notes-failed":
+      return () => Promise.reject(new BridgeError("the core refused"));
+    default:
+      return undefined;
+  }
 }
 
 /**
@@ -144,8 +187,22 @@ function Setup(props: { readonly state: PanelArgs["state"] }) {
         query: props.state === "search" ? "trip" : "zzzz",
       });
     }
+    if (props.state.startsWith("notes-")) {
+      useNavStore.getState().openPanel({
+        column: null,
+        query: props.state === "notes-none" ? "zzzz" : "trip",
+      });
+    }
   }, [props.state]);
   return null;
+}
+
+/**
+ * The notes search a state gives the panel, as props (none when the state has none).
+ */
+function notesProps(state: PanelArgs["state"]): { readonly searchNotes?: NotesSearch } {
+  const searchNotes = notesSearchOf(state);
+  return searchNotes === undefined ? {} : { searchNotes };
 }
 
 /**
@@ -185,6 +242,7 @@ function PanelStory(args: PanelArgs) {
             }}
             onMainMenu={mainMenu.open}
             onBoardMenu={mainMenu.openBoardMenu}
+            {...notesProps(args.state)}
           />
         </div>
         <div className="nui-dock__content">
@@ -304,9 +362,121 @@ export const NothingMatches: Story<PanelArgs> = {
   args: { state: "nothing" },
   play: async () => {
     await waitUntil(
-      () => rows().some((row) => (row.textContent ?? "").includes("Nothing matches")),
+      () => rows().some((row) => (row.textContent ?? "").includes("has that name")),
       "the line",
     );
+  },
+};
+
+/**
+ * The text of the list's rows, one string each, as a person reads them.
+ */
+function rowTexts(): string[] {
+  return rows().map((row) => row.textContent ?? "");
+}
+
+/**
+ * Notes found on other boards sit under their own heading after the names, each showing the text
+ * and its board's name; script-shaped text stays text.
+ */
+export const NotesFound: Story<PanelArgs> = {
+  name: "Notes found on other boards",
+  args: { state: "notes-found" },
+  play: async () => {
+    await waitUntil(() => rowTexts().some((text) => text.includes("Leeds trip")), "a note");
+    const texts = rowTexts();
+    expectTrue(texts.some((text) => text === "Notes"), "the Notes heading");
+    expectTrue(texts.some((text) => text.includes("Packing list")), "the board's name");
+    expectTrue(texts.some((text) => text.includes("<script>alert(1)</script>")), "text stays text");
+    expectEqual(document.querySelectorAll("[data-row] script").length, 0, "no script is drawn");
+  },
+};
+
+/**
+ * Notes found while some boards were still being read: a calm line says to search again.
+ */
+export const NotesStillReading: Story<PanelArgs> = {
+  name: "Notes, some boards still being read",
+  args: { state: "notes-reading" },
+  play: async () => {
+    await waitUntil(
+      () => rowTexts().some((text) => text.includes("Still reading some boards")),
+      "the line",
+    );
+  },
+};
+
+/**
+ * The core is slow to answer: quiet skeleton rows at the rows' own height, never a spinner.
+ */
+export const NotesWaiting: Story<PanelArgs> = {
+  name: "Notes, waiting for the core",
+  args: { state: "notes-waiting" },
+  play: async () => {
+    await waitUntil(() => document.querySelector(".nui-nav-panel__wait") !== null, "the skeleton");
+    expectEqual(document.querySelectorAll(".nui-nav-panel__wait").length, 3, "three waiting rows");
+    expectTrue(rowTexts().some((text) => text.includes("Trip budget")), "the names are there");
+  },
+};
+
+/**
+ * The core could not search notes: one calm line, the names still listed.
+ */
+export const NotesFailed: Story<PanelArgs> = {
+  name: "Notes, the search failed",
+  args: { state: "notes-failed" },
+  play: async () => {
+    await waitUntil(
+      () => rowTexts().some((text) => text.includes("Your work is safe")),
+      "the line",
+    );
+    expectTrue(rowTexts().some((text) => text.includes("Trip budget")), "the names are there");
+  },
+};
+
+/**
+ * Neither a name nor a note matches: the line says so.
+ */
+export const NotesNothing: Story<PanelArgs> = {
+  name: "Nothing matches a name or a note",
+  args: { state: "notes-none" },
+  play: async () => {
+    await waitUntil(() => rowTexts().some((text) => text === "Nothing matches"), "the line");
+  },
+};
+
+/**
+ * The keyboard reaches a note: Down from the field walks the names, then the notes, and Enter
+ * opens the note's board.
+ */
+export const NotesKeyboard: Story<PanelArgs> = {
+  name: "Notes, the keyboard opens one",
+  args: { state: "notes-found" },
+  play: async () => {
+    await waitUntil(() => rowTexts().some((text) => text.includes("Leeds trip")), "a note");
+    const field = document.getElementById("navigation-search");
+    if (!(field instanceof HTMLInputElement)) throw new Error("no search field");
+    field.focus();
+    const key = (name: string) =>
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }),
+      );
+    // The names first (two rows), skipping the Notes heading, to the first note.
+    for (let step = 0; step < 3; step += 1) {
+      key("ArrowDown");
+      await animationFrames(2);
+    }
+    const focused = document.activeElement?.closest("[data-row]");
+    expectTrue(
+      (focused?.textContent ?? "").includes("Leeds trip"),
+      "the first note has the keyboard",
+    );
+    document.activeElement?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await waitUntil(
+      () => useAppStore.getState().board?.name === "Packing list",
+      "the board opened",
+    );
+    expectEqual(useAppStore.getState().arrival?.blocks?.[0], "n1", "at the note's block");
   },
 };
 

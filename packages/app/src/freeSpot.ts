@@ -1,10 +1,10 @@
 /**
  * @module
- * Where a block made with no press point lands (parity pass 6): a board link from More blocks,
- * Link a board. It goes beside the selection when there is one, else in the middle of the view,
- * and never on top of a block already there: the nearest spot whose box, with a gap around it,
- * meets no block is taken, searched ring by ring outward from where it would go. Only the blocks
- * near enough to matter are read, so a board of 10,000 blocks costs a few of them.
+ * The nearest free spot for a block (parity pass 6): never on top of a block already there. The
+ * nearest spot whose box, with a gap around it, meets no block is taken, searched ring by ring
+ * outward from where it would go. Only the blocks near enough to matter are read, so a board of
+ * 10,000 blocks costs a few of them. `clearPlace.ts` takes it for the last resort, when nothing in
+ * view is free.
  */
 
 /**
@@ -36,26 +36,10 @@ export const FREE_GAP = 24;
 const RINGS = 8;
 
 /**
- * Where a block made with no press point is centered: right of the selection's box, `FREE_GAP`
- * from it and level with its middle, or the view's middle with nothing selected.
- */
-export function freeStart(
-  view: FreePoint,
-  selection: readonly FreeBox[],
-  size: { readonly w: number; readonly h: number },
-): FreePoint {
-  const boxes = selection.filter(finiteBox);
-  if (boxes.length === 0) return view;
-  const right = Math.max(...boxes.map((box) => box.x + box.w));
-  const top = Math.min(...boxes.map((box) => box.y));
-  const bottom = Math.max(...boxes.map((box) => box.y + box.h));
-  return { x: right + FREE_GAP + size.w / 2, y: (top + bottom) / 2 };
-}
-
-/**
  * The center nearest `start` at which a block of `size` meets none of `blocks`, `FREE_GAP` kept
  * around it: `start` itself when it is free, else the first free spot ring by ring outward (each
- * ring a step of the block's size and the gap), nearest first; `start` when every spot within
+ * ring a step of the block's size and the gap), nearest first, the right before the left and the
+ * foot before the top where alike; `start` when every spot within
  * `RINGS` rings is taken.
  */
 export function freeSpot(
@@ -97,13 +81,17 @@ function ringSpots(start: FreePoint, ring: number, stepX: number, stepY: number)
     }
   }
   const distance = (spot: FreePoint) => Math.hypot(spot.x - start.x, spot.y - start.y);
-  return spots.sort((one, other) => distance(one) - distance(other));
+  // Alike in distance, the one on the right goes first, then the one below, so a card added again
+  // goes right of the last, then under it, and never to its left (#4086).
+  return spots.sort((one, other) =>
+    distance(one) - distance(other) || other.x - one.x || other.y - one.y
+  );
 }
 
 /**
  * Whether two boxes meet, `gap` kept between them counted as meeting.
  */
-function meets(one: FreeBox, other: FreeBox, gap: number): boolean {
+export function meets(one: FreeBox, other: FreeBox, gap: number): boolean {
   return one.x < other.x + other.w + gap && other.x < one.x + one.w + gap &&
     one.y < other.y + other.h + gap && other.y < one.y + one.h + gap;
 }

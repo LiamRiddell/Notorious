@@ -14,7 +14,7 @@ import { type RowActionInput, rowActions } from "./buttonRow.tsx";
 import type { AppSnapshot } from "./types.ts";
 import { failureField, MAX_VAULT_NAME, vaultNameProblem } from "./vaultName.ts";
 import { FolderField } from "./folderField.tsx";
-import { joinPath, OpenVault, splitFolder } from "./welcome.tsx";
+import { joinPath, OpenVault, refusalWords, splitFolder } from "./welcome.tsx";
 import { translate as translateNow, useTranslate } from "./language.ts";
 import { inVaultMessages } from "./vaultMessages.tsx";
 import {
@@ -62,7 +62,7 @@ export interface OnboardingActions {
  * The line every step's failure shows under its fields.
  */
 function reason(failure: unknown): string {
-  return failure instanceof Error ? failure.message : String(failure);
+  return refusalWords(failure);
 }
 
 /**

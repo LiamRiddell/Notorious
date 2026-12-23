@@ -21,6 +21,7 @@ import {
   typedRequest,
 } from "../../../packages/app/src/editing/entryRequests.ts";
 import { harnessHeader, harnessRoom } from "../headerHarness.ts";
+import { addWithoutPoint } from "../keyboardPlace.ts";
 import { pickTool } from "../../../packages/app/src/boardPort.ts";
 import { copyStyle, pasteStyle } from "../../../packages/app/src/styleClipboard.ts";
 import { applyPreset, namePreset } from "../../../packages/app/src/stylePresets.ts";
@@ -338,7 +339,10 @@ export function harnessPort(
     paste: (at) => void clipboard.pasteFromSystem(at),
     pasteInPlace: () => void clipboard.pasteFromSystem(IN_PLACE),
     // A block dropped from the rail is added as the fake board's tool adds one (#534).
-    addBlock: (kind, at, variant) => fake.addChosen(kind, at ?? scene.center(), variant),
+    addBlock: (kind, at, variant) =>
+      at === undefined
+        ? addWithoutPoint(scene, fake, parts.insets, kind, variant)
+        : fake.addChosen(kind, at, variant),
     bulkStickies: (text) => void clipboard.bulkStickies(text),
     copyImage: (theme) => void clipboard.copyImage(theme),
     // Ctrl+Shift+V: a paste in place on the board, a plain paste while editing (#204).

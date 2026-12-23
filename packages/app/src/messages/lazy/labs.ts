@@ -53,7 +53,8 @@ export const LABS_MESSAGES = {
   "settings.labs.links.title": "Links",
   "settings.labs.links.description": "Link cards with a preview, and links between boards.",
   "settings.labs.search.title": "Search",
-  "settings.labs.search.description": "Find on a board and across the vault.",
+  "settings.labs.search.description":
+    "Find text on any board, and find boards and projects by name.",
   "settings.labs.markdownExport.title": "Markdown export",
   "settings.labs.markdownExport.description": "Write boards out as Markdown files.",
   "settings.labs.vault.title": "Local vault",

@@ -424,7 +424,7 @@ Deno.test("onboarding: each step in both themes, with what it asks", () => {
     setUpAgents: () => {},
   };
   const expected: Record<number, string[]> = {
-    1: ["Get started", "Open an existing vault", "every note calculates"],
+    1: ["Get started", "Open an existing vault", "for you and your agents"],
     2: [
       "Create your vault",
       "Create vault",

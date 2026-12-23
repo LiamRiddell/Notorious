@@ -173,18 +173,34 @@ Deno.test("notes: the part for developers is left out, and only that part", () =
   });
 });
 
+/**
+ * Checks a release note is one a person can read in the sheet: about using Notorious, and short.
+ */
+function assertReadable(item: string): void {
+  assertEquals(
+    /deno task|design mode|dev feedback|dev loop|storybook|test suite|public tree|repository/i
+      .test(item),
+    false,
+    item,
+  );
+  assert(item.length <= 320, `too long to read in the sheet: ${item}`);
+}
+
 Deno.test("notes: what this release shows people is about using Notorious, never about building it", async () => {
   const notes = await shippedNotes();
   assert(notes !== null && notes.sections.length > 0);
   const shown = notes.sections.flatMap((section) => section.items);
   assert(shown.length > 0 && shown.length <= 20, "a sheet a person can read");
-  for (const item of shown) {
-    assertEquals(
-      /deno task|design mode|dev feedback|dev loop|storybook|test suite|public tree|repository/i
-        .test(item),
-      false,
-      item,
-    );
-    assert(item.length <= 320, `too long to read in the sheet: ${item}`);
+  shown.forEach(assertReadable);
+});
+
+Deno.test("notes: a note waiting for its release is held to the same words, so none stops a release", async () => {
+  const waiting = new URL("../../../.changeset/", import.meta.url);
+  for await (const entry of Deno.readDir(waiting)) {
+    if (!entry.isFile || !entry.name.endsWith(".md") || entry.name === "README.md") continue;
+    const text = await Deno.readTextFile(new URL(encodeURIComponent(entry.name), waiting));
+    // What follows the block that names the type, on one line as the changelog writes it.
+    const said = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+    assertReadable(plainText(said.replace(/\s+/g, " ").trim()));
   }
 });

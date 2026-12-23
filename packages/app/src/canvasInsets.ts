@@ -251,16 +251,25 @@ function sharesArea(one: Rect, other: Rect): boolean {
  * would clear by height, nor a tall one the other way.
  */
 export function roomsClearOfFloating(room: Rect, insets: readonly CanvasInset[]): Rect[] {
-  const floating = insets.filter((inset) =>
-    inset.edge === "none" && usableRect(inset.rect) && inset.rect.w > 0 && inset.rect.h > 0 &&
-    Number.isFinite(inset.rect.x + inset.rect.w) && Number.isFinite(inset.rect.y + inset.rect.h)
-  ).map((inset) => inset.rect).sort((one, other) => other.w * other.h - one.w * one.h);
+  const floating = floatingRects(insets).sort((one, other) => other.w * other.h - one.w * one.h);
   let rooms: Rect[] = [room];
   for (const part of floating) {
     rooms = rooms.flatMap((kept) => sidesClearOf(kept, part));
     rooms = withoutContained(rooms);
   }
   return rooms.sort((one, other) => other.w * other.h - one.w * one.h);
+}
+
+/**
+ * The rectangles of the parts that float over the canvas (edge `none`): the zoom card with its
+ * minimap, the board's name, the chat's bar, the banners. A part that is not finite or has no
+ * area is left out. Parts along an edge are not here: `safeArea` takes them off.
+ */
+export function floatingRects(insets: readonly CanvasInset[]): Rect[] {
+  return insets.filter((inset) =>
+    inset.edge === "none" && usableRect(inset.rect) && inset.rect.w > 0 && inset.rect.h > 0 &&
+    Number.isFinite(inset.rect.x + inset.rect.w) && Number.isFinite(inset.rect.y + inset.rect.h)
+  ).map((inset) => inset.rect);
 }
 
 /**

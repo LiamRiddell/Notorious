@@ -32,7 +32,6 @@ import { refusalText, sceneStepHost, showStep } from "../historyStep.ts";
 import { toldStep } from "../undoToastStore.ts";
 import { type ConnectorStyle, TREE_CHANGE } from "@notorious/protocol";
 import { linePresetStyle } from "../linePresets.ts";
-import { freeSpot, freeStart } from "../freeSpot.ts";
 import {
   bendConnector,
   type CommandCall,
@@ -143,18 +142,12 @@ export abstract class BoardControllerEditing extends BoardControllerEvents {
   }
 
   /**
-   * Adds a board link card for `target` where asked, or with no press point beside the selection
-   * or in the middle of the view, at the nearest spot that covers no block (`freeSpot`), selects
+   * Adds a board link card for `target` where asked, or with no press point in a free place wholly
+   * in view, right of the selection or of the last block placed first (`placeWithoutPoint`), selects
    * it and answers its id, or null when it was refused (and said).
    */
   addLink(target: string, at: Point | null): Promise<string | null> {
-    const scene = this.scene;
-    if (at !== null || scene === null) return this.add(BOARD_LINK.kind, at ?? undefined, target);
-    const size = BOARD_LINK.defaultSize;
-    const chosen = new Set(scene.selection);
-    const blocks = scene.blocks();
-    const start = freeStart(scene.center(), blocks.filter((block) => chosen.has(block.id)), size);
-    return this.add(BOARD_LINK.kind, freeSpot(start, size, blocks), target);
+    return this.add(BOARD_LINK.kind, at ?? undefined, target);
   }
 
   /**

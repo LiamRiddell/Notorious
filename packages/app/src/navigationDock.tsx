@@ -32,6 +32,7 @@ import { DURATION, motionPolicy } from "@notorious/ui/motion";
 import { deviceStorage } from "./deviceStorage.ts";
 import { useNavStore } from "./navStore.ts";
 import { NavigationPanel } from "./navigationPanel.tsx";
+import type { NotesSearch } from "./navigationNotes.ts";
 import {
   cameraShift,
   type DockPhase,
@@ -274,6 +275,10 @@ export function NavigationDock(
       board: string,
       anchor: { readonly x: number; readonly y: number },
     ) => void;
+    /**
+     * The panel's search of notes on every board, when the core can answer it.
+     */
+    readonly searchNotes?: NotesSearch;
   },
 ): ReactNode {
   const width = useWindowWidth();
@@ -336,6 +341,7 @@ export function NavigationDock(
               onClose={close}
               onMainMenu={props.onMainMenu}
               onBoardMenu={props.onBoardMenu}
+              {...(props.searchNotes === undefined ? {} : { searchNotes: props.searchNotes })}
             />
           </div>
         )}

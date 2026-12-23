@@ -5,6 +5,7 @@
  */
 import { failure } from "../boardMessage.ts";
 import {
+  type BoardScene,
   type Camera,
   ERASE_TOOL,
   type Point,
@@ -35,7 +36,8 @@ import { type HeaderKeys, headerKeys, moreAnchor } from "../headerKeys.ts";
 import { unlessCoreFailed } from "../bridge.ts";
 import { lockedMessage } from "@notorious/protocol";
 import { isBlankText } from "@notorious/commands";
-import { addBlock, clearOfCards, type CommandCall, newItemId } from "../edits.ts";
+import { addBlock, type AddPlacement, type CommandCall, newItemId } from "../edits.ts";
+import { besideBox, cameraShowing, placeWithoutPoint } from "../clearPlace.ts";
 import { type FrameCapture } from "../frameCapture.ts";
 import { startingCalls, type StartingPoint } from "../startingPoints.ts";
 import type { BoardImport } from "@notorious/model/import";
@@ -67,6 +69,12 @@ import { BoardControllerEditing } from "./boardControllerEditing.ts";
  * The board controller's menus, adding, importing, editing and typing.
  */
 export abstract class BoardControllerMenus extends BoardControllerEditing {
+  /**
+   * The block placed last with no press point (a key, the add menu, the rail's Enter), which the
+   * next one goes right of when nothing is selected (#4086).
+   */
+  protected lastPlacedId: string | null = null;
+
   protected abstract sayLeftOut(capture: FrameCapture): void;
 
   /**
@@ -157,9 +165,10 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     const scene = this.scene;
     if (scene === null) return null;
     const placed = addPlacement(kind, at !== undefined, width, height, this.toolChoices.get(kind));
-    // With no press point the block goes to the middle of the view, stepping aside from the cards
-    // there so one added from the keyboard never lands on the last (#3979).
-    const place = at ?? clearOfCards(kind, scene.center(), scene.blocks(), placed);
+    // With no press point the block goes to a free place wholly in view, clear of the rail and every
+    // floating part, right of the last one first (#3979, #4086).
+    const spot = at === undefined ? this.placedWithoutPoint(scene, kind, placed) : null;
+    const place = at ?? spot?.point ?? this.clearMiddle(scene);
     // A click makes a block at the size it shows at 100%, whatever the zoom (ADR-0417 P1).
     const placement = at === undefined || width !== undefined
       ? placed
@@ -187,9 +196,42 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     const done = await this.run(calls).finally(() => held.stop());
     if (!done) return null;
     this.select([id]);
+    if (spot !== null) this.followPlaced(scene, id, spot.follow);
     // The block arrives with its patch; the edit opens in the same turn.
     this.openAdded(id, kind, held.keys);
     return id;
+  }
+
+  /**
+   * Where a block with no press point goes (`placeWithoutPoint`): beside what is selected, else
+   * beside the last block placed this way, in the room the rail, the panels and the floating parts
+   * leave. The view follows it, at once, when it had to go out of view.
+   */
+  protected placedWithoutPoint(
+    scene: BoardScene,
+    kind: BlockKind,
+    placement: AddPlacement,
+  ): { readonly point: Point; readonly follow: boolean } {
+    const blocks = scene.blocks();
+    const beside = besideBox(blocks, scene.selection) ??
+      besideBox(blocks, this.lastPlacedId === null ? [] : [this.lastPlacedId]);
+    const view = this.clearView(scene);
+    return placeWithoutPoint(kind, blocks, placement, view, beside, this.clearMiddle(scene));
+  }
+
+  /**
+   * Remembers `id` as the block placed last with no press point, and glides the view to show it
+   * when it was placed out of view.
+   */
+  protected followPlaced(
+    scene: BoardScene,
+    id: string,
+    follow: boolean,
+  ): void {
+    this.lastPlacedId = id;
+    const box = follow ? scene.block(id) : undefined;
+    const camera = box === undefined ? null : cameraShowing(box, this.clearView(scene));
+    if (camera !== null) scene.glideTo(camera);
   }
 
   /**
@@ -282,7 +324,7 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     const style = this.lastStyles.blockStyle("note");
     const { id, calls } = addBlock(
       "note",
-      scene.center(),
+      this.clearMiddle(scene),
       scene.blocks(),
       newItemId("b"),
       text,
@@ -309,7 +351,7 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     if (scene === null) return 0;
     const { runs: inOrder, ids } = importCalls(
       result,
-      scene.center(),
+      this.clearMiddle(scene),
       () => newItemId("b"),
       () => newItemId("c"),
       this.self(),
@@ -332,7 +374,7 @@ export abstract class BoardControllerMenus extends BoardControllerEditing {
     const scene = this.scene;
     if (scene === null) return;
     await this.run(
-      startingCalls(point, () => newItemId("b"), () => newItemId("c"), scene.center()),
+      startingCalls(point, () => newItemId("b"), () => newItemId("c"), this.clearMiddle(scene)),
     );
   }
 

@@ -19,6 +19,7 @@ import { attachLinkPreviews } from "../linkPreviewStore.ts";
 import { useBoardMenu } from "../boardMenuWiring.ts";
 import { AppTitleBar } from "../titleBar.tsx";
 import { NavigationDock } from "../navigationDock.tsx";
+import { searchNotesThroughCore } from "../navigationNotes.ts";
 import { markExpanded } from "../navigationPanelModel.ts";
 import { useNavStore } from "../navStore.ts";
 import { newBoardParent, useHomeProject } from "../homeProject.ts";
@@ -94,6 +95,8 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
   // The screen's region, for its error boundary (#1275): Settings' section, the board, or Home.
   const region = useAppStore((state) => state.settings) ?? board?.documentId ?? "home";
   useCore(bridge);
+  // The navigation panel's search of notes on every board asks the core, as an agent's does.
+  const searchNotes = useMemo(() => searchNotesThroughCore(bridge), [bridge]);
   // A restart reopens on the board last shown, and every board shown after is remembered.
   useShownBoard(bridge, app, board);
   useTheme(app?.preferences?.theme ?? "system");
@@ -364,6 +367,7 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
                     settingsShown={settingsOpen}
                     onMainMenu={(anchor) => setMainMenu({ anchor })}
                     onBoardMenu={navigation.onBoardMenu}
+                    searchNotes={searchNotes}
                   >
                     {/* A screen that throws is replaced by its card; the title bar stays (#1275). */}
                     <RegionBoundary key={region} region="screen">

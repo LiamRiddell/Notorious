@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-tags",
-  "version": "0.35.28",
+  "version": "0.35.29",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

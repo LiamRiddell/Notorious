@@ -8,6 +8,7 @@ import {
   BoardScene,
   type Camera,
   pageSceneTheme,
+  type Point,
   type SceneEvents,
   type SceneTheme,
   type Tool,
@@ -24,7 +25,8 @@ import type { PastedClipboard } from "../editing/pendingKeys.ts";
 import { KindInstances } from "../blocks/kindInstances.ts";
 import { pageLater, ShiftPeek } from "../shiftPeek.ts";
 import { keyFocus } from "../keyboard/shortcutDispatcher.ts";
-import { readClearOfChrome } from "../canvasInsets.ts";
+import { floatingRects, readClearOfChrome, safeArea } from "../canvasInsets.ts";
+import { type ClearView, roomMiddle } from "../clearPlace.ts";
 import type { BoardFind, ReplaceOutcome } from "../boardFind.ts";
 import { boardFind, searchThroughCore } from "../boardFindWiring.ts";
 import { watchBoardMenu } from "../toolbarWiring.ts";
@@ -405,6 +407,28 @@ export abstract class BoardControllerParts extends BoardControllerState {
   }
 
   /**
+   * What the room, the camera and the floating parts are now, for placing a block with no press
+   * point (`clearPlace.ts`): the canvas less the parts along its edges, and the parts that float.
+   */
+  protected clearView(scene: BoardScene): ClearView {
+    const parts = this.insets.list();
+    return {
+      camera: scene.camera,
+      room: safeArea(scene.viewport, parts),
+      parts: floatingRects(parts),
+    };
+  }
+
+  /**
+   * The middle of the room the rail, the panels and the floating parts leave, on the board: where
+   * a note, a paste, an import or a starting point with no press point is centered, never under
+   * the chrome the middle of the whole canvas can be under.
+   */
+  protected clearMiddle(scene: BoardScene): Point {
+    return roomMiddle(this.clearView(scene)) ?? scene.center();
+  }
+
+  /**
    * The clipboard over this board: the board as the scene holds it, the pointer and its changes.
    */
   protected override makeClipboard(): BoardClipboard {
@@ -415,7 +439,7 @@ export abstract class BoardControllerParts extends BoardControllerState {
       blocks: () => this.scene?.blocks() ?? [],
       connectors: () => this.scene?.connectors() ?? [],
       pointer: () => this.pointer,
-      center: () => this.scene?.center() ?? { x: 0, y: 0 },
+      center: () => this.scene === null ? { x: 0, y: 0 } : this.clearMiddle(this.scene),
       ready: () => this.internalEdits.phase === "idle" && !this.busy,
       run: (calls) => this.runForCreated(calls),
       // A sticky just placed takes a paste of text as typing does (#3921).

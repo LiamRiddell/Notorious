@@ -26,6 +26,7 @@ import {
   searchTargets,
 } from "./navModel.ts";
 import { groupHits } from "./goPanelModel.ts";
+import { NOTE_ROWS, type NoteRow, noteRows, NOTES_OFF, type NotesView } from "./navigationNotes.ts";
 import type { TreeEntry } from "./types.ts";
 
 /**
@@ -220,20 +221,26 @@ export type PanelItem =
   }
   | { readonly key: string; readonly kind: "newProject" }
   | { readonly key: string; readonly kind: "hit"; readonly hit: NavHit }
-  | { readonly key: string; readonly kind: "none"; readonly why: "results" | "projects" }
+  | { readonly key: string; readonly kind: "foundNote"; readonly note: NoteRow }
+  | { readonly key: string; readonly kind: "wait" }
+  | {
+    readonly key: string;
+    readonly kind: "none";
+    readonly why: "results" | "names" | "projects" | "notesFailed" | "notesReading";
+  }
   | { readonly key: string; readonly kind: "more"; readonly count: number };
 
 /**
  * The words a heading says, by name.
  */
-export type PanelHeading = "recent" | "projects" | "results";
+export type PanelHeading = "recent" | "projects" | "results" | "notes";
 
 /**
  * Whether a row can take the keyboard and be chosen.
  */
 export function isChoosable(item: PanelItem): boolean {
   return item.kind !== "heading" && item.kind !== "none" && item.kind !== "more" &&
-    !(item.kind === "hit" && item.hit.disabled);
+    item.kind !== "wait" && !(item.kind === "hit" && item.hit.disabled);
 }
 
 /**
@@ -344,22 +351,77 @@ function boardsByParent(entries: readonly TreeEntry[]): Map<string | null, TreeE
  */
 
 /**
- * The rows while a search is typed: the ranked hits, boards then projects then vaults, at most
- * `RESULT_ROWS`, with a line for what was left out, or one line saying nothing matched.
+ * How many skeleton rows stand in for notes that are being found.
+ */
+export const WAITING_NOTE_ROWS = 3;
+
+/**
+ * The Notes group of a search for what `notes` holds: nothing while the search is not wired or the
+ * ask is young, skeleton rows when it is slow, the notes found (each on a board the vault still
+ * lists) with a line when boards were still being read, or one calm line when the ask failed.
+ */
+function noteItems(notes: NotesView, snapshot: NavSnapshot): PanelItem[] {
+  const heading: PanelItem = { key: "h:notes", kind: "heading", heading: "notes" };
+  // One case for each phase of the ask; only a finished one lists notes.
+  switch (notes.phase) {
+    case "off":
+    case "quiet":
+      return [];
+    case "waiting":
+      return [
+        heading,
+        ...Array.from(
+          { length: WAITING_NOTE_ROWS },
+          (_, at): PanelItem => ({ key: `w:${at}`, kind: "wait" }),
+        ),
+      ];
+    case "failed":
+      return [heading, { key: "none:notesFailed", kind: "none", why: "notesFailed" }];
+    case "done": {
+      const found = noteRows(notes.hits, snapshot.entries).slice(0, NOTE_ROWS);
+      const reading: PanelItem[] = notes.reading > 0
+        ? [{ key: "none:notesReading", kind: "none", why: "notesReading" }]
+        : [];
+      if (found.length === 0 && reading.length === 0) return [];
+      return [
+        heading,
+        ...found.map((note): PanelItem => ({ key: note.key, kind: "foundNote", note })),
+        ...reading,
+      ];
+    }
+  }
+}
+
+/**
+ * The rows while a search is typed: the ranked hits by name, boards then projects then vaults, at
+ * most `RESULT_ROWS`, with a line for what was left out, then the Notes group (`notes`) of text
+ * found on any board. With nothing in either, one line says nothing matched, and says what was
+ * searched: names and notes, or names alone when notes are not searched. While the notes are
+ * still being asked for and no name matched, the list is empty rather than claiming nothing.
  */
 export function searchItems(
   query: string,
   snapshot: NavSnapshot,
   recent: readonly string[],
+  notes: NotesView = NOTES_OFF,
 ): PanelItem[] {
   const found = searchTargets(query, snapshot, recent);
   const hits = groupHits(found.hits).slice(0, RESULT_ROWS);
-  if (hits.length === 0) return [{ key: "none:results", kind: "none", why: "results" }];
-  const items: PanelItem[] = [{ key: "h:results", kind: "heading", heading: "results" }];
-  for (const hit of hits) items.push({ key: `s:${hit.kind}:${hit.id}`, kind: "hit", hit });
-  const left = found.more + found.hits.length - hits.length;
-  if (left > 0) items.push({ key: "more", kind: "more", count: left });
-  return items;
+  const items: PanelItem[] = [];
+  if (hits.length > 0) {
+    items.push({ key: "h:results", kind: "heading", heading: "results" });
+    for (const hit of hits) items.push({ key: `s:${hit.kind}:${hit.id}`, kind: "hit", hit });
+    const left = found.more + found.hits.length - hits.length;
+    if (left > 0) items.push({ key: "more", kind: "more", count: left });
+  }
+  items.push(...noteItems(notes, snapshot));
+  if (items.length > 0) return items;
+  if (notes.phase === "quiet") return items;
+  return [{
+    key: "none:results",
+    kind: "none",
+    why: notes.phase === "done" ? "results" : "names",
+  }];
 }
 
 /**

@@ -130,8 +130,7 @@ export const VAULT_MESSAGES = {
   "sampleProject.ideas.dayTripText": "tickets = 2 * 18 GBP\nlunch = 2 * 12 GBP\ntickets + lunch",
   // The screens before a vault is open.
   "welcome.label": "Vaults",
-  "welcome.tagline":
-    "An infinite canvas where every note calculates, and your agents work beside you.",
+  "welcome.tagline": "An infinite canvas for you and your agents.",
   "welcome.getStarted": "Get started",
   "welcome.openExisting": "Open an existing vault",
   "welcome.recentVaults": "Recent vaults",
@@ -185,6 +184,8 @@ export const VAULT_MESSAGES = {
   "welcome.cantMake": "Can't make a vault here",
   "welcome.openDescription": "The folder of a vault you already have, on this computer or a drive.",
   "welcome.openSubmit": "Open vault",
+  "welcome.folderNotChosen":
+    "Notorious opens only a folder you choose in the folder dialog, so a typed path is not enough. Press {browse}, choose the folder, then try again.",
   "welcome.folderLabel": "Folder",
   "welcome.folderPlaceholder": "C:\\Users\\you\\Documents\\Notorious\\My vault",
   // The first run.
