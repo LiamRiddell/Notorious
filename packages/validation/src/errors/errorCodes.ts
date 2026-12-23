@@ -364,6 +364,9 @@ export const NOT_FOUND_ERROR_CODES = {
   // the key store: the person is told to replace the key (ADR-0539).
   "provider.not-found": CORE_REFUSAL,
   "provider.credential-missing": CORE_REFUSAL,
+  // A key that is kept but that its provider answered with a refusal: the agent is disabled and the
+  // person is told to replace the key, never that it is gone.
+  "provider.credential-refused": CORE_REFUSAL,
   // A model the agent is set to that its provider's last good list no longer holds (ADR-0547): the
   // agent is disabled and never switched.
   "model.not-listed": AGENT_REFUSAL,

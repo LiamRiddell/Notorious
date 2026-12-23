@@ -75,6 +75,9 @@ export const AI_AGENT_WORDS = {
     "agentChat.titleButton.waiting": "Waiting for you",
     "agentChat.bar.notReady": "Set up the built-in agent to start",
     "agentChat.bar.chooseModel": "Choose a model to start",
+    "agentChat.bar.agentOff": "The agent is turned off. Choose another model to start",
+    "agentChat.bar.keyRefused":
+      "The provider did not accept the key. Replace it in Settings, Agents",
     "agentChat.composer.field": "Ask the board agent",
     "agentChat.title": "New chat",
     "agentChat.pill.chat": "Chat",
@@ -340,6 +343,10 @@ export const AI_AGENT_WORDS = {
       "{service} no longer lists {model}. {agent} is turned off until you choose another model.",
     "agentChat.error.credentialGone":
       "The key for {service} is gone. {agent} is turned off until you set {service} up again or choose another model.",
+    "agentChat.error.credentialRefused":
+      "{service} did not accept the key. {agent} is turned off until you replace the key in Settings, Agents or choose another model.",
+    "agentChat.error.turnCredentialRefused":
+      "The provider of {model} did not accept the key. The agent is turned off until you replace the key in Settings, Agents or choose another model. What it did is kept.",
     "agentChat.error.providerGone":
       "{service} was removed. {agent} is turned off until you choose a model from another provider.",
     "agentChat.error.unreachableForGood":

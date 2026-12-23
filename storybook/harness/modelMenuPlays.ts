@@ -228,6 +228,24 @@ export async function turnedOffAgent(context: Context): Promise<void> {
 }
 
 /**
+ * An agent whose provider refused its key says so, in the line and in the field, and never says the
+ * key is gone.
+ */
+export async function refusedKeyAgent(context: Context): Promise<void> {
+  await ready(context);
+  const line = context.canvasElement.querySelector<HTMLElement>("[data-chat-agent-off]");
+  expectEqual(line?.getAttribute("data-chat-agent-off"), "provider.credential-refused", "why");
+  const words = line?.textContent ?? "";
+  expectTrue(words.includes("did not accept the key"), "the line says the key was refused");
+  expectTrue(!/is gone/.test(words), "and never that it is gone");
+  const field = context.canvasElement.querySelector<HTMLTextAreaElement>("textarea");
+  expectTrue(
+    !(field?.placeholder ?? "").includes("Choose a model to start"),
+    "the field does not ask for a model that is already chosen",
+  );
+}
+
+/**
  * An agent with no model asks to choose one.
  */
 export async function chooseAModel(context: Context): Promise<void> {

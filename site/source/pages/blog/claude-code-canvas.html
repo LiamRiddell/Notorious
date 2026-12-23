@@ -1,0 +1,218 @@
+<!-- title: Claude Code canvas: rearrange what the agent plans -->
+<!-- description: Connect Claude Code to an infinite canvas over MCP. The agent builds on a board, you drag things around, then accept or discard its work. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<style>
+.figure > img,
+.figure > video,
+.figure > svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+  background: var(--card);
+}
+
+.figure > svg {
+  max-width: calc(var(--space-unit) * 100);
+  box-shadow: none;
+}
+
+.flow-box {
+  fill: var(--card);
+  stroke: var(--border-strong);
+}
+
+.flow-strong {
+  fill: var(--primary);
+}
+
+.flow-line {
+  stroke: var(--muted-foreground-more);
+  fill: none;
+}
+
+.flow-arrow {
+  fill: var(--muted-foreground-more);
+}
+
+.flow-title {
+  fill: var(--foreground);
+  font-weight: 650;
+}
+
+.flow-note {
+  fill: var(--muted-foreground-more);
+}
+
+.flow-on-strong {
+  fill: var(--primary-foreground);
+  font-weight: 650;
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">A canvas for Claude Code.</h1>
+        <p
+          class="lede text-card-title">Let the agent build the board. Drag it into shape, then decide what stays.</p>
+        <p
+          class="text-small muted">Notorious public alpha, version {{ version }}. Free and open source.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="docs-body">
+        <p>Claude Code is good at producing structure and poor at showing it. A plan, a list of files to change, three options with their tradeoffs: it all arrives as text in a terminal. To move item 7 above item 3 you type a sentence and wait for the whole list to be written again.</p>
+        <p>A canvas fixes the part that hurts, because the result is objects. Claude Code can reach one over MCP like any other server. It puts notes, frames and connectors on a board. You drag them where you want them, and you decide what stays.</p>
+        <p>Notorious is the canvas we built for this: a free, open source, local first infinite canvas where people and agents work on the same board. This post is the set-up, a short session, how you accept or discard what the agent did, and what does not work yet.</p>
+
+        <h2>Connect Claude Code in four steps</h2>
+        <ol class="docs-steps">
+          <li>
+            <div>
+              <p>Start Notorious and open the vault the agent will work in. Open Settings, Agents, and press Add agent.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p>Give it a name, such as Research agent, and press Add agent again. Copy the key Notorious shows. It starts with <code>notorious_</code> and is shown once.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p>In a terminal, run this with your key in place of <code>&lt;key&gt;</code>:</p>
+              <pre><code>claude mcp add --transport http notorious http://127.0.0.1:47321/mcp --header "Authorization: Bearer &lt;key&gt;"</code></pre>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p>Run <code>claude mcp get notorious</code>. It should say <code>Connected</code>. Start <code>claude</code> and ask it to list your boards.</p>
+            </div>
+          </li>
+        </ol>
+        <p>We ran these steps with Claude Code 2.1.332. The address works on your own computer only, a connection without a key you made is refused, and Notorious has to be running for the agent to connect.</p>
+
+        <h3>Keep the key out of your repository</h3>
+        <p>This part works for any HTTP MCP server, not only ours. Put the server in a project's <code>.mcp.json</code> and refer to the key by name. Claude Code's documentation says it fills <code>${NOTORIOUS_KEY}</code> from your environment, so each person sets their own.</p>
+        <pre><code>{
+  "mcpServers": {
+    "notorious": {
+      "type": "http",
+      "url": "http://127.0.0.1:47321/mcp",
+      "headers": { "Authorization": "Bearer ${NOTORIOUS_KEY}" }
+    }
+  }
+}</code></pre>
+        <p>Claude Code asks you to approve a server from a project file before it uses it. Until you do, <code>claude mcp get notorious</code> says Pending approval.</p>
+
+        <h2>A short session</h2>
+        <p>A new agent starts in Code Mode, so Claude Code is not offered one tool for every action. For board work it is offered three: one searches the commands, one describes them, and <code>notorious_run</code> runs one short TypeScript script. Below is a board of six stickies and the three calls that frame the ones about things that glow. We ran them through our gateway ourselves, with a script we wrote for this post and no model in the loop, so you can read the answers exactly as Claude Code gets them.</p>
+        <pre><code>notorious_api_search  { "query": "put blocks in a frame", "limit": 4 }
+  notorious.board(boardId).frame.wrap({ ids, id, title, padding })  Frame blocks (write)
+  notorious.board(boardId).block.reparent({ id, parent })  Put a block in a frame (write)
+  notorious.board(boardId).block.restack({ blocks, connectors })  Restack blocks at exact keys (write)
+  notorious.board(boardId).block.group({ blocks, id })  Group blocks (write)
+
+notorious_run  { "preview": true, "note": "Group the glowing notes", "script": "..." }
+  2 stickies framed
+  Preview, nothing applied: 1 added, 2 changed, 0 removed.
+
+notorious_run  { "note": "Group the glowing notes", "script": "..." }
+  2 stickies framed
+  Done. Change 1.</code></pre>
+        <p>The script is the same in both runs:</p>
+        <pre><code>const [plan] = await notorious.boards();
+const board = notorious.board(plan.id);
+const glowing = await board.query({ kind: "sticky", text: "glow" });
+await board.frame.wrap({ ids: glowing.map((sticky) =&gt; sticky.id), title: "Things that glow" });
+console.log(glowing.length + " stickies framed");</code></pre>
+        <p>The first run is a preview: the agent asks what would change before it changes anything. The second applies it as one change. On the board that is a new frame with the two matching stickies inside it, under the agent's name.</p>
+        <p>This clip is a longer session with Claude Code on a research board, sped up. Frames appear, then notes and sources, each with Claude's name on it.</p>
+        <figure class="figure">
+          <video data-clip data-once controls width="1920" height="1080" muted playsinline
+            preload="none"
+            data-poster="{{ root }}media/film/research-poster.webp"
+            aria-label="Claude builds a research board on why the deep sea glows: frames appear, then notes and sources, each with Claude's name on it. Sped up.">
+            <source src="{{ root }}media/film/research.webm" type="video/webm">
+            <source src="{{ root }}media/film/research.mp4" type="video/mp4">
+          </video>
+          <figcaption>Claude Code building a research board over MCP, sped up.</figcaption>
+        </figure>
+
+        <h2>Rearrange it, then decide</h2>
+        <p>While the agent works, its notes appear on the board under its name. You do not have to wait: drag them, rename them, delete the ones you do not want. Notorious does not hold an agent you connect for approval, because it works live. You decide afterwards.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 440 400" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">From Claude Code to your decision</title>
+            <desc
+              id="flow-desc">Three boxes joined by arrows. Claude Code, in your terminal, sends tool calls over MCP with your key. They change your board in Notorious live, under the agent's name. You drag, edit and add as usual. The Activity panel then shows the agent's work as Waiting for you, with the buttons Discard and Accept.</desc>
+            <rect class="flow-box" x="8" y="8" width="424" height="68" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="38" font-size="18">Claude Code</text>
+            <text class="flow-note" x="28" y="60" font-size="15">runs in your terminal</text>
+            <line class="flow-line" x1="40" y1="76" x2="40" y2="124" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,118 47,118 40,130" />
+            <text class="flow-note" x="60" y="108"
+              font-size="15">tool calls over MCP, with your key</text>
+            <rect class="flow-box" x="8" y="130" width="424" height="76" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="162" font-size="18">Your board in Notorious</text>
+            <text class="flow-note" x="28" y="186"
+              font-size="15">its changes land live, under its name</text>
+            <line class="flow-line" x1="40" y1="206" x2="40" y2="254" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,248 47,248 40,260" />
+            <text class="flow-note" x="60" y="238"
+              font-size="15">you drag, edit and add as usual</text>
+            <rect class="flow-box" x="8" y="260" width="424" height="132" rx="12"
+              stroke-width="1" />
+            <text class="flow-title" x="28" y="292"
+              font-size="18">Activity: Claude, Waiting for you</text>
+            <text class="flow-note" x="28" y="316"
+              font-size="15">everything the agent changed, in one row</text>
+            <rect class="flow-box" x="28" y="338" width="100" height="36" rx="8" stroke-width="1" />
+            <text class="flow-title" x="78" y="362" font-size="16"
+              text-anchor="middle">Discard</text>
+            <rect class="flow-strong" x="140" y="338" width="100" height="36" rx="8" />
+            <text class="flow-on-strong" x="190" y="362" font-size="16"
+              text-anchor="middle">Accept</text>
+          </svg>
+          <figcaption>What happens to the agent's work, from the first call to your decision.</figcaption>
+        </figure>
+
+        <p>The decision lives in the Activity panel. Each agent has a row with its name, the words Waiting for you, a short summary of its changes and two buttons, Discard and Accept.</p>
+        <ul>
+          <li><strong>Accept</strong> keeps the work as it is. Nothing on the board changes, and the row stops offering Discard.</li>
+          <li><strong>Discard</strong> takes back everything that agent changed, on every board it touched. Whatever you changed after the agent did stays, and Notorious tells you how many changes stayed.</li>
+        </ul>
+        <p>If the agent is still connected when you decide, whatever it does next starts a new row that you accept or discard on its own, and the agent is told so in its next answer.</p>
+        <figure class="figure">
+          <img src="{{ root }}media/film/board-small.webp" width="1280" height="720" loading="lazy"
+            alt="A Notorious board of sorted sticky notes in six named frames, with the Activity panel open on the right. Its first row reads Claude, Accepted, 8 changes, and below it the entries read Sam changed 24 blocks and Claude made 8 changes to 38 blocks.">
+          <figcaption>A board after the decision: the Activity panel shows Claude's work as Accepted.</figcaption>
+        </figure>
+        <p>The chat built into the app works the other way round. It shows a card and waits for your answer before it changes anything. The two are different on purpose: the built in chat asks first, and an agent you connect is judged afterwards.</p>
+
+        <h2>What does not work yet</h2>
+        <ul>
+          <li>Notorious has to be running. An agent connects to an address on your own computer only, and it stops working when you quit the app.</li>
+          <li>One script writes one board. If it tries a second board, it is refused.</li>
+          <li>If you change a block the script is also changing while it runs, the whole run is refused as stale and nothing applies. The agent has to try again.</li>
+          <li>The agent reads your board as data. A picture of it, as PNG, PDF or SVG, is answered only while Notorious shows that board in a window.</li>
+          <li>Features we hold back for now are not offered. An agent that asks for one is told it is held back.</li>
+          <li>Notorious serves the Streamable HTTP transport. A program that speaks only the older HTTP and SSE transport cannot connect.</li>
+          <li>We tried Claude Code 2.1.332. We have not tried other versions. On Windows 11 we installed the app by hand. No person has used the macOS downloads on a Mac yet, and the Linux packages were started under WSL only.</li>
+        </ul>
+
+        <h2>Read the code, tell us what you would change</h2>
+        <p>The code is on <a href="{{ githubUrl }}">GitHub</a>, and the <a href="{{ root }}docs/mcp.html">connection guide</a> covers other agents too. When Claude Code has changed your board, would you rather decide once at the end, as Notorious does now, or approve each change before it lands, as the chat built into the app does?</p>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

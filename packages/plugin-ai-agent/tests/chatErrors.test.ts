@@ -50,6 +50,14 @@ Deno.test("an unreachable or unconfigured model points to Settings, Agents and o
   assertEquals(failureWords("agent.step-limit").settings, false);
 });
 
+Deno.test("a key the provider refused is said as refused and kept, never as gone", () => {
+  const sentence = failureSentence("provider.credential-refused", "Llama", translate);
+  assertStringIncludes(sentence, "did not accept the key");
+  assertStringIncludes(sentence, "Settings, Agents");
+  assertFalse(/gone|lost/i.test(sentence));
+  assertEquals(failureWords("provider.credential-refused").settings, true);
+});
+
 Deno.test("a busy or limiting server says to wait and try again, and does not send the person to the key", () => {
   const words = failureSentence("model.busy", "Llama", translate);
   assertStringIncludes(words, "Llama");

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Notorious blog</title>
+    <link>https://liamriddell.github.io/Notorious/blog/index.html</link>
+    <description>News and notes from the people who build Notorious, starting with the public alpha.</description>
+    <language>en</language>
+    <atom:link href="https://liamriddell.github.io/Notorious/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Claude Code canvas: rearrange what the agent plans</title>
+      <link>https://liamriddell.github.io/Notorious/blog/claude-code-canvas.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/claude-code-canvas.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Connect Claude Code to an infinite canvas over MCP. The agent builds on a board, you drag things around, then accept or discard its work.</description>
+    </item>
+    <item>
+      <title>Code Mode for MCP servers with too many tools</title>
+      <link>https://liamriddell.github.io/Notorious/blog/code-mode-mcp.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/code-mode-mcp.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Code Mode MCP in practice: one script tool in place of a long tool list, how the sandbox is limited, and where plain tools are still better.</description>
+    </item>
+    <item>
+      <title>Deno desktop app: what a real one looks like inside</title>
+      <link>https://liamriddell.github.io/Notorious/blog/deno-desktop-app.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/deno-desktop-app.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A real deno desktop app on Windows, macOS and Linux: its layout, permissions, builds and installers, and when to pick Electron or Tauri instead.</description>
+    </item>
+    <item>
+      <title>Local first app architecture: how we keep a board</title>
+      <link>https://liamriddell.github.io/Notorious/blog/local-first-app-architecture.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/local-first-app-architecture.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>One local first app&#39;s decisions: files written once, one writer per folder, every edit through a server. What each made easy and hard.</description>
+    </item>
+    <item>
+      <title>AI agent rollback: why asking first is not enough</title>
+      <link>https://liamriddell.github.io/Notorious/blog/undo-for-ai-agents.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/undo-for-ai-agents.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Approval and rollback are two different jobs for an AI agent. How we built both, and what undo still cannot put back.</description>
+    </item>
+    <item>
+      <title>Notorious public alpha: what it is and what is not done</title>
+      <link>https://liamriddell.github.io/Notorious/blog/public-alpha.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/public-alpha.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>What Notorious is, why we built it and what is not done yet. A local first, open source whiteboard that you and your agents share.</description>
+    </item>
+  </channel>
+</rss>

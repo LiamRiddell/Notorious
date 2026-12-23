@@ -175,7 +175,7 @@ Deno.test("agent disabled: a refused key turns it off, and a key replaced and a 
   await withAgent(async (core, rigged, provider) => {
     rigged.state.discovery = { offered: false, reason: "key-refused" };
     await core.runCommand("app.provider.refresh", { provider });
-    assertEquals((await board(core)).disabled, { code: "provider.credential-missing" });
+    assertEquals((await board(core)).disabled, { code: "provider.credential-refused" });
     assert(isNotoriousError(await assertRejects(() => core.askAgent(ASK)), "agent.disabled"));
     rigged.state.discovery = { offered: true, models: ["m1"], truncated: false };
     await core.runCommand("app.provider.refresh", { provider });
@@ -347,6 +347,21 @@ Deno.test("standing: a provider unreachable for over three days with a list kept
   // A provider that answers, however old the list, and one never asked are on.
   assertEquals(disabledReason(MODEL, [view()], list(30 * day), NOW), null);
   assertEquals(disabledReason(MODEL, [view({ status: "unreachable" })], new Map(), NOW), null);
+});
+
+Deno.test("standing: a key the provider refused is its own reason, never reported as gone", () => {
+  const refused = disabledReason(
+    MODEL,
+    [view({ status: "key-refused", keyed: true })],
+    new Map(),
+    NOW,
+  );
+  assertEquals(refused, { code: "provider.credential-refused" });
+  // Refused and not kept at all: the missing key is the plainer truth only when nothing refused it.
+  assertEquals(
+    disabledReason(MODEL, [view({ keyed: false })], new Map(), NOW)?.code,
+    "provider.credential-missing",
+  );
 });
 
 Deno.test("standing: no model is not a fault, a key that is needed and missing is, and a keyless provider is on without one", () => {

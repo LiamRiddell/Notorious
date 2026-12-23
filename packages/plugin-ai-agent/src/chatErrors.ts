@@ -40,6 +40,7 @@ const FAILURE_WORDS: ReadonlyMap<string, FailureWords> = new Map<string, Failure
   // The agent's model went away (ADR-0547): the agent is turned off, never switched.
   ["model.not-listed", { id: "agentChat.error.turnModelGone", settings: false }],
   ["provider.credential-missing", { id: "agentChat.error.turnCredentialGone", settings: true }],
+  ["provider.credential-refused", { id: "agentChat.error.turnCredentialRefused", settings: true }],
   ["provider.not-found", { id: "agentChat.error.turnProviderGone", settings: false }],
   [
     "provider.unreachable-for-good",

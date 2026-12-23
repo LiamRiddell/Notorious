@@ -20,6 +20,7 @@ import {
 } from "../src/agentMessages.ts";
 import { AppCore } from "../src/appCore.ts";
 import { agentThreads } from "../src/coreService.ts";
+import { removeWithRetry } from "./removeFolder.ts";
 
 const TRIP: KnownFolder = {
   path: "C:\\Users\\sam\\Documents\\Trip",
@@ -129,7 +130,7 @@ Deno.test("agent message: realistic: a vault removed while an agent posts names 
       `cannot write ${join("the default vault location", "x")}`,
     );
     // The folder goes while the vault is open: the agent's post fails without naming it.
-    await Deno.remove(vault.path, { recursive: true });
+    await removeWithRetry(vault.path);
     const runner = agentThreads(core);
     const failure = await assertRejects(
       () => runner.post(newId(), "hello", "message", "Scout", null),
@@ -143,6 +144,6 @@ Deno.test("agent message: realistic: a vault removed while an agent posts names 
     );
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

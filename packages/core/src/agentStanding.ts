@@ -14,7 +14,8 @@
  *   A --> P{"provider set up?"}
  *   P -->|"no"| GONE["off: provider.not-found"]
  *   P -->|"yes"| K{"credential kept and not refused?"}
- *   K -->|"no"| KEY["off: provider.credential-missing"]
+ *   K -->|"gone"| KEY["off: provider.credential-missing"]
+ *   K -->|"refused"| REF["off: provider.credential-refused"]
  *   K -->|"yes"| L{"last good list, not cut, holds the model?"}
  *   L -->|"list has no such model"| NOT["off: model.not-listed"]
  *   L -->|"holds it, or there is no list"| U{"unreachable, last list over three days old?"}
@@ -47,7 +48,10 @@ export function disabledReason(
   if (model === null) return null;
   const provider = providers.find((one) => one.id === model.provider);
   if (provider === undefined) return { code: "provider.not-found" };
+  // A key the store no longer holds is gone, even though the provider's last answer was a refusal
+  // (a call with no key is refused too); a key that is kept and was refused is not.
   if (credentialIsGone(provider)) return { code: "provider.credential-missing" };
+  if (provider.status === "key-refused") return { code: "provider.credential-refused" };
   const list = lists.get(provider.id) ?? null;
   if (list === null) return null;
   // A list cut at the most kept may not reach the model, so its absence proves nothing.
@@ -62,11 +66,10 @@ export function disabledReason(
 }
 
 /**
- * Whether the provider's credential is gone or was refused: the credential store lost the key the
- * provider needs, or the provider answered its key with a refusal.
+ * Whether the provider's credential is gone: the credential store lost the key the provider needs.
+ * A key the provider refused is kept, and is its own reason.
  */
 function credentialIsGone(provider: ProviderView): boolean {
-  if (provider.status === "key-refused") return true;
   const kind = modelProviderKind(provider.kind);
   return kind !== undefined && kind.keyRequired && !provider.keyed;
 }

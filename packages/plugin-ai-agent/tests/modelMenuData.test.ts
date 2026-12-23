@@ -11,6 +11,7 @@ import {
   DISABLED_WORDS,
   menuChoices,
   menuProviders,
+  offPlaceholderId,
   providerLabel,
 } from "../src/modelMenuData.ts";
 
@@ -80,6 +81,7 @@ Deno.test("chip: every reason the core can send has words", () => {
     const code of [
       "model.not-listed",
       "provider.credential-missing",
+      "provider.credential-refused",
       "provider.not-found",
       "provider.unreachable-for-good",
     ]
@@ -122,4 +124,11 @@ Deno.test("menu data: choices come from the snapshot and an older core has none"
       current: { provider: OPEN, model: "a" },
     },
   );
+});
+
+Deno.test("placeholder: a refused key says so, every other reason says the agent is off, and no code is read as a property", () => {
+  assertEquals(offPlaceholderId("provider.credential-refused"), "agentChat.bar.keyRefused");
+  assertEquals(offPlaceholderId("provider.credential-missing"), "agentChat.bar.agentOff");
+  assertEquals(offPlaceholderId("model.not-listed"), "agentChat.bar.agentOff");
+  assertEquals(offPlaceholderId("__proto__"), "agentChat.bar.agentOff");
 });

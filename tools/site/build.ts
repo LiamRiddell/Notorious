@@ -13,7 +13,23 @@ import { printLine } from "../terminal.ts";
 import { escapeHtml } from "./escape.ts";
 import { type PictureDetails, readPictures, renderPictures } from "./pictures.ts";
 import { renderKitTags } from "./kitMarkup.ts";
-import { expandFaq, type FaqEntry, readFaq } from "./faq.ts";
+import { expandFaq, type FaqEntry, readFaq, shownFaqEntries } from "./faq.ts";
+import {
+  type BlogPost,
+  buildFeed,
+  expandPosts,
+  isPostPath,
+  newestPostDay,
+  readPost,
+} from "./blogPosts.ts";
+import {
+  dateInWords,
+  isCalendarDay,
+  lastModifiedDay,
+  type PageDates,
+  readPageDates,
+} from "./pageDates.ts";
+import { structuredDataFor } from "./structuredData.ts";
 import { readVideos, renderStages, type VideoDetails } from "./videos.ts";
 import { POSTER_NAMES, posterSvg, themeTokens } from "./posters.ts";
 import { kitComponentCss, siteTokensCss } from "./siteStyles.ts";
@@ -153,6 +169,10 @@ export interface BuildInput {
    * The questions and answers of `docs/launch/faq.md`, for a page with `<site-faq>`.
    */
   readonly faq?: readonly FaqEntry[];
+  /**
+   * The blog's posts, for a page with `<site-posts>`.
+   */
+  readonly posts?: readonly BlogPost[];
 }
 
 /**
@@ -193,29 +213,12 @@ export function sizeText(size: number | null): string {
     : `about ${Math.max(1, Math.round(size / MEGABYTE))} MB`;
 }
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
 /**
  * The release's date in words ("December 20, 2026"), or the words said where it is not known yet.
  */
 export function releasedText(released: string | null): string {
   if (released === null) return DATE_WITH_RELEASE;
-  const [year, month, day] = released.split("-");
-  const name = MONTHS[Number(month) - 1];
-  return name === undefined ? DATE_WITH_RELEASE : `${name} ${Number(day)}, ${year}`;
+  return isCalendarDay(released) ? dateInWords(released) : DATE_WITH_RELEASE;
 }
 
 /**
@@ -347,6 +350,7 @@ export function pageVariables(
     ["title", title],
     ["description", metadata.get("description") ?? ""],
     ["bodyClass", bodyClassOf(metadata)],
+    ["ogType", metadata.has("published") ? "article" : "website"],
     ["headerTheme", metadata.get("header") === "dark" ? "dark" : "page"],
     ["pagePath", path === "index.html" ? "" : path],
     ["githubUrl", settings.githubUrl],
@@ -441,6 +445,49 @@ export function monoFontPreloads(html: string): string {
 }
 
 /**
+ * The JSON-LD scripts of a page, from its metadata, its dates and the questions its text shows.
+ */
+function pageStructuredData(
+  input: BuildInput,
+  metadata: ReadonlyMap<string, string>,
+  dates: PageDates,
+  text: string,
+): string {
+  return structuredDataFor({
+    path: input.path,
+    title: metadata.get("title") ?? "",
+    description: metadata.get("description") ?? "",
+    dates,
+    siteUrl: input.settings.siteUrl.replace(/\/$/, ""),
+    githubUrl: input.settings.githubUrl,
+    version: input.release.version,
+    questions: shownFaqEntries(text, input.faq),
+  });
+}
+
+/**
+ * Puts a post's day into its page head, before the first `</header>`: "Published December 22, 2026",
+ * with the day it was updated after it where it was. A page with a `published` day and no header
+ * to put it in is an error, so a date is never silently left off a post.
+ */
+export function withPublishedDate(body: string, dates: PageDates): string {
+  if (dates.published === null) return body;
+  const end = body.indexOf("</header>");
+  if (end === -1) {
+    throw new ArgumentError({
+      message: "a page with a published day needs a header to show it in",
+    });
+  }
+  const updated = dates.updated === null || dates.updated === dates.published
+    ? ""
+    : `. Updated <time datetime="${dates.updated}">${dateInWords(dates.updated)}</time>`;
+  const line = `<p class="text-small muted">Published <time datetime="${dates.published}">${
+    dateInWords(dates.published)
+  }</time>${updated}.</p>\n`;
+  return `${body.slice(0, end)}${line}${body.slice(end)}`;
+}
+
+/**
  * Builds one page: its body goes into the layout at `<!--content-->`, the includes are expanded,
  * and the placeholders are filled. The page's metadata must carry a title and a description.
  */
@@ -459,31 +506,48 @@ export function buildPage(input: BuildInput): string {
       message: `${input.path} names the docs page "${documentationSlug}"`,
     });
   }
-  const page = documentationSlug === undefined
+  const dates = readPageDates(metadata, input.path);
+  const documented = documentationSlug === undefined
     ? body
     : wrapDocumentationPage(documentationSlug, body);
-  const joined = layout.replace("<!--base-->", () => base).replace("<!--content-->", () => page);
+  const page = dates.published === null ? documented : withPublishedDate(documented, dates);
+  const joined = expandIncludes(
+    layout.replace("<!--base-->", () => base).replace("<!--content-->", () => page),
+    input.partials,
+  );
   const pictures = input.pictures ?? new Map<string, PictureDetails>();
   const expanded = renderPictures(
     renderStages(
-      renderKitTags(expandFaq(expandIncludes(joined, input.partials), input.faq)),
+      renderKitTags(expandPosts(expandFaq(joined, input.faq), input.posts)),
       input.videos ?? new Map<string, VideoDetails>(),
       pictures,
     ),
     pictures,
   );
   const withFonts = expanded.replace("<!--fontpreloads-->", () => monoFontPreloads(expanded));
-  return fillPlaceholders(withFonts, pageVariables(input, metadata));
+  // The data goes in after the placeholders are filled, so no text of a page can be read as one.
+  return fillPlaceholders(withFonts, pageVariables(input, metadata)).replace(
+    "<!--structureddata-->",
+    () => pageStructuredData(input, metadata, dates, joined),
+  );
 }
 
 /**
- * The sitemap for the pages that ask to be listed, with each address written in full.
+ * The sitemap for the pages that ask to be listed, with each address written in full and, for a
+ * page with a day of its own in `lastModified`, the day it last changed.
  */
-export function buildSitemap(paths: readonly string[], siteUrl: string): string {
+export function buildSitemap(
+  paths: readonly string[],
+  siteUrl: string,
+  lastModified: ReadonlyMap<string, string> = new Map(),
+): string {
   const base = siteUrl.endsWith("/") ? siteUrl : `${siteUrl}/`;
   const entries = paths.map((path) => {
     const address = path === "index.html" ? base : `${base}${path}`;
-    return `  <url><loc>${escapeHtml(address)}</loc></url>`;
+    const day = lastModified.get(path);
+    // A page with no day of its own has no lastmod; the build's own time is never used.
+    const modified = day === undefined ? "" : `<lastmod>${escapeHtml(day)}</lastmod>`;
+    return `  <url><loc>${escapeHtml(address)}</loc>${modified}</url>`;
   });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -571,16 +635,36 @@ export async function buildSiteFiles(siteFolder: string): Promise<Map<string, st
   const videos = await readVideos(siteFolder);
   const faq = readFaq(await Deno.readTextFile(join(siteFolder, "..", "docs", "launch", "faq.md")));
   const files = new Map<string, string>();
-  const listed: string[] = [];
+  const sources = new Map<string, string>();
   for (const path of await listHtml(pagesFolder)) {
-    const source = await Deno.readTextFile(join(pagesFolder, path));
+    sources.set(path, await Deno.readTextFile(join(pagesFolder, path)));
+  }
+  const posts = [...sources].filter(([path]) => isPostPath(path)).map(([path, source]) =>
+    readPost(path, readMetadata(source).metadata)
+  );
+  const listed: string[] = [];
+  const lastModified = new Map<string, string>();
+  for (const [path, source] of sources) {
     files.set(
       path,
-      buildPage({ source, path, partials, release, settings, pictures, videos, faq }),
+      buildPage({ source, path, partials, release, settings, pictures, videos, faq, posts }),
     );
-    if (readMetadata(source).metadata.get("sitemap") !== "no") listed.push(path);
+    const { metadata } = readMetadata(source);
+    if (metadata.get("sitemap") === "no") continue;
+    listed.push(path);
+    const day = lastModifiedDay(readPageDates(metadata, path));
+    if (day !== null) lastModified.set(path, day);
   }
-  files.set("sitemap.xml", buildSitemap(listed, settings.siteUrl));
+  // The blog index changes when a post is added, so it is as new as the newest post.
+  const newest = newestPostDay(posts);
+  if (newest !== null && listed.includes("blog/index.html")) {
+    lastModified.set("blog/index.html", newest);
+  }
+  files.set("sitemap.xml", buildSitemap(listed, settings.siteUrl, lastModified));
+  const blogDescription = readMetadata(sources.get("blog/index.html") ?? "").metadata.get(
+    "description",
+  ) ?? "News and notes from the people who build Notorious.";
+  files.set("blog/feed.xml", buildFeed(posts, settings.siteUrl, blogDescription));
   files.set("robots.txt", buildRobots(settings.siteUrl));
   for (const [path, text] of await kitFiles(siteFolder, [...files.values()].join("\n"))) {
     files.set(path, text);

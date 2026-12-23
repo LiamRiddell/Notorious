@@ -34,7 +34,13 @@ import { browserLaunch, hasFunctions, loadStorybookPackage } from "./storybookPa
 import { isHostedRunner } from "../../tools/hostedRunner.ts";
 import { parseShard, shardedFilters, type ShardSelection, storyFilePaths } from "./storyShards.ts";
 import {
+  appendToJobSummary,
+  connectionClosed,
+  filesBesides,
+  filesLostWithConnection,
+  lostFilesLine,
   namePattern,
+  recoveredFilesLine,
   reportRetries,
   type RetryOutcome,
   type StoryFailure,
@@ -438,6 +444,11 @@ export interface GroupResult {
   readonly failures: readonly StoryFailure[];
   readonly passed: number;
   readonly unhandled: number;
+  /**
+   * The story files a browser connection that closed stopped (the paths Vitest ran). Each counts
+   * as a failure in `failed` until it is run again (`runLostFilesAgain`).
+   */
+  readonly lost: readonly string[];
 }
 
 /**
@@ -473,14 +484,19 @@ export async function runGroup(
   }, {
     test: { projects },
   });
-  const errors = run.state.getUnhandledErrors().map(textOf);
+  const unhandled = run.state.getUnhandledErrors();
   const finished = run.state.getFiles();
-  const tally = tallyTests(finished);
+  // A file a closed browser connection stopped is counted once, as lost, and is not read for
+  // failures: it never ran, and its unhandled error says no more than that.
+  const lost = filesLostWithConnection(finished, unhandled);
+  const errors = unhandled.filter((error) => lost.length === 0 || !connectionClosed(error))
+    .map(textOf);
+  const tally = tallyTests(filesBesides(finished, lost));
   // Vitest's own count takes in the file over a failed test as well as the test, so a story that
   // passed alone would leave one behind; it only proves here that no failure went unread.
   const counted = tally.failures.length + tally.broken;
   const unread = counted === 0 && run.state.getCountOfFailedTests() > 0 ? 1 : 0;
-  const failed = counted + unread + errors.length;
+  const failed = counted + unread + errors.length + lost.length;
   const files = finished.length;
   await run.close();
   return {
@@ -491,6 +507,7 @@ export async function runGroup(
     failures: tally.failures,
     passed: tally.passed,
     unhandled: errors.length,
+    lost,
   };
 }
 
@@ -505,12 +522,51 @@ async function runGroupWithRetry(
   testName: string | undefined = undefined,
 ): Promise<GroupResult> {
   for (let attempt = 1;; attempt++) {
-    const result = await runGroup(packages, group, filters, language, testName);
+    const first = await runGroup(packages, group, filters, language, testName);
+    const result = await runLostFilesAgain(packages, group, first, language);
     if (!result.disconnected || attempt >= GROUP_TRIES) return result;
     const names = group.map((plan) => projectName(plan.theme, plan.ratio)).join(", ");
     printError(`The browser did not connect for ${names}; trying again.`);
     await clearStaleBrowsers();
   }
+}
+
+/**
+ * Runs the story files a lost browser connection stopped once more, together and with no filter on
+ * a story, and says so; answers the group's result with the second try in place of the lost files,
+ * so a file that runs this time no longer counts, and one that is lost or fails again does. A file
+ * is run again once only. A group that lost nothing is answered as it was, and nothing is run. The
+ * browsers an earlier run left behind are ended first, by `clearBrowsers`.
+ */
+export async function runLostFilesAgain(
+  packages: RunPackages,
+  group: readonly ProjectPlan[],
+  result: GroupResult,
+  language: StoryLanguage,
+  clearBrowsers: () => Promise<number> = clearStaleBrowsers,
+): Promise<GroupResult> {
+  if (result.lost.length === 0) return result;
+  const names = group.map((plan) => projectName(plan.theme, plan.ratio)).join(", ");
+  printError(`${lostFilesLine(result.lost)} (${names}).`);
+  await clearBrowsers();
+  const again = await runGroup(packages, group, result.lost, language);
+  // Files that ran clean the second time are told as a warning and in the job summary, as a story
+  // that passed alone is (ADR-0663); files lost again or failing stay failures.
+  if (again.failed === 0) {
+    const line = recoveredFilesLine(result.lost, names);
+    printLine(`::warning::${line}`);
+    appendToJobSummary([line], "Story files a lost browser connection stopped");
+  }
+  return {
+    failed: result.failed - result.lost.length + again.failed,
+    files: result.files + again.files,
+    disconnected: result.disconnected || again.disconnected,
+    advice: [...new Set([...result.advice, ...again.advice])],
+    failures: [...result.failures, ...again.failures],
+    passed: result.passed + again.passed,
+    unhandled: result.unhandled + again.unhandled,
+    lost: again.lost,
+  };
 }
 
 /**

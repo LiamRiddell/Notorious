@@ -65,6 +65,11 @@ export interface ModelAddress {
 export interface ProviderStanding {
   readonly status: ProviderStatus;
   readonly models?: number;
+  /**
+   * The key store no longer holds the key the provider needs, so the provider is shown as having
+   * none: a key that was lost is not a key the provider refused.
+   */
+  readonly keyLost?: true;
 }
 
 /**
@@ -338,6 +343,7 @@ export class ModelSetup {
 function viewOf(record: ProviderRecord, standing: ProviderStanding | undefined): ProviderView {
   return {
     ...record,
+    ...(standing?.keyLost === true ? { keyed: false } : {}),
     status: standing?.status ?? "unchecked",
     ...(standing?.models === undefined ? {} : { models: standing.models }),
   };

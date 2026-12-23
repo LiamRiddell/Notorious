@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://liamriddell.github.io/Notorious/blog/index.html</loc></url>
-  <url><loc>https://liamriddell.github.io/Notorious/blog/public-alpha.html</loc></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/claude-code-canvas.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/code-mode-mcp.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/deno-desktop-app.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/index.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/local-first-app-architecture.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/public-alpha.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://liamriddell.github.io/Notorious/blog/undo-for-ai-agents.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://liamriddell.github.io/Notorious/docs/agent.html</loc></url>
   <url><loc>https://liamriddell.github.io/Notorious/docs/board.html</loc></url>
   <url><loc>https://liamriddell.github.io/Notorious/docs/export.html</loc></url>

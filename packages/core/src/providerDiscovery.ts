@@ -180,7 +180,7 @@ export class ProviderDiscovery {
     const found = await this.#setup.providers.credentials(id).catch((error) => {
       // A key the store lost is a provider whose key is refused: the agents set to it are turned off.
       if (isNotoriousError(error, "provider.credential-missing")) {
-        this.#setup.setStanding(id, { status: "key-refused" });
+        this.#setup.setStanding(id, { status: "key-refused", keyLost: true });
       }
       throw error;
     });
@@ -238,7 +238,7 @@ export class ProviderDiscovery {
    */
   #failed(provider: ProviderRecord, error: unknown): void {
     if (isNotoriousError(error, "provider.credential-missing")) {
-      this.#setup.setStanding(provider.id, { status: "key-refused" });
+      this.#setup.setStanding(provider.id, { status: "key-refused", keyLost: true });
       return;
     }
     logFailure(error);

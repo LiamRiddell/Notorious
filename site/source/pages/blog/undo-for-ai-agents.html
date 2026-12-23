@@ -1,0 +1,180 @@
+<!-- title: AI agent rollback: why asking first is not enough -->
+<!-- description: Approval and rollback are two different jobs for an AI agent. How we built both, and what undo still cannot put back. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">Asking first is not undo.</h1>
+        <p
+          class="lede text-card-title">Two jobs for an agent that edits something a person made.</p>
+        <p class="text-small muted">For developers adding an agent to their own product.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="prose">
+        <p
+          class="text-title muted">You are adding an agent to your product, and it will edit something a person made. Sooner or later it will get something wrong, and the person will want their work back.</p>
+
+        <div class="prose-block">
+          <p>There are two things you can build for that moment. One asks before the agent changes anything. The other lets the agent work and takes the change back afterwards. They sound like one feature, and they are two jobs. A product with only the first leaves people stuck the first time they say yes to something they should not have. A product with only the second makes people watch the damage happen.</p>
+          <p>We built both into Notorious, a local first infinite canvas where people and AI agents work on the same board. Which one you get depends on the agent. The built in chat asks first. An agent you connect works live. This post explains how each works, why they share one record underneath, and what undo still cannot put back.</p>
+          <figure class="figure">
+            <svg viewBox="0 0 420 372" role="img" aria-labelledby="paths-title paths-desc"
+              font-size="15"
+              style="width:100%;height:auto;display:block;max-width:calc(var(--space-unit) * 130)">
+              <title id="paths-title">Two paths and one record</title>
+              <desc
+                id="paths-desc">Two columns of four steps each. The built in chat: the agent asks to change the board, a card waits for your answer, the change lands once you allow it, and Undo takes back the whole turn. A connected agent: the change lands live under its name, you look over what it did, you accept or discard it, and later work starts a new thread. A bar under both reads: every change records who made it and which thread it belongs to.</desc>
+              <defs>
+                <marker id="paths-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"
+                  markerHeight="8" orient="auto">
+                  <path d="M0 0 L8 4 L0 8 z" style="fill:var(--muted-foreground-more)" />
+                </marker>
+              </defs>
+              <g style="fill:var(--foreground);font-weight:700">
+                <text x="105" y="22" text-anchor="middle">Built in chat</text>
+                <text x="315" y="22" text-anchor="middle">Connected agent</text>
+              </g>
+              <g style="fill:var(--muted-foreground-more)">
+                <text x="105" y="40" text-anchor="middle" font-size="14">asks first</text>
+                <text x="315" y="40" text-anchor="middle" font-size="14">works live</text>
+              </g>
+              <g style="fill:var(--card);stroke:var(--border-strong)" stroke-width="1">
+                <rect x="10" y="54" width="190" height="48" rx="8" />
+                <rect x="10" y="120" width="190" height="48" rx="8"
+                  style="fill:var(--card);stroke:var(--selection)" />
+                <rect x="10" y="186" width="190" height="48" rx="8" />
+                <rect x="10" y="252" width="190" height="48" rx="8" />
+                <rect x="220" y="54" width="190" height="48" rx="8" />
+                <rect x="220" y="120" width="190" height="48" rx="8" />
+                <rect x="220" y="186" width="190" height="48" rx="8"
+                  style="fill:var(--card);stroke:var(--selection)" />
+                <rect x="220" y="252" width="190" height="48" rx="8" />
+              </g>
+              <g style="fill:var(--foreground)" text-anchor="middle">
+                <text x="105"
+                  y="75">Agent asks to<tspan x="105" dy="17">change the board</tspan></text>
+                <text x="105"
+                  y="141">A card waits<tspan x="105" dy="17">for your answer</tspan></text>
+                <text x="105"
+                  y="207">Change lands<tspan x="105" dy="17">once you allow it</tspan></text>
+                <text x="105"
+                  y="273">Undo takes back<tspan x="105" dy="17">the whole turn</tspan></text>
+                <text x="315"
+                  y="75">Change lands live,<tspan x="315" dy="17">under its own name</tspan></text>
+                <text x="315" y="141">You look over<tspan x="315" dy="17">what it did</tspan></text>
+                <text x="315"
+                  y="207">Accept keeps it,<tspan x="315" dy="17">Discard takes it back</tspan></text>
+                <text x="315"
+                  y="273">Later work starts<tspan x="315" dy="17">a new thread</tspan></text>
+              </g>
+              <g style="stroke:var(--muted-foreground-more);fill:none" stroke-width="1">
+                <path d="M105 102 V118" marker-end="url(#paths-arrow)" />
+                <path d="M105 168 V184" marker-end="url(#paths-arrow)" />
+                <path d="M105 234 V250" marker-end="url(#paths-arrow)" />
+                <path d="M315 102 V118" marker-end="url(#paths-arrow)" />
+                <path d="M315 168 V184" marker-end="url(#paths-arrow)" />
+                <path d="M315 234 V250" marker-end="url(#paths-arrow)" />
+              </g>
+              <rect x="10" y="318" width="400" height="46" rx="8"
+                style="fill:var(--secondary);stroke:var(--border-strong)" stroke-width="1" />
+              <text x="210" y="338" text-anchor="middle"
+                style="fill:var(--foreground)">Every change records who made it<tspan x="210" dy="17">and which thread it belongs to</tspan></text>
+            </svg>
+            <figcaption>The paths differ before a change. Both rest on one record of who changed what.</figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">The built in chat asks first</h2>
+          <p>The chat beside the board holds every call that changes something until you answer. When the agent's first changing call of a turn arrives, the app shows one card listing the steps. Allow once covers the rest of that turn. Allow for this chat covers the chat's later turns. Don't allow refuses the calls and tells the agent that the person did not allow the change. Calls that only read never wait. Asking is the default, Edit automatically is a switch you turn on yourself, and a whole turn undoes either way.</p>
+          <p>A card nobody answers does not wait forever. After fifteen minutes it expires, the held calls are refused and the card says: Stopped before you answered. Nothing was changed. Pressing Stop does the same.</p>
+          <figure class="figure">
+            <video data-clip muted loop playsinline preload="none" width="1600" height="960"
+              data-poster="{{ root }}media/features/review-poster.webp"
+              aria-label="The agent's card in the chat asks to change the board, with the buttons Don't allow, Allow for this chat and Allow once. The board stays as it was until Allow once is pressed, and then twelve notes are sorted into three frames."
+              style="width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:var(--radius-xl)">
+              <source src="{{ root }}media/features/review.webm" type="video/webm">
+              <source src="{{ root }}media/features/review.mp4" type="video/mp4">
+            </video>
+            <figcaption>The card, recorded with a scripted model. The board stays as it was until the answer.</figcaption>
+          </figure>
+          <p>The chat has only been tested with a scripted model so far, and so were these recordings. Claude Code has built real boards over MCP, the other path.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Why no agent can answer the card</h2>
+          <p>The obvious hole in an approval flow is the agent approving itself. We closed it by construction, not by checking who is asking. The answer to the card is an app command, and app commands are never offered to an agent as tools, whichever agent it is.</p>
+          <p>The request behind a card is a random id the core made for that run. An answer for another run, another window, a request already answered or one that never existed is refused by name.</p>
+          <p>This is the part to copy. Do not give the agent a tool called approve and then try to filter who calls it. Keep the approval channel out of the agent's tool list altogether.</p>
+          <p>We got this wrong ourselves on the second path. Accepting a connected agent's work was a command like any other, so an agent with a key to the whole vault, and one tool for each command, could accept its own work. We found it while writing this post. Since version 0.35.9 accepting is for people only: no agent is offered it, and a call to it is refused where the command runs, whatever the key reaches. An agent may still discard its own work.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">A connected agent works live</h2>
+          <p>Claude Code, or any client that speaks MCP, connects with a key you made and a name you chose. Nothing waits at a card. Its changes land on the board as it makes them, each marked with its name, in a thread of its own.</p>
+          <p>When you have looked, you accept the thread, which keeps it, or discard it, which takes back what that thread changed on every board it touched. Whatever the agent does after your decision goes into a new thread, so a decision never covers changes you have not seen.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">How a turn becomes one step to undo</h2>
+          <p>Both paths ask the same question of the same record. Every change a board keeps carries who made it and which thread it belongs to. A turn of the built in chat is one thread. A connected agent's session is one thread. Undo asks: what did this thread change?</p>
+          <p>The answer is worked out part by part. A block is a handful of parts a writer can change on their own: whether it exists, where it is, how big it is, its title, its text, its style and a few more. For each part the agent changed, we remember what it was just before the agent first touched it, and put that back. If someone else changed the same part afterwards, it stays as they left it and is counted as kept. A block the agent added is removed only if nobody else has touched it, connected to it or put something inside it.</p>
+          <p>So the agent moves a sticky, you move it again, and you press Undo on the turn. The sticky stays where you put it. The rest of the turn goes back, and the chat tells you how many blocks it kept.</p>
+          <p>The plan then runs as one change in your name. That is one step in your own history, so your own Undo can take it back. Redo gives the turn back, but only while that Undo is still the last step of your history, so Redo can never undo something else. A very large turn, over five hundred commands, is cut into several changes. The chat's Undo still takes it back in one press, and your own history shows more than one step.</p>
+          <figure class="figure">
+            <video data-clip muted loop playsinline preload="none" width="1600" height="960"
+              data-poster="{{ root }}media/features/undo-poster.webp"
+              aria-label="After a turn that sorted twelve notes into three frames, the chat reads Changed 15 blocks, with the buttons Show and Undo. Undo is pressed and the notes go back to where they were."
+              style="width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:var(--radius-xl)">
+              <source src="{{ root }}media/features/undo.webm" type="video/webm">
+              <source src="{{ root }}media/features/undo.mp4" type="video/mp4">
+            </video>
+            <figcaption>One press takes back the whole turn. Recorded with a scripted model.</figcaption>
+          </figure>
+          <p>The rare cases are refused, not guessed at. If the board changes between the plan and the run, the plan is made again once, and a second miss is refused with the words: the board kept changing while it was undone; undo it again. If another writer holds a lock on a block the undo would change, nothing changes.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">What discard does not put back</h2>
+          <p>Undo and discard share one planner and its gaps. Today they do not put back:</p>
+          <ul class="plain-list">
+            <li>Formatting inside text, such as bold or list styles, because the history does not carry it.</li>
+            <li>Comments the agent added, replied to, resolved or moved, and the point a comment was pinned at when the agent removed its block.</li>
+            <li>Anything someone else changed after the agent did, on purpose. Text counts as one part, so if you typed into a note the agent also edited, the whole text stays as it is now.</li>
+          </ul>
+          <p>One test runs every edit command an agent can use, discards the result and compares the board with how it was. Commands that do not come back whole are listed with a reason, and the test fails if one starts to come back or a new command is added that nobody ran. A list of gaps kept in a test stays honest.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">A checklist for your own product</h2>
+          <ol class="plain-list">
+            <li>Decide per agent whether you can hold its calls. Where you cannot, rely on undo.</li>
+            <li>Stamp every change with who made it and which unit of work it belongs to, such as a turn or a session. Undo is a query over that stamp.</li>
+            <li>Keep the approval channel out of the agent's reach. Not a tool with a filter on top: no tool at all.</li>
+            <li>Make an unanswered approval expire, make Stop refuse what is held, and say on the card that nothing changed.</li>
+            <li>Undo by part, not by snapshot. Put back what the agent changed, keep what anyone else changed since, and report how many were kept.</li>
+            <li>Make the undo a change by the person, which they can undo. Never rewrite history.</li>
+            <li>Refuse when unsure. A stale plan or a lock in the way changes nothing and says so.</li>
+            <li>Write down what undo cannot restore, in a test and in your docs.</li>
+          </ol>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Read the code</h2>
+          <p>Notorious is open source under the AGPL-3.0. The code is at <a href="{{ githubUrl }}">{{ githubUrl }}</a>.</p>
+          <p>If you have shipped an agent that edits people's work, which part of undo was hardest for you: grouping a turn, or deciding what to do with the edits made in between?</p>
+        </div>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

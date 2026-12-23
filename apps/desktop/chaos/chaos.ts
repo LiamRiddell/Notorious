@@ -137,7 +137,7 @@ function within<Value>(promise: Promise<Value>, ms: number): Promise<Value> {
  * One writer: its name, its board, its connection while it has one, and the notes it was told
  * were added.
  */
-interface ChaosWriter {
+export interface ChaosWriter {
   readonly name: string;
   readonly board: string;
   readonly agent: boolean;
@@ -201,6 +201,11 @@ export function restartsContinue(
  * calls the replica and the core in disagreement.
  */
 const AGREE_MS = 30_000;
+
+/**
+ * How long the check pauses between two readings of the core's board while it waits.
+ */
+const AGREE_PAUSE_MS = 50;
 
 /**
  * A writer's loop while `running()` holds: each note it is told was added is kept; a lost answer drops
@@ -320,26 +325,37 @@ async function coreNotes(core: AppCore, board: string): Promise<string[]> {
 }
 
 /**
- * The writers whose live replica of `board` differs from the core's, once every one agrees or
- * `AGREE_MS` has passed. A replica hears the last changes when a busy machine gets to sending
- * them, so the check waits for agreement rather than for a guess at how long that takes (#1223);
- * replicas that never agree are still named.
+ * The notes the core's board holds, once it holds every note a writer of `board` was told was
+ * added and every live replica of the board agrees with it, or once `waitMs` has passed; with the
+ * writers whose live replica differs from the core's then. A board answers a write before it
+ * sends the change the write made (`changeArrived` in `@notorious/core`), so the core's board
+ * hears the last notes a moment after their writers were told done, and a replica fed by the same
+ * stream lags the same way and agrees with it. Reading the core in that moment named a note the
+ * disk had and the core did not yet (#3969), so the check waits for every note told done to
+ * arrive: a note that never does is still named, by the disk and the core disagreeing on it, and
+ * replicas that never agree are named too (#1223). `notesOf` reads the core's board.
  */
-async function agreement(
-  core: AppCore,
+export async function agreement(
+  notesOf: () => Promise<string[]>,
   board: string,
   writers: readonly ChaosWriter[],
+  waitMs: number = AGREE_MS,
+  pauseMs: number = AGREE_PAUSE_MS,
 ): Promise<{ notes: string[]; apart: string[] }> {
-  const end = performance.now() + AGREE_MS;
+  const end = performance.now() + waitMs;
+  const told = writers.filter((writer) => writer.board === board)
+    .flatMap((writer) => writer.acknowledged);
   while (true) {
-    const notes = await coreNotes(core, board);
+    const notes = await notesOf();
+    const held = new Set(notes);
     const apart = writers.flatMap((writer) => {
       const replica = writer.board === board ? writer.client?.replica(board) : undefined;
       if (replica === undefined) return [];
       return [...replica.blocks().keys()].sort().join() === notes.join() ? [] : [writer.name];
     });
-    if (apart.length === 0 || performance.now() >= end) return { notes, apart };
-    await delay(50);
+    const arrived = told.every((id) => held.has(id));
+    if ((apart.length === 0 && arrived) || !(performance.now() < end)) return { notes, apart };
+    await delay(pauseMs);
   }
 }
 
@@ -462,7 +478,7 @@ async function check(
   const disagreements: string[] = [];
   const expected = new Map<string, string[]>();
   for (const board of boards) {
-    const agreed = await agreement(core, board, writers);
+    const agreed = await agreement(() => coreNotes(core, board), board, writers);
     expected.set(board, agreed.notes);
     disagreements.push(...agreed.apart.map((name) => `${name} on ${board}`));
   }
@@ -477,8 +493,14 @@ async function check(
       for (const writer of writers.filter((each) => each.board === board)) {
         missing.push(...writer.acknowledged.filter((id) => !onDisk.has(id)));
       }
-      if ([...onDisk].sort().join() !== (expected.get(board) ?? []).join()) {
-        disagreements.push(`the disk and the core on ${board}`);
+      const live = new Set(expected.get(board) ?? []);
+      const onlyOnDisk = [...onDisk].filter((id) => !live.has(id));
+      const onlyInCore = [...live].filter((id) => !onDisk.has(id));
+      if (onlyOnDisk.length + onlyInCore.length > 0) {
+        // The notes that differ are named, so a failing run says which writer's note it was.
+        disagreements.push(
+          `the disk and the core on ${board}: only on disk [${onlyOnDisk}], only in core [${onlyInCore}]`,
+        );
       }
     }
   } finally {

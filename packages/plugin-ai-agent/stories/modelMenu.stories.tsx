@@ -14,6 +14,7 @@ import {
   escapeClosesTheMenuFirst,
   menuChooses,
   menuListsEveryModel,
+  refusedKeyAgent,
   turnedOffAgent,
 } from "../../../storybook/harness/modelMenuPlays.ts";
 import { ChatStory, type ChatStoryArgs } from "../../../storybook/harness/chatStory.tsx";
@@ -48,6 +49,12 @@ export const TurnedOffAgent: Story<ChatStoryArgs> = {
   name: "A turned off agent says what is missing and is never switched",
   args: { menu: "off", ready: false },
   play: turnedOffAgent,
+};
+
+export const RefusedKeyAgent: Story<ChatStoryArgs> = {
+  name: "A refused key says the provider did not accept it, never that it is gone",
+  args: { menu: "refused", ready: false },
+  play: refusedKeyAgent,
 };
 
 export const EnterOnAButtonIsTheButtons: Story<ChatStoryArgs> = {

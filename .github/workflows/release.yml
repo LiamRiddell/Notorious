@@ -13,9 +13,10 @@ name: Release
 # its .sha256, and attached to one release. The release is published as soon as Windows and Linux
 # are built, with a line in its notes saying the macOS files follow; each macOS build adds its own
 # files when it finishes, and once all are there the line is taken out of the notes. A rerun adds
-# the files that are missing and replaces nothing that is there. The Apple silicon build runs on
-# GitHub's arm64 label, which is often short of machines, and the Intel build runs on the Intel
-# label, so the release never waits for either (ADR-0679, docs/architecture/release-builds.md). It is
+# the files that are missing and replaces nothing that is there. Both are
+# built on GitHub's Intel label, which has machines when the Apple silicon label has none: the
+# Apple silicon app is cross-built there with `--target` (ADR-0679, ADR-0682,
+# docs/architecture/release-builds.md). It is
 # never a prerelease, and this workflow never marks it the latest release (`--latest=false`):
 # GitHub's latest release is what the app's update check and the download links read, so the
 # publish script marks it once the website offers it, and a fresh download is never told at its
@@ -194,11 +195,11 @@ jobs:
 
   build-macos-arm64:
     # The Apple silicon build in a job of its own, so the release does not wait for it and its files are
-    # attached the moment it finishes (#3994). The Intel label is GitHub's, with machines of its
-    # own; the arm64 label is the one GitHub is often short of.
+    # attached the moment it finishes (#3994). It is cross-built on the Intel label, since GitHub
+    # dropped this job for want of an Apple silicon machine on release after release (ADR-0682).
     name: build macos-arm64
     needs: notes
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

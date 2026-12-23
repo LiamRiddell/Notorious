@@ -13,6 +13,7 @@ import { animationFrames, waitForSteadyCamera } from "./gestures.ts";
 import { ALPHA_KIND_COUNT } from "./alphaBoardFixtures.ts";
 import { MAX_GENERATED_BLOCKS } from "./fixtures/baseBoards.ts";
 import { alphaGroupKind } from "./largeKindFixtures.ts";
+import { PicturesWait, readPictures } from "./picturesWait.ts";
 
 /**
  * How much further out than its fit a board is left to be clear of the band where a card's text form depends
@@ -295,37 +296,27 @@ export async function crowdedBoardOfPins(count: number): Promise<void> {
 const PICTURES_CEILING_MS = 200_000;
 
 /**
- * How many frames the count of pictures read must stand still before the board is taken to be done,
- * for a board whose pictures cannot all be read (a picture that fails stays failed). It counts frames
- * and not milliseconds on purpose: a machine that draws a frame in a second (a hosted runner drawing
- * 10,000 diagrams in software) takes as long to stand still as it takes to read, and an earlier limit in
- * milliseconds ended such a run as stuck while it was only slow. A board that is never done ends at
- * PICTURES_CEILING_MS.
- */
-const STILL_FRAMES = 90;
-
-/**
- * Settles a board of pictures and waits until the scene has read every one (or the count stands
- * still for a second and a half), then until the last has finished fading in (150 ms, so 30 frames
- * is more than enough), so the board is the same picture on every run.
+ * Settles a board of pictures and waits until the scene has read every one, the count stands
+ * still for a second and a half of frames, or no block carries a picture to read (picturesWait.ts),
+ * then, when it had any, until the last has finished fading in (150 ms, so 30 frames is more than
+ * enough), so the board is the same picture on every run.
  */
 export async function largeBoardOfPictures(kind: string): Promise<void> {
   await largeBoardOfKind(kind);
   const state = await settledHarness();
   const started = performance.now();
-  let last = -1;
-  let still = 0;
-  // Each frame: count the pictures read, then stop when done or too long.
+  const wait = new PicturesWait();
+  let carried = false;
+  // Each frame: read the pictures, then stop when done or too long.
   for (;;) {
-    const blocks = state.blocks();
-    const ready = blocks.filter((block) => block.picture?.state === "ready").length;
-    still = ready === last ? still + 1 : 0;
-    last = ready;
-    if (ready === blocks.length || still >= STILL_FRAMES) break;
+    const reading = readPictures(state.blocks().map((block) => block.picture?.state));
+    carried ||= reading.carrying > 0;
+    if (wait.done(reading)) break;
     if (performance.now() - started > PICTURES_CEILING_MS) {
       throw new StoryCheckError(`expected the pictures read within ${PICTURES_CEILING_MS} ms`);
     }
     await animationFrames(1);
   }
-  await animationFrames(30);
+  // A board with no picture has none to fade in.
+  if (carried) await animationFrames(30);
 }

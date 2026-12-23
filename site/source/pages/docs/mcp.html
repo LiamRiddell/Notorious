@@ -1,10 +1,10 @@
-<!-- title: Connect other agents to Notorious over MCP -->
-<!-- description: Add an agent in Settings, give it a key, point its MCP settings at your computer, and choose what it can reach and do. -->
+<!-- title: Connect Claude Code and other agents to Notorious over MCP -->
+<!-- description: Add an agent in Settings, give it a key, and point Claude Code, Codex or another MCP client at your computer. Choose what it can reach and do. -->
 <!-- nav: docs -->
 <!-- docs: mcp -->
 <h1>Connect other agents over MCP</h1>
 <p
-  class="lede muted">Every action in Notorious is a command, and every command is a tool. A coding agent or a desktop assistant can connect over MCP and use the same tools you do, under its own name.</p>
+  class="lede muted">Notorious is a local first whiteboard with an MCP server built in. Every action is a command, and every command is a tool. A coding agent or a desktop assistant can connect over MCP and use the same tools you do, under its own name.</p>
 
 <h2>Connect Claude Code in a minute</h2>
 <ol class="docs-steps">
@@ -33,7 +33,7 @@
 <p>The address is the one Settings, Agents shows with a Copy button. If the command was left without <code>--header</code>, Claude Code reports <q>Dynamic Client Registration rejected (HTTP 404)</q> and then says to send an agent key as <code>Authorization: Bearer</code>: add the header and run the command again. Every other program is further down.</p>
 
 <h2>How it works</h2>
-<p>While Notorious runs, it serves agents at an address on your own computer only. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
+<p>While Notorious runs, it serves agents at an address on your own computer only, so the connection works offline. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
 
 <h2>Add an agent</h2>
 <ol class="docs-steps">

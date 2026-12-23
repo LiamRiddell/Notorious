@@ -463,6 +463,7 @@ export const FAILURE_SENTENCES: Readonly<Record<string, string>> = Object.freeze
   // kept, and the agent is turned off until its model is available or another is chosen.
   "provider.not-found": "The provider was removed. What the agent did is kept.",
   "provider.credential-missing": "The key for the provider is gone. What the agent did is kept.",
+  "provider.credential-refused": "The provider did not accept the key. What the agent did is kept.",
   "model.not-listed": "The provider no longer lists this model. What the agent did is kept.",
   "provider.unreachable-for-good":
     "The provider has not answered for days. What the agent did is kept.",

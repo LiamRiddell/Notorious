@@ -1,0 +1,187 @@
+<!-- title: Local first app architecture: how we keep a board -->
+<!-- description: One local first app's decisions: files written once, one writer per folder, every edit through a server. What each made easy and hard. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">A local first app, decision by decision.</h1>
+        <p class="lede text-card-title">How Notorious keeps a board, and what each choice costs.</p>
+        <p
+          class="text-small muted">For developers who have read about local first and want to see a real example.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="prose">
+        <p
+          class="text-title muted">You have read that local first means the data lives on the person's computer and the app works without a server. The talks stop at principles. The hard part is the decisions: what is on disk, who writes it, and what happens when two computers touch the same folder.</p>
+
+        <div class="prose-block">
+          <p>Here are ours. Notorious is a local first infinite canvas where people and AI agents work on the same board. It is one example, not the way to do it, and each decision comes with what it made easy and what it made hard.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">A board is files in a folder you own</h2>
+          <p>When you create a vault you pick a folder. Inside it, each board gets a folder named by an id. The edits to a board are small numbered files. A snapshot is a file named by a hash of its bytes. Pictures are stored once, by their content. One small file at the top says which vault this is and which format it uses. Boards are documents of the Loro CRDT library, so edits made apart merge to the same board.</p>
+          <p>The format is ours. The folder is not meant to be edited by hand, and its folder names are ids, not titles. A board leaves through export to Markdown, CSV, JSON Canvas, PNG, JPG, SVG or PDF.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Every file is written once and never changed</h2>
+          <p>A file is written whole under a temporary name, flushed to disk, then linked to its real name. The link fails if the name is already taken, so nothing is ever replaced. A crash leaves at most a temporary file, which no listing of the folder shows. On file systems with no links, the fallback checks the name first and then renames.</p>
+          <p>A file that fails a check is skipped, not fatal. A copy that a sync tool has only half delivered is caught by the hash in its header. The board opens from everything else, and the whole copy is read next time.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Each folder of changes has one writer</h2>
+          <p>Every device has its own id and writes only inside its own folder of changes. It never touches another device's folder. A chunk's header repeats its device and its number and carries that device's signature, so a file copied into the wrong folder, or into the wrong board, is refused.</p>
+          <p>The two rules together are the point. If no file ever changes and no two devices write the same folder, a folder sync tool never has to choose between two versions of one file. It only copies the files the other side lacks.</p>
+          <figure class="figure">
+            <svg viewBox="0 0 420 316" role="img" aria-labelledby="folder-title folder-desc"
+              font-size="15"
+              style="width:100%;height:auto;display:block;max-width:calc(var(--space-unit) * 130)">
+              <title id="folder-title">Two computers, one folder</title>
+              <desc
+                id="folder-desc">Computer A writes numbered change files only in its own folder, changes slash A, three files so far. Computer B writes only in changes slash B, two files so far. A bar below reads: a folder sync tool copies the files the other side lacks, both ways. Under it, a second bar reads: opening a board reads every chunk from every folder and merges them.</desc>
+              <defs>
+                <marker id="folder-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"
+                  markerHeight="8" orient="auto">
+                  <path d="M0 0 L8 4 L0 8 z" style="fill:var(--muted-foreground-more)" />
+                </marker>
+              </defs>
+              <g style="fill:var(--card);stroke:var(--border-strong)" stroke-width="1">
+                <rect x="10" y="10" width="190" height="34" rx="8" />
+                <rect x="220" y="10" width="190" height="34" rx="8" />
+              </g>
+              <g style="fill:var(--foreground);font-weight:700" text-anchor="middle">
+                <text x="105" y="32">Computer A</text>
+                <text x="315" y="32">Computer B</text>
+              </g>
+              <g style="fill:var(--muted-foreground-more)" text-anchor="middle" font-size="14">
+                <text x="105" y="64">writes only in changes/A/</text>
+                <text x="315" y="64">writes only in changes/B/</text>
+              </g>
+              <g style="fill:var(--secondary);stroke:var(--border-strong)" stroke-width="1">
+                <rect x="45" y="74" width="120" height="24" rx="6" />
+                <rect x="45" y="104" width="120" height="24" rx="6" />
+                <rect x="45" y="134" width="120" height="24" rx="6" />
+                <rect x="255" y="74" width="120" height="24" rx="6" />
+                <rect x="255" y="104" width="120" height="24" rx="6" />
+              </g>
+              <g style="fill:var(--foreground)" text-anchor="middle" font-size="14">
+                <text x="105" y="91">000001.chg</text>
+                <text x="105" y="121">000002.chg</text>
+                <text x="105" y="151">000003.chg</text>
+                <text x="315" y="91">000001.chg</text>
+                <text x="315" y="121">000002.chg</text>
+              </g>
+              <g style="stroke:var(--muted-foreground-more);fill:none" stroke-width="1">
+                <path d="M105 160 V182" marker-end="url(#folder-arrow)" />
+                <path d="M315 130 V182" marker-end="url(#folder-arrow)" />
+              </g>
+              <rect x="10" y="184" width="400" height="48" rx="8"
+                style="fill:var(--secondary);stroke:var(--border-strong)" stroke-width="1" />
+              <text x="210" y="205" text-anchor="middle"
+                style="fill:var(--foreground)">A folder sync tool copies the files<tspan x="210" dy="17">the other side lacks, both ways</tspan></text>
+              <path d="M210 232 V252" marker-end="url(#folder-arrow)"
+                style="stroke:var(--muted-foreground-more);fill:none" stroke-width="1" />
+              <rect x="10" y="254" width="400" height="48" rx="8"
+                style="fill:var(--card);stroke:var(--selection)" stroke-width="1" />
+              <text x="210" y="275" text-anchor="middle"
+                style="fill:var(--foreground)">Opening a board reads every chunk<tspan x="210" dy="17">from every folder and merges them</tspan></text>
+            </svg>
+            <figcaption>Two computers share one folder. Each writes only its own files, so a sync tool has nothing to merge.</figcaption>
+          </figure>
+          <p>Many small files are slow to open, so in idle time a snapshot is written. Two devices that hold the same changes write byte for byte the same snapshot, under the same name, so there is nothing to reconcile there either.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2
+            class="text-card-title">Every edit goes through a collaboration server, even on one computer</h2>
+          <p>The page that draws the board holds no copy of it. A move, a typed letter or an agent's change is a command that reaches the board's actor, which runs in a board worker and is the one writer of that board in the running app. The board worker has no file access. It hands batches of changes to the vault's worker, which writes the chunk files.</p>
+          <p>People and agents use the same door. An agent connects over MCP as a client of its own, with its own name, to the same actor. Because there is one path, every change carries who made it and in which thread, and that is what history and undo read.</p>
+          <figure class="figure">
+            <svg viewBox="0 0 420 372" role="img" aria-labelledby="edit-title edit-desc"
+              font-size="15"
+              style="width:100%;height:auto;display:block;max-width:calc(var(--space-unit) * 130)">
+              <title id="edit-title">The path of one edit</title>
+              <desc
+                id="edit-desc">Five steps from top to bottom. The page draws the board and holds no copy. The core receives the command. The board actor, in a board worker, is the one writer of the board. The vault worker is fenced to the vault folder. The result is a new chunk file in the folder. An agent connecting over MCP joins at the board actor. The vault worker also writes a crash journal in the app data folder, which is never synced.</desc>
+              <defs>
+                <marker id="edit-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"
+                  markerHeight="8" orient="auto">
+                  <path d="M0 0 L8 4 L0 8 z" style="fill:var(--muted-foreground-more)" />
+                </marker>
+              </defs>
+              <g style="fill:var(--card);stroke:var(--border-strong)" stroke-width="1">
+                <rect x="10" y="10" width="240" height="48" rx="8" />
+                <rect x="10" y="82" width="240" height="48" rx="8" />
+                <rect x="10" y="154" width="240" height="48" rx="8"
+                  style="fill:var(--card);stroke:var(--selection)" />
+                <rect x="10" y="226" width="240" height="48" rx="8" />
+                <rect x="10" y="298" width="240" height="48" rx="8"
+                  style="fill:var(--secondary);stroke:var(--border-strong)" />
+                <rect x="280" y="154" width="130" height="48" rx="8" />
+                <rect x="280" y="218" width="130" height="64" rx="8" stroke-dasharray="4 3" />
+              </g>
+              <g style="fill:var(--foreground)" text-anchor="middle">
+                <text x="130"
+                  y="31">The page<tspan x="130" dy="17">draws it, holds no copy</tspan></text>
+                <text x="130"
+                  y="103">The core<tspan x="130" dy="17">receives the command</tspan></text>
+                <text x="130"
+                  y="175">Board actor, in a board worker<tspan x="130" dy="17">the one writer of the board</tspan></text>
+                <text x="130"
+                  y="247">Vault worker<tspan x="130" dy="17">fenced to the vault folder</tspan></text>
+                <text x="130"
+                  y="319">A new chunk file<tspan x="130" dy="17">in the vault folder</tspan></text>
+                <text x="345" y="175">An agent<tspan x="345" dy="17">over MCP</tspan></text>
+                <text x="345" y="238"
+                  font-size="14">Crash journal<tspan x="345" dy="16">app data folder,</tspan><tspan x="345" dy="16">never synced</tspan></text>
+              </g>
+              <g style="stroke:var(--muted-foreground-more);fill:none" stroke-width="1">
+                <path d="M130 58 V80" marker-end="url(#edit-arrow)" />
+                <path d="M130 130 V152" marker-end="url(#edit-arrow)" />
+                <path d="M130 202 V224" marker-end="url(#edit-arrow)" />
+                <path d="M130 274 V296" marker-end="url(#edit-arrow)" />
+                <path d="M280 178 H252" marker-end="url(#edit-arrow)" />
+                <path d="M250 250 H278" marker-end="url(#edit-arrow)" />
+              </g>
+            </svg>
+            <figcaption>One edit, from the page to a file. The crash journal sits outside the vault, so it never syncs.</figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">What this makes easy</h2>
+          <p><strong>Sync with a folder tool.</strong> The rules above are what let a vault live in a folder that two computers share. We do not ship a sync service in this alpha. The folder is the interface.</p>
+          <p><strong>History.</strong> Every change is kept with its author. By default each change is kept in full for 30 days, and you can choose 7 days, 90 days or forever. Older changes are thinned into hourly checkpoints, and who did what stays in them.</p>
+          <p><strong>Crash safety.</strong> The vault worker also appends each batch of changes, as it arrives, to a journal in the app's data folder. The journal is cleared once the batch is in a chunk and is read back the next time the board opens. Each record has a checksum, so a journal cut off mid write gives back every whole record before the cut. If the disk is full or the write fails, the edits stay in memory and in the journal and the save is tried again.</p>
+          <p><strong>A vault that moves.</strong> If the folder is moved or replaced while the app has it open, every operation stops rather than writing somewhere else.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">What it makes hard</h2>
+          <p><strong>The other computer's edits show late.</strong> A vault in a folder two computers share can be edited on both, and nothing is lost. But each app shows the other's edits only when you open the board again. A board that is open does not take in files arriving from another device. We have not built that yet.</p>
+          <p><strong>Deleting.</strong> If files are never changed, cleaning up is the risky step. A file is removed only once a snapshot that was already on disk holds it. A run never removes what its own new snapshot holds, so a sync tool has a whole idle period to carry the new snapshot before the files it replaces disappear.</p>
+          <p><strong>Changing the format.</strong> You cannot rewrite old files, so every file carries a format number and a build refuses what it does not understand. A vault made by a newer version opens read only. A board that another device has moved to a newer layout stops taking writes, after the edits already made are saved. In practice every computer that shares a vault has to be updated.</p>
+          <p><strong>Nobody edits it by hand.</strong> Ids for folder names and signed binary files make the vault safe to sync and unfriendly to a text editor. Export is the way out.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Read the code</h2>
+          <p>Notorious is open source under the AGPL-3.0. The code is at <a href="{{ githubUrl }}">{{ githubUrl }}</a>.</p>
+          <p>If you have built something local first, how do you show an open document the edits that arrived from another device without throwing away what the person is doing?</p>
+        </div>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

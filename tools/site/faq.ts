@@ -114,3 +114,21 @@ export function expandFaq(html: string, entries: readonly FaqEntry[] | undefined
     return renderFaqRows(entries.slice(0, wanted));
   });
 }
+
+/**
+ * The questions a page's `<site-faq>` tags show, in the order it shows them: the whole file for a
+ * bare tag, the first rows for a tag with a count. A page with no tag shows none, so a page is
+ * only ever described by the questions a reader can see on it.
+ */
+export function shownFaqEntries(
+  html: string,
+  entries: readonly FaqEntry[] | undefined,
+): FaqEntry[] {
+  if (entries === undefined) return [];
+  const shown: FaqEntry[] = [];
+  for (const match of html.matchAll(TAG)) {
+    const wanted = match[1] === undefined ? entries.length : Number(match[1]);
+    shown.push(...entries.slice(0, wanted));
+  }
+  return shown;
+}

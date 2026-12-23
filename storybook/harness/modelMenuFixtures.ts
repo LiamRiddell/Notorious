@@ -16,7 +16,7 @@ import type { AppSnapshot } from "../../packages/app/src/types.ts";
  * Which agent the story starts with: one set to a model, one with none, one turned off, or one set
  * to a model of a provider that lists forty (more than the menu has rows in view).
  */
-export type MenuStart = "ready" | "none" | "off" | "forty";
+export type MenuStart = "ready" | "none" | "off" | "refused" | "forty";
 
 /**
  * The provider with five hundred models.
@@ -80,7 +80,7 @@ export function menuState(start: MenuStart): Partial<AppSnapshot> {
         keyed: true,
         keyStart: "sk-or-",
         keyEnd: "4f2c",
-        status: "reachable",
+        status: start === "refused" ? "key-refused" : "reachable",
         models: listedModels(start).length,
       },
       {
@@ -97,6 +97,9 @@ export function menuState(start: MenuStart): Partial<AppSnapshot> {
       name: "Board agent",
       model,
       ...(start === "off" ? { disabled: { code: "model.not-listed" as const } } : {}),
+      ...(start === "refused"
+        ? { disabled: { code: "provider.credential-refused" as const } }
+        : {}),
     }],
     modelFavorites: [{ provider: OPEN_ROUTER, model: "openai/gpt-4o", name: "GPT-4o" }],
     modelRecents: [{ provider: LOCAL_SERVER, model: "llama3.2:3b" }],

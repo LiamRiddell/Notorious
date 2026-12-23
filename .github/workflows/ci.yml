@@ -286,7 +286,7 @@ jobs:
             task: package:linux
             arguments: ""
           - name: macos-arm64
-            os: macos-latest
+            os: macos-15-intel
             task: package:mac
             arguments: "--arch arm64"
     steps:

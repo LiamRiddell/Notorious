@@ -2,6 +2,16 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.11 (2026-12-23)
+
+### Fixed
+
+- When a provider refuses the key you typed, the chat now says that the provider did not accept the key and that you can replace it in Settings, Agents, instead of saying the key is gone. The message box says why it is off, in place of "Choose a model to start" when a model is already chosen.
+
+### Changed
+
+- The website says what Notorious is in the words people search for, has a blog feed and a dated blog list that builds itself from each post, and describes itself to search engines with structured data and dates in its sitemap.
+
 ## 0.35.10 (2026-12-23)
 
 ### Fixed

@@ -2380,6 +2380,7 @@
                       "enum": [
                         "provider.not-found",
                         "provider.credential-missing",
+                        "provider.credential-refused",
                         "model.not-listed",
                         "provider.unreachable-for-good"
                       ],
@@ -9143,6 +9144,7 @@
                           "enum": [
                             "provider.not-found",
                             "provider.credential-missing",
+                            "provider.credential-refused",
                             "model.not-listed",
                             "provider.unreachable-for-good"
                           ],
@@ -14741,6 +14743,7 @@
                       "enum": [
                         "provider.not-found",
                         "provider.credential-missing",
+                        "provider.credential-refused",
                         "model.not-listed",
                         "provider.unreachable-for-good"
                       ],

@@ -156,3 +156,135 @@ export function reportRetries(outcomes: readonly RetryOutcome[]): number {
   for (const outcome of again) printLine(failedAgainLine(outcome));
   return again.length;
 }
+
+/**
+ * How many links of an error's chain of causes are read: a chain longer than this is not Vitest's.
+ */
+const MAX_CAUSE_DEPTH = 6;
+
+/**
+ * What Vitest names the error of a browser connection that closed under a running file.
+ */
+const CONNECTION_CLOSED_CODE = "VITEST_BROWSER_CONNECTION_CLOSED";
+
+/**
+ * The words Vitest uses for a test file whose browser connection closed while it ran.
+ */
+const CONNECTION_CLOSED_WORDS = "Browser connection was closed";
+
+/**
+ * The words a file's import fails with once the browser behind it has gone: the page asked the dev
+ * server for the file and no page was there to take the answer.
+ */
+const IMPORT_FETCH_WORDS = "Failed to fetch dynamically imported module";
+
+/**
+ * `error` and the errors that caused it, outermost first, as far as `MAX_CAUSE_DEPTH` goes and
+ * never twice the same.
+ */
+function causeChain(error: unknown): unknown[] {
+  const chain: unknown[] = [];
+  let next: unknown = error;
+  while (next !== undefined && next !== null && chain.length < MAX_CAUSE_DEPTH) {
+    if (chain.includes(next)) break;
+    chain.push(next);
+    next = ownField(next, "cause");
+  }
+  return chain;
+}
+
+/**
+ * Whether any link of the error's chain says the browser connection was closed: by Vitest's code
+ * or by its words. Anything that is not an error, or says nothing of the kind, is not.
+ */
+export function connectionClosed(error: unknown): boolean {
+  return causeChain(error).some((link) => {
+    const message = ownField(link, "message");
+    return ownField(link, "code") === CONNECTION_CLOSED_CODE ||
+      (typeof message === "string" && message.includes(CONNECTION_CLOSED_WORDS));
+  });
+}
+
+/**
+ * Whether the error of a file that could not be loaded is an import that failed to fetch.
+ */
+function importFetchFailed(error: unknown): boolean {
+  return causeChain(error).some((link) => {
+    const message = ownField(link, "message");
+    return typeof message === "string" && message.includes(IMPORT_FETCH_WORDS);
+  });
+}
+
+/**
+ * The story file an unhandled error names, in the words Vitest uses when a file's run is cut off
+ * ("Failed to run the test <path>."), or undefined for any other error.
+ */
+function fileNamedBy(error: unknown): string | undefined {
+  const message = ownField(error, "message");
+  if (typeof message !== "string") return undefined;
+  const named = /^Failed to run the test (.+)\.$/.exec(message);
+  return named?.[1];
+}
+
+/**
+ * The story files a run lost to the page's connection (the paths Vitest ran), once each: a file
+ * named by an unhandled error whose chain says the browser connection was closed, and a file that
+ * failed on its own, with no failed test under it, because its import could not be fetched (the
+ * page lost the server under it, which the public CI showed with no closed connection reported).
+ * A file that failed for another reason is not lost: it fails. A file that really is broken fails
+ * its import too, and is lost the first time and a failure the second: the run it is run again in
+ * decides, so nothing a story file does wrong is passed over.
+ */
+export function filesLostWithConnection(
+  files: readonly unknown[],
+  unhandled: readonly unknown[],
+): string[] {
+  const lost = new Set<string>();
+  for (const error of unhandled.filter(connectionClosed)) {
+    const path = fileNamedBy(error);
+    if (path !== undefined) lost.add(path);
+  }
+  for (const file of files) {
+    const path = ownField(file, "filepath");
+    if (typeof path !== "string" || tallyTests([file]).failures.length > 0) continue;
+    const errors = ownField(ownField(file, "result"), "errors");
+    const failed = ownField(ownField(file, "result"), "state") === "fail";
+    if (failed && Array.isArray(errors) && errors.some(ownLoss)) lost.add(path);
+  }
+  return [...lost];
+}
+
+/**
+ * Whether a file's own error says the browser went from under it.
+ */
+function ownLoss(error: unknown): boolean {
+  return connectionClosed(error) || importFetchFailed(error);
+}
+
+/**
+ * The line that names the story files a lost browser connection stopped, which are run again.
+ */
+export function lostFilesLine(files: readonly string[]): string {
+  const names = files.map((file) => file.replace(/^.*\/packages\//, "packages/")).join(", ");
+  return `the browser connection was lost while ${files.length} story file${
+    files.length === 1 ? "" : "s"
+  } ran, so they run again once: ${names}`;
+}
+
+/**
+ * The line that names the story files a lost browser connection stopped and that ran the second time.
+ */
+export function recoveredFilesLine(files: readonly string[], theme: string): string {
+  const names = files.map((file) => file.replace(/^.*\/packages\//, "packages/")).join(", ");
+  return `unsteady on a hosted runner, the browser connection was lost and the files passed on a second try: ${names} (${theme})`;
+}
+
+/**
+ * `files` without the ones whose path is in `lost`: the files a run reads for failures.
+ */
+export function filesBesides(files: readonly unknown[], lost: readonly string[]): unknown[] {
+  return files.filter((file) => {
+    const path = ownField(file, "filepath");
+    return typeof path !== "string" || !lost.includes(path);
+  });
+}

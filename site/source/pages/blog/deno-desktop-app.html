@@ -1,0 +1,284 @@
+<!-- title: Deno desktop app: what a real one looks like inside -->
+<!-- description: A real deno desktop app on Windows, macOS and Linux: its layout, permissions, builds and installers, and when to pick Electron or Tauri instead. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<style>
+.prose .prose-block h3 {
+  font-size: clamp(calc(var(--space-unit) * 5), 1.6vw, calc(var(--space-unit) * 6));
+  margin-top: var(--space-4);
+}
+
+.code-sample {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+  tab-size: 2;
+}
+
+.code-sample code {
+  font-family: inherit;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--space-unit) * 130);
+  height: auto;
+  margin-inline: auto;
+}
+
+.diagram .box {
+  fill: var(--card);
+  stroke: var(--border-strong-more);
+  stroke-width: 1;
+}
+
+.diagram .box--fence {
+  fill: var(--accent);
+}
+
+.diagram .line {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1;
+}
+
+.diagram .head {
+  fill: var(--foreground);
+}
+
+.diagram .label {
+  fill: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: calc(var(--space-unit) * 3);
+  font-weight: 600;
+}
+
+.diagram .note {
+  fill: var(--muted-foreground-more);
+  font-family: var(--font-sans);
+  font-size: calc(var(--space-unit) * 3);
+}
+
+.post-figure {
+  margin: 0;
+}
+
+.post-figure figcaption {
+  margin-top: var(--space-2);
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">What a real deno desktop app looks like inside.</h1>
+        <p class="lede text-card-title">Notes from shipping one on Windows, macOS and Linux.</p>
+        <p
+          class="text-small muted">Written against Deno 2.9.9, for TypeScript developers choosing a desktop stack.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="prose">
+        <p
+          class="text-title muted">If you are choosing what to build a desktop app on, you have probably weighed Electron against Tauri. Since Deno 2.9 there is a third option, <code>deno desktop</code>, which turns a Deno project into an app for each system. Few people have shipped a real one and written about it.</p>
+
+        <div class="prose-block">
+          <p>We have. Notorious, a local first canvas where people and agents work on the same board, is a deno desktop app in public alpha. Windows is the system we test by hand. The Linux packages were started under WSL, and an automated check has started the app on a Mac, but no person has used the Mac downloads yet. Here is what it looks like inside, what broke, and where we would send you elsewhere.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">A window, a page with no rights, a core and workers</h2>
+          <p>The main thread is a small shell host. It starts the core in a worker and opens a window on the app's page. The core runs the boards, the vaults and the MCP endpoint that agents connect to, and hands work to more workers, such as one for each open vault.</p>
+          <p>The page is a web page and holds no rights. <code>deno desktop</code> delivers a page's calls to bound functions only when the page came from the app's own local server, so we serve each page from 127.0.0.1 on a random path, with its own Content Security Policy. Two bound functions carry the traffic, one for requests and one for events. The page asks the core for everything and the core checks it.</p>
+          <figure class="figure post-figure">
+            <site-picture name="docs-board"
+              alt="The Notorious window: a board with sticky notes in a frame, a note, a picture and three shapes joined by arrows, the tool rail on the left and the zoom controls at the bottom right."></site-picture>
+            <figcaption>All of this is one web page in the system's web view. It cannot read a file.</figcaption>
+          </figure>
+          <figure class="post-figure">
+            <svg class="diagram" viewBox="0 0 400 452" role="img"
+              aria-labelledby="shape-title shape-desc">
+              <title id="shape-title">How the app is layered</title>
+              <desc
+                id="shape-desc">A page with no privileges calls the shell host through two bound functions. The shell host starts the core worker. The core starts four kinds of worker: the board worker and the solver, which read only their own code, one vault worker for each open vault that reaches only its own folder, and the search worker that reaches only its index folder.</desc>
+              <rect class="box" x="60" y="8" width="280" height="62" rx="10" />
+              <text class="label" x="200" y="34" text-anchor="middle">Page in the web view</text>
+              <text class="note" x="200" y="55"
+                text-anchor="middle">no privileges, its own CSP</text>
+              <path class="line" d="M200 70 V108" />
+              <path class="head" d="M195 104 L200 114 L205 104 Z" />
+              <text class="note" x="212" y="96">two bound functions</text>
+              <rect class="box" x="60" y="114" width="280" height="62" rx="10" />
+              <text class="label" x="200" y="140"
+                text-anchor="middle">Shell host, main thread</text>
+              <text class="note" x="200" y="161"
+                text-anchor="middle">window, tray, system calls</text>
+              <path class="line" d="M200 176 V214" />
+              <path class="head" d="M195 210 L200 220 L205 210 Z" />
+              <rect class="box" x="60" y="220" width="280" height="62" rx="10" />
+              <text class="label" x="200" y="246" text-anchor="middle">Core worker</text>
+              <text class="note" x="200" y="267"
+                text-anchor="middle">127.0.0.1 only, checks every request</text>
+              <path class="line"
+                d="M200 282 V300 M52 300 H348 M52 300 V326 M151 300 V326 M250 300 V326 M348 300 V326" />
+              <path class="head" d="M47 322 L52 332 L57 322 Z" />
+              <path class="head" d="M146 322 L151 332 L156 322 Z" />
+              <path class="head" d="M245 322 L250 332 L255 322 Z" />
+              <path class="head" d="M343 322 L348 332 L353 322 Z" />
+              <rect class="box box--fence" x="4" y="332" width="92" height="112" rx="10" />
+              <text class="label" x="50" y="364" text-anchor="middle">Board</text>
+              <text class="note" x="50" y="386" text-anchor="middle">own code</text>
+              <text class="note" x="50" y="404" text-anchor="middle">only</text>
+              <rect class="box box--fence" x="103" y="332" width="92" height="112" rx="10" />
+              <text class="label" x="149" y="364" text-anchor="middle">Vault</text>
+              <text class="note" x="149" y="386" text-anchor="middle">one per vault,</text>
+              <text class="note" x="149" y="404" text-anchor="middle">its folder only</text>
+              <rect class="box box--fence" x="202" y="332" width="92" height="112" rx="10" />
+              <text class="label" x="248" y="364" text-anchor="middle">Search</text>
+              <text class="note" x="248" y="386" text-anchor="middle">its index</text>
+              <text class="note" x="248" y="404" text-anchor="middle">folder only</text>
+              <rect class="box box--fence" x="301" y="332" width="92" height="112" rx="10" />
+              <text class="label" x="347" y="364" text-anchor="middle">Solver</text>
+              <text class="note" x="347" y="386" text-anchor="middle">own code</text>
+              <text class="note" x="347" y="404" text-anchor="middle">only</text>
+            </svg>
+            <figcaption
+              class="text-small muted">The layers, and what each worker is allowed to reach.</figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">The permissions we run with, and why they look broad</h2>
+          <p>A <code>deno desktop</code> build <a href="https://docs.deno.com/runtime/reference/cli/desktop/">bakes its permission flags into the binary</a>, and Deno's own <a href="https://docs.deno.com/runtime/desktop/comparison/">comparison page</a> lists runtime permission prompts for desktop apps as a gap. So the flags are fixed at build time. Ours, shortened from the one function every build and run uses:</p>
+          <pre class="code-sample"><code>// tools/desktopApp.ts
+const system = platform === "windows"
+  ? [`--allow-ffi=${WINDOWS_FFI_LIBRARIES.join(",")}`]
+  : platform === "macos"
+  ? [`--allow-ffi=${MACOS_FFI_LIBRARIES.join(",")}`]
+  : [`--allow-ffi=${LINUX_FFI_LIBRARIES.join(",")}`];
+return [
+  "--allow-read", "--allow-write", "--allow-env",
+  "--allow-sys=hostname", ...system,
+  "--allow-run", "--allow-net",
+];</code></pre>
+          <p>That is the host process, and it has to be broad. A worker can be given only what its parent holds, and the folders people choose for their vaults are not known when you build. So the host holds read and write, and the core worker keeps both because it is the one that fences each vault worker. It gets the network on 127.0.0.1 only, no FFI, no system readings, and permission to run one program, its own executable, so each agent script runs in a child process with no permission at all. Each worker under the core gets less again:</p>
+          <pre class="code-sample"><code>// packages/core/src/threads.ts, trimmed
+{ role: "vault-io", module: VAULT_IO_WORKER_URL,
+  access: (paths) => {
+    const folders = [paths.vault, paths.journal]; // journal if any
+    return { read: folders, write: folders };
+  } }
+
+return {
+  read: [...codeFolders(module), PROTOCOL_CODE,
+    ...access.read.flatMap(grantFor)],
+  write: access.write.length === 0
+    ? false : access.write.flatMap(grantFor),
+  // net, env, run, ffi, sys: false unless access names them
+  import: false,
+};</code></pre>
+          <p>The vault worker reads and writes one vault's folder and its crash journal, and the board worker reads only its own code. A fence you never check is a hope, so each worker answers its first ping with the permissions it actually holds, and the core refuses any worker that reports full access to anything.</p>
+          <p>The other grant to know is FFI, which lets Deno code call system libraries. On Windows it names seven DLLs by full path, on macOS four frameworks, on Linux one library. We use them for the title bar, the folder picker, opening links and keeping model keys in the system's secure store, which Deno's comparison page lists as a gap.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2
+            class="text-card-title">One Windows machine builds every package, each system its own installer</h2>
+          <p><code>deno desktop --target</code> cross compiles, and <a href="https://docs.deno.com/runtime/desktop/distribution/">Deno's docs</a> say it works from any host. We use that: a Windows computer builds the Windows zip, the Linux tarball and both Mac zips, one task each. Two details matter.</p>
+          <p>First, name every file. The build carries only what you pass with <code>--include</code>: each worker module, the page's scripts, the font folder. Ours is 34 paths in one file that every run and build reads, so they cannot drift apart.</p>
+          <p>Second, a file made on Windows has no executable bit. In November the AppImage that <code>deno desktop</code> wrote on Windows held its launcher as not executable and would not start. Deno's docs now list AppImage output and we have not tried again. Our Linux download is a tarball written by our own 195 line writer, which sets every mode itself.</p>
+          <p>Installers need their own systems. Windows gets a setup from Inno Setup that installs per person with no administrator right, where the runtime's docs describe its <code>.msi</code> as a per-machine install. macOS gets a <code>.dmg</code> from <code>hdiutil</code>, which exists only on a Mac. Linux gets a <code>.deb</code> from <code>dpkg-deb</code> and an AppImage from <code>appimagetool</code>. A tagged release runs a runner for each system and ends with nine downloads. Nothing is signed. The Mac app carries an ad hoc signature, since Apple silicon will not start code with none, and people confirm the first start on Windows and macOS.</p>
+          <figure class="post-figure">
+            <svg class="diagram" viewBox="0 0 400 420" role="img"
+              aria-labelledby="build-title build-desc">
+              <title id="build-title">How the downloads are made</title>
+              <desc
+                id="build-desc">One Windows computer cross compiles four packages: a Windows zip, a Linux tarball and two Mac zips. A tagged release then runs one runner for each system. The Windows runner makes a setup with Inno Setup. The Linux runner makes a deb with dpkg-deb and an AppImage with appimagetool. The two Mac runners make disk images with hdiutil.</desc>
+              <rect class="box" x="8" y="8" width="384" height="150" rx="10" />
+              <text class="label" x="24" y="36">One Windows computer, deno desktop --target</text>
+              <rect class="box box--fence" x="24" y="52" width="168" height="40" rx="8" />
+              <text class="note" x="108" y="77" text-anchor="middle">Windows zip</text>
+              <rect class="box box--fence" x="208" y="52" width="168" height="40" rx="8" />
+              <text class="note" x="292" y="77" text-anchor="middle">Linux tarball</text>
+              <rect class="box box--fence" x="24" y="102" width="168" height="40" rx="8" />
+              <text class="note" x="108" y="127" text-anchor="middle">Mac zip, Apple silicon</text>
+              <rect class="box box--fence" x="208" y="102" width="168" height="40" rx="8" />
+              <text class="note" x="292" y="127" text-anchor="middle">Mac zip, Intel</text>
+              <path class="line" d="M200 158 V196" />
+              <path class="head" d="M195 192 L200 202 L205 192 Z" />
+              <text class="note" x="212" y="184">then, on a version tag</text>
+              <rect class="box" x="8" y="202" width="384" height="206" rx="10" />
+              <text class="label" x="24"
+                y="230">One runner for each system, for the installers</text>
+              <rect class="box box--fence" x="24" y="246" width="168" height="68" rx="8" />
+              <text class="label" x="108" y="272" text-anchor="middle">Windows</text>
+              <text class="note" x="108" y="294" text-anchor="middle">Inno Setup, setup.exe</text>
+              <rect class="box box--fence" x="208" y="246" width="168" height="68" rx="8" />
+              <text class="label" x="292" y="272" text-anchor="middle">Linux</text>
+              <text class="note" x="292" y="294" text-anchor="middle">dpkg-deb, appimagetool</text>
+              <rect class="box box--fence" x="24" y="326" width="352" height="68" rx="8" />
+              <text class="label" x="200" y="352"
+                text-anchor="middle">Two Macs, Apple silicon and Intel</text>
+              <text class="note" x="200" y="374"
+                text-anchor="middle">hdiutil, a disk image each</text>
+            </svg>
+            <figcaption
+              class="text-small muted">Packages cross compile from one machine. Installers need the tools of the system they are for.</figcaption>
+          </figure>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">What surprised us, with the cause and the fix</h2>
+          <h3 class="text-card-title">The runtime owns a port, and Deno.serve obeys it</h3>
+          <p><code>deno desktop</code> picks a local port, puts it in <code>DENO_SERVE_ADDRESS</code> and opens the first window once a server there answers. <code>Deno.serve</code> binds there whatever port you give it, so our second server took the window's address or failed. The fix is order: the page host starts first and then deletes the variable, so every later server binds the port it asked for.</p>
+          <h3 class="text-card-title">A closed port on Windows is slow to refuse</h3>
+          <p>Only one copy of the app runs. It writes its port and a random key into the app data folder, and a second start asks it, with that key, to open its window. After a crash that file is stale, and a port nobody listens on should refuse at once. On Windows it took about two seconds, longer than our 1.5 second timeout, so a stale address was never read as gone and a start after a crash waited on it.</p>
+          <p>The fix is to listen on the port for an instant instead of asking it. A listener holds its port exclusively, so a bind that works means nobody is there:</p>
+          <pre class="code-sample"><code>// apps/desktop/singleInstance.ts, trimmed
+export function portIsFree(port: number): boolean {
+  if (!Number.isInteger(port) || port &lt; 1 || port &gt; 65_535) return false;
+  try {
+    Deno.listen({ hostname: "127.0.0.1", port }).close();
+    return true;
+  } catch (error) {
+    // in use, or held back by Windows: not free
+    // (the real one also logs other errors)
+    return false;
+  }
+}</code></pre>
+          <p>Take this one. A refused bind only means the port is asked the old, slow way, so the answer is never wrong, only slower.</p>
+          <h3 class="text-card-title">A lock file needs care on Windows</h3>
+          <p>Two starts at once are settled by creating a lock file that fails if it exists. On Windows a file being deleted reads as access denied, not missing, so taking the lock retries ten times, 20 milliseconds apart. A crash leaves the lock behind. The address is written after the lock, so a lock no newer than the address file belongs to the dead copy. A guard file keeps two starts from deleting each other's new lock.</p>
+          <h3 class="text-card-title">Closing the last window ends the process</h3>
+          <p><code>deno desktop</code> ends the process when its last window closes. An app that agents work in cannot, so the close button hides the window into the tray.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">When we would tell you to pick Electron or Tauri</h2>
+          <p><strong>Pick Electron when you want one engine everywhere.</strong> <a href="https://www.electronjs.org/docs/latest/">Electron</a> embeds Chromium and Node.js in its binary, so your page renders the same on all three systems and you test one engine. By default <code>deno desktop</code> uses each system's web view (WebView2, WKWebView, WebKitGTK), so you test three engines. It can <a href="https://docs.deno.com/runtime/desktop/backends/">bundle Chromium instead</a>, at a larger size. Deno's own comparison page names Electron's ecosystem, tooling and signing machinery as strengths.</p>
+          <p><strong>Pick Tauri when download size or mobile matters, or your backend is happy in Rust.</strong> A <a href="https://v2.tauri.app/concept/architecture/">Tauri app</a> uses the system's web view and ships no runtime, since the final binary is compiled from Rust, and Tauri also <a href="https://v2.tauri.app/start/">targets mobile</a>. Our Windows setup is about 105 MB, so if size is your constraint, Tauri is built for it. Its <a href="https://v2.tauri.app/security/capabilities/">capabilities</a> say which permissions apply to which window, a boundary we built by hand around our bound functions. A TypeScript backend can ride as a <a href="https://v2.tauri.app/develop/sidecar/">sidecar</a>, but then you run two languages.</p>
+          <p><strong>Pick deno desktop when the backend is TypeScript you want in one language, and you can live with a young runtime.</strong> Ours includes a solver engine and the MCP SDK, both TypeScript, with no sidecar. Deno's comparison page lists the gaps: no auto-update on Windows yet, no native clipboard or secure-storage APIs, no runtime permission prompts, ad hoc signing by default and notarization as a separate step. We hit several and wrote around them, and we do not use its auto-update: the app checks for a newer release and opens its page in the browser.</p>
+        </div>
+
+        <div class="prose-block">
+          <h2 class="text-card-title">Read the code</h2>
+          <p>The shell is under <code>apps/desktop</code> and the build is <code>tools/desktopApp.ts</code> in the <a href="{{ githubUrl }}">Notorious repository</a>, open source under the AGPL-3.0. If you have moved a TypeScript backend onto Electron or Tauri, which part of it pushed you off the runtime you started on?</p>
+        </div>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

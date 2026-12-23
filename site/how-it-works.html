@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>How Notorious fits together</title>
-    <meta name="description" content="The page you see has no privileges. The core checks every request from you or an AI agent, and each vault has its own worker that can reach only that vault&#39;s folder.">
+    <title>How Notorious works: a core that checks every request</title>
+    <meta name="description" content="The page you see has no privileges. The core checks every request from you or an agent, and each vault has its own worker that reaches only its folder.">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://liamriddell.github.io/Notorious/how-it-works.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,10 +18,12 @@
     <link rel="stylesheet" href="assets/kit/density.css">
     <link rel="stylesheet" href="assets/kit/components.css">
     <link rel="stylesheet" href="assets/site.css">
+    <link rel="alternate" type="application/rss+xml" title="Notorious blog"
+      href="blog/feed.xml">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Notorious">
-    <meta property="og:title" content="How Notorious fits together">
-    <meta property="og:description" content="The page you see has no privileges. The core checks every request from you or an AI agent, and each vault has its own worker that can reach only that vault&#39;s folder.">
+    <meta property="og:title" content="How Notorious works: a core that checks every request">
+    <meta property="og:description" content="The page you see has no privileges. The core checks every request from you or an agent, and each vault has its own worker that reaches only its folder.">
     <meta property="og:url" content="https://liamriddell.github.io/Notorious/how-it-works.html">
     <meta property="og:image" content="https://liamriddell.github.io/Notorious/media/og.png">
     <meta property="og:image:width" content="1200">
@@ -29,9 +31,10 @@
     <meta property="og:image:alt"
       content="An infinite canvas for you and your agents. A Notorious board of sorted notes under the words, with a piece of glass over it.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How Notorious fits together">
-    <meta name="twitter:description" content="The page you see has no privileges. The core checks every request from you or an AI agent, and each vault has its own worker that can reach only that vault&#39;s folder.">
+    <meta name="twitter:title" content="How Notorious works: a core that checks every request">
+    <meta name="twitter:description" content="The page you see has no privileges. The core checks every request from you or an agent, and each vault has its own worker that reaches only its folder.">
     <meta name="twitter:image" content="https://liamriddell.github.io/Notorious/media/og.png">
+    
   </head>
   <body class="text-body ">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -112,7 +115,7 @@
   <div class="wrap scene__words">
     <h2 class="giant">One worker for each vault.</h2>
     <p
-      class="lead">Each vault runs in its own worker, and the worker can reach only that vault's folder. Your boards are files there, in Notorious's own format, and export opens them in other programs.</p>
+      class="lead">Each vault runs in its own worker, and the worker can reach only that vault's folder. Your boards are files there, in Notorious's own format, and export opens them in other programs. Notorious is a local first whiteboard and works offline. Only a model you add that lives elsewhere, the update check you can turn off and the features you turn on reach the network.</p>
     <p
       class="lead">Your model keys are not in a board or in any file you share. They are kept in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service, and read only when a request to your model is sent. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so.</p>
   </div>

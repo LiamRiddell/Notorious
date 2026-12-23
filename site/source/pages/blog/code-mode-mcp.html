@@ -1,0 +1,222 @@
+<!-- title: Code Mode for MCP servers with too many tools -->
+<!-- description: Code Mode MCP in practice: one script tool in place of a long tool list, how the sandbox is limited, and where plain tools are still better. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-23 -->
+<style>
+.figure > img,
+.figure > video,
+.figure > svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lift);
+  background: var(--card);
+}
+
+.figure > svg {
+  max-width: calc(var(--space-unit) * 120);
+  box-shadow: none;
+}
+
+.flow-box {
+  fill: var(--card);
+  stroke: var(--border-strong);
+}
+
+.flow-strong {
+  fill: var(--primary);
+}
+
+.flow-signal {
+  fill: var(--signal);
+}
+
+.flow-muted {
+  fill: var(--muted);
+}
+
+.flow-line {
+  stroke: var(--muted-foreground-more);
+  fill: none;
+}
+
+.flow-arrow {
+  fill: var(--muted-foreground-more);
+}
+
+.flow-title {
+  fill: var(--foreground);
+  font-weight: 650;
+}
+
+.flow-note {
+  fill: var(--muted-foreground-more);
+}
+
+.flow-on-strong {
+  fill: var(--primary-foreground);
+  font-weight: 650;
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">When your MCP server has too many tools.</h1>
+        <p
+          class="lede text-card-title">One script tool, a sandbox with limits, and every call still checked.</p>
+        <p
+          class="text-small muted">From the Notorious public alpha, version {{ version }}. Free and open source.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="docs-body">
+        <p>Your MCP server started with six tools. Then it grew. Every tool's name, description and input schema is sent to the model at the start of a conversation, used or not, and some programs stop taking tools past a cap. Cursor has capped all servers together at 40 in the versions we read about, Windsurf at 100, and VS Code takes 128 in one chat request.</p>
+        <p>We ran into this. In Notorious every action is a command and every command is an MCP tool, which comes to about 180 tools for an agent that may do everything. Our answer is Code Mode, an idea from Cloudflare's post "Code Mode: the better way to use MCP". This post covers how ours works, what limits its sandbox, what it costs and where plain tools still win.</p>
+
+        <h2>Measure your own list first</h2>
+        <p>Before you change a design, find out how big the problem is. This script asks any HTTP MCP server for its tool list and prints the count and a rough token estimate, at 3.6 characters a token, the figure our own benchmark uses. Save it as <code>measure.ts</code> and run <code>deno run --allow-net measure.ts &lt;address&gt; [key]</code>. It does not follow paging, so a server that pages its list needs a loop on <code>nextCursor</code>.</p>
+        <pre><code>const [url, key = ""] = Deno.args;
+const headers: Record&lt;string, string&gt; = {
+  "content-type": "application/json",
+  accept: "application/json, text/event-stream",
+  ...(key ? { authorization: `Bearer ${key}` } : {}),
+};
+async function rpc(body: object) {
+  const response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+  const session = response.headers.get("mcp-session-id");
+  if (session) headers["mcp-session-id"] = session;
+  const text = await response.text();
+  const data = text.split("\n").find((line) =&gt; line.startsWith("data:"))?.slice(5) ?? text;
+  return data.trim() ? JSON.parse(data) : null;
+}
+await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
+  protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "measure", version: "1" } } });
+await rpc({ jsonrpc: "2.0", method: "notifications/initialized" });
+const { result } = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+const characters = JSON.stringify(result.tools).length;
+console.log(`${result.tools.length} tools, ${characters} characters, about ${Math.round(characters / 3.6)} tokens`);</code></pre>
+        <p>We ran it against our own development endpoint, and it printed a count, the characters and the estimate. The number to look at is the characters: that is what rides along with every conversation.</p>
+
+        <h2>One tool that takes a script</h2>
+        <p>Code Mode gives the agent a place to write a script instead of a long list of tools. A new agent in Notorious starts in Code Mode and is offered three tools for board work. <code>notorious_api_search</code> finds the commands it needs, <code>notorious_api_describe</code> shows their types, and <code>notorious_run</code> runs one TypeScript script against a typed API of the commands its key may call. It is also offered a tool to ask the person for more access, and a few direct tools for changes to the vault that a script may not make.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 440 150" role="img" aria-labelledby="bars-title bars-desc">
+            <title id="bars-title">Characters in the tool list an agent is sent</title>
+            <desc
+              id="bars-desc">Two bars. One tool per command is 179 tools and 358,210 characters, a full bar. Code Mode is 3 tools and 5,261 characters, a bar too short to see clearly, about one and a half percent of the first.</desc>
+            <text class="flow-title" x="8" y="26"
+              font-size="16">One tool per command: 179 tools, 358,210 characters</text>
+            <rect class="flow-strong" x="8" y="38" width="424" height="24" rx="4" />
+            <text class="flow-title" x="8" y="98"
+              font-size="16">Code Mode: 3 tools, 5,261 characters</text>
+            <rect class="flow-signal" x="8" y="110" width="7" height="24" rx="3" />
+          </svg>
+          <figcaption>The list an agent is sent, measured on our test gateway with every plugin on.</figcaption>
+        </figure>
+        <p>Only a short preamble is always loaded: about 2,700 characters on our test gateway, held to a budget of 1,000 tokens. The rest of the API is found when it is needed. A command outside the agent's key is answered with the same words as one that does not exist, so a script learns nothing about what it may not call.</p>
+
+        <h2>A script, checked before it runs</h2>
+        <p>This is a script that finds the stickies about things that glow and puts a frame around them. Without Code Mode it is a read, a decision and a write, each a round trip through the model.</p>
+        <pre><code>const [plan] = await notorious.boards();
+const board = notorious.board(plan.id);
+const glowing = await board.query({ kind: "sticky", text: "glow" });
+await board.frame.wrap({ ids: glowing.map((sticky) =&gt; sticky.id), title: "Things that glow" });
+console.log(glowing.length + " stickies framed");</code></pre>
+        <p>With <code>preview: true</code> the call answers what it would do and applies nothing. Without it, the same call applies the change. We ran both through our gateway:</p>
+        <pre><code>Preview, nothing applied: 1 added, 2 changed, 0 removed.
+Done. Change 1.</code></pre>
+        <p>Two of the six stickies matched, so two moved into the new frame. The one edit is one undo step.</p>
+        <p>The script is type checked against the declarations of the commands that agent's key allows, before anything runs. A mistake is refused with its line, and the answer says what was meant. We sent <code>frame.wrapp</code> and got this back:</p>
+        <pre><code>Error codemode.types (line 2): the script does not type-check, so nothing ran:
+line 2: Property 'wrapp' does not exist on its type. Did you mean 'wrap'?</code></pre>
+        <p>The sandbox has no <code>fetch</code>, and a script that calls it is refused the same way:</p>
+        <pre><code>Error codemode.types (line 1): the script does not type-check, so nothing ran:
+line 1: Cannot find name 'fetch'.</code></pre>
+
+        <h2>How the isolate is limited</h2>
+        <ul class="docs-list">
+          <li><span>Where it runs</span><span>QuickJS compiled to WebAssembly, in a child process that holds no permission to read or write files, use the network, read the environment or run programs. Each script gets a fresh isolate, unless the agent asks to keep its variables for the next run.</span></li>
+          <li><span>What it can reach</span><span>A trimmed standard library. No import, fetch, timer or file. Its only way out is the <code>notorious</code> object, and every call on it goes back to the gateway.</span></li>
+          <li><span>Time</span><span>2 seconds of the script's own CPU time, and 5 minutes in all, at which the process is ended.</span></li>
+          <li><span>Size</span><span>64 MB of memory, a script of at most 64 KB, and 64 KB of output.</span></li>
+          <li><span>Calls</span><span>At most 2,000 calls to commands in one run, paced at 200 a second after a first burst of 200.</span></li>
+          <li><span>Fairness</span><span>One key may hold two runs at once and spend 10 seconds of script time in a minute.</span></li>
+        </ul>
+        <p>An independent security review of the sandbox is still to come. In our own tests we try a large set of hostile scripts against it, and that is not the same as someone else trying to break it. Until the review is done, treat Code Mode as an alpha feature.</p>
+
+        <h2>Every call still goes through the same checks</h2>
+        <p>A script is not a back door. A call from a script runs the same function as a plain tool call, with the same key. The scope the person gave the agent, read only keys and locks held by other people all apply to each call. A key that may only read is not offered the write commands at all, so a write in its script fails the type check.</p>
+        <figure class="figure">
+          <svg viewBox="0 0 440 500" role="img" aria-labelledby="path-title path-desc">
+            <title id="path-title">The path of one script</title>
+            <desc
+              id="path-desc">Five boxes in a column, joined by arrows. The agent sends one notorious_run call with a script. A type check refuses it with its line if it is wrong. A fresh isolate runs it with no files, no network and limits. Each command call goes back to the gateway, which checks the key, read only, locks and budget as it does for a tool call. The board takes one change and one undo step, or nothing.</desc>
+            <rect class="flow-box" x="8" y="8" width="424" height="68" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="38" font-size="18">The agent</text>
+            <text class="flow-note" x="28" y="62"
+              font-size="15">one notorious_run call, with a script</text>
+            <line class="flow-line" x1="40" y1="76" x2="40" y2="106" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,100 47,100 40,112" />
+            <rect class="flow-box" x="8" y="112" width="424" height="68" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="142" font-size="18">Type check</text>
+            <text class="flow-note" x="28" y="166"
+              font-size="15">wrong? refused with its line, nothing runs</text>
+            <line class="flow-line" x1="40" y1="180" x2="40" y2="210" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,204 47,204 40,216" />
+            <rect class="flow-box" x="8" y="216" width="424" height="68" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="246" font-size="18">A fresh isolate</text>
+            <text class="flow-note" x="28" y="270"
+              font-size="15">no files, no network, limits on time and size</text>
+            <line class="flow-line" x1="40" y1="284" x2="40" y2="314" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,308 47,308 40,320" />
+            <text class="flow-note" x="60" y="304" font-size="15">each command call</text>
+            <rect class="flow-box" x="8" y="320" width="424" height="68" rx="12" stroke-width="1" />
+            <text class="flow-title" x="28" y="350" font-size="18">The gateway</text>
+            <text class="flow-note" x="28" y="374"
+              font-size="15">key, read only, locks, budget: as for a tool call</text>
+            <line class="flow-line" x1="40" y1="388" x2="40" y2="418" stroke-width="2" />
+            <polygon class="flow-arrow" points="33,412 47,412 40,424" />
+            <rect class="flow-muted" x="8" y="424" width="424" height="68" rx="12" />
+            <text class="flow-title" x="28" y="454" font-size="18">The board</text>
+            <text class="flow-note" x="28" y="478"
+              font-size="15">one change and one undo step, or nothing</text>
+          </svg>
+          <figcaption>The path of one script, from the agent to the board.</figcaption>
+        </figure>
+        <p>The run as a whole is held to more than its calls are:</p>
+        <ul>
+          <li>It writes one board. A write to a second board is refused.</li>
+          <li>It cannot change the vault, undo, take a lock or touch the person's screen. Those stay direct tools or the person's own actions.</li>
+          <li>Its edits land as one change and one undo step, or not at all. A throw, a cancel or a limit drops everything, and the scope is read again at the moment of commit.</li>
+          <li>Pass <code>preview: true</code> and it answers what would change and applies nothing.</li>
+          <li>If someone else changed a block the script changes while it ran, the whole run is refused as stale, so a script never overwrites an edit it has not seen.</li>
+          <li>A retry after a dropped connection with the same <code>runKey</code> is answered once, never applied twice.</li>
+        </ul>
+
+        <h2>What it costs</h2>
+        <ul>
+          <li><strong>A moment before the first change.</strong> Every run is a type check and an isolate start.</li>
+          <li><strong>The model has to write correct code.</strong> A type error comes back with a line and a suggestion, which costs a round trip.</li>
+          <li><strong>Steps you cannot watch one by one.</strong> A script hides each call inside one. Preview helps, but a program that asks you to approve every tool call sees one call.</li>
+          <li><strong>A surface to defend.</strong> Each limit above is something we maintain, and the review is not done.</li>
+          <li><strong>No measured win yet.</strong> We have a harness that compares both modes with a model, and no result on record. Fewer tokens loaded is a fact. Better results is not one we can claim.</li>
+        </ul>
+
+        <h2>Where plain tools are still better</h2>
+        <p>With a dozen tools, loading them costs little, and one tool is one action a client can show and ask about. Keep an action plain when you want that approval call by call, or when it reaches outside your own system. In our server the vault writes stay plain tools, because a run is one change on one board and cannot hold them. Notorious also lets the person choose for each agent, Code Mode or one tool per command, and the agent stays connected when that changes.</p>
+
+        <h2>Read the code, tell us what you would change</h2>
+        <p>The code is on <a href="{{ githubUrl }}">GitHub</a>, in the <code>mcp-gateway</code> and <code>mcp-code-mode</code> packages. If you maintain an MCP server, at how many tools did yours start to hurt, and what did you do about it?</p>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

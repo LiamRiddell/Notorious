@@ -321,10 +321,10 @@ Deno.test("the release builds Windows and Linux in one matrix and each Mac in a 
   const check = jobLines(release, "release").join("\n");
   for (const entry of entries) assert(check.includes(entry.suffix), entry.suffix);
   assertEquals(check.includes("macos"), false);
-  // Each Mac is a job of its own: Apple silicon on GitHub's arm64 label, which is often short of
-  // machines, and Intel on the Intel label, which builds the x64 app natively (#3994).
+  // Each Mac is a job of its own, both on the Intel label: GitHub is often short of Apple silicon
+  // machines, and the app for them is cross-built (#3994, ADR-0682).
   const labels: Record<string, [string, string, string]> = {
-    "build-macos-arm64": ["macos-latest", "arm64", macPackageName(version, "arm64")],
+    "build-macos-arm64": ["macos-15-intel", "arm64", macPackageName(version, "arm64")],
     "build-macos-x64": ["macos-15-intel", "x64", macPackageName(version, "x64")],
   };
   for (const job of MAC_BUILDS) {
@@ -446,7 +446,7 @@ Deno.test("the pull request check builds the Linux and macOS packages on every p
   const entries = matrixEntries(lines);
   assertEquals(entries.map((entry) => [entry.os, entry.task, entry.arguments]), [
     ["ubuntu-latest", "package:linux", ""],
-    ["macos-latest", "package:mac", "--arch arm64"],
+    ["macos-15-intel", "package:mac", "--arch arm64"],
   ]);
   const text = lines.join("\n");
   assertEquals(/gh release|upload-artifact|contents: write/.test(text), false);
@@ -875,16 +875,17 @@ Deno.test("the last job takes the Mac line out of the notes only when all eighte
 
 Deno.test("the desktop check starts the Intel app on an Intel runner and the Apple silicon app on the arm64 one (#3994)", async () => {
   const desktop = await workflow("desktop.yml");
-  const matrix = desktop.lines.find((line) => /^ {8}os: \[/.test(line)) ?? "";
-  assertEquals(
-    matrix.replaceAll(/[\[\]]/g, "").replace("os:", "").split(",").map((os) => os.trim()),
-    [
-      "ubuntu-latest",
-      "macos-latest",
-      "macos-15-intel",
-      "windows-latest",
-    ],
-  );
+  const matrix = desktop.lines.find((line) => /^ {8}os: /.test(line)) ?? "";
+  // The weekly and the manual run start every app; a push leaves out the arm64 label, which GitHub
+  // often has no machine for (ADR-0682).
+  const lists = [...matrix.matchAll(/'(\[[^\]]*\])'/g)].map((match) => match[1] ?? "");
+  assertEquals(lists, [
+    '["ubuntu-latest", "macos-latest", "macos-15-intel", "windows-latest"]',
+    '["ubuntu-latest", "macos-15-intel", "windows-latest"]',
+  ]);
+  assert(matrix.includes("github.event_name == 'schedule'"));
+  assert(matrix.includes("github.event_name == 'workflow_dispatch'"));
+  assert(header(desktop).some((line) => /^ {4}- cron: "/.test(line)));
   // Both Mac legs run the same measuring start; the build is the host's own architecture.
   assert(desktop.text.includes("macOS)"));
   assertEquals(desktop.text.includes("macos-13"), false);
@@ -896,5 +897,12 @@ Deno.test("no workflow asks for a Mac the Intel label replaced, and the pull req
       assertEquals(/macos-1[234]\b(?!-)/.test(line), false, `${source.name}: ${line.trim()}`);
     }
   }
-  assert((await workflow("ci.yml")).text.includes("os: macos-latest"));
+  // Only the weekly desktop check asks for the arm64 label, so no release and no push waits for it.
+  for (const source of await workflows()) {
+    if (source.name === "desktop.yml") continue;
+    const asks = source.lines.filter((line) =>
+      !/^\s*#/.test(line) && line.includes("macos-latest")
+    );
+    assertEquals(asks, [], source.name);
+  }
 });

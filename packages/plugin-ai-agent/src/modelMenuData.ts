@@ -96,9 +96,21 @@ export function chipState(
 export const DISABLED_WORDS: ReadonlyMap<string, AiAgentWordId> = new Map<string, AiAgentWordId>([
   ["model.not-listed", "agentChat.error.modelGone"],
   ["provider.credential-missing", "agentChat.error.credentialGone"],
+  ["provider.credential-refused", "agentChat.error.credentialRefused"],
   ["provider.not-found", "agentChat.error.providerGone"],
   ["provider.unreachable-for-good", "agentChat.error.unreachableForGood"],
 ]);
+
+/**
+ * The composer's placeholder for a turned off agent, by the reason's code: why it cannot be asked,
+ * where "Choose a model to start" would be untrue because a model is chosen. A key the provider
+ * refused says so and where to replace it; every other reason says the agent is off.
+ */
+export function offPlaceholderId(code: string): AiAgentWordId {
+  return code === "provider.credential-refused"
+    ? "agentChat.bar.keyRefused"
+    : "agentChat.bar.agentOff";
+}
 
 /**
  * The action a turned off agent offers beside its line: the provider's key or settings when the
@@ -106,6 +118,7 @@ export const DISABLED_WORDS: ReadonlyMap<string, AiAgentWordId> = new Map<string
  */
 export function fixesProvider(reason: AgentDisabled): boolean {
   return reason.code === "provider.credential-missing" ||
+    reason.code === "provider.credential-refused" ||
     reason.code === "provider.unreachable-for-good";
 }
 

@@ -6,7 +6,9 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { VaultRestarted } from "@notorious/core";
 import {
+  agreement,
   boardAt,
+  type ChaosWriter,
   killerContinues,
   restartsContinue,
   runChaos,
@@ -82,6 +84,83 @@ Deno.test("restartsContinue: while the killer runs, then only while short of the
   assertEquals(restartsContinue(true, 100, 100, 0, 3), false);
   assertEquals(restartsContinue(false, Number.POSITIVE_INFINITY, 100, 0, 3), false);
   assertEquals(restartsContinue(false, Number.NaN, 100, 0, 3), false);
+});
+
+/**
+ * A writer with no live connection, which told `acknowledged` done on `board`.
+ */
+function writerTold(name: string, board: string, acknowledged: string[]): ChaosWriter {
+  return { name, board, agent: true, client: null, acknowledged };
+}
+
+Deno.test("agreement: waits for the core's board to hold every note told done, which it hears a moment after (#3969)", async () => {
+  // The writers were told done for three notes; the core's board reads without the last two
+  // until its third reading, as it does when the changes are still on their way to it.
+  const writers = [writerTold("agent1", "b1", ["a-1", "a-2"]), writerTold("person", "b1", ["p-1"])];
+  let readings = 0;
+  const answer = await agreement(
+    () => {
+      readings += 1;
+      return Promise.resolve(readings < 3 ? ["a-1"] : ["a-1", "a-2", "p-1"]);
+    },
+    "b1",
+    writers,
+    5_000,
+    1,
+  );
+  assertEquals(answer, { notes: ["a-1", "a-2", "p-1"], apart: [] });
+  assertEquals(readings, 3);
+});
+
+Deno.test("agreement: a note told done that never reaches the core is named by its absence, once the wait ends", async () => {
+  const writers = [writerTold("agent1", "b1", ["a-1", "a-2"])];
+  let readings = 0;
+  const started = performance.now();
+  const answer = await agreement(
+    () => {
+      readings += 1;
+      return Promise.resolve(["a-1"]);
+    },
+    "b1",
+    writers,
+    60,
+    5,
+  );
+  // The wait is bounded, the last reading is what the run goes on with, and so the disk, which
+  // has the note, and the core disagree and the run fails.
+  assertEquals(answer, { notes: ["a-1"], apart: [] });
+  assert(readings > 1, "it read more than once");
+  assert(performance.now() - started < 2_000, "the wait ended");
+});
+
+Deno.test("agreement: only the board's own notes are waited for, and odd names and times are safe", async () => {
+  const other = [writerTold("agent2", "b2", ["never-on-b1"])];
+  let readings = 0;
+  const once = () => {
+    readings += 1;
+    return Promise.resolve(["a-1"]);
+  };
+  // Notes told done on another board, or none at all, never hold this board's reading.
+  assertEquals((await agreement(once, "b1", other, 5_000, 1)).notes, ["a-1"]);
+  assertEquals((await agreement(once, "b1", [], 5_000, 1)).notes, ["a-1"]);
+  assertEquals(readings, 2);
+  // Names that are properties of every object are only names.
+  const odd = [writerTold("agent3", "b1", ["__proto__", "constructor", "toString"])];
+  const found = await agreement(
+    () => Promise.resolve(["__proto__", "constructor", "toString"]),
+    "b1",
+    odd,
+    5_000,
+    1,
+  );
+  assertEquals(found.apart, []);
+  // A wait that is no time, or no number, reads once and goes on.
+  const missing = [writerTold("agent4", "b1", ["lost"])];
+  for (const waitMs of [0, -1, Number.NaN]) {
+    readings = 0;
+    await agreement(once, "b1", missing, waitMs, 1);
+    assertEquals(readings, 1, `wait ${waitMs}`);
+  }
 });
 
 Deno.test("setupStep: a step refused as a vault restart is made again, anything else is not", async () => {

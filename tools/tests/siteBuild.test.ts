@@ -4,10 +4,11 @@
  * Tests of the website build (tools/site/build.ts): the template language, the release and
  * settings files, and the built pages in `site/`, whose links are all followed.
  */
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert";
 import { dirname, fromFileUrl, join } from "@std/path";
 import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
-import { check } from "@notorious/validation";
+import { check, read } from "@notorious/validation";
+import { isPostPath } from "../site/blogPosts.ts";
 import { numberedHeadings, wrapDocumentationPage } from "../site/documentationNavigation.ts";
 import {
   bodyClassOf,
@@ -426,8 +427,9 @@ Deno.test("site: every page is complete and none holds a leftover placeholder", 
     assert(html.includes('property="og:image"'), name);
     assert(html.includes('name="twitter:card"'), name);
     assert(!html.includes("{{"), `${name} has a placeholder left`);
-    // Only the page a host serves at any depth holds a script, the one that sets its base.
-    const inline = /<script[^>]*>[^<]/.test(html);
+    // Only the page a host serves at any depth holds a script, the one that sets its base. Structured
+    // data is a block of JSON a browser never runs, so it is not one.
+    const inline = /<script(?![^>]*application\/ld\+json)[^>]*>[^<]/.test(html);
     assert(inline === (name === "404.html"), `${name} inline script is wrong`);
   }
   assert(!(files.get("sitemap.xml") ?? "").includes("404.html"));
@@ -437,6 +439,16 @@ Deno.test("site: every page is complete and none holds a leftover placeholder", 
  * The files a person adds later: the recorded clips and nothing else.
  */
 const PENDING_MEDIA = /^media\/(hero|clip[123])\.(webm|mp4)$/;
+
+/**
+ * The outside documentation a blog post may link to as the source of a claim about somebody else's
+ * tool. Every other page links to our own addresses alone.
+ */
+const POST_SOURCES = [
+  "https://docs.deno.com/",
+  "https://www.electronjs.org/docs/",
+  "https://v2.tauri.app/",
+];
 
 Deno.test("site: every link and file reference resolves, and GitHub has one address", async () => {
   const files = await buildSiteFiles(siteFolder);
@@ -449,7 +461,8 @@ Deno.test("site: every link and file reference resolves, and GitHub has one addr
       if (target.startsWith("https://")) {
         const ours = target.startsWith("https://github.com/LiamRiddell/Notorious") ||
           target.startsWith("https://liamriddell.github.io/Notorious");
-        assert(ours, `${name}: ${target}`);
+        const source = isPostPath(name) && POST_SOURCES.some((start) => target.startsWith(start));
+        assert(ours || source, `${name}: ${target}`);
         continue;
       }
       const relative = target.split("#")[0] ?? "";
@@ -674,4 +687,108 @@ Deno.test("site: the download page tells a phone it is a desktop app and a Mac o
   assert(html.includes("About This Mac"));
   // The note starts hidden and the page starts on Windows, so a visitor without the script is not shown it.
   assert(html.includes('data-platform="windows"'));
+});
+
+/**
+ * Every built page's text by path under `site/`, for the pages whose sources sit in the source folder.
+ */
+async function builtPages(): Promise<Map<string, string>> {
+  const pages = new Map<string, string>();
+  for (const folder of ["", "docs", "blog"]) {
+    for await (const entry of Deno.readDir(join(siteFolder, folder))) {
+      if (!entry.isFile || !entry.name.endsWith(".html")) continue;
+      const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
+      pages.set(path, await Deno.readTextFile(join(siteFolder, path)));
+    }
+  }
+  return pages;
+}
+
+Deno.test("site: every description is a sentence under 155 characters and no title or description repeats", async () => {
+  const seen = new Set<string>();
+  for (const [path, html] of await builtPages()) {
+    const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "";
+    assert(
+      description.length >= 40 && description.length < 155,
+      `${path} description is ${description.length}`,
+    );
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+    assertFalse(seen.has(title) || seen.has(description), `${path} repeats a title or description`);
+    seen.add(title);
+    seen.add(description);
+  }
+});
+
+Deno.test("site: the pages say the words people search, where they are true", async () => {
+  const pages = await builtPages();
+  const wanted: Array<[string, string]> = [
+    ["index.html", "whiteboard"],
+    ["index.html", "local first"],
+    ["index.html", "works offline"],
+    ["download.html", "whiteboard"],
+    ["download.html", "local first"],
+    ["download.html", "works offline"],
+    ["how-it-works.html", "whiteboard"],
+    ["how-it-works.html", "local first"],
+    ["how-it-works.html", "works offline"],
+    ["docs/mcp.html", "whiteboard"],
+    ["docs/mcp.html", "local first"],
+    ["docs/mcp.html", "works offline"],
+  ];
+  for (const [path, words] of wanted) {
+    assert(pages.get(path)?.includes(words), `${path} does not say "${words}"`);
+  }
+});
+
+/**
+ * The `@type` a parsed JSON-LD block names, or nothing for a value that is not an object with one.
+ */
+function typeOfBlock(block: unknown): unknown {
+  return typeof block === "object" && block !== null && "@type" in block
+    ? block["@type"]
+    : undefined;
+}
+
+Deno.test("site: structured data is valid JSON on the pages it belongs to and nowhere else", async () => {
+  const release = read(
+    releaseSchema,
+    JSON.parse(await Deno.readTextFile(join(siteFolder, "release.json"))),
+    "release.json",
+  );
+  for (const [path, html] of await builtPages()) {
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+      .map((match) => match[1] ?? "");
+    const types = scripts.map((script) => typeOfBlock(JSON.parse(script)));
+    const application = path === "index.html" || path === "download.html";
+    assertEquals(types.includes("SoftwareApplication"), application, path);
+    assertEquals(types.includes("Article"), isPostPath(path), path);
+    // A page shows its questions only if it draws the FAQ section.
+    assertEquals(types.includes("FAQPage"), html.includes('id="faq-1"'), path);
+    if (application) assert(scripts[0]?.includes(`"softwareVersion":"${release.version}"`), path);
+  }
+});
+
+Deno.test("site: a post is an article with its day shown, in the list, the feed and the sitemap", async () => {
+  const pages = await builtPages();
+  const post = pages.get("blog/public-alpha.html") ?? "";
+  assert(post.includes('<meta property="og:type" content="article">'));
+  assert(post.includes('Published <time datetime="2026-12-22">December 22, 2026</time>'));
+  assert(pages.get("index.html")?.includes('<meta property="og:type" content="website">'));
+  assert(post.includes('rel="alternate" type="application/rss+xml"'));
+  const index = pages.get("blog/index.html") ?? "";
+  assert(index.includes("Notorious public alpha: what it is and what is not done"));
+  const feed = await Deno.readTextFile(join(siteFolder, "blog", "feed.xml"));
+  assert(feed.includes("<pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>"));
+  const sitemap = await Deno.readTextFile(join(siteFolder, "sitemap.xml"));
+  assert(sitemap.includes("/blog/public-alpha.html</loc><lastmod>2026-12-22</lastmod>"));
+  assert(sitemap.includes("/blog/index.html</loc><lastmod>"));
+  // A page with no day of its own has no lastmod, and the build never writes its own time.
+  assert(sitemap.includes("/roadmap.html</loc></url>"));
+});
+
+Deno.test("site: building twice gives the same files", async () => {
+  const first = await buildSiteFiles(siteFolder);
+  const second = await buildSiteFiles(siteFolder);
+  assertEquals([...first.keys()], [...second.keys()]);
+  for (const [path, text] of first) assertEquals(second.get(path), text, path);
 });

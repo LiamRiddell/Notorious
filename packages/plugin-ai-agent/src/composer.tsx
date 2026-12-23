@@ -51,6 +51,7 @@ import {
   pasteResult,
 } from "./composerField.ts";
 import { ChipRow, type ChipRun } from "./contextChips.tsx";
+import { chipState, offPlaceholderId } from "./modelMenuData.ts";
 import { AgentOffLine, ModelPicker } from "./modelPicker.tsx";
 import { SeeButton, SeePopover } from "./seePopover.tsx";
 
@@ -216,8 +217,15 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(
     const popoverId = useId();
     const label = translate("agentChat.composer.field");
     const modelsSetUp = useAppStore((state) => (state.app?.models?.length ?? 0) > 0);
+    // A chosen model whose agent is turned off says why, not "Choose a model".
+    const offCode = useAppStore((state) => {
+      const chip = chipState(state.app);
+      return chip !== null && chip.kind === "off" ? chip.reason.code : null;
+    });
     const placeholder = ready
       ? placeholderWords(props.chips, translate) ?? label
+      : offCode !== null
+      ? translate(offPlaceholderId(offCode))
       : translate(modelsSetUp ? "agentChat.bar.chooseModel" : "agentChat.bar.notReady");
     const attach = useCallback((element: HTMLTextAreaElement | null) => {
       own.current = element;

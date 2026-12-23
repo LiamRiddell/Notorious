@@ -18,7 +18,9 @@
     <link rel="stylesheet" href="{{root}}assets/kit/density.css">
     <link rel="stylesheet" href="{{root}}assets/kit/components.css">
     <link rel="stylesheet" href="{{root}}assets/site.css">
-    <meta property="og:type" content="website">
+    <link rel="alternate" type="application/rss+xml" title="Notorious blog"
+      href="{{root}}blog/feed.xml">
+    <meta property="og:type" content="{{ogType}}">
     <meta property="og:site_name" content="Notorious">
     <meta property="og:title" content="{{title}}">
     <meta property="og:description" content="{{description}}">
@@ -32,6 +34,7 @@
     <meta name="twitter:title" content="{{title}}">
     <meta name="twitter:description" content="{{description}}">
     <meta name="twitter:image" content="{{siteUrl}}/media/og.png">
+    <!--structureddata-->
   </head>
   <body class="text-body {{bodyClass}}">
     <a class="skip-link" href="#main">Skip to content</a>

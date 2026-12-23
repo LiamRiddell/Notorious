@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-layers",
-  "version": "0.35.10",
+  "version": "0.35.11",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

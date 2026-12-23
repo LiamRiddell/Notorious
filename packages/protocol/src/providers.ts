@@ -343,13 +343,14 @@ export const AGENT_RECORDS = list(AGENT_RECORD, { max: MAX_AGENT_RECORDS });
 
 /**
  * The codes an agent is disabled for (ADR-0539 decision 6, ADR-0547): its provider was removed, its
- * credential is gone or was refused, its model is no longer in the provider's last good list, or
+ * credential is gone, or the provider refused it, its model is no longer in the provider's last good list, or
  * its provider has not answered for good. Each is a registered error code, and the words a person
  * reads come from the catalog by it.
  */
 export const AGENT_DISABLED_CODES = [
   "provider.not-found",
   "provider.credential-missing",
+  "provider.credential-refused",
   "model.not-listed",
   "provider.unreachable-for-good",
 ] as const;
