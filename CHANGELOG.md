@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.26 (2026-12-23)
+
+### Fixed
+
+- The keyboard shortcuts sheet now rests above the ask bar instead of under it, grows with a tall window (55 percent of the board) so more rows show at once, and no longer lists keys whose command is turned off.
+
 ## 0.35.25 (2026-12-23)
 
 ### Fixed

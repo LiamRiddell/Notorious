@@ -887,7 +887,7 @@ export function ChatStory(args: ChatStoryArgs): ReactNode {
     return () => useScreenFrameStore.getState().want(false);
   }, []);
   return (
-    <div className="nui-app nui-root h-screen">
+    <div className="nui-app nui-root" style={{ height: "var(--story-height, 100vh)" }}>
       <AppTitleBar vault actions={{ search: NOTHING }} items={items} />
       <NavigationDock
         enabled={composed}

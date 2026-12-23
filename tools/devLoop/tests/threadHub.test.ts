@@ -30,6 +30,8 @@ async function inFolder(
       nameOf: (thread) => Promise.resolve(`thread ${thread.slice(3, 4)}`),
     });
     await body(folder, told, hub);
+    // `observe` writes the lease file without waiting, so the hub ends before the folder goes.
+    await hub.close();
   } finally {
     await Deno.remove(folder, { recursive: true });
   }
@@ -130,4 +132,25 @@ Deno.test("hub: a formatter command asks for the lease of the files it rewrites"
     hub.observe(SECOND_THREAD, edit("p.ts"));
     assertEquals(hub.leases.holderOf("p.ts"), FIRST_THREAD);
   });
+});
+
+Deno.test("hub: close waits for the lease file write an observed edit started, so the folder can go", async () => {
+  const folder = await Deno.makeTempDir({ prefix: "devloop-hub-" });
+  try {
+    const hub = new ThreadHub({
+      folder,
+      root: folder,
+      tell: () => Promise.resolve(),
+      nameOf: () => Promise.resolve("thread a"),
+    });
+    hub.observe(FIRST_THREAD, edit("p.ts"));
+    await hub.close();
+    // Nothing is left half written, and the table the edit asked for is on disk.
+    const names: string[] = [];
+    for await (const entry of Deno.readDir(folder)) names.push(entry.name);
+    assertEquals(names, ["leases.json"]);
+    assert((await Deno.readTextFile(join(folder, "leases.json"))).includes(FIRST_THREAD));
+  } finally {
+    await Deno.remove(folder, { recursive: true });
+  }
 });

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/storage",
-  "version": "0.35.25",
+  "version": "0.35.26",
   "exports": {
     ".": "./module.ts",
     "./memory": "./memory.ts",

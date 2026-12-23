@@ -112,6 +112,14 @@ export class CanvasInsets {
   }
 
   /**
+   * The part registered under `id`, or undefined. The same object until the part changes, so a
+   * reader that compares by identity redraws only for a change.
+   */
+  get(id: string): CanvasInset | undefined {
+    return this.#parts.get(id);
+  }
+
+  /**
    * Hears every change; answers the function that stops it.
    */
   subscribe(listener: () => void): () => void {
@@ -144,6 +152,23 @@ export function safeArea(
     if (inset.edge === "bottom") bottom = Math.min(bottom, rect.y);
   }
   return { x: left, y: top, w: Math.max(0, right - left), h: Math.max(0, bottom - top) };
+}
+
+/**
+ * How far a panel that rests on the canvas's foot must rise to clear a part along the foot, in
+ * pixels: the distance from the foot to the part's top when the part is a short one reaching the
+ * foot (the chat's ask bar), else 0. A tall part (a docked column) is a side, not a floor, and a
+ * part not at the foot is not in the way.
+ */
+export function riseAboveFoot(
+  canvasHeight: number,
+  part: CanvasInset | undefined,
+): number {
+  if (part === undefined || !usableRect(part.rect) || !Number.isFinite(canvasHeight)) return 0;
+  const { rect } = part;
+  const reachesFoot = rect.y + rect.h >= canvasHeight - CORNER_ZONE * 2;
+  const short = rect.h <= canvasHeight / 3;
+  return reachesFoot && short ? Math.max(0, canvasHeight - rect.y) : 0;
 }
 
 /**

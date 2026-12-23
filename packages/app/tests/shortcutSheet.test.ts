@@ -28,6 +28,11 @@ import {
   USED_SHORTCUTS_KEY,
   type UsedShortcutsStorage,
 } from "../src/keyboard/usedShortcuts.ts";
+import "./tableStandIn.ts";
+import { declarationOf } from "@notorious/plugins";
+import { BLOCK_DEFINITIONS, defineBlock } from "@notorious/model/blocks";
+import { joinModelParts } from "@notorious/model/plugin";
+import { PAGE_PLUGINS, toolOwner } from "../src/pagePlugins.ts";
 import { PAGE_REGISTRY } from "../src/pageCommands/pageCommands.ts";
 // The presence plugin's keyed commands, as stand-ins (ADR-0373).
 import "./presenceStandIns.ts";
@@ -323,4 +328,44 @@ Deno.test("shortcut sheet: Escape clears a search that holds words, then closes,
     if (step === "clear") query = "";
   }
   assertEquals(steps, ["clear", "close"]);
+});
+
+// The Mermaid tool's owner is known only once its kind is declared, as the app does when it loads
+// the plugin; the stand-in is a note's rules under the kind's name.
+if (declarationOf("diagrams") === undefined) {
+  assertEquals(
+    joinModelParts([{
+      plugin: "diagrams",
+      release: "0.15.0",
+      version: 1,
+      blockKinds: ["mermaid"],
+      commands: { names: [], prefixes: [] },
+      kinds: [defineBlock({ ...BLOCK_DEFINITIONS.note, kind: "mermaid" })],
+      migrations: [],
+    }]),
+    [],
+  );
+}
+
+Deno.test("shortcut sheet: Table (Y) and Mermaid (Shift+M) are listed only while their plugins are on (#4001)", () => {
+  const map = new KeyMap([
+    { command: "app.tool.set", binding: { keys: "Y", when: "board", input: { tool: "table" } } },
+    {
+      command: "app.tool.set",
+      binding: { keys: "Shift+M", when: "board", input: { tool: "mermaid" } },
+    },
+  ]);
+  const listed = () =>
+    sheetRows(map).filter((row) => row.gesture !== true).flatMap((row) =>
+      row.keys.map((key) => key.label)
+    );
+  const owners = ["table", "mermaid"].flatMap((tool) => toolOwner(tool) ?? []);
+  assertEquals(owners.length, 2, "both tools belong to a plugin");
+  assertEquals(listed().sort(), ["Shift M", "Y"], "with their plugins on");
+  try {
+    for (const owner of owners) PAGE_PLUGINS.set(owner, false);
+    assertEquals(listed(), [], "with their plugins off no row names a key that does nothing");
+  } finally {
+    for (const owner of owners) PAGE_PLUGINS.set(owner, true);
+  }
 });

@@ -1,7 +1,8 @@
 /**
  * @module
- * The keyboard shortcuts sheet (#185): a panel docked at the bottom of the board, 280 pixels
- * tall and the board's width less 16, which leaves the board above it free to pan and work on.
+ * The keyboard shortcuts sheet (#185): a panel docked at the bottom of the board, 280 pixels tall
+ * or 55 percent of the board when that is more (#4001), and the board's width less 16, which leaves
+ * the board above it free to pan and work on.
  * Tabs by category, a search across every tab, and a row per shortcut: what it does, where it
  * works, and its key caps as the person's keyboard writes them, filled once they have used it.
  * Nothing in it is written by hand but the gestures: it is the table `sheetRows` reads from the
@@ -19,11 +20,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Nui } from "@notorious/ui/kit";
 import { ignoreExpected } from "@notorious/validation/errors";
 import type { KeyPlatform } from "@notorious/commands";
-import type { CanvasInsets } from "./canvasInsets.ts";
+import { type CanvasInsets, riseAboveFoot } from "./canvasInsets.ts";
 import { useCanvasInset } from "./canvasInsetHook.ts";
 import { currentPlatform } from "./keyboard/keyPress.ts";
 import {
@@ -304,6 +306,24 @@ function rowKey(row: SheetRow): string {
 }
 
 /**
+ * How far the sheet rests above the canvas's foot so it clears the chat's ask bar, which the chat
+ * registers as a part along the foot: the bar's rise and the gap `space-2`, or just the gap with
+ * no bar there (#4001). Drawn again when the bar moves.
+ */
+function useClearOfAskBar(
+  insets: CanvasInsets | null,
+  surface: RefObject<HTMLDivElement | null>,
+): string {
+  const bar = useSyncExternalStore(
+    (listener) => insets?.subscribe(listener) ?? (() => {}),
+    () => insets?.get("chat"),
+    () => undefined,
+  );
+  const rise = riseAboveFoot(surface.current?.getBoundingClientRect().height ?? 0, bar);
+  return rise > 0 ? `calc(var(--space-2) * 2 + ${rise}px)` : "var(--space-2)";
+}
+
+/**
  * The sheet's last row: the way to change a key, which is Settings, Keyboard.
  */
 function SettingsRow(props: { readonly note: boolean; readonly onOpen: () => void }): ReactNode {
@@ -351,6 +371,7 @@ function OpenSheet(
   const panel = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   useCanvasInset(props.insets, "shortcuts", "bottom", panel, props.surface);
+  const bottom = useClearOfAskBar(props.insets, props.surface);
   useSheetFocus(panel, props.closing);
   const shown = useMemo(() => shownRows(rows, tab, query), [rows, tab, query]);
   // Results that change as the person types fade and glide as the panels' rows do (4.8).
@@ -378,7 +399,8 @@ function OpenSheet(
       aria-label={translate("shortcuts.title")}
       data-shortcuts-sheet=""
       {...(props.closing ? { "data-closing": "" } : {})}
-      className="absolute inset-x-[var(--space-2)] bottom-[var(--space-2)] z-[var(--z-panel)] flex h-[var(--shortcuts-sheet-height)] flex-col"
+      className="absolute inset-x-[var(--space-2)] z-[var(--z-panel)] flex h-[max(var(--shortcuts-sheet-height),55%)] max-h-full flex-col"
+      style={{ bottom }}
       onKeyDown={onKeyDown}
     >
       <Nui.Surface

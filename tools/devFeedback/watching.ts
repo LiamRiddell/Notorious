@@ -51,6 +51,26 @@ export function replyLine(view: FeedbackView, reply: string): string {
 }
 
 /**
+ * The words of the reply a `replyLine` carries, or null when the line is not a reply line or its
+ * words are not one quoted string. The first marker is the reply's own, since the words before it
+ * are the number and the id, so text inside the reply cannot stand in for it.
+ */
+export function replyOfLine(line: string): string | null {
+  if (!line.startsWith("feedback reply ")) return null;
+  const marker = ` | ${QUOTED_NOTICE}: `;
+  const place = line.indexOf(marker);
+  if (place < 0) return null;
+  try {
+    const words: unknown = JSON.parse(line.slice(place + marker.length));
+    return typeof words === "string" ? words : null;
+  } catch (error) {
+    // Words that are not one quoted string are not a reply this loop made; anything else is a fault.
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+/**
  * The lines `list` prints: one per item with its number, id, kind, status and who claimed it.
  */
 export function listLines(views: readonly FeedbackView[]): string[] {

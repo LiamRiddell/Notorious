@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-voting",
-  "version": "0.35.25",
+  "version": "0.35.26",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

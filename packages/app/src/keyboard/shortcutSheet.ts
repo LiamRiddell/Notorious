@@ -24,6 +24,7 @@ import type { FloatingEmoji } from "@notorious/protocol";
 import { fallbackWhenExpected } from "@notorious/validation/errors";
 import { PAGE_REGISTRY } from "../pageCommands/pageCommands.ts";
 import { RAIL_SLOTS, type RailSlot, TOOL_COMMAND } from "../toolSlots.ts";
+import { commandIsShown } from "../blocks/pluginRows.ts";
 import { APP_KEY_MAP } from "./appKeys.ts";
 import type { BoundKey, KeyMap } from "./keyMap.ts";
 
@@ -470,6 +471,9 @@ export function sheetRows(
     const category = categoryOf(bound.command);
     const title = variantTitle(bound, slots) ?? PAGE_REGISTRY.get(bound.command)?.title;
     if (category === undefined || title === undefined) continue;
+    // A key whose command is off (a plugin turned off, a tool that is not on) runs nothing, so the
+    // sheet does not list it (#4001).
+    if (!commandIsShown(bound.command, bound.input)) continue;
     const id = `${bound.command}:${title}`;
     const key = { label: chordLabel(bound.chord, platform), single: singleKey(bound.chord) };
     const kept = rows.get(id);

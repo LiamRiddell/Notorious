@@ -184,6 +184,60 @@ Deno.test("loop: a dirty checkout is not touched until the owner replies Run any
   }
 });
 
+/**
+ * A store whose reads are slow, so two replies written a moment apart are read together and reach
+ * the loop as two lines from one pass.
+ */
+class SlowReadStore extends FeedbackStore {
+  override async list() {
+    await new Promise((done) => setTimeout(done, 900));
+    return await super.list();
+  }
+}
+
+Deno.test("loop: a reply that is not the confirmation is not mistaken for it when both are read together, and the run starts once", async () => {
+  const repo = await repository();
+  const storeRoot = await Deno.makeTempDir({ prefix: "devloop-store-" });
+  try {
+    await Deno.writeTextFile(join(repo, "mine.txt"), "uncommitted\n");
+    const store = new SlowReadStore(storeRoot);
+    await store.open();
+    let runs = 0;
+    const runner: ClaudeRunner = () => {
+      runs++;
+      return Promise.resolve(true);
+    };
+    const stop = new AbortController();
+    const running = runAgentLoop({
+      store,
+      root: repo,
+      signal: stop.signal,
+      run: runner,
+      statusPath: join(storeRoot, "missing.json"),
+    });
+    const asked = await store.addMessage("change a");
+    assert(
+      await waitFor(async () =>
+        (await store.get(asked.id)).history.some((entry) =>
+          entry.text.includes("uncommitted file(s): mine.txt")
+        )
+      ),
+    );
+    // Both replies land inside one slow read, so the loop gets two reply lines at once.
+    await store.addToThread(asked.id, "replied", "owner", "sure, why not");
+    await store.addToThread(asked.id, "replied", "owner", RUN_ANYWAY_REPLY);
+    assert(await waitFor(() => Promise.resolve(runs >= 1)));
+    // A second run would start once the first has ended; give it the time it needs to show itself.
+    await new Promise((done) => setTimeout(done, 3000));
+    assertEquals(runs, 1);
+    stop.abort();
+    await running;
+  } finally {
+    await Deno.remove(repo, { recursive: true });
+    await Deno.remove(storeRoot, { recursive: true });
+  }
+});
+
 Deno.test("settings: the hook command has no backslash and no trailing slash, whatever the root looks like", () => {
   const slash = String.fromCharCode(92);
   const windows = ["D:", "tmp", "repo", ""].join(slash);

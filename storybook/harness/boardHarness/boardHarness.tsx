@@ -126,7 +126,7 @@ export function BoardHarness(props: BoardHarnessProps): ReactNode {
   return (
     <div
       style={{
-        height: "100vh",
+        height: "var(--story-height, 100vh)",
         display: "flex",
         flexDirection: "column",
         // A title bar above the board sits at the window's top edge, as in the app.

@@ -2541,6 +2541,19 @@
   },
   {
     "stories": [
+      "app-shortcutsaboveaskbar--sheet-above-the-bar",
+      "board-chrome--shortcuts-sheet",
+      "board-chrome--shortcuts-no-match",
+      "board-chrome--shortcuts-on-mac",
+      "board-chrome--shortcuts-clear-search",
+      "board-chrome--shortcuts-escape-composing",
+      "board-chrome--shortcuts-changed"
+    ],
+    "reason": "The shortcuts sheet is 55 percent of the board when that is more than 280 pixels, so it shows more rows: the six sheet pictures are taller; the new story shows it above the ask bar in a 768 pixel window with Table and Mermaid off. Viewed in both themes",
+    "issue": 4001
+  },
+  {
+    "stories": [
       "app-screens--empty-board-prompt",
       "app-screens--empty-board-prompt-setup",
       "app-screens--empty-board-prompt-wheel"

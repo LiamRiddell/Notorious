@@ -41,6 +41,14 @@ export class LeaseMirror {
   }
 
   /**
+   * Resolves when every write asked for so far has ended, so nothing is still being written to the
+   * folder (a scratch file, then its rename) when the caller goes on to remove it.
+   */
+  settled(): Promise<void> {
+    return this.#chain;
+  }
+
+  /**
    * Writes the table now (after the writes already asked for). A write that fails is tried once
    * more, then logged, and the next write tries again with the newer table.
    */

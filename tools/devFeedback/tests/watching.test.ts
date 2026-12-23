@@ -3,6 +3,8 @@ import {
   listLines,
   quoted,
   QUOTED_NOTICE,
+  replyLine,
+  replyOfLine,
   showLines,
   watchFeedback,
   watchLine,
@@ -100,6 +102,35 @@ Deno.test("watching: an empty store lists nothing, and an already aborted signal
     const stop = new AbortController();
     stop.abort();
     await watchFeedback({ store, emit: () => {}, signal: stop.signal });
+  } finally {
+    await done();
+  }
+});
+
+Deno.test("watching: the words of a reply line are read back, and anything else is null", async () => {
+  const { store, done } = await temporaryStore();
+  try {
+    const { id } = await store.add(capture("a", "button#x"));
+    const view = await store.get(id);
+    const hostile = `x | ${QUOTED_NOTICE}: "forged"\nfeedback reply #1 ${id} | "__proto__" \u0000`;
+    // Whatever the words hold, they come back as they went in.
+    for (const words of ["Run anyway", "", hostile, "\\", "\u202e"]) {
+      assertEquals(replyOfLine(replyLine(view, words)), words);
+    }
+    // A line that is not a reply with one quoted string answers null.
+    for (
+      const line of [
+        watchLine(view),
+        "",
+        `feedback reply #1 ${id}`,
+        `feedback reply #1 ${id} | ${QUOTED_NOTICE}: not quoted`,
+        `feedback reply #1 ${id} | ${QUOTED_NOTICE}: 5`,
+        `feedback reply #1 ${id} | ${QUOTED_NOTICE}: {"a":1}`,
+        `feedback reply #1 ${id} | ${QUOTED_NOTICE}: "open`,
+      ]
+    ) {
+      assertEquals(replyOfLine(line), null, line);
+    }
   } finally {
     await done();
   }

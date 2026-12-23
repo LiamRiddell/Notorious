@@ -31,7 +31,7 @@ import {
   runLightGates,
 } from "./gates.ts";
 import { guardSettings, readOnlySettings } from "./safety.ts";
-import { showLines, watchFeedback } from "../devFeedback/watching.ts";
+import { replyOfLine, showLines, watchFeedback } from "../devFeedback/watching.ts";
 import { BUILD_WAIT_MS, type BuildWait, startBuildWait } from "./buildWait.ts";
 import { editedFiles, readStreamLine, type StreamMeaning } from "./claudeStream.ts";
 import {
@@ -358,8 +358,11 @@ async function handle(
   );
   if (design === "handled") return;
   if (isReply && waiting.has(id)) {
-    // The only reply read as an answer to the question is the exact confirmation.
-    const said = view.history.filter((entry) => entry.kind === "replied").at(-1)?.text.trim();
+    // The only reply read as an answer to the question is the exact confirmation. It is the reply
+    // this line carries that counts, never the newest one in the thread: two replies that land
+    // between two reads of the store come as two lines, and the second must not be taken for the
+    // first (it would start the run twice).
+    const said = replyOfLine(line)?.trim();
     if (said !== RUN_ANYWAY_REPLY) return;
     waiting.delete(id);
     return dispatch(options, changes, id, false);

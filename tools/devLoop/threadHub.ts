@@ -139,9 +139,11 @@ export class ThreadHub {
 
   /**
    * Removes the thread settings files this hub wrote. The lease file stays, as the last table the
-   * loop wrote: a hook that is still running reads it until its agent ends.
+   * loop wrote: a hook that is still running reads it until its agent ends. The writes of the table
+   * that `observe` started end first, so none is left running in the folder after this returns.
    */
   async close(): Promise<void> {
+    await this.#mirror.settled();
     for (const path of this.#settings) {
       await Deno.remove(path).catch((error: unknown) =>
         loggedFallback(error, undefined, "process", Deno.errors.NotFound)

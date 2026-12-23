@@ -83,9 +83,10 @@ export async function shortcutsByKey(): Promise<void> {
     box !== undefined && Math.abs(box.bottom - (board.bottom - 8)) < 2,
     "at the bottom",
   );
+  // 280 pixels, or 55 percent of the board when that is more (#4001).
   expectTrue(
-    box !== undefined && Math.abs(box.height - 280) < 2,
-    "280 pixels tall",
+    box !== undefined && Math.abs(box.height - Math.max(280, board.height * 0.55)) < 2,
+    "the sheet's height: 280 pixels or 55 percent of the board",
   );
   // The board above the sheet still pans.
   const before = useBoardStore.getState().camera?.y ?? 0;
