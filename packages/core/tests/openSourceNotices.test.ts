@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 import { join, toFileUrl } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { OPEN_SOURCE_NOTICES } from "@notorious/protocol";
 import { check } from "@notorious/validation";
@@ -21,7 +21,7 @@ async function inFolder(body: (folder: string) => Promise<void>): Promise<void> 
   try {
     await body(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

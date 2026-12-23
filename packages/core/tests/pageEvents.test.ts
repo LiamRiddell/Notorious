@@ -9,6 +9,7 @@ import {
   expectPrototypeUntouched,
   NUMERIC_EDGES,
   PROTOTYPE_WORDS,
+  removeWithRetry,
   VALUE_EDGES,
 } from "#test-kit";
 import { check, is } from "@notorious/validation";
@@ -39,7 +40,7 @@ async function withBridge(run: (bridge: PageBridge) => Promise<void>): Promise<v
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

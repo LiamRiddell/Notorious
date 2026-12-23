@@ -9,7 +9,13 @@
 import { AS_TEST_DEVICE, TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import { decodeBase64 } from "@std/encoding";
 import { Board } from "@notorious/model";
 import { fragmentOf, plainFragmentSource } from "@notorious/model/fragment";
@@ -59,7 +65,7 @@ async function withVault(run: (folder: string, root: string) => Promise<void>): 
       .close();
     await run(folder, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -249,7 +255,7 @@ Deno.test("templates: a vault moved while open refuses the change by name, and w
     const vault = await VaultService.start(folder, newId(), false);
     await vault.addTemplate("t", "T", "", 1, FRAGMENT, null);
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const other = FRAGMENT.replace("2 + 2", "3 + 3");
       const error = await assertRejects(
@@ -262,7 +268,7 @@ Deno.test("templates: a vault moved while open refuses the change by name, and w
       assertEquals(vault.templates().map((each) => each.name), ["T"]);
       assertEquals((await blobsIn(moved)).length, 1);
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     // Back in place, a change goes through again.
     assertEquals((await vault.addTemplate("u", "U", "", 1, FRAGMENT, null)).length, 2);

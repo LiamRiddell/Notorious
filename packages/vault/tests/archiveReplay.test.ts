@@ -8,7 +8,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   Board,
   BoardHistoryReader,
@@ -290,7 +290,7 @@ Deno.test("archive replay: the vault reads the pieces leading to a start, in ord
     assertEquals(await archiveFilesTo(storage, folder, { "1": 999 }), [], "none reach it");
     assertEquals(await archiveFilesTo(storage, boardFolder(REPLICA), first.to), []);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -339,6 +339,6 @@ Deno.test("archive replay: a thinned board's history comes with its archive", as
       await again.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

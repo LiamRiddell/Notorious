@@ -19,7 +19,7 @@ import {
   VaultService,
 } from "../module.ts";
 import { healthWithSettings } from "../src/settingsSignature.ts";
-import { assertFasterThan } from "#test-kit";
+import { assertFasterThan, removeWithRetry, renameWithRetry } from "#test-kit";
 
 const OTHER = "01JB8Q00000000000000000BBB";
 const THIRD = "01JB8Q00000000000000000CCC";
@@ -66,7 +66,7 @@ async function withFolder(run: (folder: string, root: string) => Promise<void>):
   try {
     await run(folder, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -273,10 +273,10 @@ Deno.test("incremental take in: a vault moved while open keeps what it took in, 
       await other.store.save();
       await vault.check();
       const moved = join(root, "moved");
-      await Deno.rename(folder, moved);
+      await renameWithRetry(folder, moved);
       assertEquals((await healthWithSettings(vault)).reach, "moved");
       assertEquals(vault.retention(), "7d");
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
       other.tree.setRetention("90d");
       await other.store.save();
       await healthWithSettings(vault);

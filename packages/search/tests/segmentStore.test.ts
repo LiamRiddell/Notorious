@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PATH_ESCAPES, PROTOTYPE_WORDS } from "#test-kit";
+import { PATH_ESCAPES, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { FolderSegmentStore, MemorySegmentStore } from "../module.ts";
 import { ArgumentError } from "@notorious/validation/errors";
 
@@ -17,7 +17,7 @@ async function withFolder(
   try {
     await test(new FolderSegmentStore(join(folder, "search")), join(folder, "search"));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

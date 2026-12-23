@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertFalse, assertInstanceOf, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   ArgumentError,
   ArgumentOutOfRangeError,
@@ -256,7 +256,7 @@ Deno.test("typed errors: a folder's vault id is null for no file, no JSON or no 
     const lines = await logged(async () => assertEquals(await vaultIdIn(folder), null));
     assertEquals(lines.map((line) => line.code), ["unexpected"]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

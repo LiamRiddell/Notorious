@@ -8,7 +8,12 @@
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PATH_ESCAPES, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PATH_ESCAPES,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { CrdtDocument, ThreadIndex } from "@notorious/model";
 import {
   encodeRecord,
@@ -31,7 +36,7 @@ async function withFolder(run: (folder: string) => Promise<void>): Promise<void>
   try {
     await run(join(root, "threads"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

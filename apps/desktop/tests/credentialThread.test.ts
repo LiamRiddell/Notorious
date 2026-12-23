@@ -23,6 +23,7 @@ import {
   expectPrototypeUntouched,
   present,
   PROTOTYPE_WORDS,
+  removeWithRetry,
   VALUE_EDGES,
 } from "#test-kit";
 import { newId } from "@notorious/vault";
@@ -430,7 +431,7 @@ Deno.test({
     } finally {
       calls.remove(target);
       await host.close();
-      await Deno.remove(appFolder, { recursive: true }).catch((error) => {
+      await removeWithRetry(appFolder).catch((error) => {
         // Windows can hold a file the core worker just let go of a moment longer.
         if (!(error instanceof Deno.errors.Busy)) throw error;
       });

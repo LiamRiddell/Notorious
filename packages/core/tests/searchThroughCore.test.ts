@@ -9,7 +9,12 @@ import { STICKY_CORE } from "#sticky-core";
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { SEARCH_RESULTS, type SearchResults } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -47,7 +52,7 @@ async function withBoard(run: (opened: Opened) => Promise<void>): Promise<void> 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -276,7 +281,7 @@ Deno.test("search through the core: with no vault open nothing matches", async (
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -329,7 +334,7 @@ Deno.test("search through the core: a vault opened by the next start answers fro
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

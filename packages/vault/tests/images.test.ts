@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import { MAX_IMAGE_FILE } from "@notorious/protocol";
 import {
   handleVaultMessage,
@@ -44,7 +44,7 @@ async function withVault(
     await run(vault, folder);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -15,7 +15,7 @@ import {
 } from "@notorious/collaboration-server";
 import { readSummaryMessage } from "../src/boardSummary.ts";
 import { type CorePaths, THREAD_SPECIFICATIONS, workerOptions } from "../src/threads.ts";
-import { eventually, EVENTUALLY_LIMIT_MS, present } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, present, removeWithRetry } from "#test-kit";
 import { TransportLink } from "@notorious/protocol";
 
 const BOARD = "01JB8Q00000000000000000WRK";
@@ -35,7 +35,7 @@ async function withBoardWorker(
     await run(worker, (message, ports = []) => worker.postMessage(message, ports));
   } finally {
     worker.terminate();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

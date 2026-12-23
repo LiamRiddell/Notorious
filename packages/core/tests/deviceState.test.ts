@@ -8,7 +8,7 @@
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { DEVICE_BOARD_KEYS, DEVICE_KEYS } from "@notorious/protocol";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import {
@@ -336,7 +336,7 @@ Deno.test("device commands: through the core, a value survives a new core, and a
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

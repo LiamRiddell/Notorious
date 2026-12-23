@@ -1,6 +1,6 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import {
   handleVaultMessage,
@@ -20,7 +20,7 @@ async function withVault(run: (vault: VaultService) => Promise<void>): Promise<v
     await run(vault);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -41,7 +41,7 @@ Deno.test("star: a board's star is saved, read back after reopening, and taken a
     assertEquals(unstarred.entries.find((it) => it.id === entry)?.starred, undefined);
     await second.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

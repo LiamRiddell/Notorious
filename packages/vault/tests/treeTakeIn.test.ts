@@ -19,6 +19,7 @@ import {
   VaultService,
 } from "../module.ts";
 import { healthWithSettings, settingsOf, settingsSignature } from "../src/settingsSignature.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 const OTHER = "01JB8Q00000000000000000BBB";
 
@@ -35,7 +36,7 @@ async function withVault(
     await run(vault, folder, root);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -162,11 +163,11 @@ Deno.test("tree take in: a vault moved while open says so and keeps its settings
     await otherChange(folder, (tree) => tree.setRetention("7d"));
     await vault.check();
     const moved = join(root, "moved");
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     const health = await healthWithSettings(vault);
     assertEquals(health.reach, "moved");
     assertEquals(vault.retention(), "7d");
-    await Deno.rename(moved, folder);
+    await renameWithRetry(moved, folder);
   });
 });
 

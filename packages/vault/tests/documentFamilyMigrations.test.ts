@@ -28,6 +28,7 @@ import {
   THREADS_FOLDER,
   type VaultStorage,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const THREAD = "01JB8Q00000000000000000THR";
 const FIXTURES = new URL("../../model/tests/fixtures/", import.meta.url);
@@ -62,7 +63,7 @@ async function withVault(run: (storage: VaultStorage) => Promise<void>): Promise
     const { storage } = await createVault(join(root, "vault"));
     await run(storage);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

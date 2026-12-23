@@ -8,7 +8,7 @@
 import { AS_TEST_DEVICE, TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present } from "#test-kit";
+import { expectPrototypeUntouched, present, removeWithRetry, renameWithRetry } from "#test-kit";
 import {
   handleVaultMessage,
   newId,
@@ -37,7 +37,7 @@ async function withVault(run: (folder: string) => Promise<void>): Promise<void> 
       .close();
     await run(folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -136,7 +136,7 @@ Deno.test("rail layout: a vault moved while open refuses the change by name and 
     const vault = await VaultService.start(folder, newId(), false);
     await vault.setRailLayout(["select", "text"]);
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const error = await assertRejects(
         () => vault.setRailLayout(["select", "pen"]),
@@ -146,7 +146,7 @@ Deno.test("rail layout: a vault moved while open refuses the change by name and 
       assertEquals(vault.railLayout(), { state: "layout", pinned: ["select", "text"] });
       assertEquals(vault.unsaved(), []);
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     // Back in place, a change goes through again.
     assertEquals(await vault.setRailLayout(["select", "pen"]), {

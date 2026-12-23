@@ -12,7 +12,7 @@
 // Every plugin owns its commands and kinds in its own model entry, joined as the app joins them.
 import "#every-plugin-model";
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { ownField } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
 import type { StorageProbe, StorageProbeOutcome } from "@notorious/protocol";
@@ -98,7 +98,7 @@ async function withKeptBackend(
     await body(core, host, present((await core.snapshot()).vault).path);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -219,5 +219,5 @@ Deno.test("sync switch: hostile: flipped many times, one sync runs, and none aft
   assertEquals(host.started.length, host.stopped.length, "closing stopped it");
   await new Promise((resolve) => setTimeout(resolve, 0));
   assertEquals(host.started.length, started);
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 });

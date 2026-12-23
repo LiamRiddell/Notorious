@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { FAKE_S3, FakeS3Server } from "@notorious/storage-s3/fake";
 import { createBoard, createVault, openBoard, openTree, openVault } from "@notorious/vault";
 import { syncRecordFolder, VaultSyncThread } from "../syncThread.ts";
@@ -129,6 +129,6 @@ Deno.test("sync resume: off, the bucket hears nothing; on again, each change mad
   } finally {
     for (const sync of running) await sync.stop();
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

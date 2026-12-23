@@ -8,7 +8,12 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { AGENT_KEY_MADE } from "@notorious/protocol";
 import { read } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -112,7 +117,7 @@ async function withCore(
     core.refuseAgents();
     await endpoint.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

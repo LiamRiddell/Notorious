@@ -10,7 +10,7 @@ import { STICKY_CORE } from "#sticky-core";
 import { ArgumentOutOfRangeError, TimeoutError } from "@notorious/validation/errors";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, PROTOTYPE_WORDS } from "#test-kit";
+import { assertFasterThan, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import type { CoreEvent } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -140,7 +140,7 @@ async function withFollowedBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

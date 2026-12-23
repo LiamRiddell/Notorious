@@ -4,7 +4,7 @@
  * the core starts, a second start, a start that fails, and a dialog the host refuses.
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { InvalidOperationError, isNotoriousError, toWire } from "@notorious/validation/errors";
 import type { CoreStart, WorkerMessage } from "../src/coreMessages.ts";
 import { agentThreads, type CoreParts, CoreService, HOST_EVENTS } from "../src/coreService.ts";
@@ -623,7 +623,7 @@ Deno.test("core service: the real parts let the app state file go on close, and 
     again.close();
     again.close();
   } finally {
-    await Deno.remove(appFolder, { recursive: true });
+    await removeWithRetry(appFolder);
   }
 });
 

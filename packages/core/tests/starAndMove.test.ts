@@ -8,7 +8,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import type { TreeChangeView } from "@notorious/protocol";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { refusalOf, send, snapshotOf, treeChangeOf } from "../testing.ts";
 
 /**
@@ -27,7 +27,7 @@ async function withVault(run: (bridge: PageBridge) => Promise<void>): Promise<vo
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

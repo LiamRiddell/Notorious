@@ -17,6 +17,7 @@ import { ask } from "@notorious/core/testing";
 import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
 import { APP_WORKER_ENTRIES } from "../workers/workerUrls.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 composeWorkerEntries(APP_WORKER_ENTRIES);
 allowSlowThreadStart();
@@ -88,13 +89,13 @@ async function holdLaterChanges(changes: string, held: string): Promise<() => Pr
   for await (const device of Deno.readDir(changes)) {
     for await (const file of Deno.readDir(join(changes, device.name))) {
       if (file.name <= "000003.chg") continue;
-      await Deno.rename(join(changes, device.name, file.name), join(held, file.name));
+      await renameWithRetry(join(changes, device.name, file.name), join(held, file.name));
       moved.push({ device: device.name, name: file.name });
     }
   }
   return async () => {
     for (const { device, name } of moved) {
-      await Deno.rename(join(held, name), join(changes, device, name));
+      await renameWithRetry(join(held, name), join(changes, device, name));
     }
   };
 }
@@ -132,6 +133,6 @@ Deno.test("a moved board from before boxes is searchable in the same run, and ag
       assertEquals(await found(core, bridge, "example"), ["bt1omq5951rih"]);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

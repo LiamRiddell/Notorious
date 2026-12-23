@@ -9,7 +9,7 @@ import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64 } from "@std/encoding";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { IMAGE_REQUEST, MAX_EXPORT_PICTURE } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -161,7 +161,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -256,7 +256,7 @@ Deno.test("export picture: the folder moved while the window painted is an hones
   await withBoard(async (core, bridge, board, out) => {
     await follow(bridge, `board/${board}`);
     const painted = windowAnswers(bridge, board, { image: PICTURE, refusal: null }, async () => {
-      await Deno.remove(out, { recursive: true });
+      await removeWithRetry(out);
     });
     const error = await assertRejects(() => core.exportBoardPicture(board, out, null, ["n1"], 2));
     await painted;
@@ -371,7 +371,7 @@ Deno.test("export picture: a 10,000 block board plans its ids and writes a pictu
     // Nothing but the picture is left: no part file from the write.
     assertEquals([...Deno.readDirSync(folder)].map((entry) => entry.name), ["Big board.png"]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

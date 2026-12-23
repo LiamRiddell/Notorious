@@ -3,7 +3,7 @@
  *
  * The chrome of the board screen: the menu, the toolbar, the link picker, the toast and the chrome that holds them.
  */
-import { failure } from "../boardMessage.ts";
+import { failure, toastParts } from "../boardMessage.ts";
 import { RegionBoundary } from "../regionBoundary.tsx";
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Point } from "@notorious/canvas";
@@ -240,12 +240,14 @@ export function BoardToast(
     ? {}
     : { action: SHOW_IN_EXPLORER, onAction: () => explorer(folder) };
   const action = props.messageAction ?? null;
+  const description = props.message === null ? null : toastParts(props.message).description;
   const offer = props.offer ?? null;
   const toast = props.message !== null
     ? (
       <Nui.Toast
         tone={props.messageTone ?? "neutral"}
-        title={props.message}
+        title={toastParts(props.message).title}
+        {...(description === null ? {} : { description })}
         {...(action === null ? {} : {
           action: action.label,
           onAction: () => {

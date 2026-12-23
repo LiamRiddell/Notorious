@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   ArgumentError,
   InvalidOperationError,
@@ -43,7 +43,7 @@ async function inFolder(run: (path: string) => Promise<void>): Promise<void> {
   try {
     await run(join(folder, ENCRYPTED_KEY_FILE));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

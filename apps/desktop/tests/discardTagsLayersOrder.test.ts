@@ -11,7 +11,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, present } from "#test-kit";
+import { eventually, expectPrototypeUntouched, present, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { type BlockView, type CommandCall, THREAD_DISCARDED } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -59,7 +59,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -3,7 +3,7 @@ import "#sticky-core";
 import "#every-plugin-model";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { applyContentEdits, Board, createContentDocument, joinContentType } from "@notorious/model";
 import { FIXTURE_CARDS } from "#content-fixtures";
 import { NotFoundError } from "@notorious/validation/errors";
@@ -420,7 +420,7 @@ Deno.test("search service: a vault attached again answers from its saved boards 
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -460,7 +460,7 @@ Deno.test("search service: a worker slow to start answers from the saved boards 
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -488,7 +488,7 @@ Deno.test("search service: an edit made while a vault was closed is found after 
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -505,7 +505,7 @@ Deno.test("search service: a board removed from its vault leaves nothing saved",
     const names = [...Deno.readDirSync(join(folder, VAULT))].map((entry) => entry.name);
     assertEquals(names, [`${SECOND}.segment`]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -24,6 +24,7 @@ import type { ModelSource } from "../src/modelSourcePort.ts";
 import { ask, command, cursorNow, follow, recordOf, refusalOf, send } from "../testing.ts";
 import { AI_AGENT_STAND_INS } from "./aiAgentStandIns.ts";
 import { setUpModel } from "./providerSetup.ts";
+import { removeWithRetry } from "#test-kit";
 
 const RUN = "run-0123456789-a";
 const OTHER = "run-0123456789-b";
@@ -82,7 +83,7 @@ async function withCore(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

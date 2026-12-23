@@ -10,7 +10,7 @@
 import "#every-plugin-model";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import type { BlockKind } from "@notorious/protocol";
 import type { VaultStorage } from "@notorious/storage";
@@ -67,7 +67,7 @@ async function withFloor(
     await present(trustOf(phone)).refresh();
     await run(phone, laptop, new HeldChunks(PHONE.replica), folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

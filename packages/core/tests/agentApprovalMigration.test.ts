@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { AGENT_KEY_MADE, AGENT_LIST } from "@notorious/protocol";
 import { read } from "@notorious/validation";
 import { IOError } from "@notorious/validation/errors";
@@ -165,6 +165,6 @@ Deno.test("migration: through the core, a carried agent connects only once it ha
     assertEquals(access.scope, { readOnly: false, boards: "all", vault });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

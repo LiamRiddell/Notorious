@@ -11,7 +11,7 @@
 // Every plugin owns its commands and kinds in its own model entry, joined as the app joins them.
 import "#every-plugin-model";
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { AGENT_KEY_MADE } from "@notorious/protocol";
 import { check } from "@notorious/validation";
 import { NotFoundError } from "@notorious/validation/errors";
@@ -101,7 +101,7 @@ async function withPluginOff(
     await run(core, keys, calls, model, provider, discoveries);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

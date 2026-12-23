@@ -1,7 +1,13 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { generateBoard, seededRandom } from "@notorious/model";
 import {
   boardFolder,
@@ -35,7 +41,7 @@ async function withVaults(
     for (const root of roots) vaults.push((await createVault(root)).storage);
     await run(vaults, roots);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

@@ -1,4 +1,3 @@
-import { removeWithRetry } from "./removeFolder.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { FeedbackStore } from "../../devFeedback/store.ts";
@@ -12,6 +11,7 @@ import { awaitLease } from "../leaseFile.ts";
 import { readLeaseFile } from "../leaseTable.ts";
 import { git } from "../snapshot.ts";
 import { FakeSession } from "./fakeSession.ts";
+import { removeWithRetry } from "#test-kit";
 
 async function repository(): Promise<string> {
   const root = await Deno.makeTempDir({ prefix: "devloop-multi-" });

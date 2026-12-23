@@ -12,7 +12,7 @@ import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { encodeBase64 } from "@std/encoding";
 import { join } from "@std/path";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { ownField } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, composeWorkerEntries } from "@notorious/core";
@@ -154,6 +154,6 @@ Deno.test("agent reach through the core: a picture another board of the scope sh
       await core.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

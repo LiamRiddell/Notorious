@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument, peerTag, writerTag } from "@notorious/model";
 import {
   boardFolder,
@@ -65,7 +65,7 @@ async function withVault(
     const { storage } = await createVault(folder, new Date(), null, null, owner);
     await run(folder, storage);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -495,7 +495,7 @@ Deno.test("signing: a vault made before devices signed is refused by name before
     for await (const entry of Deno.readDir(folder)) entries.push(entry.name);
     assertFalse(entries.includes("devices"));
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 

@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { Board, CrdtDocument } from "@notorious/model";
 import { newId, SAVE_RETRY_MS, THREADS_FOLDER, VaultCloseError, VaultService } from "../module.ts";
@@ -18,7 +18,7 @@ async function withVault(
     await run(vault, folder, replica);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -152,13 +152,13 @@ Deno.test("close: a vault moved while open reports every board, tries them all, 
     vault.append(first, await noteAt(vault, first, 50));
     vault.append(second, await noteAt(vault, second, 60));
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const error = await assertRejects(() => vault.close(), VaultCloseError);
       assertEquals(error.failures.length, 2);
       assertEquals(vault.unsaved().map((change) => change.board).sort(), [first, second].sort());
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     assertEquals((await vault.retrySaves()).saveProblem, null);
     assertEquals(await notesOnDisk(folder, first), ["note50"]);

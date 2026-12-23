@@ -118,10 +118,13 @@ export function NoteRowView(
     readonly translate: AiAgentTranslate;
   },
 ): ReactNode {
+  const words = props.translate(NOTE_WORDS[props.row.note]);
   return (
     <div
       role="presentation"
       data-model-note={props.row.note}
+      // The row is one line high, so a long note is cut; its full words are the tooltip (#4002).
+      title={words}
       style={{
         ...rowPlace(props.index),
         padding: "0 var(--row-padding-x)",
@@ -130,7 +133,7 @@ export function NoteRowView(
         lineHeight: "var(--text-small-line)",
       }}
     >
-      <span className="truncate">{props.translate(NOTE_WORDS[props.row.note])}</span>
+      <span className="truncate">{words}</span>
     </div>
   );
 }

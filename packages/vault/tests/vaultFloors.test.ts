@@ -11,7 +11,7 @@
 import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import {
   createVault,
   type DeviceIdentity,
@@ -48,7 +48,7 @@ async function withVault(
     const { storage } = await createVault(folder, new Date(), null, null, owner);
     await run(folder, storage);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

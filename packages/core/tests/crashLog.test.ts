@@ -23,7 +23,7 @@ import {
   MAX_CRASH_ENTRIES,
   MAX_CRASH_ENTRY_BYTES,
 } from "@notorious/protocol/crashLog";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   answeredEntry,
   countsAt,
@@ -515,7 +515,7 @@ Deno.test("crash log: on disk, each entry is written whole, and a stale part fil
     await Deno.writeTextFile(join(crashes, "big.json"), "x".repeat(2_000));
     assertEquals(await files.read("big.json", 1_000), null);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

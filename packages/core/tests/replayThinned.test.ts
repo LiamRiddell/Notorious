@@ -24,6 +24,7 @@ import { AppCore } from "../src/appCore.ts";
 import { type AppCoreOptions } from "../src/appCoreOptions.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask, cursorNow, follow, nextEvent } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Thins a board on disk as compaction will: the archive of its first `cut` changes, then a
@@ -125,7 +126,7 @@ async function beforeAndAfter(dropArchive: boolean) {
     const { folder, board, whole } = await sixNotes(options, location);
     await thinOnDisk(folder, board, 4, options.appState);
     if (dropArchive) {
-      await Deno.remove(join(folder, boardFolder(board), "history"), { recursive: true });
+      await removeWithRetry(join(folder, boardFolder(board), "history"));
     }
     const again = await AppCore.start(options, () => newId());
     try {
@@ -135,7 +136,7 @@ async function beforeAndAfter(dropArchive: boolean) {
       await again.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -11,6 +11,7 @@ import {
   type DocumentStore,
   type VaultStorage,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * The first device's replica id, which the test boards are made on.
@@ -105,7 +106,7 @@ export async function withVaults(
     for (const root of roots) vaults.push((await createVault(root)).storage);
     await run(vaults, roots);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

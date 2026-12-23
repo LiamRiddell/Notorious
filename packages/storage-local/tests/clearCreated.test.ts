@@ -8,7 +8,12 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { VaultFenceError } from "@notorious/storage";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import { type CreatedShape, LocalFolderStorage, TEMPORARY_SUFFIX } from "../module.ts";
 
 const OURS = new Set(["devices/a/1.dev", "tree/doc.json", "tree/changes/a/1.chg"]);
@@ -29,7 +34,7 @@ async function withRoot(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -165,7 +170,7 @@ Deno.test("discardCreated: a folder moved or replaced since it was made is refus
     const folder = join(root, "Vault");
     const storage = await LocalFolderStorage.make(folder, ["tree"]);
     await lay(folder, [...OURS]);
-    await Deno.rename(folder, join(root, "Moved"));
+    await renameWithRetry(folder, join(root, "Moved"));
     const error = await assertRejects(() => storage.discardCreated(SHAPE), VaultFenceError);
     assertEquals(error.problem, "vault_moved");
     for (const path of OURS) assert(await there(join(root, "Moved", ...path.split("/"))), path);

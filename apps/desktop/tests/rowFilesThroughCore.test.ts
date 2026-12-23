@@ -16,6 +16,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "@notorious/core";
 import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A small PDF's bytes.
@@ -63,7 +64,7 @@ async function withTable(
     await run(core, board, row, out);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

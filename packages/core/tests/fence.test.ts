@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import {
   type CorePaths,
   EXPORT_THREAD,
@@ -41,7 +41,7 @@ async function withVault(run: (paths: CorePaths, root: string) => Promise<void>)
   try {
     await run(paths, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

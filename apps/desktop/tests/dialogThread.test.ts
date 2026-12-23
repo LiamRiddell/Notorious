@@ -8,7 +8,7 @@ import { assert, assertEquals, assertObjectMatch, assertRejects } from "@std/ass
 import { join } from "@std/path";
 import { DIALOG_LIBRARIES, GIO_LIBRARIES, linkLibraries, linkPlatform } from "@notorious/shell";
 import { check } from "@notorious/validation";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import { APP_SNAPSHOT, readMessageId, WorkerChannel, type WorkerLike } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import {
@@ -222,7 +222,7 @@ Deno.test("the bridge's app.folder.choose reads its fields, and the snapshot say
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -355,7 +355,7 @@ Deno.test("save dialog: the bridge's app.file.save asks the host, and refuses ma
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -675,7 +675,7 @@ Deno.test({
       }
       assertEquals(lines.sort(), [...addresses].sort());
     } finally {
-      await Deno.remove(home, { recursive: true });
+      await removeWithRetry(home);
     }
   },
 });

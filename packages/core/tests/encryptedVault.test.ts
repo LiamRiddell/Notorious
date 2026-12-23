@@ -15,6 +15,7 @@ import { AppCore } from "../src/appCore.ts";
 import { vaultFileIn } from "../src/vaultFiles.ts";
 import { NO_SECRETS } from "../src/secretPort.ts";
 import { standInSecrets } from "./fixtures/standInSecrets.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * The 32 random bytes of a new vault key.
@@ -46,7 +47,7 @@ async function withCore(
     await run(core, root);
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -191,6 +192,6 @@ Deno.test("vaultFileIn: the id and whether the vault is encrypted, read without 
     await write(JSON.stringify({ id: "../x", encryption: {} }));
     assertEquals(await vaultFileIn(root), null);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

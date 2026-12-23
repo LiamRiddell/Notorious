@@ -20,7 +20,7 @@ import type { RenderLimits } from "../src/renderHost.ts";
 import type { RenderOpenOutcome, RenderPort } from "../src/renderPort.ts";
 import { SessionRefusal } from "../src/windowSession.ts";
 import { cursorNow, follow, nextEvent, snapshotOf } from "../testing.ts";
-import { assertFasterThan } from "#test-kit";
+import { assertFasterThan, removeWithRetry } from "#test-kit";
 
 const PICTURE = { data: "iVBORw==", width: 400, height: 240, scale: 2, scaledDown: false };
 
@@ -136,7 +136,7 @@ async function withRender(
     await run(core, host, made, opened.vault?.id ?? "", root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 

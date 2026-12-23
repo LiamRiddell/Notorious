@@ -13,7 +13,7 @@ import { AppCore } from "../src/appCore.ts";
 import { type AppCoreOptions } from "../src/appCoreOptions.ts";
 import { canonicalFolder } from "../src/vaultLocations.ts";
 import { PageBridge } from "../src/pageBridge.ts";
-import { assertFasterThan, present } from "#test-kit";
+import { assertFasterThan, present, removeWithRetry, renameWithRetry } from "#test-kit";
 import {
   ask,
   askBoard,
@@ -55,7 +55,7 @@ async function withCore(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -222,7 +222,7 @@ Deno.test("app core: a vault's folder is fenced by its real path, existing or no
     assertEquals(await canonicalFolder(root), real);
     assertEquals(await canonicalFolder(join(root, "New vault")), join(real, "New vault"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -704,7 +704,7 @@ Deno.test("app core: a recent vault that moved, needs a newer app or is damaged 
     const readable = await make("Readable");
     const damaged = await make("Damaged");
     await make("Current");
-    await Deno.rename(moved.path, join(root, "Documents", "Elsewhere"));
+    await renameWithRetry(moved.path, join(root, "Documents", "Elsewhere"));
     await Deno.writeTextFile(
       join(newer.path, "notorious.json"),
       JSON.stringify({ format: 999, id: newer.id, createdAt: new Date().toISOString() }),

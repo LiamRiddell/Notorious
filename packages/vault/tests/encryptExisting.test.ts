@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   newKeyBytes,
@@ -47,7 +47,7 @@ async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -537,11 +537,11 @@ Deno.test("encrypt existing: a vault moved while it converts is refused by name 
     await vault.beginEncryption(key);
     await vault.stepEncryption(1);
     const moved = join(root, "Moved");
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     const refused = await assertRejects(() => vault.stepEncryption(10), VaultFenceError);
     assertEquals(refused.problem, "vault_moved");
     // Put back, it carries on where it was.
-    await Deno.rename(moved, folder);
+    await renameWithRetry(moved, folder);
     for (let guard = 0; guard < 1_000; guard++) {
       if ((await vault.stepEncryption(100)).finished) break;
     }

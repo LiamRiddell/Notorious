@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, type AppEvent } from "@notorious/core";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
@@ -42,7 +42,7 @@ async function withVault(
     await run(core, path, root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

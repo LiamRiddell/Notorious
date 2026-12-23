@@ -22,6 +22,7 @@ import {
   threadPermissions,
   type ThreadSpecification,
 } from "../src/threads.ts";
+import { removeWithRetry } from "#test-kit";
 
 const RESTRICTED = {
   read: "restricted",
@@ -50,7 +51,7 @@ async function withPaths(run: (paths: CorePaths) => Promise<void>): Promise<void
   try {
     await run(paths);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -271,6 +272,6 @@ Deno.test("fence: a vault folder reached through a link or a short name is grant
     });
     assertEquals(missing.write, [join(real, "absent")]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

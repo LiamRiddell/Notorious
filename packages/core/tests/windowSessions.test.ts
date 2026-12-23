@@ -11,7 +11,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, removeWithRetry, renameWithRetry, TEXT_EDGES } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -76,7 +76,7 @@ async function withKit(run: (kit: Kit) => Promise<void>): Promise<void> {
     await run({ core, root, main, beside });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 
@@ -417,7 +417,7 @@ Deno.test("windows: a vault moved while a window shows it is not replaced under 
   await withKit(async ({ core, root, main, beside }) => {
     await core.openWindow("window-2", beside.id, beside.path);
     const moved = join(root, "Research moved");
-    await Deno.rename(beside.path, moved);
+    await renameWithRetry(beside.path, moved);
     try {
       // Locate in the first window finds the vault at its new place, but another window shows it.
       await assertRejects(() => core.runCommand("app.vault.open", { path: moved }), Error);
@@ -430,7 +430,7 @@ Deno.test("windows: a vault moved while a window shows it is not replaced under 
       assertEquals(refusal.reason, "vault_moved");
       assertEquals(core.hasWindow("window-3"), false);
     } finally {
-      await Deno.rename(moved, beside.path).catch(() => {});
+      await renameWithRetry(moved, beside.path).catch(() => {});
     }
   });
 });

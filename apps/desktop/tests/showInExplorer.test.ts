@@ -12,6 +12,7 @@ import { AppCore, type FolderChoice } from "@notorious/core";
 import { openVaultOf } from "@notorious/core/testing";
 import { EXPORT_RESULT } from "@notorious/protocol";
 import { FolderDialog } from "../dialogThread.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A folder dialog that records what it was asked to show instead of starting a worker, and
@@ -54,7 +55,7 @@ async function withCore(
     await run(core, dialog, root, openVaultOf(made).path);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

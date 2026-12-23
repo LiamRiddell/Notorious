@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PATH_ESCAPES } from "#test-kit";
+import { PATH_ESCAPES, removeWithRetry, renameWithRetry } from "#test-kit";
 import {
   createText,
   readText,
@@ -17,7 +17,7 @@ async function withTemporaryFolder(run: (root: string) => Promise<void>): Promis
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -101,7 +101,7 @@ Deno.test("LocalFolderStorage stops every operation once the vault folder is mov
     const { vault, storage } = await setup(root);
     await createText(storage, "a.txt", "1");
     assertEquals(await storage.reach(), "ok");
-    await Deno.rename(vault, join(root, "moved"));
+    await renameWithRetry(vault, join(root, "moved"));
     for (
       const run of [
         () => storage.read("a.txt"),
@@ -121,7 +121,7 @@ Deno.test("LocalFolderStorage stops every operation once the vault folder is mov
 Deno.test("LocalFolderStorage notices a different folder put where the vault was", async () => {
   await withTemporaryFolder(async (root) => {
     const { vault, storage } = await setup(root);
-    await Deno.rename(vault, join(root, "moved"));
+    await renameWithRetry(vault, join(root, "moved"));
     await Deno.mkdir(vault);
     assertEquals(
       (await assertRejects(() => createText(storage, "b.txt", "2"), VaultFenceError)).problem,

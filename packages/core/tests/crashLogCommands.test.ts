@@ -13,6 +13,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { SESSION_SETTING } from "../src/appCoreTypes.ts";
 import { CRASH_FOLDER, CrashLog, folderCrashFiles } from "../src/crashLog.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Starts a core with a crash log in `root`, runs `run`, and closes it.
@@ -73,7 +74,7 @@ Deno.test("crash log commands: an unclean end is read at the next start, then se
       assertEquals(cleared, { entries: [], unseen: 0, total: 0 });
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -101,7 +102,7 @@ Deno.test("crash log commands: a core without a log answers an empty one", async
       await core.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -120,6 +121,6 @@ Deno.test("crash log commands: a crash folder that cannot be made never stops th
       assertEquals((await core.snapshot()).crash, null);
     }, join(blocked, CRASH_FOLDER));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -9,7 +9,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64Url } from "@std/encoding";
-import { eventually, PATH_ESCAPES } from "#test-kit";
+import { eventually, PATH_ESCAPES, removeWithRetry } from "#test-kit";
 import type { StorageProbe } from "@notorious/protocol";
 import { FAKE_S3, FakeS3Server } from "@notorious/storage-s3/fake";
 import type { SyncStatus } from "@notorious/sync";
@@ -151,6 +151,6 @@ Deno.test("vault syncs: a real fenced sync worker syncs a vault folder to the fa
   } finally {
     await syncs.closeAll();
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

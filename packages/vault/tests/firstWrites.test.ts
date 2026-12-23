@@ -8,7 +8,12 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { StorageFailedError, VaultFenceError } from "@notorious/storage";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import { createTree, openTree } from "../src/boards.ts";
 import { type DeviceIdentity, MANIFEST_FILE, openVault, VaultError } from "../module.ts";
 import { createVault, createVaultAlongside, isNewVaultFile } from "../src/vault.ts";
@@ -31,7 +36,7 @@ async function withTemporaryFolder(run: (root: string) => Promise<void>): Promis
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -310,7 +315,7 @@ Deno.test("first writes: a vault moved while it is made is left where it went an
           // once, so the move is tried again until it goes through.
           for (let tries = 0; tries < 100; tries++) {
             try {
-              await Deno.rename(folder, moved);
+              await renameWithRetry(folder, moved);
               break;
             } catch (error) {
               if (!(error instanceof Deno.errors.PermissionDenied) || tries === 99) throw error;

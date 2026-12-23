@@ -9,7 +9,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Bridge, PendingRequests, type RequestStore } from "@notorious/app/coreClient";
 import { type CoreEvent, type CoreReply } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -40,7 +40,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

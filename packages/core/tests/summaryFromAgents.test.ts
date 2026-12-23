@@ -11,7 +11,7 @@ import { CollaborationClient } from "@notorious/collaboration-server";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { SUMMARY_DELAY_MS } from "@notorious/collaboration-server";
-import { eventually, EVENTUALLY_LIMIT_MS } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
 import { FULL_ACCESS, startAgentEndpoint } from "../src/agents.ts";
@@ -44,7 +44,7 @@ async function withBoard(
   } finally {
     stop();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

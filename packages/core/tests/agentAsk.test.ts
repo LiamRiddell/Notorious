@@ -10,7 +10,7 @@
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { AGENT_ANSWER } from "@notorious/protocol";
 import { check } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -95,7 +95,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -17,6 +17,7 @@ import {
   VaultService,
   VaultWorkerState,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A worker state with a fresh vault open, removed after `run`.
@@ -29,7 +30,7 @@ async function withWorker(run: (state: VaultWorkerState) => Promise<void>): Prom
     await run(state);
   } finally {
     await state.service?.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

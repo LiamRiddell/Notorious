@@ -6,6 +6,7 @@ import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { KvAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
+import { removeWithRetry } from "#test-kit";
 
 const CRASH = new URL("./fixtures/crashMidBurst.ts", import.meta.url);
 
@@ -42,6 +43,6 @@ Deno.test("journal: killing the whole app mid-burst and reopening loses nothing"
       appState.close?.();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -9,7 +9,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { type CommandCall, THREAD_DISCARDED, type ThreadDiscardedView } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -62,7 +62,7 @@ async function withBoards(boards: number, run: (opened: Opened) => Promise<void>
   } finally {
     bridge.close();
     for (const each of started) await each.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

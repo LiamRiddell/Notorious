@@ -11,7 +11,13 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  eventually,
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { type McpEndpoint, THREAD_MOVED_META } from "@notorious/mcp-gateway";
 import { fieldsOf, oneOf, ownField, read, text } from "@notorious/validation";
 import type { ThreadDiscardedView } from "@notorious/protocol";
@@ -147,7 +153,7 @@ async function withAgents(
   } finally {
     await endpoint.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -10,7 +10,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import {
   applyContentEdits,
   contentPlainValue,
@@ -167,7 +167,7 @@ async function inScene(
       heldPath,
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

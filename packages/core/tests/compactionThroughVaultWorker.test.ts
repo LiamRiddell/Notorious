@@ -12,6 +12,7 @@ import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { recordOf } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * More tree edits than the vault compacts after (32).
@@ -37,7 +38,7 @@ async function filesUnder(folder: string): Promise<string[]> {
 async function removeWhenFree(folder: string): Promise<void> {
   for (let attempt = 1;; attempt++) {
     try {
-      await Deno.remove(folder, { recursive: true });
+      await removeWithRetry(folder);
       return;
     } catch (error) {
       if (attempt >= 20) throw error;

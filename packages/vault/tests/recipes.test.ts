@@ -11,7 +11,7 @@ import { TEST_DEVICE } from "./deviceKit.ts";
 import { recipeScriptOf } from "../src/recipeStore.ts";
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import {
   migrateTree,
   readTreeSchema,
@@ -66,7 +66,7 @@ async function withVault(run: (folder: string) => Promise<void>): Promise<void> 
       .close();
     await run(folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -244,7 +244,7 @@ Deno.test("recipes: a vault moved while open refuses the change by name, and wri
     const vault = await VaultService.start(folder, newId(), false);
     await vault.recipes.save(recipeOf("t"), SCRIPT);
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const error = await assertRejects(
         () => vault.recipes.save(recipeOf("u"), `${SCRIPT}\n// u`),
@@ -256,7 +256,7 @@ Deno.test("recipes: a vault moved while open refuses the change by name, and wri
       assertEquals(vault.recipes.list().map((each) => each.name), ["Tidy"]);
       assertEquals((await blobsIn(moved)).length, 1);
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     assertEquals((await vault.recipes.save(recipeOf("u"), `${SCRIPT}\n// u`)).length, 2);
     await vault.close();
@@ -285,7 +285,7 @@ async function withSchemaTwoVault(
     assertEquals(readTreeSchema(old.document, 2), 2);
     await run(folder, storage);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

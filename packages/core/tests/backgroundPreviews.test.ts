@@ -11,7 +11,7 @@ import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64 } from "@std/encoding";
-import { eventually, EVENTUALLY_LIMIT_MS } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, removeWithRetry } from "#test-kit";
 import { createRegistry } from "@notorious/commands";
 import { IMAGE_REQUEST } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -141,7 +141,7 @@ async function withCore(
     await run(core, host, events);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 

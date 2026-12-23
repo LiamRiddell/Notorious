@@ -7,7 +7,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { decodeBase64, encodeBase64 } from "@std/encoding";
 import { join, toFileUrl } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { FACES_MANIFEST_REQUEST, readFacesManifest } from "@notorious/protocol";
 import {
   FACE_FILES_URL,
@@ -51,7 +51,7 @@ async function withFolder(
     });
     await body(new URL(`${toFileUrl(root).href}/`), manifest, bytes);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

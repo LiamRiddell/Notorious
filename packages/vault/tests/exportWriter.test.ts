@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import {
   isExportPath,
   isPlainFileName,
@@ -147,7 +147,7 @@ Deno.test("export writer: nothing already in the folder is replaced", async () =
     assertEquals(await Deno.readTextFile(join(folder, "Budget.md")), "keep me");
     assertEquals(await Deno.readTextFile(join(folder, "Budget (2).md")), "new");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -195,7 +195,7 @@ Deno.test("export writer: a project goes into a new folder, numbered when the na
       "{}",
     );
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -220,7 +220,7 @@ Deno.test("export writer: progress every few files and at the end, posted with n
     await done;
     assertEquals(posted[0], { type: "export.progress", written: 2, total: 2 });
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -237,7 +237,7 @@ Deno.test("export writer: a picture's original goes beside a lone board, once, n
     assertEquals(await writeExport(folder, files), ["Trip (2).canvas", picture]);
     assertEquals([...Deno.readDirSync(join(folder, "images"))].length, 1);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -252,7 +252,7 @@ Deno.test("export writer: a collection's pictures go in its own fresh folder", a
     ]);
     assertEquals(written, ["Trip (2)/Plan.canvas", `Trip (2)/images/${"cd".repeat(32)}.jpg`]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -282,7 +282,7 @@ async function withOutside(run: (folder: string, outside: string) => Promise<voi
   try {
     await run(folder, outside);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -418,13 +418,13 @@ Deno.test("export writer: a rendered picture is written whole, and a taken name 
     for await (const entry of Deno.readDir(folder)) names.push(entry.name);
     assertEquals(names.toSorted(), ["Board (2).png", "Board (3).png", "Board.png"]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
 Deno.test("export writer: a rendered picture that cannot be written leaves nothing under its name (full disk, vanished folder)", async () => {
   const folder = await Deno.makeTempDir({ prefix: "notorious-rendered-" });
-  await Deno.remove(folder, { recursive: true });
+  await removeWithRetry(folder);
   await assertRejects(() => writeExport(folder, [{ name: "Board.png", rendered: PNG }]));
   const here = await Deno.makeTempDir({ prefix: "notorious-rendered-" });
   try {
@@ -434,7 +434,7 @@ Deno.test("export writer: a rendered picture that cannot be written leaves nothi
       "Board (2).png",
     ]);
   } finally {
-    await Deno.remove(here, { recursive: true });
+    await removeWithRetry(here);
   }
 });
 

@@ -12,7 +12,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, composeWorkerEntries, createAgentGateway } from "@notorious/core";
 import { AgentSession, type McpGateway } from "@notorious/mcp-gateway";
@@ -110,7 +110,7 @@ async function withAgent(
     await run(core, gateway, session, board);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

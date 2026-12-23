@@ -11,7 +11,7 @@
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { BUILT_IN_MARK } from "@notorious/mcp-gateway";
 import { CHAT_TURNS, DEVICE_STATE_READ, THREAD_PAGE } from "@notorious/protocol";
 import { check, checkJson } from "@notorious/validation";
@@ -88,7 +88,7 @@ async function withBoards(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

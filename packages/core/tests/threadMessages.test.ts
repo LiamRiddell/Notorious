@@ -8,7 +8,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MAX_THREAD_MESSAGE } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -48,7 +48,7 @@ async function withVault(
     await run(core, board, restart);
   } finally {
     for (const each of started) await each.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

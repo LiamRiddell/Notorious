@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import {
   boardFolder,
   compactDocument,
@@ -79,7 +79,7 @@ async function withTwoDevices(run: (laptop: Device, phone: Device) => Promise<vo
     const phone = (await openVault(phoneFolder, null, PHONE)).storage;
     await run({ folder, storage }, { folder: phoneFolder, storage: phone });
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

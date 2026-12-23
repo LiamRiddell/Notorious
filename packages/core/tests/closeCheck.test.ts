@@ -6,7 +6,7 @@ import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { CollaborationClient } from "@notorious/collaboration-server";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry, renameWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { openVaultOf, treeChangeOf } from "../testing.ts";
 import { AppCore } from "../src/appCore.ts";
@@ -34,8 +34,8 @@ async function withBoard(
     await run(core, board, openVaultOf(made).path);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true }).catch(() => {});
-    await Deno.remove(moved, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
+    await removeWithRetry(moved).catch(() => {});
   }
 }
 
@@ -47,11 +47,11 @@ Deno.test("close check: nothing to lose and no one working closes at once", asyn
 
 Deno.test("close check: a vault that can't be reached has changes to lose", async () => {
   await withBoard(async (core, _board, vault) => {
-    await Deno.rename(vault, `${vault} gone`);
+    await renameWithRetry(vault, `${vault} gone`);
     try {
       assertEquals((await core.closeCheck()).unsaved, true);
     } finally {
-      await Deno.rename(`${vault} gone`, vault);
+      await renameWithRetry(`${vault} gone`, vault);
     }
     assertEquals((await core.closeCheck()).unsaved, false);
   });

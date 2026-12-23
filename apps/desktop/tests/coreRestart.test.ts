@@ -18,6 +18,7 @@ import { readPageEvents } from "@notorious/protocol";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { CoreHost } from "../coreHost.ts";
 import { type CoreWorkerLike, startCoreWorker } from "../coreHostTypes.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Removes a test folder, trying again while Windows still holds a file a worker let go of.
@@ -25,7 +26,7 @@ import { type CoreWorkerLike, startCoreWorker } from "../coreHostTypes.ts";
 async function removeFolder(path: string): Promise<void> {
   for (let tries = 1;; tries++) {
     try {
-      await Deno.remove(path, { recursive: true });
+      await removeWithRetry(path);
       return;
     } catch (error) {
       if (error instanceof Deno.errors.NotFound) return;

@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ThreadIndexError, type ThreadRecord } from "@notorious/model";
 import {
   DocumentError,
@@ -39,7 +39,7 @@ async function withFolder(run: (folder: string, replica: string) => Promise<void
   try {
     await run(join(root, "vault"), newId());
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

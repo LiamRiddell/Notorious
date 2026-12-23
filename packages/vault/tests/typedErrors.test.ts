@@ -4,7 +4,7 @@
  * is a standard class; and a catch handles only what it expects, logging what it cannot throw.
  */
 import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   ArgumentError,
   FormatError,
@@ -197,6 +197,6 @@ Deno.test("typed errors: unsaved changes larger than a journal holds are a limit
     await journal.write("index", () => new Uint8Array([1]));
     assertEquals(journal.problem, null);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

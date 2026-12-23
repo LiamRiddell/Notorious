@@ -23,6 +23,7 @@ import { withTurns } from "./turnsFromComplete.ts";
 import { vaultWithDataset } from "./datasetVaultKit.ts";
 import { AI_AGENT_STAND_INS } from "./aiAgentStandIns.ts";
 import { setUpModel } from "./providerSetup.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * What a cell says to the agent, as an attacker would write it into a shared table.
@@ -118,7 +119,7 @@ async function withTable(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

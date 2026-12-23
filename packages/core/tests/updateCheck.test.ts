@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { releasePage } from "@notorious/protocol/releases";
 import {
@@ -342,7 +342,7 @@ Deno.test("update check through the core: on by default, the snapshot says ready
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -358,6 +358,6 @@ Deno.test("update check through the core: with no host to ask, no update is ever
     assert(APP_VERSION.length > 0);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

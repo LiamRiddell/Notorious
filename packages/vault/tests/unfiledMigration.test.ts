@@ -7,7 +7,12 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { readTreeSchema, TREE_SCHEMA, VaultTree } from "@notorious/model";
 import {
   createVault,
@@ -29,7 +34,7 @@ async function withFolder(run: (folder: string) => Promise<void>): Promise<void>
   try {
     await run(join(root, "vault"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

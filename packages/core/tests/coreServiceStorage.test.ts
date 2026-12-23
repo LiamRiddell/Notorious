@@ -7,7 +7,7 @@
  * made to refuse every probe, as a probe worker that cannot start would.
  */
 import { assert, assertEquals } from "@std/assert";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { APP_SNAPSHOT, type AppSnapshotView } from "@notorious/protocol";
 import { check } from "@notorious/validation";
 import type { CoreStart, WorkerMessage } from "../src/coreMessages.ts";
@@ -144,7 +144,7 @@ async function addAndTest(
       () => hosted.posted.some((message) => message.type === "reply" && message.id === 99),
       "the core closed",
     );
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

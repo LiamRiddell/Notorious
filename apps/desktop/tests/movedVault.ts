@@ -1,3 +1,4 @@
+import { renameWithRetry } from "#test-kit";
 /**
  * @module
  * Moving an open vault's folder in a test, as a person does in the file manager: Windows refuses a
@@ -12,7 +13,7 @@
 export async function renameWhenFree(from: string, to: string): Promise<void> {
   for (let attempt = 0;; attempt++) {
     try {
-      await Deno.rename(from, to);
+      await renameWithRetry(from, to);
       return;
     } catch (error) {
       if (!(error instanceof Deno.errors.PermissionDenied) || attempt >= 20) throw error;

@@ -6,6 +6,7 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { openVault, parseManifest, VAULT_FORMAT_VERSION, VaultError } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const ID = "01M7TB9KXRRMZ8MNMHH0CA2XCN";
 
@@ -38,6 +39,6 @@ Deno.test("older format: opening an earlier build's vault refuses it and writes 
     const names = [...Deno.readDirSync(folder)].map((entry) => entry.name).sort();
     assertEquals(names, ["notorious.json", "tree"], "nothing is written");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

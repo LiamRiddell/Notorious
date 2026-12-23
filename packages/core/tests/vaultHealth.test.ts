@@ -6,7 +6,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry, renameWithRetry } from "#test-kit";
 import { openVaultOf, snapshotOf, treeChangeOf } from "../testing.ts";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -89,7 +89,7 @@ Deno.test("health: a damaged file is reported when the vault opens, and Try agai
     assertEquals(snapshotOf(retried).health.saveProblem, null);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -124,7 +124,7 @@ Deno.test("reach: a vault moved while open is reported, its boards read-only unt
     assertEquals((await core.run(board, [add], null)).ok, true);
     const events: AppEvent[] = [];
     const stop = core.listen((event) => events.push(event));
-    await Deno.rename(path, moved);
+    await renameWithRetry(path, moved);
     const reported = await waitFor(() =>
       events.find((event) => event.type === "vault.health" && event.health.reach === "moved")
     );
@@ -147,7 +147,7 @@ Deno.test("reach: a vault moved while open is reported, its boards read-only unt
     assertEquals((await core.openBoard(board)).blocks.map((block) => block.id), ["n1"]);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -177,6 +177,6 @@ Deno.test("reach: a vault folder the app can't read is refused by name when open
     }
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

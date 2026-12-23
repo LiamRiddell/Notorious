@@ -10,6 +10,7 @@ import { assert, assertEquals, assertFalse } from "@std/assert";
 import { dirname, fromFileUrl, join, toFileUrl } from "@std/path";
 import * as slim from "../errors.ts";
 import * as heavy from "../errorReports.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * The validation package's folder.
@@ -107,7 +108,7 @@ async function bundled(source: string): Promise<string> {
     assert(run.success, new TextDecoder().decode(run.stderr));
     return await Deno.readTextFile(output);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

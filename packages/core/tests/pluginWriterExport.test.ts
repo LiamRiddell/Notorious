@@ -11,6 +11,7 @@ import { BLOCK_DEFINITIONS, defineBlock } from "@notorious/model/blocks";
 import { joinModelParts } from "@notorious/model/plugin";
 import { isNotoriousError } from "@notorious/validation/errors";
 import { exportCollectionToFolder } from "../src/exportThread.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Throws as a broken writer of a plugin's would.
@@ -57,6 +58,6 @@ Deno.test("a writer that throws refuses the export whole, typed, and writes noth
       assertEquals([...Deno.readDirSync(root)], [], `${format}: nothing is written`);
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

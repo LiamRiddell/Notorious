@@ -2541,6 +2541,13 @@
   },
   {
     "stories": [
+      "app-boardtoasthint--frame-deleted-with-its-hint"
+    ],
+    "reason": "New story: the toast after a frame is deleted shows its first sentence as the title and the Ctrl+Backspace hint as its description, none of it cut off; first pictures, viewed in both themes",
+    "issue": 4002
+  },
+  {
+    "stories": [
       "app-settings-agents--key-with-endpoint-closed"
     ],
     "reason": "New story: making an agent key while the address agents connect to is closed; first pictures, viewed in both themes",

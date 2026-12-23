@@ -11,7 +11,7 @@ import "../plugins/modelJoin.ts";
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { readFragment } from "@notorious/model/fragment";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, type AppEvent, composeWorkerEntries } from "@notorious/core";
@@ -72,7 +72,7 @@ async function withBoard(
     await run(core, board, path, root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -18,6 +18,7 @@ import {
 import { type KeyStore, MemoryKeyStore } from "../src/keyStore.ts";
 import { AI_AGENT_STAND_INS } from "./aiAgentStandIns.ts";
 import { setUpModel } from "./providerSetup.ts";
+import { removeWithRetry } from "#test-kit";
 
 const PASSPHRASE = "correct horse battery staple";
 const SECRET = "sk-SECRETKEY-0123456789";
@@ -45,7 +46,7 @@ async function withKeys(
     await run(core, root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -63,7 +64,7 @@ Deno.test("keys unlock: the snapshot says the keys wait for a passphrase until t
       assertFalse(keys.locked);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -87,7 +88,7 @@ Deno.test("keys unlock: a model added while the file is shut is refused, and kep
     });
     assertFalse((await Deno.readTextFile(file)).includes("SECRETKEY"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -106,7 +107,7 @@ Deno.test("keys unlock: a wrong passphrase is refused by name and the keys stay 
       assertEquals((await core.snapshot()).keysLocked, true);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -134,7 +135,7 @@ Deno.test("keys unlock: hostile: a passphrase that is not one is refused before 
       assertFalse(await keys.exists(), "no file was made");
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -161,7 +162,7 @@ Deno.test("keys unlock: a model whose key is in the shut file is not called, and
       assertFalse(failure.message.includes("SECRETKEY"));
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -186,7 +187,7 @@ Deno.test("keys unlock: the snapshot says whether the key file exists, so Settin
       assertFalse(JSON.stringify(again).includes(PASSPHRASE));
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

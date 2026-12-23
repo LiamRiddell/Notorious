@@ -1,6 +1,6 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
@@ -30,7 +30,7 @@ async function withBoard(
     await run(vault, board, folder);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -171,14 +171,14 @@ Deno.test("reach: a vault folder moved while open is noticed, and saves wait for
   await withBoard(async (vault, board, folder) => {
     assertEquals((await vault.check()).reach, "ok");
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       assertEquals((await vault.check()).reach, "moved");
       vault.append(board, await noteAt(vault, board, 120));
       assert(await vault.flush(board).then(() => false, () => true), "the save is refused");
       assert(vault.unsaved().some((change) => change.board === board));
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     // Back in place, the next try saves it.
     assertEquals((await vault.check()).reach, "ok");
@@ -190,7 +190,7 @@ Deno.test("reach: a vault folder moved while open is noticed, and saves wait for
 Deno.test("reach: the unsaved edits of a moved vault are saved in it at its new place", async () => {
   await withBoard(async (vault, board, folder) => {
     const moved = `${folder} on another drive`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     vault.append(board, await noteAt(vault, board, 160));
     await vault.flush(board).catch(() => {});
     const changes = vault.unsaved();
@@ -204,7 +204,7 @@ Deno.test("reach: the unsaved edits of a moved vault are saved in it at its new 
       assert(Board.open(document).hasBlock("note160"));
     } finally {
       await found.close();
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
   });
 });
@@ -248,7 +248,7 @@ Deno.test("reach: a vault folder Windows won't let the app read is refused by na
     assertEquals(refused?.problem, "cant_read");
   } finally {
     await unlock?.();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

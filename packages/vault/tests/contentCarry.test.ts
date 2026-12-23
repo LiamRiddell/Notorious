@@ -10,7 +10,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   applyContentEdits,
   type ContentEdit,
@@ -97,7 +97,7 @@ async function withTwoVaults(
   } finally {
     await from.close();
     await to.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

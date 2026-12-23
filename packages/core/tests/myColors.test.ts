@@ -8,7 +8,7 @@
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { MY_COLORS_SETTING, readMyColors, withColor, withoutColor } from "../src/myColors.ts";
@@ -91,7 +91,7 @@ Deno.test("my colors: through the commands, in the snapshot, kept across a resta
     assertEquals((await again.snapshot()).colors, []);
   } finally {
     await again.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -112,6 +112,6 @@ Deno.test("my colors: two windows adding at once both keep their color", async (
     );
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

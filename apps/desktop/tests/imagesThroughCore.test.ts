@@ -16,6 +16,7 @@ import { AppCore, composeWorkerEntries } from "@notorious/core";
 import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
 import { APP_WORKER_ENTRIES } from "../workers/workerUrls.ts";
+import { removeWithRetry } from "#test-kit";
 
 // The search, vault and board workers start from the app's entries, so the search worker reads
 // the images plugin's kind as the app's does.
@@ -58,7 +59,7 @@ async function withVault(run: (core: AppCore, root: string) => Promise<void>): P
     await run(core, root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -132,7 +133,7 @@ Deno.test("core images: with no vault open, nothing is stored or read", async ()
     await assertRejects(() => core.readImage(`${"0".repeat(64)}.png`), Error, "no vault");
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -166,8 +167,8 @@ Deno.test("core images: a board's export copies each picture beside its Markdown
       assert(markdown.includes(`![The team](images/${image.asset})`), markdown);
       assertEquals(await Deno.readFile(`${outside}/images/${image.asset}`), bytes);
     } finally {
-      await Deno.remove(outside, { recursive: true });
-      await Deno.remove(out, { recursive: true });
+      await removeWithRetry(outside);
+      await removeWithRetry(out);
     }
   });
 });

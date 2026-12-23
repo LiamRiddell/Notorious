@@ -13,6 +13,7 @@ import { recordOf } from "@notorious/core/testing";
 import { CoreHost } from "../coreHost.ts";
 import { CoreWindowSessions } from "../coreSessions.ts";
 import { LateWindowRequests, wireWindows } from "../windowWiring.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Removes a test folder, trying again for a short while: on Windows a file a worker just let go of
@@ -21,7 +22,7 @@ import { LateWindowRequests, wireWindows } from "../windowWiring.ts";
 async function removeFolder(path: string): Promise<void> {
   for (let tries = 1;; tries++) {
     try {
-      await Deno.remove(path, { recursive: true });
+      await removeWithRetry(path);
       return;
     } catch (error) {
       if (error instanceof Deno.errors.NotFound) return;

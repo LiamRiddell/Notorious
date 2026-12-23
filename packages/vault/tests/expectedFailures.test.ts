@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { ArgumentError, UnexpectedError } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
@@ -92,7 +92,7 @@ Deno.test("expected failures: a save the disk refuses is the board's problem and
     assertEquals((await vault.retrySaves()).saveProblem, null);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -118,6 +118,6 @@ Deno.test("expected failures: a crash journal that cannot be read still opens th
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

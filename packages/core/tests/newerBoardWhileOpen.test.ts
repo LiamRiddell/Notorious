@@ -18,6 +18,7 @@ import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
 import { READ_ONLY_MESSAGES } from "../src/boardReadOnly.ts";
 import { recordOf } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 const OTHER = "01JB8Q00000000000000000BBB";
 
@@ -49,7 +50,7 @@ async function withBoard(
     await run(core, path, board);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -15,7 +15,7 @@ import {
   CrdtDocument,
   joinContentType,
 } from "@notorious/model";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { type VaultStorage } from "@notorious/storage";
 import { text } from "@notorious/validation";
 import { ArgumentError } from "@notorious/validation/errors";
@@ -43,7 +43,7 @@ async function inFolder(test: (folder: string) => Promise<void>): Promise<void> 
   try {
     await test(join(root, "Vault"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

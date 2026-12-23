@@ -15,6 +15,7 @@ import {
   expectPrototypeUntouched,
   present,
   PROTOTYPE_WORDS,
+  removeWithRetry,
   VALUE_EDGES,
 } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
@@ -222,7 +223,7 @@ async function withBoard(
     agent?.close();
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

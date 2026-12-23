@@ -8,7 +8,7 @@
  * its syncs and closing the core stops them.
  */
 import { assert, assertEquals, assertFalse } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { ArgumentError } from "@notorious/validation/errors";
 import { AppCore } from "../src/appCore.ts";
@@ -242,7 +242,7 @@ Deno.test("syncs: through the core, a vault's backends sync while it is open and
     await core.runCommand("app.storage.pause", { backend: backend.id, paused: false });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   assertEquals(stopped.length, 2, "closing the core stops the sync");
 });

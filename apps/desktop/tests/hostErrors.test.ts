@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ownField } from "@notorious/validation";
 import { ArgumentError, NotFoundError, NotSupportedError } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
@@ -48,7 +48,7 @@ Deno.test("host errors: a missing mark is passed over quietly, a folder that ref
       writeClosedMark(join(folder, "gone", "deeper"));
       assertEquals(logged, ["unexpected shell"]);
     } finally {
-      await Deno.remove(folder, { recursive: true });
+      await removeWithRetry(folder);
     }
   });
 });

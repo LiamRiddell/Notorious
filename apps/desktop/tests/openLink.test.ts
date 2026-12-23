@@ -9,6 +9,7 @@ import { assertEquals, assertRejects } from "@std/assert";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "@notorious/core";
 import { FolderDialog } from "../dialogThread.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A dialog that records the addresses it was asked to open instead of starting a worker.
@@ -45,7 +46,7 @@ async function withCore(
     await run(core);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

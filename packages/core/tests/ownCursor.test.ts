@@ -8,7 +8,7 @@ import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask, askBoard, command, cursorNow, follow, recordOf, treeChangeOf } from "../testing.ts";
@@ -29,7 +29,7 @@ async function withVault(run: (core: AppCore, bridge: PageBridge) => Promise<voi
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

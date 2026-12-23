@@ -7,7 +7,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, BoardHistoryReader, CrdtDocument } from "@notorious/model";
 import {
   handleVaultMessage,
@@ -32,7 +32,7 @@ async function withVault(
     await run(vault, board, folder, replica);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

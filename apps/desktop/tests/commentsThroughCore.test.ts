@@ -12,7 +12,7 @@ import { join } from "@std/path";
 import { exportBoard } from "@notorious/model";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, boardForExport, PageBridge } from "@notorious/core";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import type { BoardPatchView } from "@notorious/protocol";
 import {
   ask,
@@ -117,7 +117,7 @@ Deno.test("comments: sent to the page as patches, saved, and exported", async ()
   } finally {
     await again.close();
   }
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 });
 
 Deno.test("comments (#209): a resolution and a read point reach the page, and survive a reopen", async () => {
@@ -195,5 +195,5 @@ Deno.test("comments (#209): a resolution and a read point reach the page, and su
   } finally {
     await again.close();
   }
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 });

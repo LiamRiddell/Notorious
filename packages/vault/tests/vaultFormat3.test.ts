@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertFalse, assertNotEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { LocalFolderStorage } from "@notorious/storage-local";
 import { newKeyBytes, StorageFailedError } from "@notorious/storage";
@@ -82,7 +82,7 @@ async function withVault(
     await vault.close();
     await run(folder, key, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -284,7 +284,7 @@ Deno.test("read-only storage: reads go through, and every write is refused by na
     assertEquals(await storage.reach(), "ok");
     assertEquals([...Deno.readDirSync(root)].map((entry) => entry.name), ["kept.txt"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -13,7 +13,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, present } from "#test-kit";
+import { eventually, expectPrototypeUntouched, present, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { exportBoard } from "@notorious/model";
 import {
@@ -147,7 +147,7 @@ Deno.test("tags: sent to the page, sent again on a rename, saved and exported", 
     assert(typeof node === "object" && node !== null);
     assertEquals(Reflect.get(node, "notoriousTags"), [{ name: "Hazard", color: "gray" }]);
   });
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 });
 
 /**
@@ -165,7 +165,7 @@ async function withBoard(
     assert(board !== null);
     await run(core, bridge, board);
   });
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 }
 
 /**

@@ -11,6 +11,7 @@ import { ArgumentError } from "@notorious/validation/errors";
 import { AppCore } from "../src/appCore.ts";
 import { VaultSpawn } from "../src/vaultSpawn.ts";
 import { VaultThread } from "../src/vaultThread.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Runs `body` while counting the rejections nobody handled, and answers how many there were.
@@ -39,7 +40,7 @@ async function withFolder(body: (root: string) => Promise<void>): Promise<void> 
   try {
     await body(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

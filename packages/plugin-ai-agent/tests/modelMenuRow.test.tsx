@@ -6,7 +6,7 @@
 import "#plugin-words";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ModelRowView, type RowActions } from "../src/modelMenuRow.tsx";
+import { ModelRowView, NoteRowView, type RowActions } from "../src/modelMenuRow.tsx";
 import { translate } from "../src/aiAgentWords.ts";
 
 const ACTIONS: RowActions = {
@@ -52,4 +52,18 @@ Deno.test("a model row in Favorites names its provider, cut at 45% so the name k
 Deno.test("a model row inside its provider's group does not repeat the provider", () => {
   const html = rowHtml("provider", "llama3.2", "A model on this computer");
   assertEquals(html.includes("data-model-provider"), false);
+});
+
+Deno.test("a note row's full words are its tooltip, since its one line can cut them (#4002)", () => {
+  const html = renderToStaticMarkup(
+    <NoteRowView
+      row={{ kind: "note", key: "n", provider: "p", note: "keyRefused" }}
+      index={0}
+      translate={translate}
+    />,
+  );
+  assertStringIncludes(
+    html,
+    'title="This provider did not accept the key. Replace it in Settings, Agents."',
+  );
 });

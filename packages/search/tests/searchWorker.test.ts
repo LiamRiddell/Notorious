@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { Board } from "@notorious/model";
 import { ProtocolError, WorkerChannel, type WorkerLike } from "@notorious/protocol";
@@ -232,7 +232,7 @@ Deno.test("search worker: keeps a board's entries in its folder and loads them w
       second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -252,7 +252,7 @@ Deno.test("search worker: told a folder outside its own, it saves and loads noth
     assertEquals([...Deno.readDirSync(root)], []);
   } finally {
     channel.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

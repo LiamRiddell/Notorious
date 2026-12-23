@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import {
   boardFolder,
@@ -38,7 +38,7 @@ async function withPair(run: (pair: Pair) => Promise<void>): Promise<void> {
     const two = present((await createVault(rootTwo)).storage);
     await run({ one, two, rootOne, rootTwo });
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -195,7 +195,7 @@ Deno.test("dependency gate: this device's own chunks are never held", async () =
     const { content, main } = await written(pair);
     // The content is gone from the folder (a vault half-restored), yet the author's own change
     // is the author's: it opens whole.
-    await Deno.remove(join(pair.rootOne, boardFolder(content.id)), { recursive: true });
+    await removeWithRetry(join(pair.rootOne, boardFolder(content.id)));
     const reopened = await openBoard(pair.one, main.id, REPLICA_A);
     assertEquals(reopened.board.block("n1")?.kind, "note");
     assertEquals(reopened.store.waiting, []);

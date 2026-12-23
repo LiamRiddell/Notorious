@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ArgumentError, FormatError, LimitExceededError } from "@notorious/validation/errors";
 import {
   chunkName,
@@ -179,6 +179,6 @@ Deno.test("held chunks: the file in the app data folder: written whole, read bac
       FormatError,
     );
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });

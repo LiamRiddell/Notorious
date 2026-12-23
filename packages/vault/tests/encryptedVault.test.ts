@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertNotEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry, renameWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { newKeyBytes, SEALED_OVERHEAD_BYTES, VaultFenceError } from "@notorious/storage";
 import {
@@ -37,7 +37,7 @@ async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -232,7 +232,7 @@ Deno.test("an encrypted vault moved while open stops with vault_moved, and an or
     // A crash between writing a file and linking it into place leaves a part file, never a file.
     await Deno.writeFile(join(folder, "tree", "000001.chg.7f3a.part"), new Uint8Array(40));
     assertEquals(await storage.list("tree"), []);
-    await Deno.rename(folder, join(root, "Moved"));
+    await renameWithRetry(folder, join(root, "Moved"));
     const refused = await assertRejects(
       () => storage.create("tree/a.bin", new Uint8Array(3)),
       VaultFenceError,

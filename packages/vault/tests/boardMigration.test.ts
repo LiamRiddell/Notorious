@@ -28,6 +28,7 @@ import {
   openBoard,
   type VaultStorage,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const BOARD = "01JB8Q0000000000000000000A";
 const DEVICE_A = "01JB8Q00000000000000000AAA";
@@ -44,7 +45,7 @@ async function withVault(
     const root = join(base, "vault");
     await run((await createVault(root)).storage, root);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -140,7 +141,7 @@ Deno.test("board migration: an older device that meets a newer board stops writi
     // Opening afresh is refused by name too.
     await assertRejects(() => openBoard(older.storage, BOARD, DEVICE_A), SchemaError, "newer");
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -201,15 +202,13 @@ Deno.test("board migration: checkSchema looks without taking anything in, and sa
     assertEquals(await onOlder.store.checkSchema(), "refused");
     assert(onOlder.store.dirty, "the late edit waits in memory");
     // The newer device's chunks go away: it is readable again.
-    await Deno.remove(join(base, "older", boardFolder(BOARD), "changes", DEVICE_B), {
-      recursive: true,
-    });
+    await removeWithRetry(join(base, "older", boardFolder(BOARD), "changes", DEVICE_B));
     assertEquals(await onOlder.store.checkSchema(), "returned");
     assertEquals(onOlder.store.refusal, null);
     assertEquals(typeof await onOlder.store.save(), "string", "the late edit saves now");
     assertEquals(await onOlder.store.checkSchema(), "ok");
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 

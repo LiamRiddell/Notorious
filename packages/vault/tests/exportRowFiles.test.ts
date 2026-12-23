@@ -9,6 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { readExportFiles, writeExport } from "../module.ts";
 import { handleExportMessage } from "../src/exportWriter.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Runs `test` with a new empty folder, removed after.
@@ -18,7 +19,7 @@ async function inFolder(test: (folder: string) => Promise<void>): Promise<void> 
   try {
     await test(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

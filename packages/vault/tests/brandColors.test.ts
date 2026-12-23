@@ -8,7 +8,13 @@
 import { AS_TEST_DEVICE, TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import {
   migrateTree,
   readTreeSchema,
@@ -49,7 +55,7 @@ async function withVault(run: (folder: string, root: string) => Promise<void>): 
       .close();
     await run(folder, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -159,7 +165,7 @@ Deno.test("brand colors: a vault moved while open refuses the change by name, an
     const vault = await VaultService.start(folder, newId(), false);
     await vault.addBrandColor("ink", "Ink", "#111111", null);
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const error = await assertRejects(
         () => vault.addBrandColor("sea", "Sea", "#2e8b57", null),
@@ -171,7 +177,7 @@ Deno.test("brand colors: a vault moved while open refuses the change by name, an
       assertEquals(vault.brandColors(), [{ id: "ink", name: "Ink", hex: "#111111" }]);
       assertEquals(vault.unsaved(), []);
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     // Back in place, a change goes through again.
     assertEquals((await vault.addBrandColor("sea", "Sea", "#2e8b57", null)).length, 2);
@@ -198,7 +204,7 @@ async function withOldVault(
     assertEquals(readTreeSchema(old.document), 1);
     await run(folder, storage);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

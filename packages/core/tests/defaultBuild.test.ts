@@ -30,6 +30,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { type AppCoreOptions } from "../src/appCoreOptions.ts";
 import { PLUGINS_SETTING } from "../src/pluginSettings.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * The edits to a board a default build offers, and nothing else: notes, text, links and the canvas
@@ -118,7 +119,7 @@ async function inDefaultBuild(
     await body(core);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

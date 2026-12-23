@@ -12,7 +12,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, composeWorkerEntries, PageBridge } from "@notorious/core";
@@ -221,7 +221,7 @@ async function withBoard(
     agent?.close();
     for (const bridge of bridges) bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

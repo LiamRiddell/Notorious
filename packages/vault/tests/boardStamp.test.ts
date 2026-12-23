@@ -7,13 +7,14 @@
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { boardStamp, LocalFolderStorage, MAX_STAMP_FILES, newId, VaultService } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   const root = await Deno.makeTempDir({ prefix: "notorious-stamp-" });
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 
@@ -56,7 +57,7 @@ Deno.test("a document with no edit files has a stamp, and a changed writer folde
     assert(/^[0-9a-f]{32}$/.test(empty));
     await put(root, "docs/d/changes/r1/000001.chg");
     const one = await boardStamp(storage, "docs/d");
-    await Deno.remove(join(root, "docs/d/changes/r1"), { recursive: true });
+    await removeWithRetry(join(root, "docs/d/changes/r1"));
     await put(root, "docs/d/changes/r2/000001.chg");
     assertNotEquals(await boardStamp(storage, "docs/d"), one);
   });

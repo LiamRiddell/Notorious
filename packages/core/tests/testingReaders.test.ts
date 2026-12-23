@@ -8,7 +8,7 @@ import { join } from "@std/path";
 import { InputError } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { boardOf, openVaultOf, snapshotOf, treeChangeOf } from "../testing.ts";
 
 Deno.test("test readers: each reads its own answer and refuses the others", async () => {
@@ -35,7 +35,7 @@ Deno.test("test readers: each reads its own answer and refuses the others", asyn
     assertThrows(() => boardOf(created), InputError);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -21,6 +21,7 @@ import { MemoryAppState, newId, VaultService } from "@notorious/vault";
 import { IOError, isNotoriousError, toWire } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
+import { removeWithRetry } from "#test-kit";
 
 const REPLICA = "01JB8Q00000000000000000AAA";
 /**
@@ -101,7 +102,7 @@ async function withRoot(run: (root: string, logged: string[]) => Promise<void>):
     await run(root, logged);
   } finally {
     unroute();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

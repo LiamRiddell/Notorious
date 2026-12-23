@@ -14,6 +14,8 @@ import {
   EVENTUALLY_LIMIT_MS,
   expectPrototypeUntouched,
   PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
 } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
@@ -69,7 +71,7 @@ async function withTwoVaults(run: (vaults: TwoVaults) => Promise<void>): Promise
     await run({ core, root, appState, first, second });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -303,7 +305,7 @@ Deno.test("vaults: a vault moved while an agent works in it refuses its edits by
     const events: AppEvent[] = [];
     const stop = core.listen((event) => events.push(event));
     const moved = join(root, "Moved research");
-    await Deno.rename(first.path, moved);
+    await renameWithRetry(first.path, moved);
     // The health report names the moved vault, not the one on screen.
     await until(() =>
       events.some((event) =>

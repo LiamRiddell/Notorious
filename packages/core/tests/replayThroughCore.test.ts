@@ -9,7 +9,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   REPLAY_COMPARISON,
   REPLAY_FRAME,
@@ -50,7 +50,7 @@ async function withBoard(run: (opened: Opened) => Promise<void>): Promise<void> 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

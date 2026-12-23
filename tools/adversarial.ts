@@ -306,3 +306,8 @@ export function assertFasterThan(
 }
 
 export { CALCULATION_NOTES, PROSE_LINES } from "./noteCorpus.ts";
+/**
+ * Removing and moving a folder something may still hold, tried again for a bounded time
+ * (tools/folderRetry.ts).
+ */
+export { removeWithRetry, renameWithRetry } from "./folderRetry.ts";

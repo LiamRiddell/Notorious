@@ -16,6 +16,7 @@ import { agentContentWindow } from "../src/agentContentReads.ts";
 import { AppCore } from "../src/appCore.ts";
 import { MemoryKeyStore } from "../src/keyStore.ts";
 import { vaultWithDataset } from "./datasetVaultKit.ts";
+import { removeWithRetry } from "#test-kit";
 
 const ROWS = ["Acme", "Globex", "Initech"];
 
@@ -82,7 +83,7 @@ async function withKit(run: (kit: Kit) => Promise<void>): Promise<void> {
     await run({ core, board, document });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

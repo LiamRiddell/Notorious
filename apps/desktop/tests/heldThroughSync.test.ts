@@ -25,6 +25,7 @@ import {
   vaultFloors,
 } from "@notorious/vault";
 import type { BlockKind } from "@notorious/protocol";
+import { removeWithRetry } from "#test-kit";
 
 const KEY = Uint8Array.from({ length: 32 }, (_, i) => (i * 5 + 1) % 256);
 
@@ -97,6 +98,6 @@ Deno.test("held through sync: a pass sends the note board and keeps the table bo
   } finally {
     channel.port1.close();
     channel.port2.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });

@@ -10,7 +10,7 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { encodeBase64 } from "@std/encoding";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { LINK_PREVIEW_FRESH_MS } from "@notorious/protocol/linkPreview";
 import {
   decodeLinkFile,
@@ -272,6 +272,6 @@ Deno.test("link previews: a folder keeps them as files named by the address's ha
     assertEquals(await again.clear(), 1);
     assertEquals([...Deno.readDirSync(join(folder, "linkPreviews"))].length, 0);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

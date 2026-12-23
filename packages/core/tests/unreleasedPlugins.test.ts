@@ -21,6 +21,7 @@ import type { CoreStart } from "../src/coreMessages.ts";
 import { pluginOptionsOf } from "../src/coreParts.ts";
 import { NO_COMPOSITION } from "../src/corePluginOptions.ts";
 import { PLUGINS_SETTING } from "../src/pluginSettings.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Starts a core of the public build on `state` with `extra` options, hands it to `body` and
@@ -46,7 +47,7 @@ async function withCore(
     await body(core);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -17,6 +17,7 @@ import { statusKey } from "../src/vaultStatus.ts";
 import { keptStatus, readKeptStatus } from "../src/keptVaultStatus.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask, command, openVaultOf, send, snapshotOf } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 const FORMAT = FORMAT_VERSIONS.vault;
 
@@ -88,6 +89,6 @@ Deno.test("kept status: an earlier format's vault an earlier build called damage
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   boardFolder,
@@ -153,7 +153,7 @@ async function withVault(
     const { storage } = await createVault(join(base, "vault"), new Date(), null, null, device);
     await run(storage);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

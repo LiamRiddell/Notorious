@@ -5,7 +5,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { FIRST_VAULT_NAME, SESSION_SETTING } from "../src/appCoreTypes.ts";
@@ -47,7 +47,7 @@ Deno.test("crash: a clean exit leaves no marker, so the next start reports nothi
       assertEquals((await core.snapshot()).crash, null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -61,7 +61,7 @@ Deno.test("crash: a session that ended without a clean exit is reported at the n
       assertEquals((await core.snapshot()).crash, { startedAt: "2026-10-06T09:00:00.000Z" });
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -79,7 +79,7 @@ Deno.test("crash: once the person has seen the notice, a reloaded page is not to
       assertEquals(typeof await appState.getSetting(SESSION_SETTING), "string");
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -99,7 +99,7 @@ Deno.test("crash: a development run leaves no marker, so killing it is no crash"
       });
     }, true);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -127,7 +127,7 @@ Deno.test("crash: a last session Windows closed (Alt+F4) is no crash; the next r
     await afterCrash.close();
     await afterClose.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -153,7 +153,7 @@ Deno.test("lost app data: a vault where onboarding puts the first one is offered
       assertEquals((await core.snapshot()).lostVault, null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -170,6 +170,6 @@ Deno.test("lost app data: a true first run, or a folder posing as the manifest, 
       assertEquals((await core.snapshot()).lostVault, null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

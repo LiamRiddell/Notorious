@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, NUMERIC_EDGES, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { LimitExceededError } from "@notorious/validation/errors";
 import {
   checkSpace,
@@ -35,7 +35,7 @@ async function inFolder(test: (folder: string) => Promise<void>): Promise<void> 
   try {
     await test(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

@@ -15,6 +15,7 @@ import {
   expectPrototypeUntouched,
   present,
   PROTOTYPE_WORDS,
+  removeWithRetry,
 } from "#test-kit";
 import { AGENT_MCP_MODE_COMMAND } from "@notorious/commands";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
@@ -121,7 +122,7 @@ async function withCore(
   } finally {
     await endpoint.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

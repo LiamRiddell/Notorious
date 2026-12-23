@@ -28,6 +28,7 @@ import { CompactionQueue } from "../src/compaction.ts";
 import { compactFiles } from "../src/compactionFiles.ts";
 import type { RebuiltState } from "../src/compactionRebuild.ts";
 import { type Rebuild, rebuildHere } from "../src/compactionSupervisor.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Compaction from a document's files alone (compactionFiles.ts, #2058): the vault worker lists the
@@ -228,7 +229,7 @@ Deno.test("compaction from files: a content document is compacted after it unloa
     const value = contentPlainValue(reopened.document, CELLS);
     assertEquals(Object.keys(Reflect.get(value, "cells") ?? {}).length, 40);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -394,7 +395,7 @@ Deno.test("compaction from files: a content document whose worker dies mid-run k
     assertEquals((await listSnapshots(saved.storage, saved.folder)).length, 1);
     assertEquals(await cellsRead(saved.storage, saved.folder), 40);
   } finally {
-    await Deno.remove(saved.root, { recursive: true });
+    await removeWithRetry(saved.root);
   }
 });
 
@@ -418,6 +419,6 @@ Deno.test("compaction from files: a content document whose worker never answers 
     assertEquals((await listSnapshots(saved.storage, saved.folder)).length, 1);
     assertEquals(await cellsRead(saved.storage, saved.folder), 40);
   } finally {
-    await Deno.remove(saved.root, { recursive: true });
+    await removeWithRetry(saved.root);
   }
 });

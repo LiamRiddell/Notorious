@@ -9,7 +9,12 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -63,7 +68,7 @@ async function withBoards(
     await run({ core, clock, root, path, boards });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -209,14 +214,14 @@ Deno.test("unload: a board whose save fails stays loaded, its vault says why, an
     assertEquals((await core.run(board, [note("kept")], null)).ok, true);
     // The vault folder goes away, so no save can go through.
     const away = join(root, "Away");
-    await Deno.rename(path, away);
+    await renameWithRetry(path, away);
     assertEquals((await core.run(board, [note("unsaved")], null)).ok, true);
     await wait(core, clock, IDLE_UNLOAD_MS);
     assertEquals(core.residency.loaded, [board], "kept with its changes");
     const health = (await core.snapshot()).health;
     assert(health.saveProblem !== null || health.reach !== "ok", "the vault says why");
     // The folder comes back: the next wait saves and unloads it, and nothing was lost.
-    await Deno.rename(away, path);
+    await renameWithRetry(away, path);
     await wait(core, clock, IDLE_UNLOAD_MS);
     assertEquals(core.residency.loaded, []);
     assertEquals(await blocksOf(core, board), ["kept", "unsaved"]);

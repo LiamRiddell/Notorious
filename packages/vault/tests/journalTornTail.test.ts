@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   BoardJournal,
@@ -21,7 +21,7 @@ async function withFolder(run: (folder: string) => Promise<void>): Promise<void>
   try {
     await run(join(root, "journal"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -205,6 +205,6 @@ Deno.test("journal torn tail: two crashes in a row, the second after a cut-off r
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 });

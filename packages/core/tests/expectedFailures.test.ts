@@ -7,7 +7,7 @@
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import type { WorkerChannel } from "@notorious/protocol";
 import { ArgumentError, IOError, NotFoundError } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
@@ -171,7 +171,7 @@ Deno.test("expected failures: a key file that cannot be written refuses, logs no
     await store.put(MODEL, "key-one");
     assertEquals(await store.get(MODEL), "key-one");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

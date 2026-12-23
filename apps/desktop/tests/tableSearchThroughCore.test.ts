@@ -10,7 +10,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, expectPrototypeUntouched, present } from "#test-kit";
+import { assertFasterThan, expectPrototypeUntouched, present, removeWithRetry } from "#test-kit";
 import { SEARCH_RESULTS, type SearchResults } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, composeWorkerEntries, PageBridge } from "@notorious/core";
@@ -62,7 +62,7 @@ async function withBoard(run: (opened: Opened) => Promise<void>): Promise<void> 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

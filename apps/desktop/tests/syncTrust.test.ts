@@ -41,6 +41,7 @@ import {
   serveWarden,
 } from "@notorious/vault";
 import { SchemaError } from "@notorious/model";
+import { removeWithRetry } from "#test-kit";
 import "#sticky-kind";
 
 const LAPTOP: DeviceIdentity = {
@@ -141,7 +142,7 @@ async function caseA(open: () => Promise<VaultStorage>): Promise<void> {
     ]);
   } finally {
     for (const device of devices) device.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -210,7 +211,7 @@ Deno.test("sync trust: case B: two devices holding different doc.json files both
     }
   } finally {
     for (const device of devices) device.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -294,7 +295,7 @@ async function caseD(open: () => Promise<VaultStorage>): Promise<void> {
     for (const path of held) assertEquals((await sent()).has(path), true, "released");
   } finally {
     for (const device of devices) device.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -352,7 +353,7 @@ Deno.test("sync trust: case D: a held record that does not read stops the pass, 
     assert((await walkFiles(remote)).size > 0);
   } finally {
     for (const device of devices) device.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -431,7 +432,7 @@ Deno.test("sync trust: a sync killed at each step never shows a pointed block wi
     assertEquals((await openBoard(complete, main.id, NEW_DEVICE)).board.block("n1")?.kind, "note");
   } finally {
     for (const device of devices) device.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 

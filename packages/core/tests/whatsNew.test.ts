@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { WHATS_NEW_SETTING } from "../src/appCoreTypes.ts";
@@ -112,7 +112,7 @@ Deno.test("what's new: seen on a first run, shown once after a new version, then
       await later.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -149,7 +149,7 @@ Deno.test("updates: a source's state reaches the window, and its commands reach 
     }
     await assertRejects(() => NO_UPDATES.install());
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

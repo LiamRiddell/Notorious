@@ -14,6 +14,7 @@ import { AppCore } from "../src/appCore.ts";
 import { READ_ONLY_MESSAGES } from "../src/boardReadOnly.ts";
 import { refusalOf } from "../src/pageBridge.ts";
 import { recordOf } from "../testing.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 /**
  * A core with one vault holding one board, its folder's path and the board's id.
@@ -35,7 +36,7 @@ async function withBoard(
     await run(core, root, path, board);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -68,7 +69,7 @@ Deno.test("read-only: a vault moved away refuses the person's and an agent's edi
     await agent.hello({ kind: "agent", name: "Research agent" });
     await agent.subscribe(board);
     const away = join(root, "Away");
-    await Deno.rename(path, away);
+    await renameWithRetry(path, away);
     assert(await reachIs(core, "moved"), "the core sees the vault moved");
     assertEquals(core.readOnlyReason(board), "vault_moved");
     const refused = await core.run(board, [note("during")], null);
@@ -87,7 +88,7 @@ Deno.test("read-only: a vault moved away refuses the person's and an agent's edi
     const read = await agent.read(board, ["before"]);
     assert(read.type !== "refused", "the agent can still read");
     // The folder comes back: edits go through again, and nothing refused was made.
-    await Deno.rename(away, path);
+    await renameWithRetry(away, path);
     assert(await reachIs(core, "ok"), "the core sees the vault back");
     assertEquals(core.readOnlyReason(board), null);
     assertEquals((await core.run(board, [note("after")], null)).ok, true);

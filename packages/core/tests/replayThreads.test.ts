@@ -8,7 +8,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { REPLAY_SESSION, REPLAY_TIMELINE } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -38,7 +38,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

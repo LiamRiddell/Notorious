@@ -9,7 +9,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
@@ -80,6 +80,6 @@ Deno.test("failed board worker: the board comes back with every note told done, 
     stop();
     restore();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

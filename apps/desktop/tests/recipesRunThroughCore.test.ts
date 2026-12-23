@@ -14,7 +14,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals, assertStringIncludes, fail } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { check, ownField } from "@notorious/validation";
 import { RECIPE_LIST_ANSWER } from "@notorious/protocol/recipe";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -139,7 +139,7 @@ async function withRig(run: (rig: Rig) => Promise<void>): Promise<void> {
     await run({ core, gateway, first, second, root, open });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

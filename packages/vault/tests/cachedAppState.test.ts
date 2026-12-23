@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   type AppState,
   AppStateError,
@@ -214,6 +214,6 @@ Deno.test("over the state file, a setting survives the app closing", async () =>
     second.close();
     assert((await Deno.stat(join(folder, "state.kv"))).isFile);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

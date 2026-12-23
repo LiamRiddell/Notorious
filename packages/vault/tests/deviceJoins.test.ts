@@ -16,6 +16,7 @@ import { createBoard, openBoard } from "../src/boards.ts";
 import { boardFolder } from "../src/document.ts";
 import { DeviceKeyError } from "../src/deviceKeys.ts";
 import { revokeDevice } from "../src/vaultDevices.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A computer's identity: its replica id and its key's seed.
@@ -61,7 +62,7 @@ async function withVault(
     await addNote(storage, id, FIRST, "first");
     await run(folder, storage, id);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

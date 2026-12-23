@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import {
   boardFolder,
@@ -55,7 +55,7 @@ async function withBoard(
       : await DocumentStore.open(storage, boardFolder(made.id), REPLICA, limit);
     await run(store, Board.open(store.document), storage, made.id, root);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

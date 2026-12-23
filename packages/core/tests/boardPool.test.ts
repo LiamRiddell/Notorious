@@ -13,7 +13,7 @@ import { ArgumentError } from "@notorious/validation/errors";
 import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
 import { PageBridge } from "../src/pageBridge.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { send, treeChangeOf } from "../testing.ts";
 import {
   BoardPool,
@@ -212,7 +212,7 @@ Deno.test("pool: after a worker restart the core reopens the board with every ch
     assertEquals((await core.run(board, [move], null)).ok, true);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -284,7 +284,7 @@ Deno.test("pool: a stopped board is refused by name through the core, and Reopen
     bridge.close();
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

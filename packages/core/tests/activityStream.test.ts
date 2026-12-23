@@ -9,7 +9,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
 import { ACTIVITY_LISTED, ACTIVITY_SNAPSHOT, type ActivityEntry } from "@notorious/protocol";
@@ -52,7 +52,7 @@ async function withVault(boards: number, run: (stream: Stream) => Promise<void>)
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -370,6 +370,6 @@ Deno.test("activity: an agent's thread survives closing the core and opening the
       assertEquals((await list(bridge, made.vault)).threads, [made.thread]);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

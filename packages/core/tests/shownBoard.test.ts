@@ -7,7 +7,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assertEquals, assertRejects } from "@std/assert";
 import { ownField } from "@notorious/validation";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { shownBoardSetting } from "../src/appCoreTypes.ts";
@@ -64,7 +64,7 @@ Deno.test("shown board: remembered, read back after a restart, and forgotten for
       assertEquals((await core.snapshot()).vault?.board, null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -87,7 +87,7 @@ Deno.test("shown board: a board the vault does not hold, or deleted since, is ne
       assertEquals(await appState.getSetting(shownBoardSetting(vault)), plan);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -110,7 +110,7 @@ Deno.test("shown board: anything but a board id or null is refused, prototype na
       assertEquals((await core.snapshot()).vault?.board, null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -122,6 +122,6 @@ Deno.test("shown board: with no vault open nothing is remembered", async () => {
       assertEquals(ownField(answer, "vault"), null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

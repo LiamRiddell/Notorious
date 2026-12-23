@@ -29,6 +29,7 @@ import {
   testOf,
 } from "../src/providerDiscovery.ts";
 import { ProviderLists } from "../src/providerLists.ts";
+import { removeWithRetry } from "#test-kit";
 
 const KEY = "sk-SECRETKEY-0123456789abcdef4f2c";
 const GOOD: Discovery = { offered: true, models: ["m1", "m2"], truncated: false };
@@ -380,7 +381,7 @@ Deno.test("discovery: a full disk when the list is kept is logged, the answer is
       rig.done();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -400,7 +401,7 @@ Deno.test("discovery: removing a provider deletes its list", async () => {
       rig.done();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

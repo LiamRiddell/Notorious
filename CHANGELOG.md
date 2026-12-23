@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.22 (2026-12-23)
+
+### Fixed
+
+- The full words of a model menu note show as its tooltip, and the toast after deleting a frame shows its hint about Ctrl+Backspace as its own lines instead of cutting it off.
+
 ## 0.35.21 (2026-12-23)
 
 ### Fixed

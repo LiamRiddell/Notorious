@@ -10,7 +10,7 @@
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { BUILT_IN_MARK } from "@notorious/mcp-gateway";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -135,7 +135,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

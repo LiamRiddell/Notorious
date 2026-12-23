@@ -23,6 +23,7 @@ import {
 import { failFastForRestart } from "@notorious/shell";
 import { UnexpectedError } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A stand-in Restart Manager that keeps what it was asked and answers `answer`.
@@ -121,7 +122,7 @@ Deno.test("restart: a start compares with the last restart and writes its own ti
     const fourth = new Date(third.getTime() + 180_000);
     assertEquals(takeRestart(folder, [RESTARTED_ARGUMENT], fourth).loop, false);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -145,7 +146,7 @@ Deno.test("restart: a damaged, oversized or hostile restart file is no restart b
       assertEquals(await Deno.readTextFile(join(folder, RESTART_FILE)), now.toISOString());
     }
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -161,7 +162,7 @@ Deno.test("restart: a folder that cannot hold the file still starts, as restarte
       assertEquals(takeRestart(odd, [RESTARTED_ARGUMENT]), { restarted: true, loop: false });
     }
   } finally {
-    await Deno.remove(odd, { recursive: true });
+    await removeWithRetry(odd);
   }
 });
 

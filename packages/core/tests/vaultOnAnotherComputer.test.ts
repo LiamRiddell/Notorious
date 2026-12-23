@@ -11,6 +11,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask, askBoard, boardOf, command } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A computer: a core with its own app data, and the page's way to it.
@@ -96,7 +97,7 @@ Deno.test("another computer: a vault with no app data of its own there opens, is
     assertEquals((await addSticky(back.bridge, board, "five"))["ok"], true);
     await back.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -133,6 +134,6 @@ Deno.test("another computer: with the vault open on both at once, neither loses 
       await next.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

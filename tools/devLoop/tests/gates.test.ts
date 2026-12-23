@@ -1,4 +1,3 @@
-import { removeWithRetry } from "./removeFolder.ts";
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
 import { FeedbackStore } from "../../devFeedback/store.ts";
@@ -12,6 +11,7 @@ import {
   runLightGates,
 } from "../gates.ts";
 import { git } from "../snapshot.ts";
+import { removeWithRetry } from "#test-kit";
 
 async function repository(): Promise<string> {
   const root = await Deno.makeTempDir({ prefix: "devloop-gate-" });
@@ -137,7 +137,7 @@ Deno.test("gates: a file name that starts with a dash is never handed to deno, a
     assert(results.length > 0);
     assert(results.every((gate) => !gate.output.includes("--unstable-ffi")));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

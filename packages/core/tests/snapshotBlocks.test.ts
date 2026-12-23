@@ -9,7 +9,7 @@ import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
-import { eventually, present } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { ask, askBoard, command, follow, nextEvent, treeChangeOf } from "../testing.ts";
 
 /**
@@ -33,7 +33,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

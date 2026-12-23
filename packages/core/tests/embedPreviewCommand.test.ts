@@ -4,7 +4,7 @@
  * and a hostile address or setting is refused or answered with nothing.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { EMBED_PREVIEW_READ, type EmbedPreviewView } from "@notorious/protocol";
 import { check } from "@notorious/validation";
@@ -40,7 +40,7 @@ async function withCore(
     await run(core);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

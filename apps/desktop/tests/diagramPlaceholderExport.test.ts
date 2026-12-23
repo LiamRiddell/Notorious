@@ -9,7 +9,7 @@
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { delay } from "@notorious/common";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "@notorious/core";
@@ -73,6 +73,6 @@ Deno.test("a diagram exported with its plugin off is written as it is with the p
     assert(on.some((text) => text.includes("Costs")), "the diagram is in the export");
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

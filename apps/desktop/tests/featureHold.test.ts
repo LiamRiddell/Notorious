@@ -7,7 +7,7 @@
  */
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "@notorious/core";
 import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
@@ -46,7 +46,7 @@ async function withBoard(
     await body(core, present((await boardInProject(core, "Trip")).board, "Trip"));
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

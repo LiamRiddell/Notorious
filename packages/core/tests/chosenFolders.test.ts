@@ -12,7 +12,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { FolderRefusal } from "../src/vaultStatus.ts";
@@ -59,7 +59,7 @@ async function withCore(
     await run(core, root, elsewhere);
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -171,6 +171,6 @@ Deno.test("chosen folders: with no dialog, a named folder is taken as it is", as
     assertEquals((await core.snapshot()).vault?.path, join(root, "Elsewhere", "Trip"));
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

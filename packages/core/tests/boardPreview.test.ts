@@ -8,7 +8,7 @@ import { ArgumentError } from "@notorious/validation/errors";
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64 } from "@std/encoding";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import type { BoardPreviewView, PreviewLook } from "@notorious/protocol";
 import { AppCore } from "../src/appCore.ts";
@@ -280,7 +280,7 @@ Deno.test("preview store on disk: written whole, read back, damaged files read a
     await Deno.mkdir(path);
     assertEquals(await store.read(VAULT, BOARD, "light"), null);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -299,7 +299,7 @@ Deno.test("preview store on disk: names that escape the folder are refused", asy
     }
     assertEquals([...Deno.readDirSync(folder)].length, 0);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -333,7 +333,7 @@ Deno.test("preview store on disk: a sweep lets the oldest go and clears stale te
     // A folder that is not there sweeps nothing.
     assertEquals(await new FolderPreviewStore(join(folder, "none")).sweep(1), 0);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -361,7 +361,7 @@ async function withVault(
     await run(core, entry?.documentId ?? "", root);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -397,7 +397,7 @@ Deno.test("board preview commands: saved, read back for its look, and kept on di
     const vaults = [...Deno.readDirSync(folder)];
     assertEquals(vaults.length, 1);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -483,6 +483,6 @@ Deno.test("board preview commands: another vault's preview file is not this vaul
       assertEquals(decodePreview(OTHER, "light", bytes), null);
     }, folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

@@ -10,7 +10,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { BOARD_RESTORE, type BoardRestoreView, type CommandCall } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -63,7 +63,7 @@ async function withBoard(
     try {
       await core.close();
     } finally {
-      await Deno.remove(root, { recursive: true });
+      await removeWithRetry(root);
     }
   }
 }

@@ -9,7 +9,7 @@
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { builtInScope } from "../src/builtInAgent.ts";
@@ -106,7 +106,7 @@ async function withVault(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -232,7 +232,7 @@ Deno.test("no board and no vault open (a vault closed under the chat): the run i
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

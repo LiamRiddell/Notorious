@@ -9,6 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { PAGE_FILE_NAMES, readPageAssetsIn } from "../ui/appPage.ts";
 import { PageSource, type ServedPage } from "../ui/pageSource.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * A temporary folder holding a bundle, removed after `body` runs.
@@ -21,7 +22,7 @@ async function withBundle(body: (folder: string) => Promise<void>): Promise<void
   try {
     await body(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

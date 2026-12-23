@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import type { ThreadRecord } from "@notorious/model";
 import type { ThreadMessageView } from "@notorious/protocol";
 import {
@@ -50,7 +50,7 @@ async function withPaths(run: (paths: Paths) => Promise<void>): Promise<void> {
       threads: join(journal, THREAD_JOURNAL_FOLDER),
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import {
   appDataFolder,
   type AppState,
@@ -27,7 +27,7 @@ async function bothStores(run: (state: AppState) => Promise<void>): Promise<void
     await run(kv);
   } finally {
     kv.close();
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 
@@ -91,7 +91,7 @@ Deno.test("the KV store ignores records someone else changed on disk", async () 
     assertEquals(await state.getVault("y"), undefined);
     state.close();
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -168,6 +168,6 @@ Deno.test("KvAppState: closing twice does nothing, and the folder can be removed
     assertEquals(await again.getSetting("theme"), "dark");
     again.close();
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

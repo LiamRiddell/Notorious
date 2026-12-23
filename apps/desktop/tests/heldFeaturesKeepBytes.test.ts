@@ -10,7 +10,7 @@
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { delay } from "@notorious/common";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "@notorious/core";
@@ -72,7 +72,7 @@ async function whatIsRead(core: AppCore, board: string, folder: string): Promise
   const markdown = await core.exportBoard(board, "markdown", out);
   const files = [...canvas.written, ...markdown.written];
   const texts = await Promise.all(files.map((file) => Deno.readTextFile(join(out, file))));
-  await Deno.remove(out, { recursive: true });
+  await removeWithRetry(out);
   return [JSON.stringify({ blocks: opened.blocks, connectors: opened.connectors }), ...texts];
 }
 
@@ -119,7 +119,7 @@ async function inFolder(prefix: string, body: (root: string) => Promise<void>): 
   try {
     await body(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PATH_ESCAPES, PROTOTYPE_WORDS } from "#test-kit";
+import { PATH_ESCAPES, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ArgumentError } from "@notorious/validation/errors";
 import { FolderRelationshipFiles, NO_RELATIONSHIP_FILES } from "../src/relationshipFiles.ts";
 
@@ -26,7 +26,7 @@ async function withFolder(
   try {
     await test(new FolderRelationshipFiles(folder), folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

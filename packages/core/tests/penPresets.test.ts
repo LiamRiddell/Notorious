@@ -9,7 +9,7 @@
  */
 import { assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { DEFAULT_PEN_PRESETS } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -222,7 +222,7 @@ Deno.test("pen presets: through the commands, in the snapshot, kept across a res
     assertEquals((await again.snapshot()).penPresets, DEFAULT_PEN_PRESETS);
   } finally {
     await again.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -245,6 +245,6 @@ Deno.test("pen presets: two windows changing at once both keep their change", as
     assertEquals(kept.pressure, false);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

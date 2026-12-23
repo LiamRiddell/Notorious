@@ -10,7 +10,7 @@ import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MAX_RUN_OPERATIONS } from "@notorious/protocol";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
@@ -65,7 +65,7 @@ async function withWholeBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

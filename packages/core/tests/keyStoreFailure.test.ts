@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import {
   InvalidOperationError,
@@ -160,7 +160,7 @@ async function withLog(run: (root: string, lines: string[]) => Promise<void>): P
     await run(root, lines);
   } finally {
     unroute();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

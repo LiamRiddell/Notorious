@@ -10,7 +10,12 @@
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
-import { EVENTUALLY_LIMIT_MS, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  EVENTUALLY_LIMIT_MS,
+  expectPrototypeUntouched,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { AgentSession, McpGateway, type Scope } from "@notorious/mcp-gateway";
 import { SEARCH_RESULTS, type SearchResults } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -50,7 +55,7 @@ async function withBoard(run: (opened: Opened) => Promise<void>): Promise<void> 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

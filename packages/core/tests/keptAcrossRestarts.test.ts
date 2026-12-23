@@ -8,7 +8,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { treeChangeOf } from "../testing.ts";
 import { runBoardCommand } from "./projectKit.ts";
@@ -62,7 +62,7 @@ async function withBoard(
       await again.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

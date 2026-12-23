@@ -25,6 +25,7 @@ import {
   sidesOf,
   utf8,
 } from "./syncKit.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 /**
  * Opens the fake S3 server's bucket as the sync worker does, through its fenced opener.
@@ -188,7 +189,7 @@ Deno.test("remote sync: a vault folder moved while syncing stops the pass, and n
       list: async (path) => {
         if (!moved) {
           moved = true;
-          await Deno.rename(folder, join(root, "moved"));
+          await renameWithRetry(folder, join(root, "moved"));
         }
         return await remote.list(path);
       },
@@ -205,6 +206,6 @@ Deno.test("remote sync: a vault folder moved while syncing stops the pass, and n
     assertEquals(held.length, 7, "the server keeps every file");
   } finally {
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

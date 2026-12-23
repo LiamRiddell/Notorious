@@ -22,7 +22,13 @@ import {
   syncFolder,
   withVaults,
 } from "./historyKit.ts";
-import { assertFasterThan, expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  assertFasterThan,
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import { Board, CrdtDocument, type HistorySpan, historySpans } from "@notorious/model";
 import {
   archivedChanges,
@@ -544,7 +550,7 @@ Deno.test("thinning: the vault worker thins a board it lets go, under the vault'
     assertEquals(history.archive.length, 1);
     await vault.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -4,7 +4,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { MANIFEST_FILE } from "@notorious/vault";
 import { isVaultName } from "../src/vaultNames.ts";
 import { vaultIdIn } from "../src/vaultFiles.ts";
@@ -75,7 +75,7 @@ Deno.test("vaultIdIn: the id in a folder's vault file, and null for anything els
       assertEquals(await vaultIdIn(root), null, text.slice(0, 40));
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -89,7 +89,7 @@ Deno.test("vaultIdIn: hostile: a prototype name as the id is never one", async (
       }
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -8,7 +8,7 @@ import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/asse
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { ProtocolError } from "@notorious/protocol";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { refusalOf } from "../src/pageBridge.ts";
 import { VaultRestarted, VaultThread } from "../src/vaultThread.ts";
@@ -46,7 +46,7 @@ async function withFolder(prefix: string, body: (root: string) => Promise<void>)
   try {
     await body(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

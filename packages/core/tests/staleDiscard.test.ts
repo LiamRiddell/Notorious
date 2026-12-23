@@ -15,6 +15,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * What each test gets: the core, a page bridge to it, its boards, and a restart.
@@ -61,7 +62,7 @@ async function withBoards(boards: number, run: (opened: Opened) => Promise<void>
   } finally {
     bridge.close();
     for (const each of started) await each.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

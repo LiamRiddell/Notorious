@@ -10,7 +10,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, present } from "#test-kit";
+import { assertFasterThan, present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { BOARD_END } from "@notorious/protocol";
 import { ownField } from "@notorious/validation";
@@ -52,7 +52,7 @@ async function withWorker(
     await run(state, board, reopen);
   } finally {
     await state.service?.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -372,7 +372,7 @@ Deno.test("board port: adversarial: with a journal that cannot be written, a sav
     end.port.close();
   } finally {
     await state.service?.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

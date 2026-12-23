@@ -31,6 +31,7 @@ import {
   VaultAssets,
   VaultService,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const REPLICA = "01JB8Q00000000000000000AAA";
 const ENCODER = new TextEncoder();
@@ -44,7 +45,7 @@ async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

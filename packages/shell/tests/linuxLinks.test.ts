@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ArgumentError, UnexpectedError } from "@notorious/validation/errors";
 import {
   GIO_LIBRARIES,
@@ -230,7 +230,7 @@ Deno.test({
         assertEquals(await exists(join(home, name)), false, name);
       }
     } finally {
-      await Deno.remove(home, { recursive: true });
+      await removeWithRetry(home);
     }
   },
 });

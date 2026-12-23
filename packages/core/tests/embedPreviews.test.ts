@@ -8,7 +8,7 @@ import { ArgumentError } from "@notorious/validation/errors";
 import { assert, assertEquals, assertNotEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64 } from "@std/encoding";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MAX_EMBED_TITLE } from "@notorious/protocol";
 import {
   decodeEmbedFile,
@@ -509,7 +509,7 @@ Deno.test("embed previews: the folder store reads back what it wrote, refuses a 
     assertEquals(await store.read(name), null);
     assertEquals(await store.read(other), bytes);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -535,6 +535,6 @@ Deno.test("embed previews: the folder store never reads a link, a folder or a fi
     assertEquals(await Deno.stat(fresh).then(() => true), true);
     assertEquals(await Deno.stat(stale).then(() => true, () => false), false);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

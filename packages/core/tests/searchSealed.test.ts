@@ -9,7 +9,7 @@
 import "#sticky-core";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import { NotFoundError } from "@notorious/validation/errors";
 import type { WorkerChannel } from "@notorious/protocol";
@@ -96,7 +96,7 @@ async function inFolder(run: (folder: string) => Promise<void>): Promise<void> {
   try {
     await run(join(root, "search"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -11,7 +11,7 @@ import { STICKY_CORE } from "#sticky-core";
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import {
   type CommandCall,
@@ -84,7 +84,7 @@ async function withBoards(boards: number, run: (opened: Opened) => Promise<void>
   } finally {
     bridge.close();
     for (const each of started) await each.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -420,7 +420,7 @@ Deno.test("thread discard through the core: a thread found only in the vault's i
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

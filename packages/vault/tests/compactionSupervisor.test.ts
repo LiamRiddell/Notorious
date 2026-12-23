@@ -7,7 +7,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present } from "#test-kit";
+import { expectPrototypeUntouched, present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { IOError, LimitExceededError, TimeoutError } from "@notorious/validation/errors";
 import { routeErrorLog } from "@notorious/validation/errorReports";
@@ -209,7 +209,7 @@ Deno.test("fence: a compaction worker reads no vault, writes nothing and reaches
     const answer = await firstAnswer(module, compactionPermissions(), secret);
     assertEquals(answer, { read: true, write: true, net: true, env: true });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -296,7 +296,7 @@ Deno.test("fault: a compaction worker killed mid-run leaves the old snapshot rea
     assertEquals(await notesOn(vault, board), saved + COMPACT_AFTER_CHUNKS + 1);
     await vault.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

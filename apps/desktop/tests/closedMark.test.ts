@@ -6,6 +6,7 @@
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { CLOSED_MARK_FILE, takeClosedMark, writeClosedMark } from "../closedMark.ts";
+import { removeWithRetry } from "#test-kit";
 
 Deno.test("closed mark: written at once, then read once", async () => {
   const folder = await Deno.makeTempDir({ prefix: "notorious-closed-" });
@@ -19,7 +20,7 @@ Deno.test("closed mark: written at once, then read once", async () => {
     assertEquals(takeClosedMark(folder), true);
     assertEquals(takeClosedMark(folder), false);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -36,6 +37,6 @@ Deno.test("closed mark: a missing folder writes nothing and reads no mark, never
     writeClosedMark(odd);
     assertEquals(takeClosedMark(odd), false);
   } finally {
-    await Deno.remove(odd, { recursive: true });
+    await removeWithRetry(odd);
   }
 });

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/canvas",
-  "version": "0.35.21",
+  "version": "0.35.22",
   "exports": {
     ".": "./module.ts",
     "./plugin": "./plugin.ts"

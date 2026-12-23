@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   boardFolder,
@@ -54,7 +54,7 @@ async function withPair(run: (pair: Pair) => Promise<void>): Promise<void> {
     const two = present((await createVault(rootTwo)).storage);
     await run({ one, two, rootOne, rootTwo, base });
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -185,7 +185,7 @@ Deno.test("snapshot gate: a clear snapshot is remembered and taken in without a 
     assertEquals(await verdictsOf(pair.two).isClear(name), true);
     // A verdict stands for the snapshot, which never changes: with the content folder gone it is
     // not read again.
-    await Deno.remove(join(pair.rootTwo, boardFolder(content.id)), { recursive: true });
+    await removeWithRetry(join(pair.rootTwo, boardFolder(content.id)));
     const again = await openBoard(pair.two, main.id, REPLICA_B);
     assertEquals(again.store.waiting, []);
     assertEquals(again.board.block("n1")?.kind, "note");
@@ -483,7 +483,7 @@ Deno.test("verdicts: kept in a file, read by the next run, and the oldest go fir
     for await (const entry of Deno.readDir(join(folder, VERDICT_FOLDER))) names.push(entry.name);
     assertEquals(names, [VERDICT_FILE]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -513,7 +513,7 @@ Deno.test("verdicts: a record that is damaged, huge or hostile is no verdicts, n
     await mended.clear(name);
     assertEquals(await new SnapshotVerdicts(new FileVerdictStore(folder)).isClear(name), true);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -527,7 +527,7 @@ Deno.test("verdicts: a record that cannot be written leaves the verdict in memor
     await verdicts.clear(name);
     assertEquals(await verdicts.isClear(name), true);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

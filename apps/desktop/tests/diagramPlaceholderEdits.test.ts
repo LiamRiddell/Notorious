@@ -12,7 +12,7 @@
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { delay } from "@notorious/common";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -53,7 +53,7 @@ async function withDiagram(body: (core: AppCore, board: string) => Promise<void>
     await body(core, board);
   } finally {
     await core.close();
-    await Deno.remove(join(root), { recursive: true });
+    await removeWithRetry(join(root));
   }
 }
 

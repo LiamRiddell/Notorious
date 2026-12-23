@@ -9,7 +9,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, EVENTUALLY_LIMIT_MS, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { InvalidOperationError } from "@notorious/validation/errors";
 import { MANIFEST_FILE, MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
@@ -133,7 +133,7 @@ async function withMadeVault(
     });
     await run(appState, path, board, root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -156,7 +156,7 @@ Deno.test("remembered manifest: the record keeps the format and encryption the v
 Deno.test("format 2: a vault of an earlier format is refused in calm words, with nothing written", async () => {
   await withMadeVault(async (appState, path, _board, root) => {
     await forgeManifest(path, { format: 2 });
-    await Deno.remove(join(root, "journal"), { recursive: true }).catch(() => {});
+    await removeWithRetry(join(root, "journal")).catch(() => {});
     await withCore(appState, root, async (core) => {
       // This device opened it at format 3, so the lower number is a changed manifest.
       const changed = await assertRejects(() => core.openVault(path), InvalidOperationError);
@@ -177,7 +177,7 @@ Deno.test("format 2: a vault of an earlier format is refused in calm words, with
 Deno.test("format 4: a vault a newer Notorious wrote opens read-only, with the update words for the person and agents", async () => {
   await withMadeVault(async (appState, path, board, root) => {
     await forgeManifest(path, { format: 4 });
-    await Deno.remove(join(root, "journal"), { recursive: true }).catch(() => {});
+    await removeWithRetry(join(root, "journal")).catch(() => {});
     await withCore(appState, root, async (core) => {
       const opened = await core.openVault(path);
       assert(opened.vault !== null);

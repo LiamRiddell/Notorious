@@ -10,7 +10,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   applyContentEdits,
   type ContentEdit,
@@ -65,7 +65,7 @@ async function inFolder(test: (root: string) => Promise<void>): Promise<void> {
   try {
     await test(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

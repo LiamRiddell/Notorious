@@ -14,6 +14,7 @@ import { type DeviceIdentity, VaultError } from "../module.ts";
 import { MANIFEST_FILE } from "../src/vault.ts";
 import { NEW_TREE_DOCUMENT, newVaultShape } from "../src/newVaultFiles.ts";
 import { createVaultWithTree } from "../src/vaultStarts.ts";
+import { removeWithRetry } from "#test-kit";
 
 const DEVICE: DeviceIdentity = {
   replica: "01JB8Q00000000000000000DEV",
@@ -29,7 +30,7 @@ async function withTemporaryFolder(run: (root: string) => Promise<void>): Promis
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

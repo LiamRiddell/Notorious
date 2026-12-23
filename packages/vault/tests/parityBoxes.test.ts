@@ -10,7 +10,7 @@
 import "#every-plugin-model";
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board, migrateBoard, readSchema, rootsOfDocument, VaultTree } from "@notorious/model";
 import { boardFolder, DocumentStore, openVault } from "../module.ts";
 
@@ -104,7 +104,7 @@ Deno.test("the review vault's moved board opens with each block at its own map's
     const corners = new Set([...board.blocks().values()].map((block) => `${block.x},${block.y}`));
     assertEquals(corners.size, 8);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -143,6 +143,6 @@ Deno.test("the review vault as the app saved it, its boxes already written wrong
     const corners = new Set([...board.blocks().values()].map((block) => `${block.x},${block.y}`));
     assertEquals(corners.size, 8);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });

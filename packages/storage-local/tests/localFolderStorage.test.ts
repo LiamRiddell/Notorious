@@ -1,6 +1,7 @@
 import { storageConformance } from "@notorious/storage/conformance";
 import { join } from "@std/path";
 import { LocalFolderStorage } from "../module.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 /**
  * A fresh vault folder in a temporary folder of its own, whose disk fills up when asked: the
@@ -24,7 +25,7 @@ storageConformance("LocalFolderStorage", async ({ maxFileBytes }) => {
     fillUp: () => {
       full = true;
     },
-    takeAway: () => Deno.rename(folder, join(root, "moved")),
-    close: () => Deno.remove(root, { recursive: true }),
+    takeAway: () => renameWithRetry(folder, join(root, "moved")),
+    close: () => removeWithRetry(root),
   };
 });

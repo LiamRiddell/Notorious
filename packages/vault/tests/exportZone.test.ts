@@ -10,6 +10,7 @@ import { join } from "@std/path";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { DENO_DISK, type ExportDisk, writeExport, ZONE_MARK } from "../module.ts";
 import { handleExportMessage } from "../src/exportWriter.ts";
+import { removeWithRetry } from "#test-kit";
 
 /**
  * Runs `work` in a new folder that is removed after.
@@ -19,7 +20,7 @@ async function inFolder(work: (folder: string) => Promise<void>): Promise<void> 
   try {
     await work(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

@@ -10,7 +10,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import {
   HIDDEN_FAILURE,
@@ -20,7 +20,6 @@ import {
 } from "../src/agentMessages.ts";
 import { AppCore } from "../src/appCore.ts";
 import { agentThreads } from "../src/coreService.ts";
-import { removeWithRetry } from "./removeFolder.ts";
 
 const TRIP: KnownFolder = {
   path: "C:\\Users\\sam\\Documents\\Trip",

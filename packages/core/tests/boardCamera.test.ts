@@ -6,7 +6,7 @@
  */
 import { runBoardCommand } from "./projectKit.ts";
 import { assertEquals, assertRejects } from "@std/assert";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   type AppState,
   AppStateError,
@@ -53,7 +53,7 @@ async function inTemporaryRoot(run: (root: string) => Promise<void>): Promise<vo
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -1,7 +1,7 @@
 import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import type { WardenReply } from "@notorious/protocol";
 import {
@@ -59,7 +59,7 @@ async function withBoard(
     }
     await run(storage, boardFolder(id), store.document.exportSince(null));
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

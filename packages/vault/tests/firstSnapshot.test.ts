@@ -31,6 +31,7 @@ import {
 } from "../module.ts";
 import { compactFiles } from "../src/compactionFiles.ts";
 import { rebuildHere } from "../src/compactionSupervisor.ts";
+import { removeWithRetry } from "#test-kit";
 
 const REPLICA_B = "01JB8Q00000000000000000BBB";
 
@@ -67,7 +68,7 @@ async function withContent(run: (kit: Kit) => Promise<void>): Promise<void> {
     await store.save();
     await run({ storage, document, journal: new BoardJournal(join(root, "journal")), root });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

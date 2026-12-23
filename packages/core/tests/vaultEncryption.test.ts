@@ -10,7 +10,7 @@
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { decodeBase64Url, encodeBase64Url } from "@std/encoding";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId, VaultService } from "@notorious/vault";
 import { InvalidOperationError } from "@notorious/validation/errors";
 import { AppCore } from "../src/appCore.ts";
@@ -64,7 +64,7 @@ async function withCore(
     await run(core, root, store);
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -162,7 +162,7 @@ Deno.test("create encrypted: the key is kept before the first file, every file b
     }
   } finally {
     await core.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -195,7 +195,7 @@ Deno.test("create encrypted: a key store that cannot keep the key makes no vault
     assert(refused.message.includes("cannot reach Windows Credential Manager"), refused.message);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -254,7 +254,7 @@ Deno.test("encrypt: a key store that fails changes nothing, and the vault stays 
     assertEquals((await core.snapshot()).vault?.path, folder);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

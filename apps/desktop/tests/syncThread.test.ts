@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { eventually, PATH_ESCAPES } from "#test-kit";
+import { eventually, PATH_ESCAPES, removeWithRetry } from "#test-kit";
 import { startThread, threadPermissions } from "@notorious/core";
 import { StorageEndpointError } from "@notorious/storage/remote";
 import { FAKE_S3, FakeS3Server } from "@notorious/storage-s3/fake";
@@ -188,7 +188,7 @@ Deno.test("sync thread: two devices, each a fenced sync worker, end with the sam
   } finally {
     for (const device of devices) await device.sync.stop();
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -225,6 +225,6 @@ Deno.test("sync thread: hostile: a worker fenced to another port reaches nothing
   } finally {
     await sync?.stop();
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

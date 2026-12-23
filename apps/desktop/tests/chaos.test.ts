@@ -20,6 +20,7 @@ import { runProcessChaos } from "../chaos/processChaos.ts";
 import { runPageChaos } from "../chaos/pageChaos.ts";
 import { MAX_CRASH_ENTRIES } from "@notorious/protocol/crashLog";
 import { ArgumentOutOfRangeError } from "@notorious/validation/errors";
+import { removeWithRetry } from "#test-kit";
 
 Deno.test("chaos: fifteen writers, workers killed at random, nothing acknowledged is lost", async () => {
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-chaos-" }));
@@ -30,7 +31,7 @@ Deno.test("chaos: fifteen writers, workers killed at random, nothing acknowledge
     assert(report.kills.board + report.kills.vault >= 3, JSON.stringify(report.kills));
     assert(report.acknowledged >= 100, `only ${report.acknowledged} notes were acknowledged`);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -216,7 +217,7 @@ Deno.test("chaos: the vault worker also restarted at random, as the supervisor w
     assert(report.kills.vault >= 3, JSON.stringify(report.kills));
     assert(report.acknowledged >= 100, `only ${report.acknowledged} notes were acknowledged`);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -236,7 +237,7 @@ Deno.test("process chaos: sessions crash, hang and quit at random; Windows' rest
     assert(restarts >= 5, `only ${restarts} restarts by Windows`);
     assert(loops >= 1, "no restart loop was ever refused");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

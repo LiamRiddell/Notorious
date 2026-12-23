@@ -8,7 +8,7 @@ import { STICKY_CORE } from "#sticky-core";
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { BOARD_WORKER_RESTARTED } from "../src/appCoreTypes.ts";
 import { PageBridge } from "../src/pageBridge.ts";
@@ -126,6 +126,6 @@ Deno.test("hostile: a board worker failing mid-run answers in words that say so,
       bridge.close();
       await core.close();
     }
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

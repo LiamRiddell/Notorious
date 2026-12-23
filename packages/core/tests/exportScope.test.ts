@@ -5,7 +5,7 @@
 import { boardInProject } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { EXPORT_PROGRESS, named, writeFailure } from "../src/exportThread.ts";
@@ -34,7 +34,7 @@ async function withVault(run: (core: AppCore, out: string, japan: string) => Pro
     await run(core, out, japan);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

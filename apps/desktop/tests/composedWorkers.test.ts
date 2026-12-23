@@ -10,7 +10,7 @@
  */
 import "../workers/composedModel.ts";
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import { blockDefinition } from "@notorious/model/blocks";
 import {
@@ -114,7 +114,7 @@ Deno.test("each composed worker starts from its app entry in exactly its package
     const impostor = new URL("./impostor.ts", import.meta.url);
     assertEquals(workerEntryOf(impostor).href, impostor.href);
   } finally {
-    await Deno.remove(given.vault, { recursive: true });
+    await removeWithRetry(given.vault);
   }
 });
 
@@ -156,7 +156,7 @@ async function openStampBoard(module: URL) {
     client.close();
     vault.port1.close();
     worker.terminate();
-    await Deno.remove(given.vault, { recursive: true });
+    await removeWithRetry(given.vault);
   };
   return { client, state, appended, close };
 }

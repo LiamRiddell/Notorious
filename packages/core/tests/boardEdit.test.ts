@@ -8,7 +8,7 @@ import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
@@ -48,7 +48,7 @@ async function withBoard(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

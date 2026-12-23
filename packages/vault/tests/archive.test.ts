@@ -7,7 +7,13 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertNotEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  TEXT_EDGES,
+} from "#test-kit";
 import {
   Board,
   CrdtDocument,
@@ -442,7 +448,7 @@ Deno.test("archive: pieces are written once and listed when whole", async () => 
     assertEquals(skipped.map((entry) => entry.problem), ["hash_mismatch"]);
     assertEquals(await listArchivePieces(storage, boardFolder(REPLICA)), []);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

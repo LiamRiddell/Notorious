@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { ArgumentError, IOError } from "@notorious/validation/errors";
 import { newId } from "@notorious/vault";
@@ -24,7 +24,7 @@ async function inFolder(run: (folder: string, lines: string[]) => Promise<void>)
     await run(join(root, "modelLists"), lines);
   } finally {
     unroute();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join, toFileUrl } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { PAGE_DEVELOPMENT_META } from "@notorious/protocol";
 import { PAGE_FILE_NAMES, readPageAssetsIn } from "../ui/appPage.ts";
 import { openPageSource, PageSource, watchedPageFolder } from "../ui/pageSource.ts";
@@ -23,7 +23,7 @@ async function withBundle(body: (folder: string) => Promise<void>): Promise<void
   try {
     await body(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 
@@ -92,7 +92,7 @@ Deno.test("page watch: a folder with no bundle says how to make one", async () =
   try {
     await assertRejects(() => readPageAssetsIn(folder), Error, "deno task bundle");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

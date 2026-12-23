@@ -10,6 +10,7 @@ import {
   expectPrototypeUntouched,
   NUMERIC_EDGES,
   PROTOTYPE_WORDS,
+  removeWithRetry,
   VALUE_EDGES,
 } from "#test-kit";
 import { is } from "@notorious/validation";
@@ -43,7 +44,7 @@ async function withFolder(run: (folder: string) => Promise<void>): Promise<void>
   try {
     await run(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

@@ -18,7 +18,7 @@ import {
   readSchema,
   rootsOfDocument,
 } from "@notorious/model";
-import { present } from "#test-kit";
+import { present, removeWithRetry, renameWithRetry } from "#test-kit";
 import {
   boardFolder,
   BoardJournal,
@@ -50,7 +50,7 @@ async function withBoard(
     await run(vault, board, folder, journal);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 
@@ -212,18 +212,18 @@ Deno.test("newer board: a vault moved away is not a newer board, and a check doe
     const board = present((await newBoard(vault, "Plan")).board);
     await vault.loadBoard(board);
     const away = join(root, "away");
-    await Deno.rename(folder, away);
+    await renameWithRetry(folder, away);
     const health = await vault.check();
     assertEquals(health.reach, "moved");
     assertEquals(health.newerBoards, []);
     // Back in place, it carries on as before.
-    await Deno.rename(away, folder);
+    await renameWithRetry(away, folder);
     const back = await vault.check();
     assertEquals(back.reach, "ok");
     assertEquals(back.newerBoards, []);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 });
 

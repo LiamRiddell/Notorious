@@ -1,7 +1,7 @@
-import { removeWithRetry } from "./removeFolder.ts";
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
 import { LeaseTable } from "../leaseTable.ts";
+import { removeWithRetry } from "#test-kit";
 
 const GUARD = fromFileUrl(new URL("../guard.ts", import.meta.url));
 

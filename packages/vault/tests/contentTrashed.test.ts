@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { type ContentTypePart, joinContentType } from "@notorious/model";
 import { text } from "@notorious/validation";
 import { NotFoundError } from "@notorious/validation/errors";
@@ -46,7 +46,7 @@ async function withDocument(
     await test(vault, document, folder);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

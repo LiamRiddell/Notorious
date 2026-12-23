@@ -16,7 +16,7 @@ import {
   assertStringIncludes,
 } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { type CommandPlugin, object } from "@notorious/commands";
 import { AgentSession, McpGateway } from "@notorious/mcp-gateway";
 import { inProcessPair } from "@notorious/protocol";
@@ -79,7 +79,7 @@ async function withCore(
     await body(core);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

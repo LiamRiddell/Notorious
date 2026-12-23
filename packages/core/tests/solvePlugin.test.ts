@@ -10,7 +10,7 @@
 import "#every-plugin-model";
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { delay } from "@notorious/common";
 import { PluginHost, pluginOfCommand } from "@notorious/plugins";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -88,7 +88,7 @@ async function withNote(
     await body(core, board, events);
   } finally {
     await core.close();
-    await Deno.remove(join(root), { recursive: true });
+    await removeWithRetry(join(root));
   }
 }
 

@@ -7,7 +7,13 @@
 import { AS_TEST_DEVICE, TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  present,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+  renameWithRetry,
+} from "#test-kit";
 import {
   handleVaultMessage,
   newId,
@@ -41,7 +47,7 @@ async function withVault(run: (folder: string) => Promise<void>): Promise<void> 
       .close();
     await run(folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -154,7 +160,7 @@ Deno.test("style presets: a vault moved while open refuses the change by name, a
     const vault = await VaultService.start(folder, newId(), false);
     await vault.saveStylePreset("note", "Note", "sticky", STICKY);
     const moved = `${folder} moved`;
-    await Deno.rename(folder, moved);
+    await renameWithRetry(folder, moved);
     try {
       const error = await assertRejects(
         () => vault.saveStylePreset("go", "Go", "shape", {}),
@@ -166,7 +172,7 @@ Deno.test("style presets: a vault moved while open refuses the change by name, a
       assertEquals(vault.stylePresets().map((preset) => preset.name), ["Note"]);
       assertEquals(vault.unsaved(), []);
     } finally {
-      await Deno.rename(moved, folder);
+      await renameWithRetry(moved, folder);
     }
     // Back in place, a change goes through again.
     assertEquals((await vault.saveStylePreset("go", "Go", "shape", {})).length, 2);

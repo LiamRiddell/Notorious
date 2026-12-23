@@ -8,6 +8,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { newId } from "@notorious/vault";
 import { VaultThread } from "../src/vaultThread.ts";
+import { removeWithRetry } from "#test-kit";
 
 const BY = { name: "Table copy", addedBy: "person", project: null };
 
@@ -26,7 +27,7 @@ async function withThread(body: (thread: VaultThread) => Promise<void>): Promise
     await body(thread);
   } finally {
     await thread.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

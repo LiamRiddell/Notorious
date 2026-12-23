@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
 import { join, toFileUrl } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Bridge, type BuildHost, BuildWatch } from "@notorious/app/coreClient";
 import {
   CORE_EVENTS,
@@ -81,7 +81,7 @@ async function withCore(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -262,7 +262,7 @@ Deno.test("page source: watching reads the bundle once its ready marker is writt
   } finally {
     Deno.watchFs = watchFileSystem;
     await source.close();
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -332,7 +332,7 @@ Deno.test("page bridge: a core that serves no page sends no build", async () => 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

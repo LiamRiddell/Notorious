@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertInstanceOf, assertMatch, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { TABLE_FILE_EXTENSIONS } from "@notorious/protocol";
 import { IOError, NotFoundError } from "@notorious/validation/errors";
 import {
@@ -36,7 +36,7 @@ async function withVault(
     await run(vault, folder);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

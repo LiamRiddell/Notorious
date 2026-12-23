@@ -11,7 +11,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { createText } from "@notorious/storage";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import { ArgumentOutOfRangeError } from "@notorious/validation/errors";
 import {
@@ -50,7 +50,7 @@ async function withVaults(
     const two = (await createVault(roots[1])).storage;
     await run(present(one), present(two), roots);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

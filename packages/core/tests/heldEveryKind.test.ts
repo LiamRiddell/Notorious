@@ -14,7 +14,7 @@ import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import {
   ask,
   askBoard,
@@ -90,7 +90,7 @@ async function withRoot(body: (root: string) => Promise<void>): Promise<void> {
   try {
     await body(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

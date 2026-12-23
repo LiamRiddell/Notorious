@@ -7,7 +7,7 @@
 import "#every-plugin-model";
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals } from "@std/assert";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { ownField } from "@notorious/validation";
 import { CollaborationClient } from "@notorious/collaboration-server";
@@ -44,7 +44,7 @@ async function withBoards(
     await run(core, vault, board, other);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

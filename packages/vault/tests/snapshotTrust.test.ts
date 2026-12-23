@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { assertFasterThan, present } from "#test-kit";
+import { assertFasterThan, present, renameWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   boardFolder,
@@ -274,11 +274,11 @@ Deno.test("snapshot trust: many devices that compacted apart open together insid
       // Each device sees only its own snapshot, so the next one starts apart from it.
       for (const name of filesIn(present(root), `${folder}/snapshots`)) {
         if (!name.endsWith(".snap")) continue;
-        await Deno.rename(join(snapshots, name), join(snapshots, `${name}.away`));
+        await renameWithRetry(join(snapshots, name), join(snapshots, `${name}.away`));
       }
     }
     for (const name of filesIn(present(root), `${folder}/snapshots`)) {
-      await Deno.rename(join(snapshots, name), join(snapshots, name.replace(/\.away$/, "")));
+      await renameWithRetry(join(snapshots, name), join(snapshots, name.replace(/\.away$/, "")));
     }
     const started = performance.now();
     const opened = await openBoard(present(storage), id, REPLICA_A);

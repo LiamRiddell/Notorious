@@ -9,7 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { check } from "@notorious/validation";
 import { crashLogReadSchema } from "@notorious/protocol/crashLog";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { SESSION_SETTING } from "../src/appCoreTypes.ts";
@@ -121,7 +121,7 @@ Deno.test("restarted start: the snapshot says restarted and the log keeps restar
       await next.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -148,6 +148,6 @@ Deno.test("restarted start: killed again and again, each restart is reported and
   } finally {
     // Each abandoned core's workers are stopped only now, after every start has read its marker.
     for (const core of abandoned) await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

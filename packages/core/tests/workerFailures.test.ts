@@ -7,7 +7,7 @@ import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { treeChangeOf } from "../testing.ts";
 
 /**
@@ -67,6 +67,6 @@ Deno.test("failures: the vault worker, then the board worker, killed mid-burst l
       await again.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -7,13 +7,14 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { join } from "@std/path";
 import { boardStamp, LocalFolderStorage, othersStamp } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   const root = await Deno.makeTempDir({ prefix: "notorious-others-" });
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 

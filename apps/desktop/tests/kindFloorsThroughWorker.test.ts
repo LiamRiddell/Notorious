@@ -12,6 +12,7 @@ import { Board } from "@notorious/model";
 import { CollaborationClient, portTransport } from "@notorious/collaboration-server";
 import { THREAD_SPECIFICATIONS, workerOptions } from "@notorious/core";
 import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
+import { removeWithRetry } from "#test-kit";
 
 const FLOORED = "01JB8Q00000000000000000FAA";
 const FREE = "01JB8Q00000000000000000FBB";
@@ -68,7 +69,7 @@ async function startWorker() {
   const close = async () => {
     for (const port of ports) port.close();
     worker.terminate();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   };
   return { open, writer, close };
 }

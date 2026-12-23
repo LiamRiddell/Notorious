@@ -11,6 +11,7 @@ import { seededRandom } from "@notorious/model";
 import { StorageExistsError, StorageFailedError, type VaultStorage } from "@notorious/storage";
 import { boardFolder, createBoard, createVault, openBoard, TEMPORARY_SUFFIX } from "../module.ts";
 import { ownChunkHeld } from "../src/ownChunkHeld.ts";
+import { removeWithRetry } from "#test-kit";
 
 const REPLICA = "01JB8Q00000000000000000AAA";
 const FULL = "There is not enough space on the disk. (os error 112)";
@@ -41,7 +42,7 @@ async function withDisk(
     const made = await createVault(folder, new Date(), null, null, null, { write });
     await run(made.storage, folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

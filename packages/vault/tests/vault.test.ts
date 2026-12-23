@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { createText, readText } from "@notorious/storage";
 import { join } from "@std/path";
-import { VALUE_EDGES } from "#test-kit";
+import { removeWithRetry, VALUE_EDGES } from "#test-kit";
 import {
   createVault,
   ID_PATTERN,
@@ -18,7 +18,7 @@ async function withTemporaryFolder(run: (root: string) => Promise<void>): Promis
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -134,7 +134,7 @@ Deno.test("deleting the app data folder loses only preferences: the vault opens 
     await state.setSetting("appearance.theme", "dark");
     state.close();
 
-    await Deno.remove(appData, { recursive: true });
+    await removeWithRetry(appData);
 
     const fresh = await KvAppState.open(appData);
     assertEquals(await fresh.listVaults(), []);

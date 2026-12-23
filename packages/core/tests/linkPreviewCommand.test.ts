@@ -10,6 +10,7 @@ import { encodeBase64 } from "@std/encoding";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import type { LinkPreviewSource } from "../src/linkPreviews.ts";
+import { removeWithRetry } from "#test-kit";
 
 const HREF = "https://example.com/ferries";
 
@@ -51,7 +52,7 @@ async function withCore(run: (core: AppCore, fetches: string[]) => Promise<void>
     await run(core, fetches);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

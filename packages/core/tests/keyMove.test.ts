@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertFalse, assertInstanceOf, assertRejects } from "@std/assert";
 import { dirname, join } from "@std/path";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { IOError, UnauthorizedError } from "@notorious/validation/errors";
 import { CredentialKeyStore } from "../src/credentialKeyStore.ts";
 import { KeyStoreLocked } from "../src/encryptedKeyStore.ts";
@@ -29,7 +29,7 @@ async function inFolder(run: (path: string) => Promise<void>): Promise<void> {
   try {
     await run(join(folder, KEY_FILE));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

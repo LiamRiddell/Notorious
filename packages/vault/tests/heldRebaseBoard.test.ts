@@ -8,7 +8,7 @@
 import "#every-plugin-model";
 import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import type { VaultStorage } from "@notorious/storage";
 import {
@@ -109,7 +109,7 @@ async function inScene(
       heldPath,
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

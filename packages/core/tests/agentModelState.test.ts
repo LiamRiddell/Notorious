@@ -9,7 +9,7 @@
  * lists the menu reads are names only and survive an unreachable provider.
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { isNotoriousError } from "@notorious/validation/errors";
 import type { Discovery } from "@notorious/ai-providers/discovery";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -74,7 +74,7 @@ async function withAgent(
     await run(core, rigged, provider, keys);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

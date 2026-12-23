@@ -10,7 +10,7 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board } from "@notorious/model";
 import { type ErrorReply, type SearchReply } from "@notorious/protocol";
 import { SealingKey } from "@notorious/storage";
@@ -494,7 +494,7 @@ Deno.test("search host sealed: on disk, a stray temporary file is never listed o
     assertEquals(await second.found(RARE), ["s0"]);
     assertEquals(await Deno.readFile(file), sealed);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -513,6 +513,6 @@ Deno.test("search host sealed: an oversize sealed file is not read into memory",
     await subject.seal(true, keyBytes(1));
     assertEquals(await subject.load(), { type: "search.loaded", id: 3, boards: [] });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

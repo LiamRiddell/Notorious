@@ -9,7 +9,7 @@
 import "#every-plugin-model";
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument, migrateBoard, VaultTree } from "@notorious/model";
 import {
   boardFolder,
@@ -78,7 +78,7 @@ async function withVault(run: (storage: VaultStorage, root: string) => Promise<v
     const { storage } = await createVault(root, new Date(), null, null, LAPTOP);
     await run(storage, root);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -245,7 +245,7 @@ Deno.test("older chunks: the review vault, byte for byte, opens under its own le
     }
     assertEquals([...counts.values()].sort(), [0, 8]);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 

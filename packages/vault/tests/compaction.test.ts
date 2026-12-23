@@ -8,7 +8,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   boardFolder,
@@ -47,7 +47,7 @@ async function withVaults(
     for (const root of roots) vaults.push((await createVault(root)).storage);
     await run(vaults, roots);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -439,6 +439,6 @@ Deno.test("compaction: the vault worker compacts a board after letting it go", a
     assertEquals(Board.open(document).blocks().size, COMPACT_AFTER_CHUNKS);
     await vault.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

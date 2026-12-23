@@ -9,7 +9,7 @@ import { join } from "@std/path";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { ask, askBoard, command, follow, nextEvent, patchOf, treeChangeOf } from "../testing.ts";
 
 /**
@@ -80,5 +80,5 @@ Deno.test("background: set, sent as a patch, in the snapshot, saved, refused whe
     assertEquals(patchOf(await nextEvent(bridge, cleared, "board.patch")).background, null);
     assertEquals((await core.openBoard(board)).background, null);
   });
-  await Deno.remove(root, { recursive: true });
+  await removeWithRetry(root);
 });

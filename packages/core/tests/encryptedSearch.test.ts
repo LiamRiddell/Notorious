@@ -10,7 +10,7 @@ import { vaultForCore } from "#vault-devices";
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64Url } from "@std/encoding";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { ownField } from "@notorious/validation";
 import { IOError } from "@notorious/validation/errors";
@@ -55,7 +55,7 @@ async function inRoot(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

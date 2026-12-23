@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { DAY_MS, type ExchangeRates, RATES_FORMAT, type RatesState } from "@notorious/solve-engine";
 import {
@@ -60,7 +60,7 @@ async function inFolder(run: (file: string) => Promise<void>): Promise<void> {
   try {
     await run(join(folder, RATES_FILE));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 
@@ -285,7 +285,7 @@ async function withNote(
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -381,7 +381,7 @@ async function fetchesWith(openUnreleased: boolean, turnOnLater: boolean): Promi
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

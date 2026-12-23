@@ -9,6 +9,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { StorageFailedError, VaultFenceError } from "@notorious/storage";
 import { LocalFolderStorage, TEMPORARY_SUFFIX } from "../module.ts";
+import { removeWithRetry, renameWithRetry } from "#test-kit";
 
 const FULL = "There is not enough space on the disk. (os error 112)";
 const BYTES = new Uint8Array(1_000).map((_, at) => at % 251);
@@ -27,7 +28,7 @@ async function withVault(
   try {
     await run(await LocalFolderStorage.open(folder, write === undefined ? {} : { write }), folder);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -215,7 +216,7 @@ Deno.test("write faults: a folder that goes away is refused by name at every ope
   await withVault(undefined, async (storage, folder) => {
     await storage.create("docs/a.bin", BYTES);
     const away = `${folder}-away`;
-    await Deno.rename(folder, away);
+    await renameWithRetry(folder, away);
     try {
       assertEquals(await storage.reach(), "moved");
       for (
@@ -230,7 +231,7 @@ Deno.test("write faults: a folder that goes away is refused by name at every ope
         assertEquals(refused.problem, "vault_moved");
       }
     } finally {
-      await Deno.rename(away, folder);
+      await renameWithRetry(away, folder);
     }
     // The same drive back at the same place is the same folder: nothing was written elsewhere.
     assertEquals(await storage.reach(), "ok");
@@ -244,7 +245,7 @@ Deno.test("write faults: a different folder put where the vault was is never wri
   await withVault(undefined, async (storage, folder) => {
     await storage.create("a.bin", BYTES);
     const away = `${folder}-away`;
-    await Deno.rename(folder, away);
+    await renameWithRetry(folder, away);
     await Deno.mkdir(folder);
     try {
       assertEquals(await storage.reach(), "moved");
@@ -252,7 +253,7 @@ Deno.test("write faults: a different folder put where the vault was is never wri
       assertEquals(await everything(folder), [], "the stranger's folder was not written to");
     } finally {
       await Deno.remove(folder);
-      await Deno.rename(away, folder);
+      await renameWithRetry(away, folder);
     }
     assertEquals(await storage.reach(), "ok");
   });

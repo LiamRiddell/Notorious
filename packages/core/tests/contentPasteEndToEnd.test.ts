@@ -14,7 +14,7 @@ import "#every-plugin-model";
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { join } from "@std/path";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { plainFragmentSource } from "@notorious/model/fragment";
 import { fragmentOf } from "@notorious/model/fragment";
 import { ownField } from "@notorious/validation";
@@ -108,7 +108,7 @@ async function withKit(run: (kit: Kit) => Promise<void>): Promise<void> {
     await run({ core, board, document, beside });
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -7,7 +7,7 @@
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, VALUE_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, VALUE_EDGES } from "#test-kit";
 import {
   APPROVAL_REQUEST,
   type ApprovalRequest,
@@ -227,7 +227,7 @@ Deno.test("lifetime: quitting from the tray in the middle of an agent's writing 
       await again.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

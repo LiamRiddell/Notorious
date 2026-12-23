@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { ownField } from "@notorious/validation";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import {
@@ -147,7 +147,7 @@ Deno.test("recent boards: shown boards are kept, read back after a restart and H
       assertEquals(await recentOf(core), [plan, budget]);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -171,7 +171,7 @@ Deno.test("recent boards: a board the vault does not hold is not kept, one delet
       assertEquals(held, [budget, plan], "the kept list is only filtered when read");
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -194,7 +194,7 @@ Deno.test("recent boards: at most twelve are kept, and a corrupt setting starts 
       assertEquals(await recentOf(core), [boards[3] ?? ""]);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -214,7 +214,7 @@ Deno.test("recent boards: quick shown calls lose none of the boards", async () =
       assertEquals(new Set(named), new Set([...boards, third]));
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -234,7 +234,7 @@ Deno.test("recent boards: each vault has its own list, and forgetting a vault cl
       assertEquals(await appState.getSetting(recentBoardsSetting(trip)), null);
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -259,6 +259,6 @@ Deno.test("recent boards: a state file that refuses to write never fails the pag
       assert((await recentOf(core))?.[0] === plan, "the next call works");
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

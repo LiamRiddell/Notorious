@@ -8,6 +8,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { follow, send, snapshotOf } from "../testing.ts";
+import { removeWithRetry } from "#test-kit";
 
 Deno.test("close asked: the next window reads it, and once seen it is cleared", async () => {
   const root = await Deno.makeTempDir({ prefix: "notorious-close-" });
@@ -41,6 +42,6 @@ Deno.test("close asked: the next window reads it, and once seen it is cleared", 
   } finally {
     bridge.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

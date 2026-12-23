@@ -30,6 +30,7 @@ import {
   MAX_SAVE_CHUNKS,
   newId,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const CELLS: ContentTypePart = {
   type: "vaultCells",
@@ -64,7 +65,7 @@ async function withContent(
     await store.save();
     await run({ storage, document, journal: new BoardJournal(join(root, "journal")), root });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { eventually, PROTOTYPE_WORDS } from "#test-kit";
+import { eventually, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   documentFromRoots,
   type GoldenJson,
@@ -74,7 +74,7 @@ async function withVault(
     await run(vault, folder, journal);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true }).catch(() => {});
+    await removeWithRetry(root).catch(() => {});
   }
 }
 

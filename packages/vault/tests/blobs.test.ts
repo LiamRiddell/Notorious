@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { IMAGE_EXTENSIONS } from "@notorious/protocol";
 import {
   BlobError,
@@ -17,7 +17,7 @@ async function withVault(fn: (root: string) => Promise<void>): Promise<void> {
   try {
     await fn(join(base, "v"));
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

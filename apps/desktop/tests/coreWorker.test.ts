@@ -4,7 +4,7 @@
  * and a core that fails is reported at once rather than waited on.
  */
 import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { CoreFailed, type CoreWorkerLike } from "../coreHostTypes.ts";
 import { CoreHost } from "../coreHost.ts";
 import { corePermissions } from "../corePermissions.ts";
@@ -69,7 +69,7 @@ function fakeDialog(folder: string | null) {
 async function removeFolder(path: string): Promise<void> {
   for (let tries = 1;; tries++) {
     try {
-      await Deno.remove(path, { recursive: true });
+      await removeWithRetry(path);
       return;
     } catch (error) {
       if (error instanceof Deno.errors.NotFound) return;

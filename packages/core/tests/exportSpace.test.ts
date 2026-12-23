@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { NUMERIC_EDGES, present } from "#test-kit";
+import { NUMERIC_EDGES, present, removeWithRetry } from "#test-kit";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { ProtocolError } from "@notorious/protocol";
 import { IOError, LimitExceededError, NotFoundError } from "@notorious/validation/errors";
@@ -62,7 +62,7 @@ async function withVault(
     await run(core, out, project);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

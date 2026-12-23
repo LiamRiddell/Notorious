@@ -1,7 +1,7 @@
 import { newBoard } from "./projectKit.ts";
 import { AS_TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { fieldsOf, read, text } from "@notorious/validation";
 import {
@@ -27,7 +27,7 @@ async function withVault(run: (vault: VaultService) => Promise<void>): Promise<v
     await run(vault);
   } finally {
     await vault.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -133,7 +133,7 @@ Deno.test("open: a missing folder is named, and the worker answers a refusal by 
     assertEquals(answer.refused.problem, "missing_folder");
     assertEquals(state.service, null, "a refused vault leaves no vault open");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -18,6 +18,7 @@ import {
 } from "@notorious/model";
 import type { VaultStorage } from "@notorious/storage";
 import { boardFolder, createVault, DocumentStore, openBoard } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const BOARD = "01JB8Q0000000000000000000A";
 const OLD_DEVICE = "01JB8Q00000000000000000AAA";
@@ -94,7 +95,7 @@ async function withOldBoard(
     await store.save();
     await run(storage);
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

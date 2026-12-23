@@ -10,7 +10,7 @@
 import "#every-plugin-model";
 import { STICKY_CORE } from "#sticky-core";
 import { assert, assertEquals } from "@std/assert";
-import { eventually } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { ownField } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -41,7 +41,7 @@ async function withBoard(run: (core: AppCore, vault: string, board: string) => P
     await run(core, vault, board);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -204,6 +204,6 @@ Deno.test("agent content add: a file of the vault that no board of the scope sho
       await core.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertFalse, assertRejects } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { routeErrorLog } from "@notorious/validation/errorReports";
 import { isNotoriousError } from "@notorious/validation/errors";
 import type { AgentModelView } from "@notorious/protocol";
@@ -46,7 +46,7 @@ async function withCore(
   } finally {
     await core.close();
     unroute();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -288,7 +288,7 @@ Deno.test("providers: a shut key file holds the migration, shows no half list an
     );
     assertFalse((await Deno.readTextFile(file)).includes("SECRETKEY"), "sealed at rest");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

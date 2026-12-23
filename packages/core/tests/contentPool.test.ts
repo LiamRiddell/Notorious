@@ -43,7 +43,7 @@ import { startThread } from "../src/threads.ts";
 import { commitGroup } from "../src/groupCommit.ts";
 import { Supervisor } from "../src/supervisor.ts";
 import { routeErrorLog } from "@notorious/validation/errorReports";
-import { assertFasterThan, eventually, expectPrototypeUntouched } from "#test-kit";
+import { assertFasterThan, eventually, expectPrototypeUntouched, removeWithRetry } from "#test-kit";
 
 joinContentType("timers", FIXTURE_CARDS);
 
@@ -423,7 +423,7 @@ async function withContentVault(
     const files = new ContentFiles(storage, REPLICA, new BoardJournal(join(root, "journal")));
     await run({ files, storage, document });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -526,7 +526,7 @@ async function withSignedContent(
     const journal = new BoardJournal(join(root, "journal"));
     await run({ files: new ContentFiles(storage, DEVICE.replica, journal), storage, document });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

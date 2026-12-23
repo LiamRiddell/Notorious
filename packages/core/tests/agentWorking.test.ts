@@ -11,7 +11,7 @@ import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
 import { WORKING_MS } from "../src/attachedVault.ts";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { treeChangeOf } from "../testing.ts";
 
 Deno.test("working: an agent's edit marks its board, and closing the vault lets it go", async () => {
@@ -50,7 +50,7 @@ Deno.test("working: an agent's edit marks its board, and closing the vault lets 
     assertEquals((await core.snapshot()).working, []);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

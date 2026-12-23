@@ -56,3 +56,42 @@ export function messageText(message: BoardMessage): string {
 export function messageTone(message: BoardMessage): MessageTone {
   return typeof message === "string" ? "neutral" : "danger";
 }
+
+/**
+ * The quotation marks that open a quote, each with the mark that closes it.
+ */
+const QUOTES: ReadonlyMap<string, string> = new Map([
+  ['"', '"'],
+  ["\u201c", "\u201d"],
+  ["\u00ab", "\u00bb"],
+]);
+
+/**
+ * Where the first sentence of `text` ends: the index of the first ". " that is not inside
+ * quotation marks, so a name a person typed ("Q1. Plan") is never cut in two; -1 for none. A quote
+ * that never closes holds the rest of the text.
+ */
+function firstStop(text: string): number {
+  let closing: string | null = null;
+  for (let index = 0; index < text.length; index++) {
+    const mark = text.charAt(index);
+    if (closing !== null) {
+      if (mark === closing) closing = null;
+    } else if (QUOTES.has(mark)) closing = QUOTES.get(mark) ?? null;
+    else if (mark === "." && text.charAt(index + 1) === " ") return index;
+  }
+  return -1;
+}
+
+/**
+ * A message cut for a toast: its first sentence as the title, and what follows as the description,
+ * which the toast clamps at three lines where the title clamps at two, so a hint that says what to
+ * do is not cut off (#4002). A message of one sentence is all title, and a stop inside quotation
+ * marks is part of a name, not the end of a sentence.
+ */
+export function toastParts(text: string): { title: string; description: string | null } {
+  const cut = firstStop(text);
+  const rest = cut < 0 ? "" : text.slice(cut + 2).trim();
+  if (cut < 1 || rest === "") return { title: text, description: null };
+  return { title: text.slice(0, cut + 1), description: rest };
+}

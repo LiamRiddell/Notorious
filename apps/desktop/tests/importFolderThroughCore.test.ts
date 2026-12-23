@@ -27,6 +27,7 @@ import { BOARD_WORKER_URL } from "../plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../plugins/core.ts";
 import { APP_WORKER_ENTRIES } from "../workers/workerUrls.ts";
 import { AppCore, composeWorkerEntries, PageBridge } from "@notorious/core";
+import { removeWithRetry } from "#test-kit";
 
 // The board workers start from the app's entries, which join every plugin's model part, as the
 // app's core starts them.
@@ -161,6 +162,6 @@ Deno.test("import folder through the core: a 0.16.0 export's board, picture and 
     bridge.stop();
     page.close();
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

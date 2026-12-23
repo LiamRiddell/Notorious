@@ -4,7 +4,7 @@
  */
 import { AS_TEST_DEVICE, TEST_DEVICE } from "./deviceKit.ts";
 import { assert, assertEquals } from "@std/assert";
-import { present } from "#test-kit";
+import { present, removeWithRetry } from "#test-kit";
 import { join } from "@std/path";
 import { handleVaultMessage, type VaultReply, VaultService, VaultWorkerState } from "../module.ts";
 
@@ -51,7 +51,7 @@ Deno.test("retention: the vault's setting is saved, read back after reopening, a
     );
     await state.service?.close();
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

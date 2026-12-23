@@ -1,7 +1,7 @@
 import { newBoard } from "./projectKit.ts";
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
 import {
   BoardJournal,
@@ -49,7 +49,7 @@ Deno.test("journal: a journal is named only by a board's vault id", async () => 
     const board = newId();
     assertEquals(journal.pathOf(board), join(folder, `${board}${JOURNAL_SUFFIX}`));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -70,7 +70,7 @@ Deno.test("journal: appends in order, clears, and prunes boards no longer in the
     assertEquals(await journal.read(kept), []);
     await journal.clear(kept);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -84,7 +84,7 @@ Deno.test("journal: a write that fails is remembered, not thrown", async () => {
     await journal.append(newId(), new Uint8Array([1]));
     assert(journal.problem !== null);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -126,7 +126,7 @@ Deno.test("journal: a crash before the save loses nothing; the next open reads t
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -156,7 +156,7 @@ Deno.test("journal: garbage and an older journal are read back harmlessly", asyn
     }
     await assertRejects(() => VaultService.start(folder, "bad", false, journalFolder));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -185,7 +185,7 @@ Deno.test("journal: loads asked for at once share one store, so two saves never 
       await second.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -212,7 +212,7 @@ Deno.test("journal: a journal that cannot be written shows in the vault's health
     assertEquals(vault.health().saveProblem, null);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -240,7 +240,7 @@ Deno.test("journal: a batch appended while a clear is waiting is not deleted by 
     assertEquals((await journal.read(board)).map((record) => record[0]), [2]);
     assertEquals(journal.problem, null);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -255,7 +255,7 @@ Deno.test("journal: a clear while appends are in flight keeps every later batch,
     await Promise.all([cleared, ...later]);
     assertEquals((await journal.read(board)).map((record) => record[0]), [2, 3, 4]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -275,7 +275,7 @@ Deno.test("journal: a clear that cannot remove the file is remembered, never thr
     await quiet.clear(newId());
     assertEquals(quiet.problem, null);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -294,7 +294,7 @@ Deno.test("journal: a clear after a failed append still runs and later appends w
     assertEquals(journal.problem, null);
     assertEquals((await journal.read(board)).map((record) => record[0]), [2]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -320,7 +320,7 @@ Deno.test("journal: the cap is exact, and past it the journal says it is full un
     assertEquals(journal.problem, null);
     assertEquals((await journal.read(board)).map((record) => record[0]), [2]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -340,7 +340,7 @@ Deno.test("journal: bytes of a failed write do not count toward the cap (#1122)"
     assertEquals(journal.problem, null);
     assertEquals((await Deno.stat(journal.pathOf(board))).size, forty.byteLength + RECORD_HEADER);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -354,7 +354,7 @@ Deno.test("journal: an append answers whether its record reached the file (ADR-0
     await Deno.writeTextFile(join(root, "blocked"), "in the way");
     assertEquals(await blocked.append(newId(), new Uint8Array([1])), false);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -382,7 +382,7 @@ Deno.test("journal: batches that arrive before a write starts go out together, i
     const read = (await journal.read(board)).map((record) => record[0]);
     assertEquals(read, Array.from({ length: 50 }, (_, index) => index));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -399,7 +399,7 @@ Deno.test("journal: edge: a clear while a group waits removes that group, and a 
     await cleared;
     assertEquals((await journal.read(board)).map((record) => record[0]), [3]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -429,7 +429,7 @@ Deno.test("journal: a vault says when a batch is kept: in the journal, or at onc
       await plain.close();
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -445,7 +445,7 @@ Deno.test("journal: adversarial: a full disk keeps no batch, so only a save can 
     assertEquals(await vault.whenKept(board), false);
   } finally {
     await vault.close().catch(() => {});
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -456,12 +456,12 @@ Deno.test("journal: adversarial: a journal folder removed while open is made aga
     const journal = new BoardJournal(folder);
     const board = newId();
     assertEquals(await journal.append(board, new Uint8Array([1])), true);
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
     // The write after the folder went fails honestly; the one after it makes the folder again.
     assertEquals(await journal.append(board, new Uint8Array([2])), false);
     assertEquals(await journal.append(board, new Uint8Array([3])), true);
     assertEquals((await journal.read(board)).map((record) => record[0]), [3]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

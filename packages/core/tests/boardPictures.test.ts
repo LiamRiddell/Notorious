@@ -8,7 +8,7 @@
 import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { encodeBase64 } from "@std/encoding";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import type { RenderOutcome } from "@notorious/mcp-gateway";
 import { type ImageRequest, MAX_PICTURE_BLOCKS } from "@notorious/protocol";
 import { CanceledError, NotFoundError } from "@notorious/validation/errors";
@@ -342,7 +342,7 @@ async function withFolder(run: (folder: string) => Promise<void>): Promise<void>
   try {
     await run(await Deno.realPath(folder));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

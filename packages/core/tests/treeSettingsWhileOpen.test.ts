@@ -19,7 +19,7 @@ import {
 } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { recordOf } from "../testing.ts";
-import { eventually, EVENTUALLY_LIMIT_MS } from "#test-kit";
+import { eventually, EVENTUALLY_LIMIT_MS, removeWithRetry } from "#test-kit";
 
 const OTHER = "01JB8Q00000000000000000BBB";
 
@@ -46,7 +46,7 @@ async function withBoard(
     await run(core, path, board);
   } finally {
     await core.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 

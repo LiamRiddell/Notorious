@@ -25,6 +25,7 @@ import {
   newId,
   openVault,
 } from "../module.ts";
+import { removeWithRetry } from "#test-kit";
 
 const NOTES: ContentTypePart = {
   type: "vaultNotes",
@@ -49,7 +50,7 @@ async function withFolder(run: (root: string) => Promise<void>): Promise<void> {
   try {
     await run(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
