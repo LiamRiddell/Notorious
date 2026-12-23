@@ -376,6 +376,7 @@ export abstract class AppCoreWindows extends AppCoreState {
       summaries: await this.summaries(window),
       removed: (await this.removals(vault)).map(listing),
       agentEndpoint: this.agentEndpoint,
+      agentEndpointMoved: this.agentEndpointMoved,
       folderDialog: this.dialog().available,
       // Agents ask about the vault the first window shows, so that window answers them.
       approvals: first ? this.approvals.list() : [],

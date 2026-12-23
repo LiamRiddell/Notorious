@@ -397,10 +397,13 @@ export abstract class AppCoreSettings extends AppCoreDialogs {
   }
 
   /**
-   * Records where agents connect, once the endpoint is serving, so onboarding can show it.
+   * Records where agents connect, once the endpoint is serving, so onboarding can show it, and
+   * whether it is on a port other than its usual one (`moved`, ADR-0684), which an agent set up
+   * earlier on the usual address needs to be told.
    */
-  setAgentEndpoint(url: string | null): void {
+  setAgentEndpoint(url: string | null, moved = false): void {
     this.agentEndpoint = url;
+    this.agentEndpointMoved = url !== null && moved;
   }
 
   /**

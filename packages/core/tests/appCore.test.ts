@@ -602,6 +602,20 @@ Deno.test("app core: the app tells the page where agents connect, once it is ser
   });
 });
 
+Deno.test("app core: the app says when the agent address is not on its usual port, and only while it is serving one (ADR-0684)", async () => {
+  await withCore(async (core, bridge) => {
+    assertEquals((await ask(bridge, { type: "app.state" }))["agentEndpointMoved"], false);
+    core.setAgentEndpoint("http://127.0.0.1:47330/mcp", true);
+    assertEquals((await ask(bridge, { type: "app.state" }))["agentEndpointMoved"], true);
+    core.setAgentEndpoint("http://127.0.0.1:47321/mcp");
+    assertEquals((await ask(bridge, { type: "app.state" }))["agentEndpointMoved"], false);
+    // No address cannot be a moved one, whatever it was told.
+    core.setAgentEndpoint(null, true);
+    const none = await ask(bridge, { type: "app.state" });
+    assertEquals([none["agentEndpoint"], none["agentEndpointMoved"]], [null, false]);
+  });
+});
+
 Deno.test("app core: each write tells the page the person's undo depth, kept for a reopen", async () => {
   await withCore(async (core, bridge, root) => {
     await ask(bridge, command("app.vault.create", { name: "V", location: join(root, "Docs") }));

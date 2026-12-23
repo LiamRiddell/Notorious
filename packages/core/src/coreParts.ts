@@ -6,7 +6,7 @@
  * with (ADR-0364).
  */
 import { join } from "@std/path";
-import type { McpEndpoint } from "@notorious/mcp-gateway";
+import { DEFAULT_MCP_PORT, type McpEndpoint } from "@notorious/mcp-gateway";
 import {
   type CoreComposition,
   type CorePluginOptions,
@@ -20,7 +20,13 @@ import { AppCore } from "./appCore.ts";
 import { defaultVaultLocation } from "./vaultLocations.ts";
 import { allowSourceTreeReads } from "./threads.ts";
 import { CRASH_FOLDER, CrashLog, folderCrashFiles } from "./crashLog.ts";
-import { agentRunners, startAgentEndpoint } from "./agents.ts";
+import { agentRunners, startAgentEndpointOn } from "./agents.ts";
+import {
+  AGENT_PORT_FILE,
+  portCandidates,
+  readFallbackPort,
+  rememberFallbackPort,
+} from "./agentPort.ts";
 import { AgentWriteLedger } from "./agentWriteLedger.ts";
 import type { CoreStart } from "./coreMessages.ts";
 import type { CoreParts, CoreStarter } from "./coreService.ts";
@@ -52,8 +58,9 @@ function grantSourceTree(start: CoreStart): void {
 
 /**
  * Starts the app's core: its state in the app data folder, the page bridge, and the agent
- * endpoint, which is left out when its port is taken (another copy of the app, or
- * `deno task mcp:dev`, may be serving it).
+ * endpoint, which opens on its usual port or, when another program holds that (another copy of
+ * the app, or `deno task mcp:dev`, may be serving it), on a fallback port (ADR-0684). It is left
+ * out only when no port can be opened at all.
  */
 export async function startCoreParts(
   start: CoreStart,
@@ -123,8 +130,7 @@ export async function startCoreParts(
     throw error;
   });
   const bridge = new PageBridge(core, { build });
-  const agents = openAgentEndpoint(core, start.agentPort, await agentLedger(appState));
-  core.setAgentEndpoint(agents?.url ?? null);
+  const agents = await serveAgents(core, start, appState);
   core.setAgentSessions(agents);
   const bridgeFor = (window: string) => new PageBridge(core, { build, window });
   return { core, bridge, bridgeFor, agents, appState };
@@ -216,21 +222,51 @@ async function agentLedger(state: AppState): Promise<AgentWriteLedger> {
 }
 
 /**
- * Starts the agent endpoint over the core, or answers null when its port is taken.
+ * Opens the agent endpoint (`openAgentEndpoint`) and tells the core where it is, and whether that
+ * is a port other than its usual one, so the page shows the address really in use. Answers the
+ * endpoint, or null when none could open.
  */
-function openAgentEndpoint(
+async function serveAgents(
+  core: AppCore,
+  start: CoreStart,
+  appState: AppState,
+): Promise<McpEndpoint | null> {
+  const opened = await openAgentEndpoint(
+    core,
+    start.agentPort,
+    await agentLedger(appState),
+    join(start.appFolder, AGENT_PORT_FILE),
+  );
+  core.setAgentEndpoint(opened?.endpoint.url ?? null, opened !== null && !opened.usual);
+  return opened?.endpoint ?? null;
+}
+
+/**
+ * Starts the agent endpoint over the core on its usual port, or on the one it fell back to when
+ * another program holds that (ADR-0684): the port of last time if it is free, else the next free
+ * one, kept in the app data folder in `portFile`. `usual` is the one the endpoint opens on when it
+ * can: `port` when the caller names one (tests), else `DEFAULT_MCP_PORT`. Answers null, with why
+ * logged, only when the endpoint cannot open at all.
+ */
+async function openAgentEndpoint(
   core: AppCore,
   port: number | null,
   writeLedger: AgentWriteLedger,
-): McpEndpoint | null {
+  portFile: string,
+): Promise<{ readonly endpoint: McpEndpoint; readonly usual: boolean } | null> {
+  const usual = port ?? DEFAULT_MCP_PORT;
   try {
-    return startAgentEndpoint({
+    const remembered = await readFallbackPort(portFile, usual);
+    const endpoint = startAgentEndpointOn({
       writeLedger,
       registry: core.commands,
       ...agentRunners(core),
       access: core.agentAccess,
-      ...(port === null ? {} : { port }),
-    });
+    }, portCandidates(usual, remembered));
+    if (endpoint === null) return null;
+    // A fallback is kept so the next start tries it first; the usual port keeps what was kept.
+    if (endpoint.port !== usual && usual !== 0) await rememberFallbackPort(portFile, endpoint.port);
+    return { endpoint, usual: usual === 0 || endpoint.port === usual };
   } catch (error) {
     // The app runs without an agent endpoint rather than not at all; why is logged.
     logError(toNotoriousError(error, "core"));

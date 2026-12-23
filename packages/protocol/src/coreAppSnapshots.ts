@@ -73,6 +73,8 @@ export const APP_SNAPSHOT = object({
   summaries: SUMMARIES,
   removed: REMOVED,
   agentEndpoint: nullable(text({ max: 2_048 })),
+  // Whether the endpoint is on a port other than its usual one (ADR-0684); absent from an older core.
+  agentEndpointMoved: optional(boolean()),
   folderDialog: boolean(),
   approvals: APPROVALS,
   preferences: PREFERENCES,

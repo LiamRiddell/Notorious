@@ -223,6 +223,8 @@ export const VAULT_MESSAGES = {
   "onboarding.addAgent": "Address agents connect to",
   "onboarding.addAgentDescription":
     "Give this address, with the key of an agent you created above, to any agent app that can use tools, such as a coding agent or a desktop assistant. The address alone is refused.",
+  "onboarding.addressMoved":
+    "Another program is using the usual port, so agents connect on this address for now. An agent you set up earlier needs this new address.",
   "onboarding.copyFailed": "Couldn't copy. Select the address and press Ctrl+C.",
   // The vault's home.
   "vaultHome.home": "Home",

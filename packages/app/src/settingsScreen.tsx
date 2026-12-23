@@ -20,7 +20,6 @@ import { appTranslator, type Translate, useFormats, useTranslate } from "./langu
 import type { MessageId } from "./messages/english.ts";
 import { WithMessages } from "./withMessages.tsx";
 import { restoreFocusAfterSettings, sceneOf, takeFocusForSettings } from "./settingsFocus.ts";
-import { AgentAddress } from "./onboarding.tsx";
 import type { AppCommandPort, SettingsViewProps } from "./plugins/appViews.ts";
 import { useSettingsView } from "./plugins/pluginAppViews.tsx";
 import { type ShortcutGroup, shortcutGroups } from "./keyboard/shortcutGroups.ts";
@@ -31,7 +30,7 @@ import { UpdateFailed } from "./whatsNew.tsx";
 import { SHOW_IN_EXPLORER, useExplorer } from "./explorer.tsx";
 import { ForgetVaultConfirm } from "./forgetVaultConfirm.tsx";
 import type { AppSnapshot, Preferences, UpdateStatus } from "./types.ts";
-import { AgentKeys } from "./agentKeys.tsx";
+import { Agents } from "./settingsAgents.tsx";
 import type { AgentKeyActions } from "./agentKeyActions.ts";
 export { agentKeyActions } from "./agentKeyActions.ts";
 import type { ExchangeRatesStatusView, OpenSourceNoticesView } from "@notorious/protocol";
@@ -331,7 +330,7 @@ function SectionPage(
       return page(
         "settings.section.agents",
         translate("settings.page.agentsDescription"),
-        <Agents app={app} actions={actions} />,
+        <Agents app={app} commands={actions.commands} agentKeys={actions.agentKeys} />,
         "settings.agents.heading",
       );
     case "vault":
@@ -842,44 +841,6 @@ function Keyboard(
           </Nui.List>
         </Nui.Section>
       ))}
-    </>
-  );
-}
-
-function Agents(
-  props: { readonly app: AppSnapshot; readonly actions: SettingsActions },
-): ReactNode {
-  const translate = useTranslate();
-  const vault = props.app.vault;
-  // The models section at the top is the AI agent plugin's, drawn only while it is on (ADR-0382).
-  const Models = useSettingsView("agents");
-  const { commands } = props.actions;
-  return (
-    <>
-      {Models === undefined
-        ? null
-        : <Models app={props.app} {...(commands === undefined ? {} : { commands })} />}
-      <Nui.Section
-        title={translate("settings.section.agents")}
-        collapsible={false}
-        divider={false}
-      >
-        {vault === null
-          ? (
-            <p className="text-small m-0 text-muted-foreground">
-              {translate("settings.agents.openVault")}
-            </p>
-          )
-          : (
-            <AgentKeys
-              vaultName={vault.name}
-              entries={props.app.entries ?? []}
-              actions={props.actions.agentKeys}
-              endpoint={props.app.agentEndpoint ?? null}
-            />
-          )}
-        <AgentAddress endpoint={props.app.agentEndpoint ?? null} inSettings />
-      </Nui.Section>
     </>
   );
 }

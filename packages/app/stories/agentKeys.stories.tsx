@@ -23,7 +23,7 @@ import type { TreeEntry } from "../src/types.ts";
  * What a story draws.
  */
 interface AgentKeysArgs {
-  readonly screen: "empty" | "listed" | "closed";
+  readonly screen: "empty" | "listed" | "closed" | "moved";
 }
 
 /**
@@ -84,6 +84,13 @@ const LISTED: readonly AgentView[] = [
 ];
 
 /**
+ * The address on the usual port, and the one the endpoint fell back to when another program held it
+ * (ADR-0684), which the core sends in its snapshot and with each key it makes.
+ */
+const USUAL_URL = "http://127.0.0.1:47321/mcp";
+const MOVED_URL = "http://127.0.0.1:47330/mcp";
+
+/**
  * The agents whose sessions a story's changes ended, as the core would.
  */
 const ENDED: string[] = [];
@@ -91,7 +98,7 @@ const ENDED: string[] = [];
 /**
  * Agent actions over a list in memory, as the core would answer them.
  */
-function memoryActions(start: readonly AgentView[]): AgentKeyActions {
+function memoryActions(start: readonly AgentView[], url = USUAL_URL): AgentKeyActions {
   let agents = [...start];
   // What the core would end: each change of permissions ends the agent's sessions.
   ENDED.length = 0;
@@ -99,7 +106,7 @@ function memoryActions(start: readonly AgentView[]): AgentKeyActions {
   const keyFor = (agent: AgentView): KeyMade => ({
     agent,
     key: `notorious_${agent.id}_${SECRET}`,
-    url: "http://127.0.0.1:47321/mcp",
+    url,
   });
   const replace = (id: string, change: (agent: AgentView) => AgentView) => {
     agents = agents.map((agent) => agent.id === id ? change(agent) : agent);
@@ -147,9 +154,13 @@ function AgentKeysStory(props: AgentKeysArgs): ReactNode {
       <AgentKeys
         vaultName="My vault"
         entries={ENTRIES}
-        actions={memoryActions(props.screen === "listed" ? LISTED : [])}
+        actions={memoryActions(
+          props.screen === "listed" ? LISTED : [],
+          props.screen === "moved" ? MOVED_URL : USUAL_URL,
+        )}
         clipboard={CLIPBOARD}
         {...(props.screen === "closed" ? { endpoint: null } : {})}
+        {...(props.screen === "moved" ? { endpoint: MOVED_URL, endpointMoved: true } : {})}
       />
     </div>
   );
@@ -315,6 +326,37 @@ export const KeyWithEndpointClosed: Story<AgentKeysArgs> = {
     expectTrue(!html.includes("mcp-remote"), "no configuration that cannot work");
     button(page, "Done")?.click();
     await until(() => !pageText(context).includes("The key for Writer"), "the dialog to close");
+  },
+};
+
+/**
+ * With the endpoint on a port other than the usual one (another program holds it) the key dialog's
+ * commands carry the address really in use and a calm line says an agent set up earlier needs it
+ * (ADR-0684).
+ */
+export const KeyWithEndpointMoved: Story<AgentKeysArgs> = {
+  name: "The key dialog when the agent endpoint is on another port",
+  args: { screen: "moved" },
+  play: async (context) => {
+    const page = context.canvasElement.ownerDocument;
+    await until(() => button(page, "Add agent") !== undefined, "Add agent");
+    button(page, "Add agent")?.click();
+    await until(() => pageText(context).includes("What it can reach"), "the form");
+    const name = expectDefined(
+      page.querySelector<HTMLInputElement>("[role='dialog'] input") ?? undefined,
+      "the name field",
+    );
+    typeInto(name, "Writer");
+    button(page, "Add agent")?.click();
+    await until(() => pageText(context).includes("The key for Writer"), "the key dialog");
+    const html = page.documentElement.outerHTML;
+    expectTrue(html.includes("47330"), "the commands carry the address in use");
+    expectTrue(!html.includes("47321"), "and never the usual one");
+    expectTrue(pageText(context).includes("Another program is using the usual port"), "the line");
+    expectTrue(pageText(context).includes("needs this new address"), "and who needs the address");
+    expectTrue(!pageText(context).includes("can't connect"), "it is not a warning");
+    expectTrue(html.includes("claude mcp add"), "the commands are still offered");
+    // The dialog stays open, so the picture shows the line above the commands.
   },
 };
 

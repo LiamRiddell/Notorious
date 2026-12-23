@@ -2584,19 +2584,12 @@
   },
   {
     "stories": [
-      "board-keyboard-add--eight-stickies",
-      "board-keyboard-add--eight-stickies-zoomed-out"
+      "app-screens--settings-agents-moved",
+      "app-screens--onboarding-agents-moved",
+      "app-settings-agents--key-with-endpoint-moved"
     ],
-    "reason": "New stories: eight stickies added from the keyboard, each in a free place wholly in view and clear of the tool rail and the minimap; first pictures, viewed in both themes",
-    "issue": 4086
-  },
-  {
-    "stories": [
-      "blocks-sticky--keyboard-only",
-      "board-drag-from-the-rail--enter-places-at-the-center"
-    ],
-    "reason": "A sticky added from the keyboard now goes right of the card in the middle of the view instead of on top of it, so the old pictures of two stickies stacked are retaken; viewed in both themes",
-    "issue": 4086
+    "reason": "New stories: the agent address when another program holds the usual port (Settings, Agents; the last step of the first run; the key dialog), with the address in use and the calm line that an agent set up earlier needs it; first pictures, viewed in both themes",
+    "issue": 4015
   },
   {
     "stories": [
@@ -2636,5 +2629,21 @@
     ],
     "reason": "The welcome line now reads \"An infinite canvas for you and your agents.\" in the welcome step and the first-run screen; each picture changes by that one line of text, and the four light pictures listed in knownDifferences.json (about 2,600 pixels of older drift each) leave that list; viewed in light and dark",
     "issue": 3972
+  },
+  {
+    "stories": [
+      "board-keyboard-add--eight-stickies",
+      "board-keyboard-add--eight-stickies-zoomed-out"
+    ],
+    "reason": "New stories: eight stickies added from the keyboard, each in a free place wholly in view and clear of the tool rail and the minimap; first pictures, viewed in both themes",
+    "issue": 4086
+  },
+  {
+    "stories": [
+      "blocks-sticky--keyboard-only",
+      "board-drag-from-the-rail--enter-places-at-the-center"
+    ],
+    "reason": "A sticky added from the keyboard now goes right of the card in the middle of the view instead of on top of it, so the old pictures of two stickies stacked are retaken; viewed in both themes",
+    "issue": 4086
   }
 ]

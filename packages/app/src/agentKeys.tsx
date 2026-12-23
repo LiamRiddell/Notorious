@@ -45,6 +45,11 @@ export interface AgentKeysProps {
    * `agentEndpoint`). Left out, the endpoint is taken as open.
    */
   readonly endpoint?: string | null;
+  /**
+   * True when the address is on a port other than the usual one (the snapshot's
+   * `agentEndpointMoved`, ADR-0684); the key dialog then says an agent set up earlier needs it.
+   */
+  readonly endpointMoved?: boolean;
 }
 
 /**
@@ -177,6 +182,7 @@ function OpenDialog(
         url={open.made.url}
         mode={open.made.agent.mcpMode}
         endpointOpen={props.endpoint !== null}
+        endpointMoved={props.endpointMoved === true}
         {...(props.clipboard === undefined ? {} : { clipboard: props.clipboard })}
         onDone={close}
       />

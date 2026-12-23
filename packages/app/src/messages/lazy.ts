@@ -219,6 +219,7 @@ export const SLICE_OWNERS: Readonly<Record<SliceName, readonly string[]>> = {
   settings: [
     "settingsScreen.tsx",
     "settingsFind.tsx",
+    "settingsAgents.tsx",
     "settingsHistory.tsx",
     "settingsIndex.ts",
     "labsSettings.tsx",

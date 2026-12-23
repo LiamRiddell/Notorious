@@ -1558,6 +1558,9 @@
               }
             ]
           },
+          "agentEndpointMoved": {
+            "type": "boolean"
+          },
           "folderDialog": {
             "type": "boolean"
           },
@@ -8322,6 +8325,9 @@
                   }
                 ]
               },
+              "agentEndpointMoved": {
+                "type": "boolean"
+              },
               "folderDialog": {
                 "type": "boolean"
               },
@@ -13920,6 +13926,9 @@
                 "type": "null"
               }
             ]
+          },
+          "agentEndpointMoved": {
+            "type": "boolean"
           },
           "folderDialog": {
             "type": "boolean"

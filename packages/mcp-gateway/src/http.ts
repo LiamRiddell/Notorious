@@ -652,6 +652,16 @@ class HttpEndpoint {
   }
 
   /**
+   * Lets go of what the endpoint started before it served anyone: the sweeping and the hearing of
+   * closed sessions. For an endpoint whose port could not be listened on, so trying the next port
+   * leaves no timer behind (#4015).
+   */
+  release(): void {
+    clearInterval(this.#sweeper);
+    this.#stopListening();
+  }
+
+  /**
    * Ends every access check and body read still waiting, every stream and every session.
    */
   async close(): Promise<void> {
@@ -661,6 +671,28 @@ class HttpEndpoint {
     await this.#gateway.closeAll();
     this.#stopListening();
   }
+}
+
+/**
+ * The server's request handler: each request is kept in `underWay` until its answer has been sent,
+ * or could not be, so closing can wait for it a while. A client that went away before the answer
+ * was sent is passed over; anything else is logged. `port` is read at each request, since the
+ * system picks it when asked for port 0.
+ */
+function handlerFor(
+  endpoint: HttpEndpoint,
+  underWay: Set<Promise<void>>,
+  port: () => number,
+): Deno.ServeHandler<Deno.NetAddr> {
+  return async (request, handling) => {
+    const sent = handling.completed.then(
+      () => {},
+      (error) => loggedFallback(error, undefined, "agent", ...CLIENT_GONE_ERRORS),
+    );
+    underWay.add(sent);
+    void sent.then(() => underWay.delete(sent));
+    return refuseOutsider(request, port()) ?? await endpoint.handle(request);
+  };
 }
 
 /**
@@ -680,22 +712,18 @@ export function serveMcp(options: HttpOptions): McpEndpoint {
     : AbortSignal.any([options.signal, stopped.signal]);
   const underWay = new Set<Promise<void>>();
   let port = options.port ?? DEFAULT_MCP_PORT;
-  const server = Deno.serve(
-    { hostname: "127.0.0.1", port, signal, onListen: () => {} },
-    async (request, handling) => {
-      // Each request is kept until its answer has been sent, or could not be, so closing can
-      // wait for it a while.
-      // A client that went away before the answer was sent is passed over; anything else is
-      // logged.
-      const sent = handling.completed.then(
-        () => {},
-        (error) => loggedFallback(error, undefined, "agent", ...CLIENT_GONE_ERRORS),
-      );
-      underWay.add(sent);
-      void sent.then(() => underWay.delete(sent));
-      return refuseOutsider(request, port) ?? await endpoint.handle(request);
-    },
-  );
+  let server: Deno.HttpServer<Deno.NetAddr>;
+  try {
+    server = Deno.serve(
+      { hostname: "127.0.0.1", port, signal, onListen: () => {} },
+      handlerFor(endpoint, underWay, () => port),
+    );
+  } catch (error) {
+    // The port could not be listened on (held by another program, for one): the endpoint made
+    // for it lets go of its sweeping, so the next port tried leaves no timer behind (#4015).
+    endpoint.release();
+    throw error;
+  }
   // With port 0 the system picks one; the Host check needs the real one.
   port = server.addr.port;
   // A server stopped by its signal ends every session and its sweeping with it.

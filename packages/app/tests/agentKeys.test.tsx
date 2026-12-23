@@ -268,6 +268,53 @@ Deno.test("agent keys: with the endpoint not open the dialog says so as Settings
   assert(!open.includes("can&#x27;t connect"), "an open endpoint says nothing of it");
 });
 
+Deno.test("agent keys: on a port other than the usual one the dialog's commands carry the address in use and a calm line says an earlier agent needs it (ADR-0684)", () => {
+  const moved = "http://127.0.0.1:47330/mcp";
+  const shown = renderToStaticMarkup(
+    <AgentKeyShown
+      name="Scout"
+      keyText={KEY}
+      url={moved}
+      mode="code"
+      endpointMoved
+      onDone={() => {}}
+    />,
+  );
+  assertStringIncludes(shown, "Another program is using the usual port");
+  assertStringIncludes(shown, "needs this new address");
+  assertStringIncludes(shown, "claude mcp add", "the commands are still offered");
+  assertStringIncludes(shown, "47330", "the commands carry the address really in use");
+  assert(!shown.includes("47321"), "no constant address is shown");
+  assert(!shown.includes("can&#x27;t connect"), "it is not a warning");
+  // On the usual port, or not told, the dialog says nothing of it.
+  for (const quiet of [false, undefined]) {
+    const usual = renderToStaticMarkup(
+      <AgentKeyShown
+        name="Scout"
+        keyText={KEY}
+        url={URL}
+        mode="code"
+        {...(quiet === undefined ? {} : { endpointMoved: quiet })}
+        onDone={() => {}}
+      />,
+    );
+    assert(!usual.includes("usual port"), "an endpoint on its usual port says nothing");
+  }
+  // With no endpoint open the closed notice is the one thing said.
+  const closed = renderToStaticMarkup(
+    <AgentKeyShown
+      name="Scout"
+      keyText={KEY}
+      url={moved}
+      mode="code"
+      endpointOpen={false}
+      endpointMoved
+      onDone={() => {}}
+    />,
+  );
+  assert(!closed.includes("usual port"), "a closed endpoint has no moved address to tell of");
+});
+
 Deno.test("revealReason: a refusal under a long form is scrolled into view, and nothing throws without a node", () => {
   const seen: unknown[] = [];
   revealReason({

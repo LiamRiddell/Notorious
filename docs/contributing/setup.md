@@ -149,4 +149,6 @@ app in Chromium.
 - **The Storybook tasks cannot find a browser.** Install Microsoft Edge, or set `NOTORIOUS_STORYBOOK_CHROMIUM`
   to the path of a Chromium. Nothing is ever downloaded for you.
 - **Port 47321 or 47400 is in use.** Another copy of Notorious is running. The app's agent endpoint is on
-  47321 and `page:dev` is on 47400, and only one copy can hold each.
+  47321 and `page:dev` is on 47400, and only one copy can hold each. A second app copes with a held 47321 by
+  opening its agent endpoint on the next free port (ADR-0684) and showing that address in Settings, Agents;
+  `page:dev` has no fallback.

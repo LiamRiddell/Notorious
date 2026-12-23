@@ -30,7 +30,7 @@ Keep the key as you would a password. Anyone with it can do what you allowed the
 
 ## Put the key in your agent's MCP settings
 
-Notorious serves agents at `http://127.0.0.1:47321/mcp` while it runs, on this computer only. An agent sends its key on every request as the header `Authorization: Bearer <key>`. Below, replace `<key>` with the key you copied.
+Notorious serves agents at `http://127.0.0.1:47321/mcp` while it runs, on this computer only. If another program on this computer is using port 47321, Notorious opens the address on another port and says so: Settings, Agents, the key's dialog and the last step of the first run all show the address really in use, and the commands below carry it. An agent you set up earlier on 47321 then needs the new address. Notorious tries 47321 again at each start and goes back to it when it is free. An agent sends its key on every request as the header `Authorization: Bearer <key>`. Below, replace `<key>` with the key you copied.
 
 ### Claude Code
 

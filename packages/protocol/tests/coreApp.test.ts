@@ -135,6 +135,23 @@ Deno.test("app snapshot: reads the app as the core sends it, with no vault and w
   assertEquals(check(APP_SNAPSHOT, older).ok, true);
 });
 
+Deno.test("app snapshot: whether the agent address moved is a plain true or false, and an older core sends none (ADR-0684)", () => {
+  const good = appSnapshot();
+  for (const moved of [true, false]) {
+    const read = check(APP_SNAPSHOT, { ...good, agentEndpointMoved: moved });
+    assert(read.ok, `${moved} is read`);
+    assertEquals(read.value.agentEndpointMoved, moved);
+  }
+  const older = check(APP_SNAPSHOT, good);
+  assert(older.ok, "a core that does not send it is read");
+  assertEquals(older.value.agentEndpointMoved, undefined);
+  // Anything but a boolean is refused at its own path, hostile shapes included.
+  for (const moved of ["true", 1, null, [], {}, { __proto__: { moved: true } }]) {
+    const read = check(APP_SNAPSHOT, { ...good, agentEndpointMoved: moved });
+    assert(!read.ok, `${JSON.stringify(moved)} is refused`);
+  }
+});
+
 Deno.test("app snapshot: a field the contract does not describe is refused by its path", () => {
   // Each case changes one part of a good snapshot and names the path the refusal must point at.
   const cases: [Record<string, unknown>, string][] = [

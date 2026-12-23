@@ -27,7 +27,7 @@ import {
 import { mcpConfigs } from "./agentKeyWords.ts";
 import { useTranslate } from "./language.ts";
 import { inSlice } from "./inSlice.tsx";
-import { AgentAddress } from "./onboarding.tsx";
+import { AddressMoved, AgentAddress } from "./onboarding.tsx";
 import type { MessageId } from "./messages/english.ts";
 
 /**
@@ -47,6 +47,12 @@ export interface AgentKeyShownProps {
    * unless given.
    */
   readonly endpointOpen?: boolean;
+  /**
+   * Whether the endpoint is on a port other than the usual one (ADR-0684). The dialog then says,
+   * above the commands, that an agent set up earlier needs the address they carry. Not moved
+   * unless given.
+   */
+  readonly endpointMoved?: boolean;
   /**
    * Where Copy writes; the page's clipboard unless given (a story or a test gives its own).
    */
@@ -115,6 +121,7 @@ function AgentKeyDialog(props: AgentKeyShownProps): ReactNode {
     >
       <CopyRow label="agentKeys.keyLabel" value={props.keyText} clipboard={clipboard} />
       {endpointOpen ? null : <ClosedEndpoint />}
+      {endpointOpen && props.endpointMoved === true ? <AddressMoved /> : null}
       {endpointOpen
         ? <ConfigRows configs={configs} mode={props.mode} clipboard={clipboard} />
         : null}

@@ -109,7 +109,14 @@ function OnboardingScreen(props: OnboardingProps): ReactNode {
     )
     : state.step === 3
     ? <ProjectStep actions={actions} />
-    : <AiStep endpoint={props.app.agentEndpoint ?? null} board={state.board} actions={actions} />;
+    : (
+      <AiStep
+        endpoint={props.app.agentEndpoint ?? null}
+        moved={props.app.agentEndpointMoved === true}
+        board={state.board}
+        actions={actions}
+      />
+    );
   // A toast after a crash stands above the step's buttons, never over them (#3971).
   const screen = useRef<HTMLElement>(null);
   useToastClearAbove(screen);
@@ -145,14 +152,18 @@ export function stepActions(
 /**
  * The kit starts focus on the button in its first place when a step has no field, which
  * `stepActions` makes the secondary; this moves it on to the primary, so Enter on arrival still
- * takes the step's main way forward. Focus a field took is left where it is.
+ * takes the step's main way forward. Focus a field took is left where it is. A step that shows the
+ * agent address (on a port other than the usual one, ADR-0684) has its Copy first in the page's
+ * order, so the kit starts there; that is moved on to the primary too, as it is not a field.
  */
 export function useStartOnPrimary(id: string): void {
   useEffect(() => {
     const step = document.getElementById(id);
     const focused = document.activeElement;
     if (step === null || !(focused instanceof HTMLElement)) return;
-    if (focused.closest(".nui-onboarding-step__primary") === null) return;
+    const kitStart = focused.closest(".nui-onboarding-step__primary") ??
+      focused.closest(".nui-copy-field");
+    if (kitStart === null) return;
     const primary = step.querySelector(
       '.nui-onboarding-step__actions button[data-variant="default"]:not([disabled])',
     );
@@ -444,6 +455,11 @@ interface AgentAddressProps {
   readonly endpoint: string | null;
   readonly inSettings?: boolean;
   /**
+   * True when the address is on a port other than the usual one because another program holds
+   * that (ADR-0684): a calm line under it says an agent set up earlier needs this address.
+   */
+  readonly moved?: boolean;
+  /**
    * Where Copy writes; the page's clipboard by default.
    */
   readonly clipboard?: ClipboardWriter;
@@ -468,19 +484,41 @@ function AgentAddressBody(props: AgentAddressProps): ReactNode {
     );
   }
   return (
-    <Nui.Field
-      label={translate("onboarding.addAgent")}
-      description={translate("onboarding.addAgentDescription")}
-      error={outcome === "failed" ? translate("onboarding.copyFailed") : undefined}
-    >
-      <Nui.CopyField
-        value={props.endpoint}
-        copied={outcome === "copied"}
-        onCopy={(value) => {
-          void copyText(props.clipboard ?? pageClipboard(), value).then(setOutcome);
-        }}
-      />
-    </Nui.Field>
+    <>
+      <Nui.Field
+        label={translate("onboarding.addAgent")}
+        description={translate("onboarding.addAgentDescription")}
+        error={outcome === "failed" ? translate("onboarding.copyFailed") : undefined}
+      >
+        <Nui.CopyField
+          value={props.endpoint}
+          copied={outcome === "copied"}
+          onCopy={(value) => {
+            void copyText(props.clipboard ?? pageClipboard(), value).then(setOutcome);
+          }}
+        />
+      </Nui.Field>
+      {props.moved === true ? <AddressMoved /> : null}
+    </>
+  );
+}
+
+/**
+ * The calm line for an address on a port other than the usual one: why, and that an agent set up
+ * earlier needs this address (ADR-0684). It states a fact and asks for nothing urgent, so it is
+ * plain text and not a warning.
+ */
+export const AddressMoved = inVaultMessages(AddressMovedBody);
+
+/**
+ * The line once its messages are in.
+ */
+function AddressMovedBody(): ReactNode {
+  const translate = useTranslate();
+  return (
+    <p className="text-small m-0 text-muted-foreground" role="note">
+      {translate("onboarding.addressMoved")}
+    </p>
   );
 }
 
@@ -514,6 +552,7 @@ export function answerAgentsStep(
 function AiStep(
   props: {
     readonly endpoint: string | null;
+    readonly moved: boolean;
     readonly board: string | null;
     readonly actions: OnboardingActions;
   },
@@ -549,7 +588,12 @@ function AiStep(
           description={translate("onboarding.agentsThenDescription")}
         />
       </Nui.List>
-      {props.endpoint === null ? <AgentAddress endpoint={null} /> : null}
+      {props.endpoint === null
+        ? <AgentAddress endpoint={null} />
+        // On a port other than the usual one the step shows the address, so it is not missed.
+        : props.moved
+        ? <AgentAddress endpoint={props.endpoint} moved />
+        : null}
     </Nui.OnboardingStep>
   );
 }

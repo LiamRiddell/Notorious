@@ -79,6 +79,7 @@ type Screen =
   | "onboarding-vault"
   | "onboarding-agents"
   | "onboarding-agents-unavailable"
+  | "onboarding-agents-moved"
   | "app-data-lost"
   | "crash"
   | "whats-new"
@@ -129,6 +130,7 @@ type Screen =
   | "settings-find"
   | "project-changing"
   | "settings-agents-unavailable"
+  | "settings-agents-moved"
   | "settings-about-open-source"
   | "crash-logged"
   | "crash-restarted"
@@ -651,6 +653,7 @@ function homeScreens(screen: Screen): ReactNode | undefined {
     case "onboarding-vault":
     case "onboarding-agents":
     case "onboarding-agents-unavailable":
+    case "onboarding-agents-moved":
     case "app-data-lost":
       return (
         <Onboarding
@@ -726,10 +729,20 @@ function SwitcherWithMenu(): ReactNode {
 }
 
 /**
+ * What the core sends when another program holds the usual port and the endpoint fell back to
+ * the next free one (ADR-0684).
+ */
+const MOVED_ENDPOINT = {
+  agentEndpoint: "http://127.0.0.1:47330/mcp",
+  agentEndpointMoved: true,
+} as const;
+
+/**
  * The app an onboarding story is given: a lost vault, no agent address, or neither.
  */
 function onboardingApp(screen: Screen): AppSnapshot {
   if (screen === "app-data-lost") return { ...APP, lostVault: LOST_VAULT };
+  if (screen === "onboarding-agents-moved") return { ...APP, ...MOVED_ENDPOINT };
   return screen === "onboarding-agents-unavailable" ? { ...APP, agentEndpoint: null } : APP;
 }
 
@@ -739,7 +752,9 @@ function onboardingApp(screen: Screen): AppSnapshot {
  */
 function onboardingStep(screen: Screen): 1 | 2 | 4 {
   if (screen === "app-data-lost") return 1;
-  return screen === "onboarding-agents-unavailable" || screen === "onboarding-agents" ? 4 : 2;
+  const agents = screen === "onboarding-agents-unavailable" || screen === "onboarding-agents" ||
+    screen === "onboarding-agents-moved";
+  return agents ? 4 : 2;
 }
 
 /**
@@ -1269,6 +1284,21 @@ function otherScreens(screen: Screen): ReactNode {
             preferences: { launch: "last", theme: "system", linkPreviews: "on" },
           }}
           section="privacy"
+          actions={{
+            setPreference: nothing,
+            agentKeys: NO_AGENT_KEYS,
+            forgetVault: nothing,
+            setRetention: idle,
+            choose: nothing,
+            back: nothing,
+          }}
+        />
+      );
+    case "settings-agents-moved":
+      return (
+        <SettingsScreen
+          app={{ ...APP, ...MOVED_ENDPOINT }}
+          section="agents"
           actions={{
             setPreference: nothing,
             agentKeys: NO_AGENT_KEYS,
@@ -2042,6 +2072,29 @@ export const OnboardingAgents: Story<ScreenArgs> = {
       "and focus starts on Set up in Settings",
     );
     expectTrue(!text.includes("127.0.0.1"), "and gives no bare address");
+  },
+};
+export const OnboardingAgentsMoved: Story<ScreenArgs> = {
+  name: "Onboarding, agents, the address is on another port",
+  args: { screen: "onboarding-agents-moved" },
+  play: async (context: PlayContext<ScreenArgs>) => {
+    const text = context.canvasElement.ownerDocument.body.textContent ?? "";
+    // The step shows the address really in use, and says an agent set up earlier needs it.
+    expectTrue(text.includes("http://127.0.0.1:47330/mcp"), "the step shows the address in use");
+    expectTrue(text.includes("Another program is using the usual port"), "and why it moved");
+    expectTrue(text.includes("needs this new address"), "and who needs it");
+    expectTrue(!text.includes("connect right now"), "it is not a warning");
+    expectTrue(!text.includes("47321"), "and the usual address is never shown");
+    // The address's Copy is not where Enter on arrival lands: focus starts on Set up in Settings.
+    const page = context.canvasElement.ownerDocument;
+    for (let tries = 0; tries < 20; tries++) {
+      if (page.activeElement?.textContent?.includes("Set up in Settings") === true) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    expectTrue(
+      page.activeElement?.textContent?.includes("Set up in Settings") === true,
+      "focus starts on Set up in Settings, not on the address",
+    );
   },
 };
 export const OnboardingAgentsUnavailable: Story<ScreenArgs> = {
@@ -3365,6 +3418,23 @@ export const SettingsAgents = showsInRhythm("settings-agents", "Settings, Agents
   "No agent yet. Add one to let it work in this vault.",
   "Add agent",
 ], 2);
+export const SettingsAgentsMoved: Story<ScreenArgs> = {
+  name: "Settings, Agents, the address is on another port",
+  args: { screen: "settings-agents-moved" },
+  play: (context: PlayContext<ScreenArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    const text = page.body.textContent ?? "";
+    // The address really in use is shown with a calm line under it, never a warning.
+    expectTrue(text.includes("http://127.0.0.1:47330/mcp"), "the address in use");
+    expectTrue(text.includes("Another program is using the usual port"), "why it moved");
+    expectTrue(text.includes("An agent you set up earlier needs this new address"), "who needs it");
+    expectTrue(!text.includes("47321"), "the usual address is never shown");
+    expectTrue(!text.includes("connect right now"), "it is not a warning");
+    // The line sits below the page's fold, so it is brought into view for the picture.
+    page.querySelector("[role='note']")?.scrollIntoView({ block: "end" });
+    return Promise.resolve();
+  },
+};
 export const SettingsAgentsUnavailable = shows(
   "settings-agents-unavailable",
   "Settings, Agents, the address could not open",

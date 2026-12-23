@@ -226,6 +226,7 @@ export abstract class AppCoreState {
   protected styleWrites: Promise<void> = Promise.resolve();
 
   protected agentEndpoint: string | null = null;
+  protected agentEndpointMoved = false;
 
   /**
    * The agent endpoint's sessions, once it is serving: ends a revoked agent's (#841) and moves

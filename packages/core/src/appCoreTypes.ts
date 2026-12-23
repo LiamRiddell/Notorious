@@ -107,6 +107,11 @@ export interface AppSnapshot extends ModelsSnapshot, CodeModeSnapshot {
    */
   readonly agentEndpoint: string | null;
   /**
+   * True when the endpoint is open on a port other than its usual one because another program
+   * holds that (ADR-0684): an agent set up earlier on the usual address needs this one.
+   */
+  readonly agentEndpointMoved: boolean;
+  /**
    * True when Browse can show Windows' own folder dialog (ADR-0010); otherwise folders are typed.
    */
   readonly folderDialog: boolean;

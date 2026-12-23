@@ -14,7 +14,7 @@ import { STICKY } from "./stickyDefinition.ts";
  */
 export const STICKIES_MODEL: ModelPart = Object.freeze({
   plugin: "stickies",
-  release: "0.35.29",
+  release: "0.35.30",
   version: 1,
   blockKinds: Object.freeze([
     "sticky",

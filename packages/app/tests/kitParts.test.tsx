@@ -458,6 +458,25 @@ Deno.test("onboarding: each step in both themes, with what it asks", () => {
   );
   assertStringIncludes(noAgents, "connect right now");
   assertStringIncludes(noAgents, "shows in Settings, under Agents");
+  // On a port other than the usual one the step shows the address in use and says why (ADR-0684);
+  // on the usual port it shows no address, as it always did.
+  const moved = renderToStaticMarkup(
+    <Onboarding
+      app={{ ...app, agentEndpoint: "http://127.0.0.1:47330/mcp", agentEndpointMoved: true }}
+      state={{ step: 4, board: null }}
+      actions={actions}
+    />,
+  );
+  assertStringIncludes(moved, "http://127.0.0.1:47330/mcp");
+  assertStringIncludes(moved, "An agent you set up earlier needs this new address");
+  const usual = renderToStaticMarkup(
+    <Onboarding
+      app={{ ...app, agentEndpointMoved: false }}
+      state={{ step: 4, board: null }}
+      actions={actions}
+    />,
+  );
+  assert(!usual.includes("usual port") && !usual.includes("127.0.0.1"), "nothing of it");
 });
 
 Deno.test("vault launcher: rows show each vault's state", () => {

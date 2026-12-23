@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const ARRANGING_MODEL: ModelPart = Object.freeze({
   plugin: "arranging",
-  release: "0.35.29",
+  release: "0.35.30",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

@@ -30,6 +30,8 @@ import {
 import type { CommandRegistry } from "@notorious/commands";
 import { inProcessPair } from "@notorious/protocol";
 import { InvalidOperationError } from "@notorious/validation/errors";
+import { logFailure } from "@notorious/validation/errorReports";
+import { openOnFirstFreePort } from "./agentPort.ts";
 import { newId } from "@notorious/vault";
 import type { AppCore } from "./appCore.ts";
 import { APP_VERSION } from "./appCoreTypes.ts";
@@ -222,4 +224,29 @@ export function startAgentEndpoint(options: AgentEndpointOptions): McpEndpoint {
     access: options.access ?? (() => FULL_ACCESS),
     ...(options.port === undefined ? {} : { port: options.port }),
   });
+}
+
+/**
+ * Starts the agent endpoint on the first of `ports` that can be listened on (`openOnFirstFreePort`),
+ * one gateway over all of them, so a port that is held leaves nothing behind. Answers the endpoint,
+ * or null when every port was passed over, ending the gateway; any other failure is thrown on after
+ * the gateway ended.
+ */
+export function startAgentEndpointOn(
+  options: Omit<AgentEndpointOptions, "port">,
+  ports: readonly number[],
+): McpEndpoint | null {
+  const gateway = createAgentGateway(options);
+  const ended = () => gateway.closeAll().catch((error: unknown) => logFailure(error, "agent"));
+  try {
+    const endpoint = openOnFirstFreePort(
+      ports,
+      (port) => serveMcp({ gateway, access: options.access ?? (() => FULL_ACCESS), port }),
+    );
+    if (endpoint === null) void ended();
+    return endpoint;
+  } catch (error) {
+    void ended();
+    throw error;
+  }
 }

@@ -385,6 +385,46 @@ Deno.test("settings: Agents with no address says why and what to do, never to lo
   assert(!shown.includes("connect right now"));
 });
 
+Deno.test("settings: Agents on a port other than the usual one shows the address in use and a calm line (ADR-0684)", () => {
+  const app = { ...APP, agentEndpoint: "http://127.0.0.1:47330/mcp", agentEndpointMoved: true };
+  const html = renderToStaticMarkup(
+    <SettingsScreen app={app} section="agents" actions={ACTIONS} />,
+  );
+  assertStringIncludes(html, "http://127.0.0.1:47330/mcp");
+  assertStringIncludes(html, "Another program is using the usual port");
+  assertStringIncludes(html, "An agent you set up earlier needs this new address");
+  assert(!html.includes("connect right now"), "the endpoint is open, so no warning");
+  assert(!html.includes("47321"), "the usual address is never shown while it is not in use");
+  // On the usual port, from an older core that sends no flag, or with a flag that is not true,
+  // nothing is said of it.
+  const quiet = [{ ...APP }, { ...APP, agentEndpointMoved: false }];
+  for (const unmoved of quiet) {
+    const shown = renderToStaticMarkup(
+      <SettingsScreen app={unmoved} section="agents" actions={ACTIONS} />,
+    );
+    assertStringIncludes(shown, "http://127.0.0.1:47321/mcp");
+    assert(!shown.includes("usual port"), "the usual port needs no line");
+  }
+  // No address at all says only that, whatever the flag says.
+  const none = renderToStaticMarkup(
+    <SettingsScreen
+      app={{ ...APP, agentEndpoint: null, agentEndpointMoved: true }}
+      section="agents"
+      actions={ACTIONS}
+    />,
+  );
+  assertStringIncludes(none, "connect right now");
+  assert(!none.includes("usual port"));
+});
+
+Deno.test("agent address: the moved line is plain text under the address, never markup from the address", () => {
+  const hostile = "http://127.0.0.1:1/<img src=x onerror=alert(1)>";
+  const html = renderToStaticMarkup(<AgentAddress endpoint={hostile} moved />);
+  assert(!html.includes("<img"), "no element made from the address");
+  assertStringIncludes(html, "usual port");
+  assert(!html.includes('role="alert"'), "a calm line is not announced as an alert");
+});
+
 Deno.test("agent address: outside Settings, no address warns why and says where it shows then (#1214)", () => {
   const html = renderToStaticMarkup(<AgentAddress endpoint={null} />);
   assertStringIncludes(html, "connect right now");

@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.30 (2026-12-23)
+
+### Fixed
+
+- Agents can now connect when another program is using port 47321. Notorious opens on the next free port and shows the address in Settings, Agents. An agent you set up earlier needs that new address.
+
 ## 0.35.29 (2026-12-23)
 
 ### Fixed
