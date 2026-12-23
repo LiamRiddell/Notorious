@@ -2645,5 +2645,13 @@
     ],
     "reason": "A sticky added from the keyboard now goes right of the card in the middle of the view instead of on top of it, so the old pictures of two stickies stacked are retaken; viewed in both themes",
     "issue": 4086
+  },
+  {
+    "stories": [
+      "app-export-runs--waits-for-the-folder",
+      "app-export-runs--waits-for-the-folder-in-a-short-window"
+    ],
+    "reason": "New stories: while the core has the folder window open, the Export dialog's bar says it waits for the folder, with its note on where to look, wholly in view and clear of the shadow at the body's foot (also in an 800 by 600 window), and goes back when the window closes; first pictures, viewed in light and dark",
+    "issue": 4047
   }
 ]

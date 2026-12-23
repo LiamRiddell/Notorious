@@ -345,6 +345,12 @@ export interface ExportDialogProps {
    */
   readonly progress?: { readonly written: number; readonly total: number } | null;
   /**
+   * Whether the core has the system's folder window open to have the folder confirmed (ADR-0170).
+   * The dialog says it is waiting only while its own export runs, so a window that is open for
+   * something else, or a flag left from an earlier run, says nothing here.
+   */
+  readonly waiting?: boolean;
+  /**
    * After writing: the line saying what was written, the folder chosen, and what Show in
    * File Explorer selects.
    */
@@ -684,6 +690,7 @@ function ExportDialogBody(
       status={run.status}
       busy={run.busy}
       progressShown={run.busy && run.slow}
+      waiting={props.waiting === true}
       name={props.name}
       estimate={estimateWords(
         translate,
@@ -726,6 +733,7 @@ function ExportDialogBody(
         stoppable={canStop}
         run={run}
         progress={props.progress ?? null}
+        waiting={props.waiting === true}
       />
       <Destination
         name={props.name}

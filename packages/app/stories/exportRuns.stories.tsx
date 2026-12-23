@@ -6,7 +6,8 @@
  * finish; an export that fails after the dialog was closed is told where the done line would have
  * been, in the danger tone; a cancel that crossed the bridge says the neutral line and clears when
  * a choice changes; a failure clears the same way; a width kept from a picture does not leak into a
- * PDF. Each play drives the keyboard and the real buttons, not the components' functions.
+ * PDF; while the core has its folder window open the dialog says it waits for the folder, and goes
+ * back when the window closes (#4047). Each play drives the keyboard and the real buttons, not the components' functions.
  */
 import { type ReactNode, useRef, useState } from "react";
 import { EXPORT_PROBLEMS } from "@notorious/protocol/exportProblems";
@@ -29,7 +30,8 @@ interface RunArgs {
     | "canceled"
     | "failsThenChanges"
     | "list"
-    | "frames";
+    | "frames"
+    | "waiting";
 }
 
 const DOCUMENTS = "C:\\Users\\Sam\\Documents";
@@ -98,6 +100,8 @@ function exportFor(run: RunArgs["run"]): () => Promise<ExportOutcome> {
 function Harness(props: RunArgs): ReactNode {
   const [open, setOpen] = useState(false);
   const [told, setTold] = useState("");
+  // What the core last said of its folder window (`folder.waiting`); a story flips it by hand.
+  const [waiting, setWaiting] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const diagrams = props.run === "diagrams";
   const listed = props.run === "list";
@@ -113,6 +117,16 @@ function Harness(props: RunArgs): ReactNode {
         Export this board
       </button>
       <p role="status" data-told="">{told}</p>
+      {props.run !== "waiting" ? null : (
+        <button
+          type="button"
+          data-folder-window=""
+          aria-pressed={waiting}
+          onClick={() => setWaiting((now) => !now)}
+        >
+          Folder window
+        </button>
+      )}
       {!open ? null : (
         <SaveChooserContext.Provider value={() => Promise.resolve(null)}>
           <ExportDialog
@@ -134,6 +148,7 @@ function Harness(props: RunArgs): ReactNode {
             diagrams={diagrams ? 2 : 0}
             vaultBackup={listed}
             {...(listed ? {} : { initialFormat: format })}
+            waiting={waiting}
             onExport={exportFor(props.run)}
             onCancel={() => Promise.resolve(false)}
             onDone={() => setOpen(false)}
@@ -340,6 +355,128 @@ export const WidthDoesNotLeakIntoAPdf: Story<RunArgs> = {
     expectTrue(
       page.querySelector("input[aria-label='Width in pixels']") === null,
       "the width field is gone",
+    );
+  },
+};
+
+/**
+ * The words on the page with nothing taken out, to ask what the dialog says.
+ */
+function pageWords(page: Document): string {
+  return page.body.textContent ?? "";
+}
+
+/**
+ * Flips the story's folder window, as the core's `folder.waiting` event does.
+ */
+function flipFolderWindow(page: Document): void {
+  const control = page.querySelector<HTMLButtonElement>("[data-folder-window]");
+  if (control === null) throw new Error("the story has its folder window control");
+  control.click();
+}
+
+export const WaitsForTheFolder: Story<RunArgs> = {
+  name: "While the folder window is open the dialog says it waits, and goes back when it closes",
+  args: { run: "waiting" },
+  play: async (context: PlayContext<RunArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    await openFromKeyboard(page);
+    // A window open for something else, with no export running, says nothing here.
+    flipFolderWindow(page);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expectTrue(
+      !pageWords(page).includes("Waiting for you"),
+      "no export is running, so the dialog does not claim to wait",
+    );
+    flipFolderWindow(page);
+    (await buttonNamed(page, "Export")).click();
+    await waitUntil(
+      () => pageWords(page).includes("Painting the picture"),
+      "an export past its first moment names its step",
+    );
+    // The core opens the window: the words say what is waited for, and where to look.
+    flipFolderWindow(page);
+    await waitUntil(
+      () => pageWords(page).includes("Waiting for you to choose the folder"),
+      "the dialog says it waits for the folder",
+    );
+    expectTrue(
+      pageWords(page).includes("look behind Notorious"),
+      "the note says where the window may be",
+    );
+    expectTrue(
+      !pageWords(page).includes("Painting the picture"),
+      "nothing is said to be painting while the folder is awaited",
+    );
+    // The window closes, whichever way: the dialog goes back to what it said.
+    flipFolderWindow(page);
+    await waitUntil(
+      () =>
+        !pageWords(page).includes("Waiting for you") &&
+        pageWords(page).includes("Painting the picture"),
+      "the words go back when the window closes",
+    );
+    expectTrue(
+      pageWords(page).includes("Cancel stops the export and writes nothing."),
+      "the stop note comes back",
+    );
+    // Open again and leave it there, which is the picture.
+    flipFolderWindow(page);
+    await waitUntil(
+      () => pageWords(page).includes("Waiting for you to choose the folder"),
+      "the dialog waits again",
+    );
+    await noteIsClearOfTheFade(page);
+  },
+};
+
+/**
+ * Waits until the note's last line is wholly in view, above the shadow the dialog's body draws at
+ * its foot (12 pixels), and not only above the buttons: the line that says where to look is the
+ * one that matters, so it must not be half under the shadow.
+ */
+async function noteIsClearOfTheFade(page: Document): Promise<void> {
+  const note = [...page.querySelectorAll("p")].find((one) =>
+    one.textContent?.includes("look behind Notorious") === true
+  );
+  const body = note?.closest(".nui-dialog__body");
+  if (note === undefined || body === null || body === undefined) throw new Error("no note");
+  await waitUntil(
+    () =>
+      note.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom - 12 &&
+      note.getBoundingClientRect().top >= body.getBoundingClientRect().top,
+    "the note is wholly in view, clear of the shadow at the body's foot",
+  );
+}
+
+export const WaitsForTheFolderInAShortWindow: Story<RunArgs> = {
+  name: "In a short window the bar with its words and the note are brought wholly into view",
+  args: { run: "waiting" },
+  parameters: { layout: "fullscreen", screenSize: "small" },
+  play: async (context: PlayContext<RunArgs>) => {
+    const page = context.canvasElement.ownerDocument;
+    await openFromKeyboard(page);
+    // The dialog's own enter has finished, as it has by the time an export waits for a folder.
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    (await buttonNamed(page, "Export")).click();
+    await waitUntil(
+      () => pageWords(page).includes("Painting the picture"),
+      "an export past its first moment names its step",
+    );
+    flipFolderWindow(page);
+    await waitUntil(
+      () => pageWords(page).includes("Waiting for you to choose the folder"),
+      "the dialog says it waits for the folder",
+    );
+    await noteIsClearOfTheFade(page);
+    // The words that say what is waited for are on the bar, in view with the note under it.
+    const bar = [...page.querySelectorAll("[role='progressbar']")].find((one) => one !== undefined);
+    const body = bar?.closest(".nui-dialog__body");
+    expectTrue(
+      bar !== undefined && body !== null && body !== undefined &&
+        bar.getBoundingClientRect().top >= body.getBoundingClientRect().top &&
+        bar.parentElement?.textContent?.includes("Waiting for you to choose the folder") === true,
+      "the bar's words are in view with the note",
     );
   },
 };

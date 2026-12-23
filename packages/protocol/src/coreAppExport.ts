@@ -93,6 +93,19 @@ export const EXPORT_PROGRESS_FIELDS = {
 export const EXPORT_PROGRESS_COUNTS = object(EXPORT_PROGRESS_FIELDS);
 
 /**
+ * The data of a `folder.waiting` event: whether the core has Windows' folder window open to have
+ * the person confirm a folder (ADR-0170). `true` as the window opens and `false` as it closes,
+ * however it closes (a folder chosen, canceled or a failure), so the Export dialog can say it is
+ * waiting only while a window is open. It carries no folder and no title.
+ */
+export const FOLDER_WAITING = object({ waiting: boolean() });
+
+/**
+ * Whether the folder window is open, typed from `FOLDER_WAITING`.
+ */
+export type FolderWaitingView = InferReadonly<typeof FOLDER_WAITING>;
+
+/**
  * What `app.close.check` answers: whether closing now would lose changes that cannot be saved,
  * and the agents in the middle of a change, by name.
  */

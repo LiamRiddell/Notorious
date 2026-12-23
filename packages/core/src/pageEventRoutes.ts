@@ -42,7 +42,8 @@ export function routeOf(event: AppEvent): Routed {
     case "app.changed":
     case "vault.shown":
     case "agent.approvals":
-    case "export.progress": {
+    case "export.progress":
+    case "folder.waiting": {
       const { type: name, ...data } = event;
       return { topic: "app", name, data };
     }

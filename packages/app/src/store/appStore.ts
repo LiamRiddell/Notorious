@@ -107,6 +107,12 @@ export interface AppState {
    */
   readonly exportProgress: ExportProgress | null;
   /**
+   * Whether the core has the system's folder window open to have a folder confirmed
+   * (`folder.waiting`, ADR-0170). It says what the core told last and nothing else: the Export
+   * dialog uses it only while its own export runs.
+   */
+  readonly folderWaiting: boolean;
+  /**
    * The way back from links followed (wayBack.ts): boards opened through board links and block
    * links, and views left by a block link to blocks on the same board, last step last.
    */
@@ -121,6 +127,7 @@ export interface AppState {
    */
   readonly arrival: Arrival | null;
   setExportProgress(progress: ExportProgress | null): void;
+  setFolderWaiting(waiting: boolean): void;
   openSettings(section: SettingsSection | null): void;
   restoreHome(offset: number): void;
   takeHomeRestore(): number | null;
@@ -231,10 +238,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
   settings: null,
   homeRestore: null,
   exportProgress: null,
+  folderWaiting: false,
   wayBack: [],
   viewReturn: null,
   arrival: null,
   setExportProgress: (exportProgress) => set({ exportProgress }),
+  setFolderWaiting: (folderWaiting) => set({ folderWaiting }),
   openSettings: (settings) => set({ settings }),
   restoreHome: (homeRestore) => set({ homeRestore }),
   takeHomeRestore: () => {

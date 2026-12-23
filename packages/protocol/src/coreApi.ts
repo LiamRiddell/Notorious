@@ -96,7 +96,7 @@ import {
   VAULT_TREE,
 } from "./coreAppSnapshots.ts";
 import { AGENT_REACHES, APPROVAL_ID_PATTERN, TREE_ENTRY_PATTERN } from "./coreAppEntries.ts";
-import { CLOSE_CHECK, EXPORT_PROGRESS_COUNTS } from "./coreAppExport.ts";
+import { CLOSE_CHECK, EXPORT_PROGRESS_COUNTS, FOLDER_WAITING } from "./coreAppExport.ts";
 import { COMMAND_ANSWER, FOLDER_CHOSEN } from "./coreAppBoards.ts";
 import {
   MAX_THREAD_MESSAGE,
@@ -807,6 +807,10 @@ export const CORE_EVENTS: ReadonlyMap<string, CoreEventKind> = new Map<string, C
   ["export.progress", {
     topic: "app",
     data: EXPORT_PROGRESS_COUNTS,
+  }],
+  ["folder.waiting", {
+    topic: "app",
+    data: FOLDER_WAITING,
   }],
   ["vault.snapshot", {
     topic: "vault",

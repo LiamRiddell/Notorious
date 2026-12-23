@@ -20697,6 +20697,22 @@
         "additionalProperties": false
       }
     },
+    "folder.waiting": {
+      "topic": "app",
+      "description": "Whether the core has the system's folder window open to have the person confirm a folder",
+      "data": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "waiting"
+        ],
+        "additionalProperties": false
+      }
+    },
     "replay.closed": {
       "topic": "replay",
       "description": "The replay closed: asked to, unused for ten minutes, its vault closed, or the history worker stopped",

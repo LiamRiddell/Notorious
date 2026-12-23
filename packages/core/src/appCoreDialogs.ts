@@ -361,12 +361,33 @@ export abstract class AppCoreDialogs extends AppCoreWindows {
     if (await this.trustedFolder(resolved)) return folder;
     const startIn = await canonicalFolder(folder)
       .catch((error) => loggedFallback(error, null, "core", Deno.errors.NotFound));
-    const confirmed = await dialog.choose({ title, startIn });
+    const confirmed = await this.confirmInWindow(dialog, { title, startIn });
     if (confirmed === null) {
       throw new FolderRefusal("not_chosen", "Choose the folder in the dialog to use it");
     }
     await this.keepChosen(confirmed);
     return confirmed;
+  }
+
+  /**
+   * Opens the system's folder window for the person to confirm a folder, and tells the page it is
+   * waiting (`folder.waiting`) from the moment the window is asked for until it is gone, whichever
+   * way it ends: a folder chosen, canceled, a failure or the host's own time limit. With two open at
+   * once the page is told as the first opens and as the last closes. Nothing is asked or kept
+   * differently from before (ADR-0170).
+   */
+  protected async confirmInWindow(
+    dialog: FolderDialogPort,
+    request: FolderChoice,
+  ): Promise<string | null> {
+    this.folderWindowsOpen += 1;
+    if (this.folderWindowsOpen === 1) this.emit({ type: "folder.waiting", waiting: true });
+    try {
+      return await dialog.choose(request);
+    } finally {
+      this.folderWindowsOpen -= 1;
+      if (this.folderWindowsOpen === 0) this.emit({ type: "folder.waiting", waiting: false });
+    }
   }
 
   /**

@@ -320,6 +320,13 @@ export type AppEvent =
     readonly total: number;
   }
   | {
+    /**
+     * Whether the core has the system's folder window open to have a folder confirmed.
+     */
+    readonly type: "folder.waiting";
+    readonly waiting: boolean;
+  }
+  | {
     readonly type: "vault.summary";
     readonly vault: string;
     readonly board: string;

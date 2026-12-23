@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.32 (2026-12-23)
+
+### Fixed
+
+- While Export waits for you to choose a folder in the window that opens, its dialog now says it is waiting, and tells you where to look if the window is behind Notorious.
+
 ## 0.35.31 (2026-12-23)
 
 ### Fixed

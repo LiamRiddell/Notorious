@@ -29,6 +29,7 @@ export type CoreEventName =
   | "agent.approvals"
   | "vault.shown"
   | "export.progress"
+  | "folder.waiting"
   | "vault.snapshot"
   | "vault.tree"
   | "vault.summary"
@@ -148,6 +149,8 @@ export const CORE_EVENT_DESCRIPTIONS: Readonly<Record<CoreEventName, string>> = 
   "vault.shown":
     "The window now shows this vault; the shell host keeps track of which window holds which",
   "export.progress": "How far the export under way has got: files written of all of them",
+  "folder.waiting":
+    "Whether the core has the system's folder window open to have the person confirm a folder",
   "vault.snapshot": "The vault's tree, summaries, recently deleted, health and working boards",
   "vault.tree": "The vault's tree",
   "vault.summary": "One board's summary",

@@ -217,6 +217,7 @@ export function Screen(
         openSettings: (section) => openSettings(section),
         exportScope: (scope, format, folder, fileName) => {
           useAppStore.getState().setExportProgress(null);
+          useAppStore.getState().setFolderWaiting(false);
           const call = exportCall(scope, format, folder, fileName);
           return call === null
             ? Promise.reject(

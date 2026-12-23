@@ -282,6 +282,12 @@ export abstract class AppCoreState {
   protected closeAsked = false;
 
   /**
+   * How many folder windows the core has open to have a folder confirmed (ADR-0170), so the page
+   * is told `folder.waiting` once as the first opens and once as the last closes.
+   */
+  protected folderWindowsOpen = 0;
+
+  /**
    * Which vaults other windows hold, and whether one more window can open, as the host last
    * said.
    */

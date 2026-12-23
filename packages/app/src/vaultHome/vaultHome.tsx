@@ -79,6 +79,7 @@ function HomeScreen(
   const [icon, setIcon] = useState<TreeEntry | null>(null);
   const [exporting, setExporting] = useState<ExportScope | null>(null);
   const exportProgress = useAppStore((state) => state.exportProgress);
+  const folderWaiting = useAppStore((state) => state.folderWaiting);
   const [exported, setExported] = useState<
     { summary: string; folder: string; failed?: boolean } | null
   >(null);
@@ -299,6 +300,7 @@ function HomeScreen(
           folder={app.defaultLocation.replace(/[\\/]Notorious[\\/]?$/, "")}
           oneFile={exporting.kind === "board"}
           progress={exportProgress}
+          waiting={folderWaiting}
           onExport={(request) => homeExport(exporting, request, exportScope)}
           onDone={(summary, _folder, item) => {
             setExporting(null);

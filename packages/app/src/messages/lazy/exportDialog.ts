@@ -86,6 +86,9 @@ export const EXPORT_DIALOG_MESSAGES = {
   "exportDialog.failedUnknown": "Something went wrong. Try again, or choose another folder.",
   "exportDialog.writing": "Writing the files",
   "exportDialog.stopNote": "Cancel stops the export and writes nothing.",
+  "exportDialog.waitingForFolder": "Waiting for you to choose the folder",
+  "exportDialog.waitingNote":
+    "Choose the folder in the window that opened. If you can't see it, look behind Notorious.",
   "exportDialog.format.jpg": "JPG picture",
   "exportDialog.format.boardsvg": "SVG picture",
   "exportDialog.format.canvas": "JSON Canvas",

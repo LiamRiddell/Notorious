@@ -164,6 +164,7 @@ export function BoardExport(
   const documents = useAppStore((state) => state.app?.defaultLocation ?? "");
   const { setExporting } = useBoardStore.getState();
   const progress = useAppStore((state) => state.exportProgress);
+  const waiting = useAppStore((state) => state.folderWaiting);
   return (
     <ExportDialog
       name={picture?.name ?? props.name}
@@ -174,8 +175,12 @@ export function BoardExport(
       vaultBackup
       picture={support}
       progress={progress}
+      waiting={waiting}
       onExport={(request) => {
         useAppStore.getState().setExportProgress(null);
+        // A new export starts from what the core says next, never from a window it may have
+        // closed while no event reached the page.
+        useAppStore.getState().setFolderWaiting(false);
         if (request.format !== null) lastExportFormat = request.format;
         // A backup is the whole vault in JSON Canvas, in a folder of its own.
         if (request.format === null) {

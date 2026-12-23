@@ -17,6 +17,7 @@ import { BridgeError } from "./bridge.ts";
 import { type Translate, useTranslate } from "./language.ts";
 import type { MessageId } from "./messages/english.ts";
 import type { ExportKind } from "./exportOptions.ts";
+import { showInRoom } from "./scrollIntoRoom.ts";
 
 /**
  * How long an export runs before its progress is shown in place (design specification 4.11.2).
@@ -264,24 +265,35 @@ export function StatusLine(
      * nothing, so the same words are not seen twice.
      */
     readonly progressShown?: boolean;
+    /**
+     * Whether the core has its folder window open and this export waits for it. Only an export
+     * that is running says so, and the line goes back to what it said when the window closes.
+     */
+    readonly waiting?: boolean;
   },
 ): ReactNode {
   const translate = useTranslate();
   const failed = props.status.kind === "failed";
   // What is happening comes first; with nothing happening, the size the export will have.
   const working = props.status.kind === "idle" && props.busy;
-  // The progress bar names the export itself, so the line has nothing to add while it shows.
-  const hidden = working && props.progressShown === true;
-  const said = working
+  const waiting = working && props.waiting === true;
+  // The progress bar names the export itself, so the line has nothing to add while it shows. The
+  // wait for the folder is the exception: the line still says it, for the polite region to read,
+  // and the bar shows the same words beside its label, so they are seen with the note under it.
+  const hidden = working && props.progressShown === true && !waiting;
+  const said = waiting
+    ? translate("exportDialog.waitingForFolder")
+    : working
     ? translate("exportDialog.exporting", { name: props.name })
     : statusWords(translate, props.status);
   const line = failed || hidden ? "" : said !== "" ? said : props.estimate ?? "";
+  const seenInTheBar = waiting && props.progressShown === true;
   return (
     <p
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className={line === "" ? "sr-only" : "text-caption text-muted-foreground"}
+      className={line === "" || seenInTheBar ? "sr-only" : "text-caption text-muted-foreground"}
       data-export-estimate
     >
       {line}
@@ -332,15 +344,32 @@ export function RunProgress(
     readonly stoppable: boolean;
     readonly run: RunState;
     readonly progress: { readonly written: number; readonly total: number } | null;
+    /**
+     * Whether the core has its folder window open and this export waits for it: nothing is being
+     * painted or written yet, so the bar has no count or step to name, and the note says where
+     * to look instead of how to stop.
+     */
+    readonly waiting?: boolean;
   },
 ): ReactNode {
   const translate = useTranslate();
   const { run, progress } = props;
-  if (!run.busy || !run.slow) return null;
-  const counted = progress !== null && progress.total > 0;
+  const shown = run.busy && run.slow;
+  const waiting = props.waiting === true && run.status.kind === "idle";
+  // The dialog's body scrolls, and the bar and the note are below its fields: when the wait for
+  // the folder begins they are brought wholly into view, clear of the shadow at the body's foot,
+  // so the words that say where to look are neither cut off nor out of sight.
+  const place = useRef<HTMLDivElement | null>(null);
+  const noteShown = shown && waiting;
+  useEffect(() => {
+    if (!noteShown || place.current === null) return;
+    showInRoom(place.current);
+  }, [noteShown]);
+  if (!shown) return null;
+  const counted = !waiting && progress !== null && progress.total > 0;
   const painting = props.kind === "picture" || props.kind === "pdf" || props.kind === "diagrams";
   return (
-    <>
+    <div ref={place} className="flex scroll-mb-[var(--space-6)] flex-col gap-[var(--field-gap)]">
       <Nui.ProgressBar
         label={translate("exportDialog.exporting", { name: props.name })}
         {...(counted
@@ -352,13 +381,21 @@ export function RunProgress(
               total: progress.total,
             }),
           }
+          : waiting
+          ? { valueText: translate("exportDialog.waitingForFolder") }
           : {
             valueText: translate(painting ? "exportDialog.painting" : "exportDialog.writing"),
           })}
       />
       <p className="text-small text-muted-foreground">
-        {translate(props.stoppable ? "exportDialog.stopNote" : "exportDialog.closeNote")}
+        {translate(
+          waiting
+            ? "exportDialog.waitingNote"
+            : props.stoppable
+            ? "exportDialog.stopNote"
+            : "exportDialog.closeNote",
+        )}
       </p>
-    </>
+    </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   APP_SNAPSHOT,
   BOARDS_WORKING,
   EXPORT_PROGRESS_COUNTS,
+  FOLDER_WAITING,
   VAULT_HEALTH_CHANGED,
   VAULT_PREVIEW,
   VAULT_REMOVED,
@@ -29,7 +30,7 @@ import { type AppState, readExportProgress, useAppStore } from "./store/appStore
  */
 export type AppEventStore = Pick<
   AppState,
-  "app" | "failure" | "setApp" | "setApprovals" | "setExportProgress" | "fail"
+  "app" | "failure" | "setApp" | "setApprovals" | "setExportProgress" | "setFolderWaiting" | "fail"
 >;
 
 /**
@@ -49,7 +50,8 @@ export interface TopicRefresher {
 
 /**
  * An event on the app's topic: the app's state, a change to it as a whole (read again through
- * `refresher`), the agents waiting to be let in, and how far an export has got. A refused read
+ * `refresher`), the agents waiting to be let in, how far an export has got and whether the core
+ * has its folder window open. A refused read
  * goes to `refuse`, the window's notice, and never takes the screen (#1191). A snapshot that does
  * not fit its model is never left unsaid: see `refuseSnapshot`.
  */
@@ -80,6 +82,10 @@ export function onAppEvent(
       const progress = counts === null ? null : readExportProgress(counts.written, counts.total);
       return apply(progress, store.setExportProgress);
     }
+    case "folder.waiting":
+      // Whether the core has the folder window open; an event that does not fit is dropped, so
+      // the words are never shown on a guess.
+      return apply(readEventData(FOLDER_WAITING, event)?.waiting, store.setFolderWaiting);
   }
 }
 

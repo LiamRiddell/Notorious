@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const PRESENCE_MODEL: ModelPart = Object.freeze({
   plugin: "presence",
-  release: "0.35.31",
+  release: "0.35.32",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

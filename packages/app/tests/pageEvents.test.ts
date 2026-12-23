@@ -122,6 +122,7 @@ const GOOD: ReadonlyArray<readonly [string, unknown]> = [
   ["app.snapshot", appSnapshot()],
   ["agent.approvals", { approvals: [WAITING] }],
   ["export.progress", { written: 25, total: 40 }],
+  ["folder.waiting", { waiting: true }],
   ["vault.snapshot", VAULT_DATA],
   ["vault.tree", { entries: [ENTRY] }],
   ["vault.removed", { removed: [] }],
@@ -146,6 +147,7 @@ function recordingStore(
     setApp: record("setApp"),
     setApprovals: record("setApprovals"),
     setExportProgress: record("setExportProgress"),
+    setFolderWaiting: record("setFolderWaiting"),
     setVault: record("setVault"),
     setEntries: record("setEntries"),
     setRemoved: record("setRemoved"),
@@ -188,6 +190,8 @@ Deno.test("page events: each event's data that fits reaches the store as read", 
   assertEquals(heard("export.progress", { written: 25, total: 40 }), [
     ["setExportProgress", { written: 25, total: 40 }],
   ]);
+  assertEquals(heard("folder.waiting", { waiting: true }), [["setFolderWaiting", true]]);
+  assertEquals(heard("folder.waiting", { waiting: false }), [["setFolderWaiting", false]]);
   assertEquals(heard("vault.snapshot", VAULT_DATA), [["setVault", VAULT_DATA]]);
   assertEquals(heard("vault.tree", { entries: [ENTRY] }), [["setEntries", [ENTRY]]]);
   assertEquals(heard("vault.removed", { removed: [] }), [["setRemoved", []]]);
@@ -250,6 +254,23 @@ Deno.test("page events: progress past its total, or not whole, is dropped", () =
   assertEquals(heard("export.progress", { written: 1.5, total: 2 }), []);
   assertEquals(heard("export.progress", { written: -1, total: 2 }), []);
   assertEquals(heard("export.progress", { written: 1 }), []);
+});
+
+Deno.test("page events: hostile: a folder.waiting that does not fit is dropped, so the words are never a guess", () => {
+  for (
+    const bad of [
+      {},
+      { waiting: "true" },
+      { waiting: 1 },
+      { waiting: null },
+      { waiting: ["true"] },
+      { waiting: true, folder: "C:\\Secret" },
+      "waiting",
+      null,
+    ]
+  ) {
+    assertEquals(heard("folder.waiting", bad), [], JSON.stringify(bad));
+  }
 });
 
 Deno.test("page events: data a field off its model is dropped", () => {

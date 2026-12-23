@@ -770,6 +770,8 @@ export {
   type ExportFormat,
   type ExportProgressView,
   type ExportResultView,
+  FOLDER_WAITING,
+  type FolderWaitingView,
   MAX_EXPORT_FILES,
   MAX_EXPORT_PICTURE,
 } from "./src/coreAppExport.ts";

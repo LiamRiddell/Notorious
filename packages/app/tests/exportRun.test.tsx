@@ -19,6 +19,8 @@ import {
   FailureNotice,
   failureReason,
   isCanceled,
+  RunProgress,
+  type RunState,
   StatusLine,
   stoppable,
 } from "../src/exportRun.tsx";
@@ -234,6 +236,119 @@ Deno.test("with the progress bar on screen the status line does not say the same
   // The region stays mounted, and the size does not come back over the work.
   assertStringIncludes(line(true), 'role="status"');
   assertFalse(line(true).includes("About 1 by 1"));
+});
+
+/**
+ * What the dialog's line says for a run, with the core's folder window open or not.
+ */
+function lineWhile(
+  status: Parameters<typeof StatusLine>[0]["status"],
+  busy: boolean,
+  waiting: boolean | undefined,
+  progressShown = false,
+): string {
+  return renderToStaticMarkup(
+    <WithMessages slice="exportDialog">
+      <StatusLine
+        status={status}
+        busy={busy}
+        progressShown={progressShown}
+        {...(waiting === undefined ? {} : { waiting })}
+        name="Trip"
+        estimate="About 1 by 1 pixels"
+      />
+    </WithMessages>,
+  );
+}
+
+Deno.test("while the core's folder window is open a running export says it waits for the folder (#4047)", () => {
+  for (const progressShown of [false, true]) {
+    const open = lineWhile({ kind: "idle" }, true, true, progressShown);
+    assertStringIncludes(open, "Waiting for you to choose the folder");
+    assertStringIncludes(open, 'role="status"');
+    assertFalse(open.includes("Exporting Trip"), "not the line of an export already working");
+  }
+  // Without the bar the line is seen; with it the bar shows the words and the line is read only.
+  assertFalse(lineWhile({ kind: "idle" }, true, true, false).includes("sr-only"));
+  assertStringIncludes(lineWhile({ kind: "idle" }, true, true, true), "sr-only");
+});
+
+Deno.test("when the folder window closes, the line goes back to what it said", () => {
+  assertStringIncludes(lineWhile({ kind: "idle" }, true, false), "Exporting Trip");
+  assertStringIncludes(lineWhile({ kind: "idle" }, true, undefined), "Exporting Trip");
+  // With the bar shown the line is quiet again, as it was before the window opened.
+  const quiet = lineWhile({ kind: "idle" }, true, false, true);
+  assertFalse(quiet.includes("Waiting"));
+  assertFalse(quiet.includes("Exporting Trip"));
+});
+
+Deno.test("hostile: the waiting words never show without a running export or over another status", () => {
+  // No export running (the dialog is only open, or was reopened while a window is still open).
+  const idle = lineWhile({ kind: "idle" }, false, true);
+  assertFalse(idle.includes("Waiting"));
+  assertStringIncludes(idle, "About 1 by 1 pixels");
+  for (const kind of ["stopping", "canceled", "unstoppable", "notStopped"] as const) {
+    assertFalse(lineWhile({ kind }, kind !== "canceled", true).includes("Waiting"), kind);
+  }
+  assertFalse(lineWhile({ kind: "failed", reason: "Nope." }, false, true).includes("Waiting"));
+});
+
+/**
+ * A run as the dialog holds it, past its first 100 ms.
+ */
+function runAt(status: RunState["status"], busy = true, slow = true): RunState {
+  return {
+    busy,
+    slow,
+    status,
+    fieldError: undefined,
+    start: () => Promise.resolve(),
+    cancel: () => Promise.resolve(),
+    failField: () => {},
+    clear: () => {},
+  };
+}
+
+/**
+ * The progress the dialog draws for a run.
+ */
+function progressFor(run: RunState, waiting: boolean | undefined, counted = false): string {
+  return renderToStaticMarkup(
+    <WithMessages slice="exportDialog">
+      <RunProgress
+        name="Trip"
+        kind="picture"
+        stoppable
+        run={run}
+        progress={counted ? { written: 3, total: 9 } : null}
+        {...(waiting === undefined ? {} : { waiting })}
+      />
+    </WithMessages>,
+  );
+}
+
+Deno.test("while it waits for the folder the bar names no step and the note says where to look", () => {
+  const waiting = progressFor(runAt({ kind: "idle" }), true, true);
+  assertStringIncludes(waiting, "Exporting Trip");
+  // The bar says what is waited for beside its label, in view with the note under it.
+  assertStringIncludes(waiting, "Waiting for you to choose the folder");
+  assertStringIncludes(waiting, "look behind Notorious");
+  assertFalse(waiting.includes("Painting the picture"));
+  assertFalse(waiting.includes("3 of 9 files"), "no count of files before any is written");
+  assertFalse(waiting.includes("Cancel stops the export"), "no promise made of a stop");
+  // Once the window is gone it is the bar of an export painting, as before.
+  const painting = progressFor(runAt({ kind: "idle" }), false);
+  assertStringIncludes(painting, "Painting the picture");
+  assertStringIncludes(painting, "Cancel stops the export and writes nothing.");
+  assertFalse(painting.includes("look behind"));
+  assertStringIncludes(progressFor(runAt({ kind: "idle" }), undefined, true), "3 of 9 files");
+});
+
+Deno.test("hostile: no bar and no waiting note when no export runs, or over a stop in progress", () => {
+  assertEquals(progressFor(runAt({ kind: "idle" }, false), true), "");
+  assertEquals(progressFor(runAt({ kind: "idle" }, true, false), true), "");
+  const stopping = progressFor(runAt({ kind: "stopping" }), true);
+  assertFalse(stopping.includes("look behind"));
 });
 
 Deno.test("only a picture or a PDF can be stopped; the diagram drawings and the text formats cannot", () => {
