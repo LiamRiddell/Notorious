@@ -34,7 +34,8 @@ A silent install for a script: `notorious-<version>-windows-x64-setup.exe /VERYS
 
 Unzip `notorious-<version>-windows-x64.zip` into an empty folder of its own that you will keep and start `notorious.exe`.
 Do not use `Documents\Notorious`, because new vaults go there. There is no shortcut and no uninstaller. To remove it, check
-that there is no vault in the folder, then delete the folder.
+that there is no vault in the folder, then delete the folder. Before you give anybody a copy of the folder, delete
+`notorious.exe.WebView2` from it, because it can hold words you typed.
 
 ## Update
 
@@ -44,8 +45,9 @@ your vaults and app data, which are outside the program folder.
 ## Uninstall
 
 Settings, Apps, Installed apps, Notorious, Uninstall (or Apps and features on Windows 10). It removes the program, the Start menu
-entry and the page cache the app keeps beside its program. Your vaults and `%APPDATA%`/`%LOCALAPPDATA%` app data are not touched;
-delete those folders by hand to forget recent vaults and settings.
+entry and the page cache the app keeps beside its program. Your vaults and the app data in `%APPDATA%\Notorious` are not
+touched; delete that app data folder by hand to forget recent vaults and settings. Deno's compiled copy of the app's code stays in
+the temporary folder (`%TEMP%\deno-compile-notorious.exe.cache`) until Windows or you clear it.
 
 ## What has been tried
 

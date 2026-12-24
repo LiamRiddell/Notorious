@@ -2,8 +2,9 @@
  * @module
  * The permissions the core worker runs with (ADR-0490): read and write (it fences each vault
  * worker it starts, and a worker can grant only what it holds), the network on this computer for
- * the agent endpoint, the two environment variables Solve's workers read, permission to start one
- * program and no other, and nothing else.
+ * the agent endpoint, the two environment variables Solve's workers read, the two a Code Mode child
+ * needs to start on Windows, permission to start one program and no other, code from JSR for a run
+ * from source, and nothing else.
  *
  * The one program is the executable this process was started from, by its full path: Code Mode
  * runs each agent script in a child process of it that holds no permission, so a script that

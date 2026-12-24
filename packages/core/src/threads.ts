@@ -62,7 +62,7 @@ export const SOLVE_ENVIRONMENT: readonly string[] = ["DEBUG_ABORTCTRL", "NODE_EN
  */
 export interface CorePaths {
   /**
-   * The vault this core has open. Only the vault I/O worker may touch it.
+   * The vault this core has open, for its vault I/O worker.
    */
   readonly vault: string;
   /**
@@ -147,7 +147,8 @@ export const THREAD_SPECIFICATIONS: readonly ThreadSpecification[] = [
 
 /**
  * The export worker, started for one export and never with the others: it may read and write
- * the one folder the person chose for that export, and nothing else (ADR-0020).
+ * the one folder the person chose for that export and nothing outside it (ADR-0020). A vault kept in
+ * that folder is within its reach, and only its own code keeps it out (#4249).
  */
 export const EXPORT_THREAD: ThreadSpecification = {
   role: "export",

@@ -110,7 +110,7 @@
               style="width:100%;height:auto;display:block;max-width:calc(var(--space-unit) * 130)">
               <title id="edit-title">The path of one edit</title>
               <desc
-                id="edit-desc">Five steps from top to bottom. The page draws the board and holds no copy. The core receives the command. The board actor, in a board worker, is the one writer of the board. The vault worker is fenced to the vault folder. The result is a new chunk file in the folder. An agent connecting over MCP joins at the board actor. The vault worker also writes a crash journal in the app data folder, which is never synced.</desc>
+                id="edit-desc">Five steps from top to bottom. The page draws the board and holds no copy. The core receives the command. The board actor, in a board worker, is the one writer of the board. The vault worker is fenced to the vault folder and its crash journal. The result is a new chunk file in the folder. An agent connecting over MCP joins at the board actor. The vault worker also writes a crash journal in the app data folder, which is never synced.</desc>
               <defs>
                 <marker id="edit-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8"
                   markerHeight="8" orient="auto">
@@ -136,7 +136,7 @@
                 <text x="130"
                   y="175">Board actor, in a board worker<tspan x="130" dy="17">the one writer of the board</tspan></text>
                 <text x="130"
-                  y="247">Vault worker<tspan x="130" dy="17">fenced to the vault folder</tspan></text>
+                  y="247">Vault worker<tspan x="130" dy="17">fenced to folder and journal</tspan></text>
                 <text x="130"
                   y="319">A new chunk file<tspan x="130" dy="17">in the vault folder</tspan></text>
                 <text x="345" y="175">An agent<tspan x="345" dy="17">over MCP</tspan></text>

@@ -33,7 +33,7 @@
 <p>The address is the one Settings, Agents shows with a Copy button. If the command was left without <code>--header</code>, Claude Code reports <q>Dynamic Client Registration rejected (HTTP 404)</q> and then says to send an agent key as <code>Authorization: Bearer</code>: add the header and run the command again. Every other program is further down.</p>
 
 <h2>How it works</h2>
-<p>While Notorious runs, it serves agents at an address on your own computer only, so the connection works offline. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
+<p>While Notorious runs, it serves agents at an address on your own computer only, so the connection works offline. What an agent reads can go on to the model it uses, and <a href="#scopes">what it can reach</a> is up to you. An agent has to be added first: you give it a name and choose what it can do, and Notorious gives you a key for the agent's MCP settings. A connection without a key you made is refused, and so is the address alone. Notorious must be running for any agent to connect.</p>
 
 <h2>Add an agent</h2>
 <ol class="docs-steps">
@@ -214,9 +214,9 @@ bearer_token_env_var = "NOTORIOUS_KEY"</code></pre>
 </ul>
 <p>The full list, with every field of every tool, is in the <a href="{{ githubUrl }}/blob/main/docs/reference/mcp-tools.md">MCP tool reference</a> on GitHub. A feature that is not in the app yet has no tool, for agents as for people.</p>
 
-<h2>Scopes and safety</h2>
+<h2 id="scopes">Scopes and safety</h2>
 <ul class="docs-list">
-  <li><span>What it can reach</span><span>The whole vault, one project (its boards and the projects inside it), or only the boards you choose.</span></li>
+  <li><span>What it can reach</span><span>The whole vault, one project (its boards and the projects inside it), or only the boards you choose. The whole vault is every board, and also your chats with the built-in agent: what you asked and what it answered, wherever that agent changed a board. With one project or chosen boards, the agent cannot read those chats.</span></li>
   <li><span>Read only, or can change</span><span>Off, the agent can only read what it reaches.</span></li>
   <li><span>Which commands</span><span>Every command, or only the groups you tick.</span></li>
   <li><span>Its own name</span><span>It works under the name you gave it. Two agents in one vault cannot share a name, and none can take the built-in agent's name.</span></li>

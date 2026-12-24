@@ -82,7 +82,7 @@ Deno.test("layer 2 with a link inside the vault leading out: recorded so layer 1
   });
 });
 
-Deno.test("layer 2: an export worker may write only its chosen folder, never the vault", async () => {
+Deno.test("layer 2: an export worker may write only its chosen folder, never a vault beside it", async () => {
   await withVault(async (paths, root) => {
     const chosen = join(root, "outside");
     const fenced = { ...paths, exportFolder: chosen };
@@ -100,6 +100,23 @@ Deno.test("layer 2: an export worker may write only its chosen folder, never the
       "denied",
     );
     assertEquals(await probe(EXPORT_THREAD, paths, "write", join(chosen, "x.md")), "denied");
+  });
+});
+
+Deno.test("layer 2: an export worker reaches a vault inside its chosen folder, as the pages say (#4249)", async () => {
+  await withVault(async (paths, root) => {
+    // The ordinary case: an export to Documents, with the vault in Documents\Notorious.
+    const fenced = { ...paths, exportFolder: root };
+    assertEquals(
+      await probe(EXPORT_THREAD, fenced, "read", join(paths.vault, "note.txt")),
+      "allowed",
+    );
+    assertEquals(await probe(EXPORT_THREAD, fenced, "write", join(paths.vault, "x.md")), "allowed");
+    // When the worker is given less, this fails, and the pages that name the reach change with it.
+    assertEquals(
+      await probe(EXPORT_THREAD, fenced, "read", join(root, "..", "outside.txt")),
+      "denied",
+    );
   });
 });
 

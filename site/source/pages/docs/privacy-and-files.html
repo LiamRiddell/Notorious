@@ -4,41 +4,61 @@
 <!-- docs: privacy-and-files -->
 <h1>Privacy and your files</h1>
 <p
-  class="lede muted">Your boards are files in folders you choose. There is no account, no cloud copy and no telemetry.</p>
+  class="lede muted">Your boards are files in folders you choose. Notorious has no account and no telemetry of its own, and it makes no cloud copy.</p>
 
 <h2>What is stored where</h2>
 <ul class="docs-list">
-  <li><span>Boards</span><span>In the vault folder you chose, in Notorious's own format. They stay on your disk, and export turns them into files other programs open.</span></li>
-  <li><span>Settings and app state</span><span>In the app data folder. This holds your recent vaults, settings, the search index and the crash log.</span></li>
-  <li><span>Model keys</span><span>In your operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. Never in a vault and never synced. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so.</span></li>
+  <li><span>Boards</span><span>In the vault folder you chose, in Notorious's own format, with your chats with the built-in agent. Export turns boards into files other programs open.</span></li>
+  <li><span>Settings and app state</span><span>In the app data folder. This holds your recent vaults, your settings, the crash log, comments you began and did not send, and the names of boards you deleted, so you can bring them back. It also holds what Notorious works out from your boards to open, find and recover them, such as the search index, small pictures of boards, the first words of blocks and each vault's crash journal.</span></li>
+  <li><span>Model keys</span><span>In your operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. Never in a vault and never synced. On Linux with no running keyring, keys go in an encrypted file that stays shut until you give a passphrase. On Windows and macOS, if that store cannot keep a key, the key is not kept, and Settings says so.</span></li>
   <li><span>Agent keys</span><span>Notorious keeps only a fingerprint of the keys it gives to agents you add, so it cannot show one again.</span></li>
 </ul>
-<p>The app reads and writes only its app data folder and the vault folders you chose. Each vault runs in its own worker that can reach only that vault's folder.</p>
+
+<h2>What the app can reach</h2>
+<p>The app reads and writes its app data folder, the vault folders you chose and any folder you pick for an export. It reads the files you add or import. Two different things keep its own code to those.</p>
+<ul>
+  <li><strong>The runtime holds each vault's worker.</strong> Each vault runs in its own worker. Deno, which Notorious is built on, lets that worker reach the vault's folder and the vault's crash journal in the app data folder, and refuses it the rest of your files. If a link inside a vault leads out of it, the worker's own checks refuse to follow it.</li>
+  <li><strong>The core's own checks hold the core.</strong> The core is the part that opens your vaults. It has to open any folder you choose, so it and the host that starts it could reach any file your account can. No permission stops them. The app's own code keeps them to the folders above.</li>
+  <li><strong>An export gets the folder you pick, and everything in it.</strong> It is written by a worker of its own, which ends with the export. If you export to Documents and your vault is in <code>Documents\Notorious</code>, Deno lets that worker reach the vault too. Its own code only adds files under new names and replaces none.</li>
+  <li><strong>On Windows you confirm a new folder.</strong> The app uses a folder you have not chosen only after you confirm it in Windows' own folder dialog. The one exception is <code>Documents\Notorious</code>, where new vaults go. On macOS and Linux that is not built yet. There you type the folder in the app, and the app uses it as typed, without asking you to confirm.</li>
+</ul>
+<p>Two parts that Notorious is built on also keep files of their own outside those folders. The app's permissions do not hold them.</p>
+<ul>
+  <li><strong>The web view.</strong> This is the part of your system that draws the window. It keeps a cache in <code>notorious.exe.WebView2</code> beside the program on Windows, in your Library folder on macOS and in <code>~/.cache/notorious</code> on Linux. A site whose video you played can keep its own data there. On Windows that folder also keeps some of what you type in the app, in plain text, and keeps it after you quit. That can be the names of boards, projects and vaults, an encrypted vault's too, or a comment. Now and then it is something you had just sent and were waiting on, such as a question or a model key you were testing. Nothing in the folder is needed, so you can delete it while Notorious is closed. If you use the zip, delete it before you give anybody a copy of the program's folder. On Windows, removing Notorious removes it.</li>
+  <li><strong>Deno.</strong> It keeps a compiled copy of the app's own code in your system's temporary folder, so the next start is faster. There is nothing of yours in it. On Linux the picture for the tray icon goes in <code>/tmp</code> too.</li>
+</ul>
+<p>On Windows the web view also makes files for Microsoft accounts, and your graphics driver keeps a cache, in <code>%LOCALAPPDATA%</code>. Other programs use the same folders, so removing Notorious leaves them.</p>
+<p>The <a href="{{ githubUrl }}/blob/main/SECURITY.md#how-the-app-is-fenced">security policy</a> says how the app is fenced and how to report a problem.</p>
 
 <h2>Your files stay yours</h2>
-<p>Every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export is never a paid feature. See <a href="{{ root }}docs/export.html">Export</a>. If you stop using Notorious, your files stay where they are and still open.</p>
+<p>Every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export is never a paid feature. See <a href="{{ root }}docs/export.html">Export</a>. If you stop using Notorious, your files stay where they are. Export the boards you want to open in other programs.</p>
 
 <h2>What can leave your computer</h2>
 <ul>
-  <li><strong>Your questions to a model you add.</strong> If you add a hosted model, the app sends your chat requests straight to the endpoint you named, using your key, under that provider's own terms. It allows only the endpoints you added. A model running on your computer sends nothing out.</li>
-  <li><strong>The update check.</strong> Once a day at most, Notorious asks GitHub which version was published last. GitHub sees your network address when it asks, and nothing about you or your vaults is sent. Turn it off in Settings, Privacy.</li>
-  <li><strong>Link previews and exchange rates.</strong> Both fetch from the network, and both are off until you turn them on.</li>
+  <li><strong>What you ask a model you add, and what the agent reads to answer.</strong> If you add a hosted model, your question, the chat so far and whatever the agent reads to answer go straight to the endpoint you named, with your key and under that provider's own terms. That can be the name, project and text of a board, and the names of the people who worked on it. Yours is the name of your account on this computer. Unless you turn that off, the agent asks before it changes a board, not before it reads one. While the board you have open is named above the message box, it can read that board, and it has to ask you before it reaches another. If you remove that name, or ask with no board open, it may read any board in the vault. Notorious also asks the provider which models it has, when it starts and when you pick a model. With a model running on your computer, none of this leaves it.</li>
+  <li><strong>What another agent reads.</strong> An agent you connect with a key can send what it reads to the model it uses, the names of the people who worked on a board among it. If you give it the whole vault, that is every board, and also your chats with the built-in agent wherever that agent changed a board, your questions included. If you give it one project or chosen boards, it can read those boards and none of the chats. What it does with them is between you and that agent, and Notorious does not see it.</li>
+  <li><strong>The update check.</strong> Once a day at most, Notorious asks GitHub by itself which version was published last. It asks again when you ask for the update. GitHub sees your network address when it asks, and nothing about you or your vaults is sent. Turn it off in Settings, Privacy.</li>
+  <li><strong>Link previews.</strong> They fetch a link's title and picture from the site it names, and they are off until you turn them on.</li>
+  <li><strong>Videos you play.</strong> When you play a YouTube, Vimeo or Loom video on a board, the player loads from that site inside the window, with Link previews off too. The site sees your network address, as with any visit.</li>
+  <li><strong>What the web view does by itself.</strong> On Windows the window is drawn by WebView2, Microsoft's web view. While Notorious runs, WebView2 contacts Microsoft for its settings and for updates to its own parts, and Notorious has no switch for that. It also sends Microsoft diagnostic data about itself, and the Diagnostic data setting in Windows turns off only the optional part. It includes Microsoft Defender SmartScreen, which can ask Microsoft whether a site is safe. Microsoft's own page, Data and privacy in WebView2, says more. We have not measured what the web view does by itself on macOS and Linux.</li>
+  <li><strong>A folder that something else copies.</strong> If a cloud service or a backup copies the folder a vault is in, your boards go with it.</li>
 </ul>
-<p>A crash log is written on your computer, and nothing from it is sent anywhere. There is no telemetry.</p>
+<p>Notorious writes a crash log on your computer, and nothing from it is sent anywhere. If the app or its web view crashes, your system's own crash reporting can send a report to the company that makes the system, which is Microsoft on Windows. A report can hold part of what was in the window's memory. Notorious has no telemetry of its own.</p>
 
 <figure class="figure">
   <site-picture name="docs-settings-privacy"
     alt="The Privacy page of Settings, with the Link previews switch off, the Saved link previews row with a Clear link previews button, and the Check for updates switch on."></site-picture>
-  <figcaption>Settings, Privacy. Nothing is fetched unless you turn it on, except the daily update check, which has its own switch.</figcaption>
+  <figcaption>Settings, Privacy. Link previews are off until you turn them on. The daily update check is on until you turn it off.</figcaption>
 </figure>
 
 <h2>Agents and your boards</h2>
-<p>An agent can read and change only what you let it. The built-in agent asks before every change unless you turn on Edit automatically. Another agent connects with a key you made and reaches only the vault, project or boards you chose. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>. The address agents use works on this computer only.</p>
+<p>While the board you have open is named above the message box, the built-in agent can read that board. If you remove that name, or no board is open, it may read any board in the vault. It asks before it changes a board. If you allow it for the chat or turn on Edit automatically, it no longer asks in that chat, on this board or on another you open. Another agent connects with a key you made and reaches only the vault, project or boards you chose. The whole vault includes your chats with the built-in agent, wherever that agent changed a board. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>. The address agents use works on this computer only.</p>
 
 <h2>Encrypting a vault</h2>
-<p>You can encrypt a vault so a copy of its folder, from a backup, a lost drive or a shared computer, shows no board names, text or pictures. Tick Encrypt this vault when you create one, or press Encrypt this vault in Settings, Vault for one you already have. Notorious keeps the key on this computer.</p>
+<p>You can encrypt a vault so a copy of its folder, such as one in a backup or on a drive you share, shows no board names, text or pictures. For a new vault, choose File, New vault and tick Encrypt this vault. For one you already have, such as the vault you made at the first start, press Encrypt this vault in Settings, Vault. Notorious keeps the key on this computer.</p>
 <ul>
-  <li>It protects the files on your disk. It does not protect a running Notorious, and agents you let in see what you let them see.</li>
+  <li>It protects the vault's folder. In the app data folder on this computer only the search index is encrypted so far. Other things kept there, such as small pictures of boards, some of their words and the names of deleted boards, are not. On Windows the web view's folder beside the program can hold names and comments you typed in the vault too. So it does not hide a vault from somebody who has the whole computer or its drive.</li>
+  <li>It does not protect a running Notorious, and agents you let in see what you let them see.</li>
   <li>The key is the one way in. If every device that holds it is lost and you have not copied it somewhere safe, nobody can read the vault, you included. Export keeps your work readable anywhere.</li>
   <li>Encrypting a vault you have keeps it readable the whole time, and your work is safe if Notorious closes partway.</li>
 </ul>

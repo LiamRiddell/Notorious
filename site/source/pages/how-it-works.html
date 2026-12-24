@@ -1,11 +1,11 @@
 <!-- title: How Notorious works: a core that checks every request -->
-<!-- description: The page you see has no privileges. The core checks every request from you or an agent, and each vault has its own worker that reaches only its folder. -->
+<!-- description: The page you see has no privileges. The core checks every request from you or an agent. Each vault has a worker held to its folder and crash journal. -->
 <!-- nav: features -->
 <section class="opening opening--page">
   <div class="wrap opening__words">
-    <h1 class="giant">Nothing opens your files by itself.</h1>
+    <h1 class="giant">The window can't open your files by itself.</h1>
     <p
-      class="lead">The window you see is only a page, and it cannot reach your files. It has to ask the core, the part of Notorious that can, one request at a time.</p>
+      class="lead">What you see is only a page. It has to ask the core, the part of Notorious that can reach your files, one request at a time.</p>
   </div>
   <div class="bleed bleed--tall bleed--picture">
     <img src="{{root}}media/film/toolbar.webp" width="1920" height="1080" loading="lazy"
@@ -17,7 +17,7 @@
   <div class="wrap scene__words">
     <h2 class="giant">The core checks every request.</h2>
     <p
-      class="lead">Every request from you, and every one from an agent, goes through the same door and is checked there. An agent can do what you let it do and no more.</p>
+      class="lead">Every request from you, and every one from an agent, goes through the same door and is checked there. An agent is held to what its key or your chat allows.</p>
   </div>
   <div class="wrap how__picture">
     <img src="{{root}}media/ui/approval-card.webp" width="700" height="350" loading="lazy"
@@ -25,7 +25,7 @@
   </div>
   <div class="wrap scene__words scene__words--after">
     <p
-      class="muted">The built in chat asks before it changes anything, and a whole turn undoes in one step. An agent you connect works live, and you accept or discard what it did.</p>
+      class="muted">The built in chat asks before it changes a board, not before it reads one, and a whole turn undoes in one step. An agent you connect works live, and you accept or discard what it did.</p>
   </div>
 </section>
 
@@ -33,9 +33,9 @@
   <div class="wrap scene__words">
     <h2 class="giant">One worker for each vault.</h2>
     <p
-      class="lead">Each vault runs in its own worker, and the worker can reach only that vault's folder. Your boards are files there, in Notorious's own format, and export opens them in other programs. Notorious is a local first whiteboard and works offline. Only a model you add that lives elsewhere, the update check you can turn off and the features you turn on reach the network.</p>
+      class="lead">Each vault runs in its own worker, and the worker can reach only that vault's folder and that vault's crash journal. Your boards are files there, in Notorious's own format, and export opens them in other programs. Notorious is a local first whiteboard and works offline. <a href="{{ root }}docs/privacy-and-files.html">Privacy and your files</a> lists what can leave your computer.</p>
     <p
-      class="lead">Your model keys are not in a board or in any file you share. They are kept in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service, and read only when a request to your model is sent. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so.</p>
+      class="lead">Your model keys are not in a board or in any file you share. They are kept in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service, and read only when Notorious sends a request to the model's provider. On Linux with no running keyring, keys go in an encrypted file that stays shut until you give a passphrase. On Windows and macOS, if that store cannot keep a key, the key is not kept, and Settings says so.</p>
   </div>
 </section>
 

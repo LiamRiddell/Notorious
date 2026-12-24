@@ -8,6 +8,7 @@
 
 <h2>Connect a model</h2>
 <p>The agent needs a model to think with. Notorious does not resell AI, so you bring your own: a hosted model with your own key, any service that follows the common chat interface, or a model running on your computer, such as one in Ollama or LM Studio. A local model needs no key, and nothing you ask it leaves your computer.</p>
+<p>With a hosted model, your question, the chat so far and whatever the agent reads to answer go to that provider. It does not ask before it reads. <a href="#ask-for-something">Ask for something</a> says what it can read.</p>
 <ol class="docs-steps">
   <li>
     <div>
@@ -32,20 +33,22 @@
   <figcaption>The Add a model form for a model on your computer. It asks for an address and an optional key.</figcaption>
 </figure>
 
-<p>The first model you add becomes the default. The chat shows the model it is using at the foot of the message box, and a press there switches to another.</p>
+<p>The first time you ask, press Choose a model at the foot of the message box and pick the one you added. The chat then shows the model it is using there, and a press switches to another.</p>
 
 <h3>Where your keys are kept</h3>
-<p>A key is never kept in a vault, never synced and never shown again after you add it. It is read only when a request to your model is sent. It is kept by your operating system.</p>
+<p>A key is never kept in a vault, never synced and never shown again after you add it. It is read only when Notorious sends a request to the model's provider. It is kept by your operating system.</p>
 <ul class="docs-list">
   <li><span>Windows</span><span>Windows Credential Manager.</span></li>
   <li><span>macOS</span><span>The Keychain.</span></li>
   <li><span>Linux</span><span>The Secret Service, which GNOME Keyring and KWallet provide. With no running keyring, the keys go in an encrypted file that stays shut until you give a passphrase.</span></li>
 </ul>
-<p>On Windows, if Credential Manager cannot be reached, keys fall back to a file in the app data folder that is not encrypted. Settings, Agents says so when that happens.</p>
+<p>On Windows and macOS, if that store cannot keep a key, the key is not kept, and Settings says so.</p>
 
-<h2>Ask for something</h2>
+<h2 id="ask-for-something">Ask for something</h2>
 <p>Press <kbd>Ctrl</kbd> <kbd>J</kbd>, press the Ask bar at the foot of a board, or choose Ask an agent on Home. Type what you want in your own words and press <kbd>Enter</kbd>. The chat can sit beside the board, float over it or fill the window.</p>
-<p>The chips above the message box name what the question is sent with: the board, its project and the vault. The agent can read these and search the vault. It cannot see Settings.</p>
+<p>The chips above the message box name what the question is sent with: the board, its project and the vault. While the board you have open is named there, or blocks you selected on it are, the agent can read that board and the names of the projects it is in. It has to ask you before it reaches another board.</p>
+<p>If you remove the board's name, or ask with no board open, such as on Home, the agent can read every board in the vault and change none of them. So removing the name lets it read more. The name then stays off, on other boards and in new chats too, until you start Notorious again.</p>
+<p>With each block it reads, the agent gets the names of whoever made it and last changed it. Yours is the name of your account on this computer. The agent cannot see Settings, your keys or another vault.</p>
 
 <h2>Approve each change</h2>
 <p>By default the agent asks before it changes anything. Before it edits, it shows a card listing what it wants to do. Nothing on the board moves until you answer.</p>
@@ -58,10 +61,10 @@
 
 <ul class="docs-list">
   <li><span>Allow once</span><span>Covers the rest of this turn. The next turn asks again.</span></li>
-  <li><span>Allow for this chat</span><span>Lets the agent change the board for the rest of this chat without asking.</span></li>
+  <li><span>Allow for this chat</span><span>Lets the agent change the board you have open, this one or another, for the rest of this chat without asking.</span></li>
   <li><span>Don't allow</span><span>The board stays as it is.</span></li>
 </ul>
-<p>The switch above the message box chooses the mode. Ask before edits is the default. Edit automatically is opt-in: the agent then changes the board without waiting. Either way, a whole turn undoes as one step.</p>
+<p>The switch above the message box chooses the mode. Ask before edits is the default. Edit automatically is opt-in: for the rest of the chat the agent then changes the board you have open, this one or another, without waiting. Choose Ask before edits, or start a new chat, and it asks again. Either way, a whole turn undoes as one step.</p>
 <p>The agent works under its own name and cursor, so you can tell its changes from yours. The chat lists what it read and changed, in order, under its steps.</p>
 
 <h2>Undo a turn</h2>
@@ -80,4 +83,4 @@
 </kit-notice>
 
 <h2>Other agents</h2>
-<p>You are not limited to the built-in agent. A coding agent or a desktop assistant can work on the same board with its own key and its own limits. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>.</p>
+<p>You are not limited to the built-in agent. A coding agent or a desktop assistant can work on the same board with its own key and its own limits. One you give the whole vault can also read your chats here, wherever this agent changed a board. See <a href="{{ root }}docs/mcp.html">Connect other agents over MCP</a>.</p>

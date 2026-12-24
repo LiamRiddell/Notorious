@@ -90,8 +90,8 @@ once to add it to your application menu). Check each with `sha256sum --check <fi
 ### Architecture
 
 The window has no privileges. It reaches the core only through a few bound functions that validate
-every input. The core opens each vault in a worker fenced to that one folder, and agents reach the
-same core over MCP. Every action is a registered command, and every command is also an MCP tool, so a
+every input. The core opens each vault in a worker fenced to that folder and the vault's crash journal, and agents
+reach the same core over MCP. Every action is a registered command, and every command is also an MCP tool, so a
 feature cannot exist for people and not for agents.
 
 ```mermaid
@@ -106,7 +106,7 @@ flowchart LR
     MCP["MCP gateway<br/>127.0.0.1 only"]
   end
   subgraph Workers["One fenced worker per vault"]
-    Vault["Vault worker<br/>its own folder only"]
+    Vault["Vault worker<br/>its folder and crash journal"]
   end
   Files[("Files<br/>in your vault folder")]
   Agents["AI agents<br/>over MCP"]

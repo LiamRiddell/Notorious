@@ -146,7 +146,7 @@ board_block_move  { "board": "01JB8Q00000000000000000WBM", "id": "n1", "x": 100,
         <p>The server speaks Streamable HTTP. A program that speaks only the older HTTP and SSE transport cannot connect, and Claude Desktop reaches it through the <code>mcp-remote</code> bridge. The <a href="{{ root }}docs/mcp.html">MCP page</a> has the steps for each program.</p>
 
         <h2>Reach: what the key can touch</h2>
-        <p>Ask what a key covers, and how to take it away. In Settings, Agents you choose the vault, one project or chosen boards; read only or may change; and which groups of commands it may use. The key starts with <code>notorious_</code>, is shown once and is kept as a hash. Revoking, narrowing or renaming an agent ends its sessions at once, and an agent cannot make a key wider than its own.</p>
+        <p>Ask what a key covers, and how to take it away. In Settings, Agents you choose the vault, one project or chosen boards; read only or may change; and which groups of commands it may use. The whole vault is wider than its boards: an agent that has it can also read your chats with the built in agent, wherever that agent changed a board. The key starts with <code>notorious_</code>, is shown once and is kept as a hash. Revoking, narrowing or renaming an agent ends its sessions at once, and an agent cannot make a key wider than its own.</p>
         <figure class="figure figure--narrow">
           <site-picture name="docs-add-agent"
             alt="The Add an agent form with a Name field reading Research agent and the choices for what it can reach: the whole vault, one project or chosen boards."></site-picture>

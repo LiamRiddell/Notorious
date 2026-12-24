@@ -2,9 +2,9 @@
  * @module
  * Keeping secrets in the computer's credential store for the core (#1439, ADR-0207 addendum;
  * #1462, ADR-0352): Windows Credential Manager, the macOS Keychain or the Linux Secret Service. The
- * core worker loads no native library and runs no program, so when it keeps, reads or deletes a
- * secret it asks the shell host, and the host starts a credential worker for that one request,
- * fenced to the store's libraries (Credential Manager's `advapi32.dll` and the memory calls of
+ * core worker loads no native library and may start no program but the app's own, so when it keeps,
+ * reads or deletes a secret it asks the shell host, and the host starts a credential worker for that
+ * one request, fenced to the store's libraries (Credential Manager's `advapi32.dll` and the memory calls of
  * `kernel32.dll`; the Keychain's three frameworks) or to the one program `secret-tool`, with
  * nothing to read but its own code and nothing to write, and closes it after the answer. Requests
  * take turns, so at most one credential worker runs at a time.

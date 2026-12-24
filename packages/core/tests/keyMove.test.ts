@@ -286,6 +286,20 @@ Deno.test("key move: macOS and the systems with no store keep the interim file, 
   });
 });
 
+Deno.test("key move: a store that is there and fails keeps no key, on Windows and macOS, and leaves no file (#4108)", async () => {
+  // The app as built always counts the store as there (tools/tests/securityPages.test.ts), so this is
+  // what a person meets when it fails: the website says the key is not kept.
+  for (const os of ["windows", "darwin"]) {
+    await inFolder(async (path) => {
+      const store = keyStoreFor(path, standInSecrets({ fail: true }).port, os);
+      await assertRejects(() => store.put(ONE, "key-one"), IOError, "could not keep the key");
+      const left: string[] = [];
+      for await (const entry of Deno.readDir(dirname(path))) left.push(entry.name);
+      assertEquals(left, [], os);
+    });
+  }
+});
+
 /**
  * The moving store over a stand-in Credential Manager whose first read of a model's key runs
  * `between` once it has answered, so the interleaving of a read with the background move is the

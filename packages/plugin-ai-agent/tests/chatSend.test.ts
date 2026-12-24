@@ -18,8 +18,9 @@ import { clipped } from "../src/chatSession.ts";
 import { check, type Schema } from "@notorious/validation";
 import { codeOfFailure, type SendDeps, startSend, stopTurn, textRefusal } from "../src/chatSend.ts";
 import { runChatCommand } from "../src/chatRun.ts";
+import { removeChip } from "../src/chatContextState.ts";
 import { ChatStore } from "../src/chatStore.ts";
-import { board, derive, stickies } from "./contextFixtures.ts";
+import { board, BOARD_ID, derive, OTHER_BOARD_ID, stickies } from "./contextFixtures.ts";
 
 /**
  * What the stand-in core was asked.
@@ -434,4 +435,57 @@ Deno.test("a Stop timer left over from a chat that was forgotten never ends a tu
   await new Promise((resolve) => setTimeout(resolve, 90));
   assertEquals(chat.snapshot().session.turn?.id, second.turn, "the new turn is still running");
   assertEquals(chat.snapshot().session.lines.map((line) => line.kind), ["person"]);
+});
+
+Deno.test("taking the board's name off a question sends it with no board, in a new chat too (#4276)", async () => {
+  const chat = new ChatStore();
+  const { made, asked } = deps({
+    context: () => derive(board(stickies(3)), chat.snapshot().context),
+  });
+  const ask = async (text: string) => {
+    const started = startSend(chat, made, text);
+    assert(started.ok);
+    await started.done;
+    return asked.at(-1)?.input ?? {};
+  };
+  assertEquals((await ask("With the board"))["board"], BOARD_ID);
+
+  // The core reads a question that names no board as one that may read them all
+  // (packages/core/tests/agentReads.test.ts). The pages say so, and change with #4276.
+  assert(chat.changeContext((state) => removeChip(state, "board")).ok);
+  assertFalse("board" in await ask("Without it"));
+  assert(chat.startAgain() !== null);
+  assertFalse("board" in await ask("In a new chat"));
+
+  // Started again, the chat names the board as it did.
+  const again = derive(board(stickies(3)), new ChatStore().snapshot().context);
+  assertEquals(again.send.board, BOARD_ID);
+});
+
+Deno.test("a chat the person allowed doesn't ask on the next board they open either, until they say so (#4293)", async () => {
+  const chat = new ChatStore();
+  let open = board(stickies(3));
+  const { made, asked } = deps({ context: () => derive(open, chat.snapshot().context) });
+  const ask = async (text: string) => {
+    const started = startSend(chat, made, text);
+    assert(started.ok);
+    await started.done;
+    const input = asked.at(-1)?.input ?? {};
+    return [input["board"], input["ask"], input["chat"]];
+  };
+  const id = chat.chat;
+  assertEquals(await ask("Tidy this"), [BOARD_ID, true, id]);
+
+  // Allow for this chat ends here (turnCommands.test.ts). The website's page on the agent and the
+  // FAQ say how far it goes, and change with #4293.
+  chat.setAsk("chat", false);
+  open = { ...board(stickies(1)), id: OTHER_BOARD_ID, name: "Roadmap" };
+  assertEquals(await ask("Tidy this one"), [OTHER_BOARD_ID, false, id]);
+
+  // Ask before edits takes it back, and so does a new chat.
+  chat.setAsk("chat", true);
+  assertEquals(await ask("And this"), [OTHER_BOARD_ID, true, id]);
+  chat.setAsk("chat", false);
+  assert(chat.startAgain() !== null);
+  assertEquals(await ask("In a new chat"), [OTHER_BOARD_ID, true, chat.chat]);
 });

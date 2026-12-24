@@ -17,7 +17,7 @@ flowchart LR
 2. Press **Add agent**.
 3. Give it a **name**, such as "Research agent". It is shown beside its changes and its cursor. Two agents in one vault can't share a name, whatever the case or look-alike letters, and no agent can take the built-in agent's name.
 4. Choose **what it can reach**:
-   - **The whole vault**: every board.
+   - **The whole vault**: every board, and also your chats with the built-in agent wherever that agent changed a board, what you asked and what it answered. An agent with one project or chosen boards cannot read those chats.
    - **One project**: the boards in that project and in the projects inside it, as they are each time the agent connects.
    - **Chosen boards**: only the boards you tick.
 5. Choose whether **it can change what it reaches**. Off, it can only read.

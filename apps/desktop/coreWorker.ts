@@ -4,7 +4,7 @@
  * @module
  * The core worker (#260): the app's core runs here, off the main thread, which keeps only the
  * window, the tray and the native dialogs. The shell host starts it with read and write access,
- * the network on 127.0.0.1 for agents, the two environment variables Solve's workers read, and
+ * the network on 127.0.0.1 for agents, four environment variables (`corePermissions.ts`), and
  * no native libraries, so the code that reads every agent's input cannot reach a system library
  * (coreHost.ts, coreService.ts). It is the app's file, not the core's, because it composes the
  * core with the plugin packages (`plugins/core.ts`, ADR-0364), which no core package may import.

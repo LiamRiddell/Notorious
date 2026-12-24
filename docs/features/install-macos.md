@@ -53,6 +53,8 @@ skips it.
 
 - **Your vaults** are the folders you choose; the first one is offered under `~/Documents/Notorious`.
 - **App data** (recent vaults, settings, the search index, the crash log) is in `~/Library/Application Support/Notorious`.
+- **The window's page cache** is in folders for the app in `~/Library/WebKit` and `~/Library/Caches`, and a compiled copy of the
+  app's own code is in the temporary folder.
 - **The keys of the AI models you add** are kept in the macOS Keychain
   (ADR-0352).
 

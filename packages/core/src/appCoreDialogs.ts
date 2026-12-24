@@ -351,7 +351,8 @@ export abstract class AppCoreDialogs extends AppCoreWindows {
    * as it is when they chose it in a system dialog this run, or it is the default location or
    * inside it, or a vault this computer knows; otherwise the system's folder dialog opens at it
    * for the person to confirm, and the folder they choose there is the one used. Where there is
-   * no dialog (not Windows), the folder is taken as named, since it can only have been typed.
+   * no dialog (not Windows), the folder is taken as named and nobody is asked: the person typed it
+   * in the page, and nothing here can tell that from a page that made it up (#4218).
    */
   protected async personChose(folder: string, title: string): Promise<string> {
     const dialog = this.dialog();

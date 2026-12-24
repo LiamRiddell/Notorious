@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.44 (2026-12-24)
+
+### Fixed
+
+- The website and the security policy now say which parts of the app can reach your files, what the web view on Windows keeps of what you type, and what leaves your computer. With a hosted model that includes the text an agent reads, so no page says any more that your boards stay on your computer.
+
 ## 0.35.43 (2026-12-24)
 
 ### Fixed

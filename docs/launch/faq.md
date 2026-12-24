@@ -2,13 +2,13 @@
 
 ## Does the AI change my board without asking?
 
-The built in chat asks first. Every change it wants to make waits at an approval card, and you can allow it once, allow it for the chat, or refuse it. Edit automatically is opt-in: turn it on and it changes the board without waiting. Either way, a whole turn undoes as one step.
+The built in chat asks first. The changes it wants to make wait at an approval card, and you can allow them for this turn, allow them for the chat, or refuse them. A yes for the chat goes with it to the next board you open. It does not ask before it reads a board. Edit automatically is opt-in: turn it on and it changes the board you have open without waiting, for the rest of the chat. Either way, a whole turn undoes as one step.
 
 An agent you connect yourself, such as Claude Code, works live. You choose which boards it can reach and whether it can change them. What it does appears on the board straight away, marked with its name, and you accept or discard it in Activity.
 
 ## Can I leave with my files?
 
-Yes. Boards are files in the vault folder you chose, so they stay on your disk. They are kept in Notorious's own format, which the [architecture tour](https://github.com/LiamRiddell/Notorious/blob/main/docs/contributing/architecture-tour.md) describes, so to use your work in another program you export it: every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export is never a paid feature.
+Yes. Boards are files in the vault folder you chose, and if you stop using Notorious they are still there. They are kept in Notorious's own format, which the [architecture tour](https://github.com/LiamRiddell/Notorious/blob/main/docs/contributing/architecture-tour.md) describes, so to use your work in another program you export it: every block type exports to Markdown, CSV, JSON Canvas, PDF or an image, and export is never a paid feature.
 
 ## Why does Windows warn me about the download?
 
@@ -20,11 +20,17 @@ Boards are files in the vault folder you choose, in Notorious's own format. Sett
 
 ## Where are my model keys kept?
 
-In your operating system's own secure store: Windows Credential Manager on Windows, the Keychain on macOS, and the Secret Service (GNOME Keyring or KWallet) on Linux. They are never in a vault and never synced, and a key is read only when a request to your model is sent. Two cases differ. On Linux with no running keyring, the keys go in an encrypted file that stays shut until you give a passphrase. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so.
+In your operating system's own secure store: Windows Credential Manager on Windows, the Keychain on macOS, and the Secret Service (GNOME Keyring or KWallet) on Linux. They are never in a vault and never synced, and a key is read only when Notorious sends a request to the model's provider. On Linux with no running keyring, the keys go in an encrypted file that stays shut until you give a passphrase. On Windows and macOS, if that store cannot keep a key, the key is not kept, and Settings says so.
 
 ## Does anything leave my machine?
 
-The app reads and writes only its app data folder and the vault folders you chose, and each vault runs in its own fenced worker. If you add a model provider, the app sends your chat requests straight to the endpoint you named, using your key. It allows only the endpoints you added. A crash log is written locally and nothing from it is sent anywhere. One request goes out on its own: Check for updates asks api.github.com which version of Notorious was published last, with no cookies and no account. GitHub sees your network address, as with any request, and no other identifying data, and you can turn it off in Settings. Exchange rates and link previews also fetch from the network, and both are off until you turn them on. There is no telemetry.
+Yes, some things do. If you add a hosted model, your question, the chat so far and whatever the agent reads to answer go straight to the endpoint you named. That can be the name, project and text of a board, and the names of the people who worked on it. Yours is the name of your account on the computer. Unless you turn that off, the agent asks before it changes a board, not before it reads one. While the board you have open is named above the message box, it can read that board, and it has to ask you before it reaches another. If you remove that name, or no board is open, it may read any board in the vault. With a model running on your computer, none of that leaves it. An agent you connect yourself can send what it reads to the model it uses. If you give it the whole vault, it can also read your chats with the built-in agent, wherever that agent changed a board.
+
+Once a day the app asks GitHub which version was published last, and you can turn that off in Settings. Link previews are off until you turn them on. A YouTube, Vimeo or Loom video you play on a board loads from that site. On Windows the window is drawn by WebView2, Microsoft's web view, which contacts Microsoft by itself for its settings and its own updates. It also sends diagnostic data about itself, and the Diagnostic data setting in Windows turns off only the optional part.
+
+Notorious has no telemetry of its own, and nothing from its crash log is sent anywhere. If the app or its web view crashes, your system's own crash reporting can send a report to the company that makes the system. The page Privacy and your files on the website has the whole list.
+
+The app reads and writes its app data folder, the vault folders you chose and any folder you pick for an export, and it reads the files you add or import. Each vault runs in its own worker, which the runtime holds to that vault's folder and its crash journal. The core, the part that opens your vaults, could reach any file your account can, and its own checks keep it to those folders. The web view that draws the window and the Deno runtime keep files of their own elsewhere. On Windows some of what you type in the app is in them, in plain text. The same page says where. The security policy on GitHub says which part is held by what, and what macOS and Linux still lack.
 
 ## Which models can I use?
 

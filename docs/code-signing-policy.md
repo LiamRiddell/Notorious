@@ -70,13 +70,17 @@ issue on the repository with the file's SHA-256 and where it was downloaded from
 
 ## Privacy
 
-Notorious keeps a person's work in files on their own computer and does not send it anywhere
-unless the person sets that up or asks for it: syncing a vault to a storage service they choose,
-asking an AI provider they configure, or a preview of a link they add. The one thing it sends on its own is a daily check for a newer release,
-which asks GitHub's public releases list for the latest version number and sends nothing about the
-person or their work; it is on by default and Settings, Privacy turns it off
-(architecture/desktop-shell.md). Nothing is sent to SignPath by the
-app. The build sends SignPath the two files being signed and nothing else.
+Notorious keeps a person's work in files in the folders they choose, and has no account, no hosted
+service and no telemetry of its own. Some things do leave the computer. If the person adds a hosted AI
+model, their question and what the agent reads to answer it, such as the text of a board, go to that
+provider. An agent they connect can send what it reads to the model it uses. A preview of a link, off until
+they turn it on, and a video they play load from their sites. By itself the app asks GitHub's public
+releases list once a day for the latest version number and sends nothing about the person or their work;
+that is on by default and Settings, Privacy turns it off
+(architecture/desktop-shell.md). On Windows the web view that draws the
+window also contacts Microsoft by itself. The website's page
+[Privacy and your files](https://liamriddell.github.io/Notorious/docs/privacy-and-files.html) has the whole
+list. Nothing is sent to SignPath by the app. The build sends SignPath the two files being signed and nothing else.
 
 ## Reporting a problem with this policy
 

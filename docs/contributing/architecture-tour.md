@@ -126,11 +126,11 @@ flowchart LR
   subgraph Webview["Webview: no privileges"]
     PAGE["Page: React chrome and PixiJS canvas"]
   end
-  subgraph Process["The app process: narrow Deno permissions"]
+  subgraph Process["The app process: the shell host and the core are trusted, each worker is fenced"]
     SHELLHOST["Shell host (main thread)<br/>window, bound functions, tray"]
     COREW["Core worker<br/>page bridge, command registry,<br/>agent endpoint, routing, supervisor"]
     BOARDW["Board workers<br/>collaboration server actors, Loro documents"]
-    VAULTW["Vault workers, one per open vault<br/>fenced to that folder"]
+    VAULTW["Vault workers, one per open vault<br/>fenced to that folder<br/>and its crash journal"]
     OTHERS["Search, Solve pool, content, history,<br/>export, sync, credential, dialog workers"]
   end
   GATEWAY["MCP gateway on 127.0.0.1"]
@@ -149,7 +149,7 @@ flowchart LR
 | Shell host | `apps/desktop/main.ts`, `coreHost.ts`, `packages/shell` | Opens the window, owns the bound functions the page can call, the tray and the folder dialog, and restarts the core worker if it dies. |
 | Core worker | `apps/desktop/coreWorker.ts`, `packages/core` | The app core. Answers the page's Core API calls, runs the command registry and the MCP gateway, decides which boards stay loaded and watches the other workers. |
 | Collaboration server | `packages/collaboration-server` | One board actor per open board: applies edits in order, keeps locks, presence and undo per writer, and sends every change to every client. Runs in board workers, so a busy board cannot stall another. |
-| Vault workers | `packages/vault` | Chunk writes, snapshots, compaction, hashing. One per open vault, each allowed to read and write that one folder. |
+| Vault workers | `packages/vault` | Chunk writes, snapshots, compaction, hashing. One per open vault, each allowed to read and write that folder and the vault's crash journal. |
 | MCP gateway | `packages/mcp-gateway` | The agents' door: Streamable HTTP on `127.0.0.1:47321` and a standard input and output shim (`deno task mcp:stdio`). One tool per command. Every connection carries the key of an agent the person added, with its permissions. |
 | Solve | `packages/solve-engine` | A pool of workers, each with a warm Solve Engine. A note sticks to one worker; the note being typed in always goes first. |
 | Search | `packages/search` | The index, updated from changes and queried in its own worker. |
@@ -209,12 +209,12 @@ flowchart TB
   subgraph W["Webview: no privileges"]
     P["Page: strict Content Security Policy,<br/>served from 127.0.0.1"]
   end
-  subgraph C["App process: narrow Deno permissions"]
+  subgraph C["Shell host and core: trusted, can reach every file"]
     B["Bound functions with fixed names"]
     CW["Core worker: every input checked,<br/>no native libraries"]
   end
   subgraph V["Per-vault workers"]
-    VW["Vault worker: its folder only"]
+    VW["Vault worker: its folder<br/>and that vault's crash journal"]
   end
   P -->|"fence one"| B --> CW
   CW -->|"fence two"| VW
@@ -228,14 +228,35 @@ flowchart TB
   comes from a page on another site, and requires the key of an agent the person added by name with the
   permissions they chose. The built-in agent is an agent like any other.
 - **The core** is trusted code, and Deno's permissions do not hold it to the vault folders: the person can
-  choose any folder while it runs, so its worker may read and write files, reach only `127.0.0.1` on the
-  network, and start only the app's own program (for Code Mode). What it touches is held by its code: the
-  app data folder, and the vault folders through the workers below. The process that hosts the window and
-  the core holds wider grants, because the folder the app is installed in is not known when it is built. No
-  new Deno permission is added without a maintainer's decision.
-- **Each vault** is opened by a worker with read and write permission for that folder alone, and every file
-  operation goes through one adapter that resolves real paths and refuses anything outside the vault, so
-  `..`, absolute paths, drive letters and symlinks that leave the folder do not work.
+  choose any folder while it runs, so its worker may read and write every file the person's account can,
+  reach only `127.0.0.1` on the network, read four named environment variables and start only the app's own
+  program (for Code Mode). What it touches is held by its code: the app data folder, and the vault folders
+  through the workers below. The shell host, which opens the window and starts the core, holds more: every
+  file the account can reach, every environment variable, any network address, starting any program, and the
+  system libraries a window, a dialog and the key store need. It holds them so it can hand each worker its
+  own small part, and it runs none of the core's logic. No new Deno permission is added without a
+  maintainer's decision.
+- **A folder the page names** is used on Windows only when the person chose it: in the system's folder
+  dialog, as the default location (`Documents\Notorious`) or a folder inside it, or as a vault this computer
+  knows. Any other folder is confirmed in that
+  dialog first. On macOS and Linux that check is not built yet. The app has no folder dialog there, so the
+  person types the folder in the window and the core uses the folder the page names. No agent can name a
+  folder on any system.
+- **Each vault** is opened by a worker with read and write permission for that folder and the vault's crash
+  journal, and nothing else, and every file operation goes through one adapter that resolves real paths and
+  refuses anything outside the vault, so `..`, absolute paths, drive letters and symlinks that leave the
+  folder do not work. The adapter is what stops a link: Deno checks a path as it is written, so its
+  permissions alone would follow a link inside the vault that leads out.
+- **An export** is written by a worker with permission for the folder it goes to and everything in it, so it
+  can reach a vault kept in that folder. Its own code only adds files under new names, and it ends with the
+  export.
+- **The web view and Deno** keep files of their own that none of these fences hold: the web view's cache
+  (`notorious.exe.WebView2` beside the program on Windows) and Deno's compiled copy of the app's code in the
+  temporary folder. On Windows the web view's folder also keeps, in plain text, some of what a person types in
+  the app, such as the names of boards, projects and vaults, and now and then a request the page was still
+  waiting on.
+  The web view reaches the network by itself too. On Windows it contacts Microsoft for its settings and its
+  own updates, and a video played on a board loads from its site.
 - **Code Mode** runs an agent's script in QuickJS compiled to WebAssembly, inside a separate process that
   gives up every Deno permission before it takes a script: no network, files, timers or imports. The app
   refuses to use a process that still holds one. An independent security review of it is still to come.

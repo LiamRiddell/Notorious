@@ -1,8 +1,9 @@
 # Encrypted vaults
 
 An encrypted vault is a vault whose files are scrambled on your disk. Anyone who copies the vault's
-folder, from a backup, a lost drive or a shared computer, sees file names that are already ids and
-how big each file is, and nothing else: no board name, no text, no picture. This page says what that
+folder, such as from a backup or a drive you share, sees the vault's name, which is the folder's, and
+when the vault was made. The files in it are named by ids, and their number and size show. No board
+name, no text and no picture can be read. This page says what that
 protects, how to make one, how to encrypt a vault you already have, and what to do when a device does
 not have the key. The decisions are in ADR-0339
 and ADR-0340,
@@ -10,21 +11,27 @@ the file format in vault-format.md.
 
 ## What it protects, and what it does not
 
-- **It protects the files on this disk.** A copy of the folder cannot be read without the key.
+- **It protects the vault's folder.** A copy of the folder cannot be read without the key.
 - **It does not protect a running Notorious.** While a vault is open, Notorious reads it, and
   anything that can see your screen or your session can too. Agents you let into a vault see what
   you let them see.
-- **It does not protect the device caches yet.** The search index and the crash journal, which live
-  in Notorious's own folder and not in the vault, are still plain. They are sealed in a later change.
+- **It does not protect everything Notorious keeps beside the vault yet.** In the app data folder only
+  the search index is encrypted so far. Other things kept there, such as small pictures of boards, some
+  of their words and the names of deleted boards, are not. On Windows the web view's own folder,
+  `notorious.exe.WebView2` beside the program, keeps some of what you type in plain text, such as the
+  names of the vault, its projects and boards, or a comment. Somebody who has the whole computer or its
+  drive can read those.
 - **The key is the one way in.** If every device that holds the key is lost and you have not copied it
   somewhere safe, nobody can read the vault, you included. Export is always free: Markdown, CSV and
   JSON Canvas keep your work readable anywhere.
 
 ## Making an encrypted vault
 
-In **Create a vault**, tick **Encrypt this vault**. It is off until you choose it. Notorious makes the
-vault's key and keeps it in Windows Credential Manager on this computer, before it writes the vault's
-first file. If Credential Manager cannot keep it, no vault is made and the dialog says why.
+Open the main menu, choose **File, New vault**, and tick **Encrypt this vault**. It is off until you
+choose it. The first start, which makes your first vault, does not offer it. Encrypt that vault in
+Settings, as the next part says. Notorious makes the vault's key and keeps it in this computer's own key
+store (Windows Credential Manager, the macOS Keychain or the Linux Secret Service), before it writes the
+vault's first file. If the store cannot keep it, no vault is made and the dialog says why.
 
 ## Encrypting a vault you have
 
@@ -60,8 +67,8 @@ is shown only when you press the button, only to your window, and agents are nev
 On another device, or after the key was lost from this one, an encrypted vault shows **Locked** in the
 vault list, with the words "Your files are safe and unchanged", and **Unlock with a key**. Paste the key
 copied from a device that opens the vault. Notorious tries the key on the vault first. A key that is
-not its key is refused by name and nothing is kept; a key that opens it is kept in Windows Credential
-Manager and the vault opens. A locked vault is never opened as empty and never changed.
+not its key is refused by name and nothing is kept; a key that opens it is kept in this computer's key
+store and the vault opens. A locked vault is never opened as empty and never changed.
 
 ## Turning it back
 

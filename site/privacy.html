@@ -5,7 +5,7 @@
     
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy: Notorious collects nothing</title>
-    <meta name="description" content="Notorious collects nothing. The app is local first, your boards stay on your disk, and this website uses no cookies and no analytics.">
+    <meta name="description" content="Notorious collects nothing. The app is local first, your boards are files in a folder you choose, and this website uses no cookies and no analytics.">
     <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="https://liamriddell.github.io/Notorious/privacy.html">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Notorious">
     <meta property="og:title" content="Privacy: Notorious collects nothing">
-    <meta property="og:description" content="Notorious collects nothing. The app is local first, your boards stay on your disk, and this website uses no cookies and no analytics.">
+    <meta property="og:description" content="Notorious collects nothing. The app is local first, your boards are files in a folder you choose, and this website uses no cookies and no analytics.">
     <meta property="og:url" content="https://liamriddell.github.io/Notorious/privacy.html">
     <meta property="og:image" content="https://liamriddell.github.io/Notorious/media/og.png">
     <meta property="og:image:width" content="1200">
@@ -32,7 +32,7 @@
       content="An infinite canvas for you and your agents. A Notorious board of sorted notes under the words, with a piece of glass over it.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Privacy: Notorious collects nothing">
-    <meta name="twitter:description" content="Notorious collects nothing. The app is local first, your boards stay on your disk, and this website uses no cookies and no analytics.">
+    <meta name="twitter:description" content="Notorious collects nothing. The app is local first, your boards are files in a folder you choose, and this website uses no cookies and no analytics.">
     <meta name="twitter:image" content="https://liamriddell.github.io/Notorious/media/og.png">
     
   </head>
@@ -87,7 +87,8 @@
   <div class="wrap">
     <header class="head">
       <h1 class="page-title">Notorious collects nothing.</h1>
-      <p class="lede text-card-title">Your boards stay on your computer.</p>
+      <p
+        class="lede text-card-title">Your boards are files in a folder you choose, and we never see them.</p>
     </header>
   </div>
 </section>
@@ -97,16 +98,20 @@
     <div class="prose prose--rows">
       <div class="prose-block">
         <h2 class="text-card-title">The app</h2>
-        <p>Notorious is local first. Your boards are files in the folders you choose, and the app reads and writes only those folders and its own data folder. There is no account, and there is no cloud copy of your work.</p>
+        <p>Notorious is local first. The app reads and writes the folders you choose for your vaults, its own data folder and any folder you pick for an export, and it reads the files you add or import. The parts it is built on keep files of their own elsewhere, and on Windows some of what you type is in them. See <a href="docs/privacy-and-files.html">what keeps the app to your folders, and where those files are</a>. There is no account, and Notorious makes no cloud copy of your work.</p>
         <ul class="plain-list">
           <li>No analytics and no tracking are built into the app.</li>
-          <li>If the app has a problem, it writes a crash log on your computer. Nothing is sent anywhere.</li>
-          <li>The app checks GitHub once a day to see whether a newer version exists. This is the only request it makes by itself, and you can turn it off in Settings, under Privacy.</li>
+          <li>If the app has a problem, it writes a crash log on your computer. Nothing from it is sent anywhere. Your system's own crash reporting can send a report to the company that makes the system.</li>
+          <li>The app checks GitHub once a day to see whether a newer version exists. GitHub sees your network address when it does. You can turn it off in Settings, under Privacy.</li>
+          <li>Link previews are off until you turn them on. When you play a YouTube, Vimeo or Loom video on a board, it loads from that site.</li>
+          <li>On Windows the window is drawn by WebView2, Microsoft's web view. It contacts Microsoft by itself for its settings and its own updates, and the app has no switch for that. It also sends Microsoft diagnostic data about itself, and the Diagnostic data setting in Windows turns off only the optional part.</li>
         </ul>
       </div>
       <div class="prose-block">
         <h2 class="text-card-title">Your AI models</h2>
-        <p>You choose the model. If you connect a model that runs in the cloud with your own key, what you send it goes from your computer to that provider, under the provider's own terms. Your key stays on your computer, in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. It is never kept in a vault and never synced. On Windows, if Credential Manager cannot be reached, keys fall back to an interim file in the app data folder that is not encrypted, and Settings, Agents says so. If you use a model running on your computer, such as one in Ollama or LM Studio, nothing leaves your computer.</p>
+        <p>You choose the model. If you connect a model that runs in the cloud, your question, the chat so far and whatever the agent reads to answer go from your computer to that provider, under the provider's own terms. That can be the name, project and text of a board, and the names of the people who worked on it. Yours is the name of your account on the computer. Unless you turn that off, the agent asks before it changes a board, not before it reads one. While the board you have open is named above the message box, it can read that board, and it has to ask you before it reaches another. If you remove that name, or no board is open, it may read any board in the vault. If you use a model running on your computer, such as one in Ollama or LM Studio, none of that leaves it.</p>
+        <p>An agent you connect yourself, such as Claude Code, can send what it reads to the model it uses. If you give it the whole vault, it can also read your chats with the built-in agent, wherever that agent changed a board.</p>
+        <p>Your key is kept on your computer, in the operating system's own secure store: Windows Credential Manager, the macOS Keychain or the Linux Secret Service. It is sent only to the provider it is for. It is never kept in a vault and never synced. On Linux with no running keyring, keys go in an encrypted file that stays shut until you give a passphrase. On Windows and macOS, if that store cannot keep a key, the key is not kept, and Settings says so.</p>
       </div>
       <div class="prose-block">
         <h2 class="text-card-title">This website</h2>

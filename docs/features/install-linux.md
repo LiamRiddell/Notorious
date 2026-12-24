@@ -32,7 +32,7 @@ chmod +x notorious-<version>-linux-x64.AppImage
 
 A browser drops the executable bit, so `chmod +x` is needed once. It needs WebKitGTK 4.1 and GTK 3 on your system (see "What
 you need"). It mounts itself with FUSE (the AppImage runtime uses `fusermount3` or `fusermount`) and the mount lives
-under `/tmp`; nothing else is written outside your home folder. Where FUSE is missing it says so, and
+under `/tmp`. Where FUSE is missing it says so, and
 `./notorious-<version>-linux-x64.AppImage --appimage-extract-and-run` is the way to start it: it unpacks the program
 (about 500 MB) into `/tmp/appimage_extracted_<hash>` on every start and removes that folder when you quit. A copy that
 is killed rather than quit leaves the folder behind; delete it. To remove the AppImage, delete the file.
@@ -122,6 +122,8 @@ benchmark sets the same value (`deno task benchmark:core`), so its reading is of
 - **App data** (recent vaults, settings, the search index, the crash log) is in
   `$XDG_DATA_HOME/notorious`, or `~/.local/share/notorious` when that is not set.
 - **The window's page cache** is in `~/.cache/notorious`.
+- **Two files in `/tmp`**: a compiled copy of the app's own code (`deno-compile-notorious.cache`) and the
+  picture for the tray icon (`laufey-tray-1.png`).
 
 ## Update
 
