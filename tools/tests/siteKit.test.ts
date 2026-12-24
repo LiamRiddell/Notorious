@@ -13,7 +13,7 @@ import {
   assertThrows,
 } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { asLink, choose, passThrough, readAttributes, renderKitTags } from "../site/kitMarkup.ts";
+import { asLink, choose, passThrough, renderKitTags } from "../site/kitMarkup.ts";
 import { pngSize, renderPictures } from "../site/pictures.ts";
 import { readVideos, renderStages } from "../site/videos.ts";
 import { expandFaq, readFaq, renderFaqRows } from "../site/faq.ts";
@@ -31,18 +31,6 @@ import { removeWithRetry } from "#test-kit";
 const siteFolder = fromFileUrl(new URL("../../site", import.meta.url));
 const kitFolder = fromFileUrl(new URL("../../packages/ui", import.meta.url));
 const render = { sanitizeOps: false, sanitizeResources: false } as const;
-
-Deno.test("readAttributes: reads names and values and refuses a name set twice", () => {
-  const read = readAttributes(' variant="outline" dot href="a b"');
-  assertEquals(
-    [...read],
-    [["variant", "outline"], ["dot", ""], ["href", "a"], ["b", ""]].slice(0, 2).concat([[
-      "href",
-      "a b",
-    ]]),
-  );
-  assertThrows(() => readAttributes(' size="sm" size="lg"'), Error, "set twice");
-});
 
 Deno.test("choose: accepts the kit's choices only", () => {
   assertEquals(choose("variant", ["a", "b"] as const, undefined), undefined);
@@ -120,6 +108,84 @@ Deno.test({
   },
 });
 
+Deno.test({
+  name: "renderKitTags: what an author wrote is escaped once, in every attribute and every text",
+  ...render,
+  fn: () => {
+    // Each tag holds "Save & close" as HTML writes it, in the attribute or the text it is drawn from.
+    const words = "Save &amp; close";
+    const tags = [
+      `<kit-copyfield value="${words}"></kit-copyfield>`,
+      `<kit-copyfield>${words}</kit-copyfield>`,
+      `<kit-copyfield value="x" label="${words}"></kit-copyfield>`,
+      `<kit-button>${words}</kit-button>`,
+      `<kit-button aria-label="${words}">x</kit-button>`,
+      `<kit-badge>${words}</kit-badge>`,
+      `<kit-chat role="user">${words}</kit-chat>`,
+      `<kit-chat role="user" author="${words}">x</kit-chat>`,
+      `<kit-card title="${words}">x</kit-card>`,
+      `<kit-card title="x" description="${words}"></kit-card>`,
+      `<kit-notice title="${words}">x</kit-notice>`,
+      `<kit-section title="${words}">x</kit-section>`,
+      `<kit-tabs label="x" items="${words}|B"></kit-tabs>`,
+    ];
+    for (const tag of tags) {
+      const html = renderKitTags(tag);
+      assertStringIncludes(html, words, tag);
+      assert(!html.includes("&amp;amp;"), `${tag} is escaped twice`);
+    }
+    assertStringIncludes(
+      renderKitTags('<kit-button href="x.html?a=1&amp;b=2">Go</kit-button>'),
+      '<a href="x.html?a=1&amp;b=2"',
+    );
+  },
+});
+
+Deno.test({
+  name: "renderKitTags: a copy field holds the command a shell needs, however the page writes it",
+  ...render,
+  fn: () => {
+    // The same command with every character that has a reference, written by name, by number and plain.
+    const drawn = ">a &amp;&amp; b &lt;c&gt; &quot;d&quot; &#x27;e&#x27; &amp;f=1</div>";
+    for (
+      const value of [
+        "a &amp;&amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos; &amp;f=1",
+        "a &#38;&#38; b &#60;c&#62; &#34;d&#34; &#39;e&#39; &#38;f=1",
+        "a &#x26;&#x26; b &#x3c;c&#x3E; &#x22;d&#x22; &#x27;e&#x27; &#x26;f=1",
+        "a && b <c> &quot;d&quot; 'e' &f=1",
+      ]
+    ) {
+      const html = renderKitTags(`<kit-copyfield value="${value}"></kit-copyfield>`);
+      assertStringIncludes(html, drawn, value);
+    }
+    // A command about HTML keeps the reference its author escaped, and a placeholder is still filled later.
+    assertStringIncludes(
+      renderKitTags('<kit-copyfield value="grep &amp;amp; {{linuxDebFile}}"></kit-copyfield>'),
+      ">grep &amp;amp; {{linuxDebFile}}</div>",
+    );
+  },
+});
+
+Deno.test({
+  name: "renderKitTags: a reference never becomes markup, a kit tag or a placeholder",
+  ...render,
+  fn: () => {
+    const html = renderKitTags(
+      '<kit-copyfield value="&lt;/div&gt;&lt;script&gt;x&lt;/script&gt; &lt;kit-menu&gt;"></kit-copyfield>',
+    );
+    assert(!html.includes("<script"));
+    assertStringIncludes(html, "&lt;kit-menu&gt;</div>");
+    for (const reference of ["&rarr;", "&constructor;", "&#0;", "&#xD800;", "&#123;", "&#x7D;"]) {
+      assertThrows(
+        () => renderKitTags(`<kit-copyfield value="a ${reference} b"></kit-copyfield>`),
+        Error,
+        reference,
+      );
+      assertThrows(() => renderKitTags(`<kit-badge>${reference}</kit-badge>`), Error, reference);
+    }
+  },
+});
+
 Deno.test("pngSize: reads the header and refuses anything else", () => {
   const header = new Uint8Array(24);
   header.set([0x89, 0x50, 0x4e, 0x47]);
@@ -139,6 +205,7 @@ Deno.test("renderPictures: draws a picture that follows the color scheme, or not
   assertStringIncludes(html, 'media="(prefers-color-scheme: dark)"');
   assertStringIncludes(html, 'width="400" height="300"');
   assertStringIncludes(html, 'loading="lazy" decoding="async"');
+  assertStringIncludes(html, 'alt="A &quot;board&quot;"');
   assertEquals(renderPictures('<site-picture name="missing"></site-picture>', pictures), "");
   assertThrows(
     () => renderPictures('<site-picture name="../x"></site-picture>', pictures),
@@ -198,6 +265,17 @@ Deno.test("renderStages: a clip is a muted looping video that loads its poster l
   assertStringIncludes(html, 'type="video/mp4"');
   assertStringIncludes(html, 'aria-label="A &lt;clip&gt; and it&#39;s"');
   assert(!html.includes("<img"), "the still is not drawn once the clip exists");
+});
+
+Deno.test("renderStages: a clip's name and a still's words are escaped once", () => {
+  for (const name of ["ask", "none"]) {
+    const html = renderStages(
+      `<site-stage name="${name}" still="board" shown="400" alt="You &amp; an agent"></site-stage>`,
+      clips,
+      stills,
+    );
+    assertStringIncludes(html, `${name === "ask" ? "aria-label" : "alt"}="You &amp; an agent"`);
+  }
 });
 
 Deno.test("renderStages: an eager clip has its poster at once, and the class and hidden pass on", () => {
@@ -393,12 +471,21 @@ Deno.test("renderFaqRows: the first row is open, text is escaped and backticks d
     { question: "A <b> question?", paragraphs: ["Use `docs/x.md` & <script>.", "Odd `tick."] },
     { question: "Second?", paragraphs: ["Fine."] },
   ]);
-  assertStringIncludes(html, 'id="faq-1" title="A <b> question?" open>');
+  assertStringIncludes(html, 'id="faq-1" title="A &lt;b&gt; question?" open>');
   assertStringIncludes(html, "<code>docs/x.md</code> &amp; &lt;script&gt;.");
   assertStringIncludes(html, "<p>Odd `tick.</p>");
   assert(!html.includes("<script>"));
   assertStringIncludes(html, 'id="faq-2" title="Second?">');
   assert(!html.includes('id="faq-2" title="Second?" open'));
+});
+
+Deno.test({
+  name: "renderFaqRows: a question is drawn as the file writes it, references included",
+  ...render,
+  fn: () => {
+    const rows = renderFaqRows([{ question: "Is & or &lt; safe in <b>?", paragraphs: ["Yes."] }]);
+    assertStringIncludes(renderKitTags(rows), "Is &amp; or &amp;lt; safe in &lt;b&gt;?");
+  },
 });
 
 Deno.test("expandFaq: fills the tag, leaves other pages alone and refuses a page with no entries", () => {

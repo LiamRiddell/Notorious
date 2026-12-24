@@ -371,6 +371,7 @@ Deno.test("screenshots: names are the story id and theme, and reports say what d
       sameSize: true,
       differentPixels: 12,
       differentShare: 0.012,
+      changedTile: undefined,
     },
   });
   assertEquals(
@@ -394,6 +395,7 @@ Deno.test("screenshots: names are the story id and theme, and reports say what d
         sameSize: false,
         differentPixels: 0,
         differentShare: 1,
+        changedTile: undefined,
       },
     }),
     "x.dark.png: DIFFERS from its baseline: a different size",
@@ -552,6 +554,7 @@ Deno.test("screenshots: an unreadable baseline or a story that timed out fails t
     sameSize: true,
     differentPixels: 0,
     differentShare: 0,
+    changedTile: undefined,
   };
   assertEquals(
     pictureFailed({
@@ -810,6 +813,7 @@ const DIFFERENT: ComparisonResult = {
   sameSize: true,
   differentPixels: 9,
   differentShare: 0.01,
+  changedTile: undefined,
 };
 
 Deno.test("screenshots: past the time limit no story is opened, each is listed as not reached and fails the run", async () => {

@@ -1,54 +1,16 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { VALUE_EDGES } from "#test-kit";
-import { compareImages, DEFAULT_TOLERANCE } from "../scripts/imageComparison.ts";
+import { chunk, deflate, ink, plainPicture } from "./pictureFiles.ts";
+import { compareImages, DEFAULT_TOLERANCE, TILE_SIZE } from "../scripts/imageComparison.ts";
 import {
   decodePng,
   MAX_PNG_PIXELS,
   MAX_PNG_SIDE,
-  ownBuffer,
   paeth,
   PngError,
   type RgbaImage,
   unfilterRow,
 } from "../scripts/pngDecoder.ts";
-
-/**
- * The CRC-32 a PNG chunk ends with.
- */
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit++) {
-      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-/**
- * One chunk: its length, type, data and checksum.
- */
-function chunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, data.length);
-  const typed = new TextEncoder().encode(type);
-  out.set(typed, 4);
-  out.set(data, 8);
-  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
-  return out;
-}
-
-/**
- * Compresses with zlib, as PNG image data is.
- */
-async function deflate(data: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([ownBuffer(data)]).stream().pipeThrough(
-    new CompressionStream("deflate"),
-  );
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
 
 /**
  * A PNG file from raw rows (each starting with its filter byte), with a header that can lie.
@@ -250,6 +212,7 @@ Deno.test("comparison: the same picture matches, and small channel noise is tole
     sameSize: true,
     differentPixels: 0,
     differentShare: 0,
+    changedTile: undefined,
   });
   assertEquals(compareImages(first, plain(10, 10, 116)).differentPixels, 0);
   assertEquals(compareImages(first, plain(10, 10, 117)).differentPixels, 100);
@@ -267,6 +230,67 @@ Deno.test("comparison: a changed region beyond the share is reported as a differ
   assertEquals(compareImages(one, baseline, DEFAULT_TOLERANCE).matches, true);
 });
 
+/**
+ * A white 1280 by 800 picture, the size the stories are drawn at.
+ */
+function page(): RgbaImage {
+  return plainPicture(1280, 800, 255);
+}
+
+/**
+ * The tolerance of a run whose tiles decide the match (`--update` and `--fail-on-tiles`).
+ */
+const TILES_DECIDE = { ...DEFAULT_TOLERANCE, tilesDecide: true };
+
+Deno.test("comparison: one changed word is under the share, is answered with its tile, and fails when the tiles decide (#3054)", () => {
+  const baseline = page();
+  const edited = page();
+  // A word of five letters in a row: a block of 40 by 12 pixels is 480 pixels, 0.05% of the picture.
+  ink(edited, 100, 300, 40, 12);
+  const reported = compareImages(edited, baseline);
+  assert(reported.differentShare <= DEFAULT_TOLERANCE.maxDifferentShare, "the share passes it");
+  assertEquals(reported.matches, true);
+  // 28 of its 40 columns fall in the tile that starts at 96, and all of its 12 rows.
+  assertEquals(reported.changedTile, { left: 96, top: 288, pixels: 28 * 12 });
+  assertEquals(compareImages(edited, baseline, TILES_DECIDE), { ...reported, matches: false });
+  // A few pixels of one glyph edge is the noise the rule allows.
+  const noise = page();
+  ink(noise, 100, 300, 3, 3);
+  assertEquals(compareImages(noise, baseline, TILES_DECIDE).matches, true);
+  assertEquals(compareImages(noise, baseline).changedTile, undefined);
+});
+
+Deno.test("comparison: hostile: noise one pixel to a tile passes, and a partial tile is read", () => {
+  const baseline = page();
+  const spread = page();
+  for (let row = 0; row < 800; row += TILE_SIZE) {
+    for (let column = 0; column < 1280; column += TILE_SIZE) ink(spread, column, row, 1, 1);
+  }
+  assertEquals(compareImages(spread, baseline, TILES_DECIDE).matches, true);
+  // A picture whose size is not a multiple of the tile reads its last, partial tile.
+  const odd = plainPicture(33, 33, 255);
+  const changed = plainPicture(33, 33, 255);
+  ink(changed, 32, 32, 1, 1);
+  const every = { ...TILES_DECIDE, maxTilePixels: 0 };
+  assertEquals(compareImages(changed, odd, every).changedTile, { left: 32, top: 32, pixels: 1 });
+  // The limit itself is allowed, and one pixel more is not.
+  const hit = page();
+  ink(hit, 32, 32, 8, 8);
+  const tight = { ...TILES_DECIDE, maxTilePixels: 63 };
+  assertEquals(compareImages(hit, baseline, tight).matches, false);
+  assertEquals(compareImages(hit, baseline, { ...tight, maxTilePixels: 64 }).matches, true);
+});
+
+Deno.test("comparison: a picture over the share differs whether or not the tiles decide", () => {
+  const baseline = page();
+  const moved = page();
+  ink(moved, 0, 0, 200, 200);
+  assertEquals(compareImages(moved, baseline).matches, false);
+  assertEquals(compareImages(moved, baseline, TILES_DECIDE).matches, false);
+  // The first of the tiles that are full is the one answered.
+  assertEquals(compareImages(moved, baseline).changedTile, { left: 0, top: 0, pixels: 1024 });
+});
+
 Deno.test("comparison: sizes that differ never match, and hostile tolerances are bounded", () => {
   assertEquals(compareImages(plain(2, 2, 0), plain(2, 3, 0)).sameSize, false);
   const broken = { width: 2, height: 2, pixels: new Uint8Array(15) };
@@ -277,6 +301,8 @@ Deno.test("comparison: sizes that differ never match, and hostile tolerances are
     const result = compareImages(plain(4, 4, 0), plain(4, 4, 255), {
       channelTolerance: value,
       maxDifferentShare: value,
+      maxTilePixels: value,
+      tilesDecide: true,
     });
     assert(
       result.differentShare >= 0 && result.differentShare <= 1,

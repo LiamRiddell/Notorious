@@ -20,10 +20,16 @@
  * differs from its baseline as the new baseline, and in a limited run also gives a baseline to
  * each story that has none; in a full run it deletes the baselines of stories that are gone
  * (#1322). `--headed` shows the browser.
+ *
+ * A picture inside that tolerance with a tile over the limit, as one changed word gives, is named
+ * with its worst tile and counted in one line at the end, and the tile fails nothing by itself
+ * (tileReport.ts). `--update` gives it a new baseline, and `--fail-on-tiles` counts it as a
+ * difference, which the list of known differences may still let pass (ADR-0701).
  */
 import { printError, printLine } from "../../tools/printing.ts";
 import { STORY_THEMES, type StoryTheme } from "../configuration/theme.ts";
-import { compareImages, type ComparisonResult } from "./imageComparison.ts";
+import { compareImages, type ComparisonResult, DEFAULT_TOLERANCE } from "./imageComparison.ts";
+import { differenceWords, tileLine, tileOverLimit } from "./tileReport.ts";
 import { PLAY_RESULT, playFailure, playWatchScript } from "./playWatch.ts";
 import { decodePng, PngError } from "./pngDecoder.ts";
 import {
@@ -156,12 +162,14 @@ export interface ShotReport {
 
 /**
  * Compares a picture with its baseline, if one is committed. A baseline that is not a PNG this
- * reader takes is reported as differing rather than stopping the run.
+ * reader takes is reported as differing rather than stopping the run. A tile over the limit makes
+ * the picture differ only with `tilesDecide`.
  */
 async function compareWithBaseline(
   name: string,
   picture: Uint8Array,
   baselines: URL,
+  tilesDecide: boolean,
 ): Promise<ComparisonResult | "unreadable" | undefined> {
   let baseline: Uint8Array;
   try {
@@ -171,7 +179,10 @@ async function compareWithBaseline(
     throw error;
   }
   try {
-    return compareImages(await decodePng(picture), await decodePng(baseline));
+    return compareImages(await decodePng(picture), await decodePng(baseline), {
+      ...DEFAULT_TOLERANCE,
+      tilesDecide,
+    });
   } catch (error) {
     if (error instanceof PngError) return "unreadable";
     throw error;
@@ -245,6 +256,12 @@ export interface KeepOptions {
    * the difference is the machine's, and a story that did not pass is taken once more on a fresh page.
    */
   readonly hosted?: boolean;
+  /**
+   * True when a tile over the limit makes a picture differ (#3054): always with `--update`, so a
+   * changed word gets its new baseline, and with `--fail-on-tiles`. Otherwise such a picture
+   * matches and the report names it.
+   */
+  readonly tilesDecide?: boolean;
 }
 
 /**
@@ -284,7 +301,8 @@ export function retriesStory(report: ShotReport, tryNumber: number): boolean {
  * The options a run keeps its pictures with. A compare is given the list of known differences, so
  * a picture it already lets pass is not taken again (ADR-0634). `--update` is never given it: every
  * difference is taken again, because the last try is what becomes the baseline, and a first try
- * must never be written in its place.
+ * must never be written in its place. A tile over the limit counts as a difference with `--update`,
+ * and in a compare only when `failOnTiles` asks for it.
  */
 export function keepOptionsFor(
   update: boolean,
@@ -292,10 +310,11 @@ export function keepOptionsFor(
   unsteady: ReadonlySet<string>,
   known: Readonly<Record<string, number>>,
   hosted = false,
+  failOnTiles = false,
 ): KeepOptions {
-  return update
-    ? { update: true, filtered, unsteady }
-    : { update: false, filtered, unsteady, known, ...(hosted ? { hosted } : {}) };
+  if (update) return { update: true, filtered, unsteady, tilesDecide: true };
+  const compare = { update: false, filtered, unsteady, known, tilesDecide: failOnTiles };
+  return hosted ? { ...compare, hosted } : compare;
 }
 
 /**
@@ -493,6 +512,7 @@ export async function keepPicture(
     name,
     picture,
     folders.baselines,
+    options.tilesDecide === true,
   );
   // The baseline is written only when asked for and when the picture says something new.
   const state = comparison === undefined
@@ -572,12 +592,12 @@ export function reportLine(report: ShotReport): string {
     ? "no baseline"
     : comparison === "unreadable"
     ? "DIFFERS from its baseline: the baseline is not a PNG this reader takes"
+    : tileOverLimit(comparison)
+    ? `inside the share with a TILE OVER THE LIMIT: ${differenceWords(comparison)}`
     : comparison.matches
     ? "matches its baseline"
     : comparison.sameSize
-    ? `DIFFERS from its baseline: ${comparison.differentPixels} pixels (${
-      (comparison.differentShare * 100).toFixed(2)
-    }%)`
+    ? `DIFFERS from its baseline: ${differenceWords(comparison)}`
     : "DIFFERS from its baseline: a different size";
   const listed = knownNote(report.known);
   const phase = storyPassed(report.phase) ? "" : `, story ${report.phase.toUpperCase()}`;
@@ -612,7 +632,7 @@ export interface RunResult {
 
 /**
  * The lines that end a run's report: the files a full run found in each folder, and a count
- * of what the pictures showed.
+ * of what the pictures showed, followed by a count of the ones with a tile over the limit, if any.
  */
 export function summaryLines(result: RunResult): string[] {
   const lines: string[] = [];
@@ -634,11 +654,13 @@ export function summaryLines(result: RunResult): string[] {
     lines.push(`${name}: left alone, not named as a picture`);
   }
   lines.push(countLine(result.reports));
+  const tiles = tileLine(result.reports);
+  if (tiles !== undefined) lines.push(tiles);
   return lines;
 }
 
 /**
- * The last line of a run's report: how many pictures matched, were written as their baseline,
+ * The count of a run's report: how many pictures matched, were written as their baseline,
  * were not compared, had no baseline, and failed or differ.
  */
 export function countLine(reports: readonly ShotReport[]): string {
@@ -865,7 +887,8 @@ export async function captureStories(options: RunOptions): Promise<RunResult> {
   const browser = await launchBrowser(!options.headed, SCREENSHOT_RENDERER);
   const clock = runClock(options.timeLimit);
   const hosted = isHostedRunner();
-  const keep = keepOptionsFor(options.update, filtered, unsteady, known, hosted);
+  const { update, failOnTiles } = options;
+  const keep = keepOptionsFor(update, filtered, unsteady, known, hosted, failOnTiles);
   let reports: ShotReport[];
   try {
     reports = await capturePasses(browser, server.url, { ids, forced }, keep, clock);
@@ -941,7 +964,7 @@ if (import.meta.main) {
   if (typeof options === "string") {
     throw new ArgumentError({
       message:
-        `${options}; use story id prefixes, --update, --headed, --chunk=i/n, --time-limit=seconds, --held or --check-build`,
+        `${options}; use story id prefixes, --update, --headed, --chunk=i/n, --time-limit=seconds, --held, --affected, --fail-on-tiles or --check-build`,
     });
   }
   const result = await captureStories(options);

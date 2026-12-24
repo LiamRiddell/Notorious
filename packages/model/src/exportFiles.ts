@@ -29,6 +29,11 @@ import { EXPORT_PATH_SEPARATOR } from "./exportCollection.ts";
 export interface ExportBoard {
   readonly name: string;
   readonly blocks: readonly Block[];
+  /**
+   * The whole board's blocks by id, when `blocks` is only a part of it (`selectedForExport`), so a
+   * card still knows the frames around it that are not written. Left out, `blocks` is the board.
+   */
+  readonly holders?: ReadonlyMap<string, Block>;
   readonly connectors: readonly Connector[];
   /**
    * Each note's results by block id.
@@ -198,6 +203,57 @@ export function shownName(name: string): string {
   const shown = name.toWellFormed().replace(INVISIBLE, "\uFFFD");
   const cut = [...shown].slice(0, MAX_RENAMED_FROM).join("");
   return cut.length < shown.length ? `${cut}\u2026` : cut;
+}
+
+/**
+ * The most characters of a card's first words a file is named by.
+ */
+const MAX_NAME_WORDS = 40;
+
+/**
+ * The marks a line opens with, its spaces already single: a heading's, a quote's or a list item's
+ * with its task box. A mark counts only with a space after it, or alone on its line, so `-12%` and
+ * `#1` stay whole.
+ */
+const OPENING_MARKS = /^(?:(?:#{1,6}|>+|[-*+](?: \[[ xX]\])?)(?: |$))+/;
+
+/**
+ * A Markdown link or picture, its words the one group.
+ */
+const LINK = /!?\[([^[\]]+)\]\((?:[^()\s]|\([^()\s]*\))*(?: "[^"]*")?\)/g;
+
+/**
+ * A line with no words: nothing, or marks alone, such as a rule.
+ */
+const MARKS_ALONE = /^[ #>*+=_-]*$/;
+
+/**
+ * The words of one line of a card, without its opening marks and its links' addresses; empty when
+ * it has none.
+ */
+function wordsOfLine(line: string): string {
+  const words = line.replace(/\s+/g, " ").trim()
+    .replace(OPENING_MARKS, "").replace(LINK, "$1").trim();
+  return MARKS_ALONE.test(words) ? "" : words;
+}
+
+/**
+ * What a card with no title is named by: the words of the first line of its text that has any
+ * (`wordsOfLine`), cut to `MAX_NAME_WORDS` characters at a word's end where it can be, never
+ * through a character. Empty when the text has no words, which `safeFileName` then calls Untitled.
+ */
+export function firstWords(text: string): string {
+  let line = "";
+  for (const candidate of text.split("\n")) {
+    line = wordsOfLine(candidate);
+    if (line !== "") break;
+  }
+  const letters = [...line];
+  if (letters.length <= MAX_NAME_WORDS) return line;
+  const cut = letters.slice(0, MAX_NAME_WORDS).join("");
+  // A cut inside a word goes back to the last space, unless that leaves almost nothing.
+  const space = cut.lastIndexOf(" ");
+  return (space > MAX_NAME_WORDS / 2 ? cut.slice(0, space) : cut).trimEnd();
 }
 
 /**

@@ -111,6 +111,53 @@ Deno.test("export: one board as JSON Canvas goes into the file the Save dialog n
   });
 });
 
+Deno.test("export: cards selected inside a frame are written with the frame's name", async () => {
+  await withVault(async (core, out) => {
+    const board = core.boards().find((entry) => entry.name === "Loose")?.id ?? "";
+    const add = (block: Record<string, unknown>) => ({
+      command: "board.block.add",
+      input: { block },
+    });
+    const card = { kind: "note", y: 100, w: 200, h: 200, parent: "inner" };
+    const added = await core.run(board, [
+      add({ id: "outer", kind: "frame", title: "Pricing", x: 0, y: 0, w: 1200, h: 900 }),
+      add({
+        id: "inner",
+        kind: "frame",
+        title: "Small teams",
+        x: 20,
+        y: 60,
+        w: 900,
+        h: 700,
+        parent: "outer",
+      }),
+      add({ ...card, id: "s1", text: "Too many steps", x: 40 }),
+      add({ ...card, id: "s2", text: "Not chosen", x: 300 }),
+    ], null);
+    assert(added.ok);
+    // The core's own view of the board takes the change a moment after the board made it.
+    await until(async () => (await core.openBoard(board)).blocks.length === 4);
+    const input = { board, format: "markdown", folder: out, blocks: ["s1"] };
+    const result = await core.runCommand("app.board.export", input);
+    assertEquals(result, { folder: out, written: ["Too many steps.md"] });
+    assertEquals(
+      await Deno.readTextFile(join(out, "Too many steps.md")),
+      '---\nframe: "Pricing / Small teams"\n---\n\nToo many steps\n',
+    );
+  });
+});
+
+/**
+ * Waits until `ready` holds, or fails after `ms`.
+ */
+async function until(ready: () => Promise<boolean>, ms = 5_000): Promise<void> {
+  const started = Date.now();
+  while (!(await ready())) {
+    if (Date.now() - started > ms) throw new Error("timed out");
+    await new Promise((done) => setTimeout(done, 25));
+  }
+}
+
 Deno.test("export: hostile file names are refused before anything is written", async () => {
   await withVault(async (core, out) => {
     const board = core.boards().find((entry) => entry.name === "Loose")?.id ?? "";

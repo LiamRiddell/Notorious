@@ -524,7 +524,7 @@ Deno.test("blocks: an export leaves out a kind it does not know, and connectors 
   const canvas = JSON.parse(boardToJsonCanvas(board));
   assertEquals(canvas.nodes.map((node: { id: string }) => node.id), ["n1"]);
   assertEquals(canvas.edges, []);
-  assertEquals(boardToMarkdown(board).map((file) => file.name), ["Untitled.md"]);
+  assertEquals(boardToMarkdown(board).map((file) => file.name), ["a.md"]);
 });
 
 Deno.test("blocks: kinds that write a Markdown section share one file per section", () => {
@@ -544,9 +544,10 @@ Deno.test("blocks: kinds that write a Markdown section share one file per sectio
     ]),
     lookup,
   );
+  // The section's file keeps its name, and the note titled the same is the one numbered.
   assertEquals(files, [
-    { name: "Shapes.md", text: "# Shapes\n\na note\n" },
-    { name: "Shapes (2).md", text: "# Shapes\n\n- first\n- second" },
+    { name: "Shapes (2).md", text: "# Shapes\n\na note\n" },
+    { name: "Shapes.md", text: "# Shapes\n\n- first\n- second" },
   ]);
 });
 

@@ -5,7 +5,8 @@
  * answer, an exit, a heap past its cap) ends in a refusal or an honest "unavailable", never a hang
  * and never a child left running.
  */
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes, fail } from "@std/assert";
+import { fromFileUrl } from "@std/path";
 import { createRegistry } from "@notorious/commands";
 import { assertFasterThan, PROTOTYPE_WORDS } from "#test-kit";
 import {
@@ -23,7 +24,6 @@ import {
 } from "../src/checker/semanticChecker.ts";
 import { CHECKER_MODE_ARGUMENT } from "../src/childCommand.ts";
 import { FakeBoard } from "./fakeBindings.ts";
-import { spreadBomb } from "./spreadBomb.ts";
 
 const declarations = new ApiCatalog(agentCommands(createRegistry().list())).declarations();
 /**
@@ -102,37 +102,80 @@ Deno.test("semantic check: a clean script is clean and a mistake is refused with
   }
 });
 
-Deno.test("semantic check: poc 11 is refused calmly at its deadline, the child is gone and the process did not grow", async () => {
-  const checker = new ChildSemanticChecker();
+/**
+ * What `standIns/semanticMemoryProbe.ts` reported about poc 11.
+ */
+interface SemanticProbe {
+  readonly warm: string;
+  readonly kind: string;
+  readonly message: string;
+  readonly elapsedMs: number;
+  readonly pid: number | null;
+  readonly growthBytes: number;
+  readonly next: string;
+}
+
+const SEMANTIC_PROBE = new URL("./standIns/semanticMemoryProbe.ts", import.meta.url);
+
+/**
+ * Checks poc 11 in a process of its own and hands what it reported to `inspect` while the checker
+ * there still stands. The test's own process is no place to read memory: `deno test --parallel`
+ * runs every test file as a thread of one process, so its resident memory moves with whichever
+ * other file is running, and a file that reads it fails when a neighbor allocates, whatever the
+ * checker did.
+ */
+async function withProbeOfPoc11(inspect: (probe: SemanticProbe) => Promise<void>): Promise<void> {
+  const child = new Deno.Command(Deno.execPath(), {
+    args: [
+      "run",
+      "--no-check",
+      "--node-modules-dir=manual",
+      "--allow-read",
+      "--allow-env",
+      "--allow-run",
+      fromFileUrl(SEMANTIC_PROBE),
+    ],
+    stdin: "piped",
+    stdout: "piped",
+    stderr: "piped",
+  }).spawn();
+  const writer = child.stdin.getWriter();
+  const errors = new Response(child.stderr).text();
   try {
-    // The warm-up has the shipped 2 s deadline: on a loaded machine it may be refused once, which
-    // kills the child; it is asked again until the child is warm, never counted as the proof.
-    let warm = await checker.check("return 1;", declarations);
-    for (let again = 0; again < 3 && warm.kind !== "clean"; again += 1) {
-      warm = await checker.check("return 1;", declarations);
+    // The report is the probe's first line; it goes on reading nothing after it.
+    const reader = child.stdout.getReader();
+    let text = "";
+    while (!text.includes("\n")) {
+      const { value, done } = await reader.read();
+      if (done) fail(`the probe ended without a report: ${await errors}`);
+      text += new TextDecoder().decode(value);
     }
-    assertEquals(warm.kind, "clean");
-    const before = Deno.memoryUsage().rss;
-    const pid = checker.pid;
-    assert(pid !== null);
-    const started = performance.now();
-    const answer = await checker.check(spreadBomb(), declarations);
+    await inspect(JSON.parse(text.split("\n")[0] ?? ""));
+  } finally {
+    await writer.close().catch(() => {});
+    await child.status;
+  }
+}
+
+Deno.test("semantic check: poc 11 is refused calmly at its deadline, the child is gone and the process did not grow", async () => {
+  await withProbeOfPoc11(async (probe) => {
+    assertEquals(probe.warm, "clean");
+    assertEquals(probe.kind, "errors");
     // Refused calmly by whichever limit the script reached first: the 2 s deadline, or the heap cap
     // ending the child (which can come first on a loaded machine). The deadline alone is proved by
     // the spin test below, which allocates nothing.
-    const message = firstMessage(answer);
     assert(
-      message.includes("longer than 2000 ms") || message.includes("the checker ended (exit code"),
-      message,
+      probe.message.includes("longer than 2000 ms") ||
+        probe.message.includes("the checker ended (exit code"),
+      probe.message,
     );
-    assertFasterThan(performance.now() - started, 6_000, "refused after more than 6 s");
-    assert(await gone(pid), "the checker child that held the script is still running");
-    assert(Deno.memoryUsage().rss - before < 256 * 1024 * 1024);
+    assertFasterThan(probe.elapsedMs, 6_000, "refused after more than 6 s");
+    assert(probe.pid !== null);
+    assert(await gone(probe.pid), "the checker child that held the script is still running");
+    assert(probe.growthBytes < 256 * 1024 * 1024, `grew by ${probe.growthBytes} bytes`);
     // The next script gets a fresh child and is checked as before.
-    assertEquals((await checker.check("return 2;", declarations)).kind, "clean");
-  } finally {
-    checker.close();
-  }
+    assertEquals(probe.next, "clean");
+  });
 });
 
 Deno.test("semantic check: a child spinning without allocating is stopped only by the 2 s deadline, and is gone", async () => {

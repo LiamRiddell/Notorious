@@ -18,6 +18,7 @@ import { ArgumentError } from "@notorious/validation/errors";
 import { type Infer, list, number, object, read, text } from "@notorious/validation";
 import { escapeHtml } from "./escape.ts";
 import { type PictureDetails, pngSize } from "./pictures.ts";
+import { readAttributes } from "./tagText.ts";
 
 /**
  * What the build knows about one clip's files.
@@ -57,7 +58,6 @@ const DEFAULT_SHOWN = 1000;
 const VARIANTS = ["", "fill", "plain"];
 const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const TAG = /<site-stage((?:\s+[a-z][a-z0-9-]*="[^"]*")*)\s*><\/site-stage>/g;
-const ATTRIBUTE = /([a-z][a-z0-9-]*)="([^"]*)"/g;
 
 async function exists(path: string): Promise<boolean> {
   return await Deno.stat(path).then(() => true, (error) => {
@@ -243,8 +243,7 @@ interface StageRequest {
 function readStageRequest(attributes: string): StageRequest {
   // Read every attribute, then check the name, the width and the variant one after the other, so
   // each refusal names what was wrong with the tag.
-  const given = new Map<string, string>();
-  for (const match of attributes.matchAll(ATTRIBUTE)) given.set(match[1] ?? "", match[2] ?? "");
+  const given = readAttributes(attributes);
   const name = given.get("name") ?? "";
   const stillName = given.get("still") ?? "";
   for (const value of [name, stillName]) {

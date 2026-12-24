@@ -510,6 +510,38 @@ export function styleFrontMatter(style: BlockStyle, locked = false): string {
 export const LOCKED_FRONT_MATTER = "locked: true";
 
 /**
+ * The longest frame path a card's front matter keeps, in characters.
+ */
+const MAX_FRAME_FRONT_MATTER = 200;
+
+/**
+ * `markdown`, the file of `block`, with the frames the block sits in written as a `frame` front
+ * matter line (a JSON string, which YAML reads as the same text), after the block's own style
+ * fields; `frames` is outermost first and joined with " / ". Nothing is added for a block in no
+ * named frame. Read back, the line is understood and left out (`styleFromFrontMatter`).
+ */
+export function frameFrontMatter(
+  markdown: string,
+  block: Block,
+  frames: readonly string[],
+): string {
+  if (frames.length === 0) return markdown;
+  const path = [...frames.join(" / ")].slice(0, MAX_FRAME_FRONT_MATTER).join("").toWellFormed();
+  const line = `${FRAME_FRONT_MATTER}${JSON.stringify(path)}`;
+  // Only the front matter the block's style and lock made takes the line: words of the card's own
+  // that look like front matter are left as they were typed.
+  const own = styleFrontMatter(block.style, block.locked);
+  const end = "---\n\n";
+  if (own === "" || !markdown.startsWith(own)) return `---\n${line}\n${end}${markdown}`;
+  return `${own.slice(0, -end.length)}${line}\n${end}${markdown.slice(own.length)}`;
+}
+
+/**
+ * The start of the front matter line that names the frame a card sat in.
+ */
+export const FRAME_FRONT_MATTER = "frame: ";
+
+/**
  * A card's Markdown file: its style and its lock as front matter, when it has either, then its
  * Markdown.
  */

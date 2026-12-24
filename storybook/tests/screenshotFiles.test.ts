@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { storyAnswer } from "./storyAnswer.ts";
-import { PATH_ESCAPES, present, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
+import { PATH_ESCAPES, present, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { pictureFile, plainPicture, withFolder } from "./pictureFiles.ts";
 import {
   expectedPictureNames,
   folderFileNames,
@@ -28,79 +29,12 @@ import {
   UNSTEADY_TAG,
 } from "../scripts/screenshots.ts";
 import { storyUrl } from "../scripts/storyPages.ts";
-import { ownBuffer } from "../scripts/pngDecoder.ts";
-
-/**
- * The CRC-32 a PNG chunk ends with.
- */
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit++) {
-      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-/**
- * One PNG chunk: its length, type, data and checksum.
- */
-function chunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, data.length);
-  out.set(new TextEncoder().encode(type), 4);
-  out.set(data, 8);
-  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
-  return out;
-}
 
 /**
  * A 2 by 2 opaque gray PNG whose every channel is `value`, as a story's picture stands in.
  */
-async function grayPicture(value: number): Promise<Uint8Array> {
-  const header = new Uint8Array(13);
-  new DataView(header.buffer).setUint32(0, 2);
-  new DataView(header.buffer).setUint32(4, 2);
-  header.set([8, 6, 0, 0, 0], 8);
-  // Two rows, each its filter byte (none) and two RGBA pixels.
-  const row = [0, value, value, value, 255, value, value, value, 255];
-  const raw = new Uint8Array([...row, ...row]);
-  const stream = new Blob([ownBuffer(raw)]).stream().pipeThrough(
-    new CompressionStream("deflate"),
-  );
-  const parts = [
-    new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", header),
-    chunk("IDAT", new Uint8Array(await new Response(stream).arrayBuffer())),
-    chunk("IEND", new Uint8Array()),
-  ];
-  const out = new Uint8Array(
-    parts.reduce((total, part) => total + part.length, 0),
-  );
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
-
-/**
- * A fresh folder for one test, as a URL that ends in a slash, removed when `use` is done.
- */
-async function withFolder(use: (folder: URL) => Promise<void>): Promise<void> {
-  const path = await Deno.makeTempDir({ prefix: "notorious-screenshots-" });
-  try {
-    const folder = new URL(
-      `file:///${path.replaceAll("\\", "/").replace(/^\/+/, "")}/`,
-    );
-    await use(folder);
-  } finally {
-    await removeWithRetry(path);
-  }
+function grayPicture(value: number): Promise<Uint8Array> {
+  return pictureFile(plainPicture(2, 2, value));
 }
 
 Deno.test("screenshot files: a picture's name is read back to its story, theme and colors", () => {
@@ -245,6 +179,7 @@ Deno.test("screenshot files: the command line takes filters, --update and --head
     checkBuild: false,
     timeLimit: null,
     includeHeld: false,
+    failOnTiles: false,
     affected: null,
   });
   assertEquals(runOptions(["canvas-", "--update", "board-", "--headed"]), {
@@ -255,6 +190,7 @@ Deno.test("screenshot files: the command line takes filters, --update and --head
     checkBuild: false,
     timeLimit: null,
     includeHeld: false,
+    failOnTiles: false,
     affected: null,
   });
   assertEquals(runOptions(["--chunk=2/8", "--check-build"]), {
@@ -265,6 +201,7 @@ Deno.test("screenshot files: the command line takes filters, --update and --head
     checkBuild: true,
     timeLimit: null,
     includeHeld: false,
+    failOnTiles: false,
     affected: null,
   });
   assertEquals(typeof runOptions(["--chunk=9/8"]), "string");
@@ -503,6 +440,7 @@ Deno.test("screenshot files: a full run fails on a baseline of a story that is g
     sameSize: true,
     differentPixels: 0,
     differentShare: 0,
+    changedTile: undefined,
   };
   const reports: ShotReport[] = [
     { name: "a--one.light.png", phase: "finished", comparison: matching },
@@ -624,7 +562,13 @@ function triesContext(opened: string[]) {
 }
 
 Deno.test("screenshot files: a picture that differs is taken again, and passes when a later try matches", async () => {
-  const matching = { matches: true, sameSize: true, differentPixels: 0, differentShare: 0 };
+  const matching = {
+    matches: true,
+    sameSize: true,
+    differentPixels: 0,
+    differentShare: 0,
+    changedTile: undefined,
+  };
   const differing = { ...matching, matches: false, differentPixels: 2_000, differentShare: 0.2 };
   // a--one matches at once, b--two on its second try, c--three never, d--four's story fails.
   const script: Record<string, readonly boolean[]> = {
@@ -670,7 +614,13 @@ Deno.test("screenshot files: a picture that differs is taken again, and passes w
 });
 
 Deno.test("screenshot files: only a passed story's readable difference is retried", () => {
-  const differing = { matches: false, sameSize: true, differentPixels: 5, differentShare: 0.5 };
+  const differing = {
+    matches: false,
+    sameSize: true,
+    differentPixels: 5,
+    differentShare: 0.5,
+    changedTile: undefined,
+  };
   assertEquals(retriesPicture({ name: "a", phase: "finished", comparison: differing }), true);
   assertEquals(retriesPicture({ name: "a", phase: "timed out", comparison: differing }), false);
   assertEquals(retriesPicture({ name: "a", phase: "finished", comparison: "unreadable" }), false);

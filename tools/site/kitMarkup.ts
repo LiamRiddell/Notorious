@@ -7,13 +7,15 @@
  * app's hover, pressed and focus rules) apply to the site without a copy.
  *
  * Every attribute is read, never trusted: a choice must be one of the kit's own, and the markup of
- * a card's body is only what the page's author wrote.
+ * a card's body is only what the page's author wrote. The kit escapes the text it is given, so an
+ * attribute and the words of a button, a badge, a message or a copy field reach it as plain text.
  */
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Nui } from "@notorious/ui/kit";
 import { ArgumentError, NotFoundError } from "@notorious/validation/errors";
 import { escapeHtml } from "./escape.ts";
+import { readAttributes, readText } from "./tagText.ts";
 
 /**
  * The kit components the pages may use, by tag name.
@@ -43,20 +45,6 @@ const TAG = new RegExp(
   })((?:\\s+[a-z][a-z0-9-]*(?:="[^"]*")?)*)\\s*>((?:(?!<kit-)[\\s\\S])*?)</kit-\\1>`,
   "g",
 );
-const ATTRIBUTE = /([a-z][a-z0-9-]*)(?:="([^"]*)")?/g;
-
-/**
- * The attributes of a tag as written: a name with no value reads as an empty text.
- */
-export function readAttributes(text: string): Map<string, string> {
-  const found = new Map<string, string>();
-  for (const match of text.matchAll(ATTRIBUTE)) {
-    const name = match[1] ?? "";
-    if (found.has(name)) throw new ArgumentError({ message: `attribute "${name}" is set twice` });
-    found.set(name, match[2] ?? "");
-  }
-  return found;
-}
 
 /**
  * The one of `choices` that `value` is, `undefined` when the value is absent, and an error for
@@ -173,7 +161,7 @@ function renderButton(attributes: ReadonlyMap<string, string>, inner: string): s
       iconRight,
       label: attributes.get("label"),
     }, attributes),
-    inner.trim(),
+    readText(inner.trim()),
   );
   const markup = renderToStaticMarkup(element);
   const href = attributes.get("href");
@@ -188,7 +176,7 @@ function renderBadge(attributes: ReadonlyMap<string, string>, inner: string): st
       dot: attributes.has("dot"),
       icon: attributes.get("icon"),
     }, attributes),
-    inner.trim(),
+    readText(inner.trim()),
   ));
 }
 
@@ -253,7 +241,7 @@ function renderCopyField(attributes: ReadonlyMap<string, string>, inner: string)
   return renderToStaticMarkup(createElement(
     Nui.CopyField,
     given({
-      value: attributes.get("value") ?? inner.trim(),
+      value: attributes.get("value") ?? readText(inner.trim()),
       label: attributes.get("label"),
     }, attributes),
   ));
@@ -267,7 +255,7 @@ function renderChat(attributes: ReadonlyMap<string, string>, inner: string): str
       author: attributes.get("author"),
       time: attributes.get("time"),
     }, attributes),
-    inner.trim(),
+    readText(inner.trim()),
   ));
 }
 

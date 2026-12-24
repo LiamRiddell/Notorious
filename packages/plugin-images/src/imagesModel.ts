@@ -15,7 +15,7 @@ import { IMAGE } from "./imageDefinition.ts";
  */
 export const IMAGES_MODEL: ModelPart = Object.freeze({
   plugin: "images",
-  release: "0.35.39",
+  release: "0.35.40",
   version: 1,
   blockKinds: Object.freeze([
     "image",

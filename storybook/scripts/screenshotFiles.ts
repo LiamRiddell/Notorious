@@ -106,9 +106,10 @@ export function selectStories(
  * baselines (`--update`), whether the browser is shown (`--headed`), the share of the stories
  * to compare (`--chunk=2/8`), whether the build must match the source (`--check-build`) and the
  * seconds after which no story is opened (`--time-limit=600`) and whether the stories of held kinds
- * are compared too (`--held`). `--affected` limits the run to the stories a change can alter
- * (affectedStories.ts); it names the base the change is read against, or undefined for the merge
- * base with `origin/develop`.
+ * are compared too (`--held`). `--fail-on-tiles` counts a tile over the limit as a difference in a
+ * picture inside the share, which a run otherwise only names (ADR-0701). `--affected` limits the run
+ * to the stories a change can alter (affectedStories.ts); it names the base the change is read
+ * against, or undefined for the merge base with `origin/develop`.
  */
 export interface RunOptions {
   readonly filters: readonly string[];
@@ -118,6 +119,7 @@ export interface RunOptions {
   readonly checkBuild: boolean;
   readonly timeLimit: number | null;
   readonly includeHeld: boolean;
+  readonly failOnTiles: boolean;
   readonly affected: AffectedRequest | null;
 }
 
@@ -132,6 +134,7 @@ export function runOptions(args: readonly string[]): RunOptions | string {
   let checkBuild = false;
   let timeLimit: number | null = null;
   let includeHeld = false;
+  let failOnTiles = false;
   let chunk: ChunkSelection | null = null;
   let affected: AffectedRequest | null = null;
   // Each option is read whole; a value that is not valid is answered with why, never guessed at.
@@ -140,6 +143,7 @@ export function runOptions(args: readonly string[]): RunOptions | string {
     else if (arg === "--headed") headed = true;
     else if (arg === "--check-build") checkBuild = true;
     else if (arg === "--held") includeHeld = true;
+    else if (arg === "--fail-on-tiles") failOnTiles = true;
     else if (arg === "--affected" || arg.startsWith("--affected=")) {
       const parsed = parseAffected(arg);
       if (typeof parsed === "string") return parsed;
@@ -168,7 +172,17 @@ export function runOptions(args: readonly string[]): RunOptions | string {
   if (affected !== null && update) {
     return "--affected compares only; it cannot be used with --update";
   }
-  return { filters, update, headed, chunk, checkBuild, timeLimit, includeHeld, affected };
+  return {
+    filters,
+    update,
+    headed,
+    chunk,
+    checkBuild,
+    timeLimit,
+    includeHeld,
+    failOnTiles,
+    affected,
+  };
 }
 
 /**

@@ -26,6 +26,7 @@ const differs = (differentPixels: number) => ({
   sameSize: true,
   differentPixels,
   differentShare: differentPixels / 1_024_000,
+  changedTile: undefined,
 });
 
 const MATCH = {
@@ -33,6 +34,7 @@ const MATCH = {
   sameSize: true,
   differentPixels: 0,
   differentShare: 0,
+  changedTile: undefined,
 };
 
 /**
@@ -107,6 +109,7 @@ Deno.test("known differences: a size change or an unreadable baseline is never l
     sameSize: false,
     differentPixels: 0,
     differentShare: 1,
+    changedTile: undefined,
   };
   assertEquals(judgeDifference(NAME, resized, known), "unlisted");
   assertEquals(judgeDifference(NAME, "unreadable", known), "unlisted");

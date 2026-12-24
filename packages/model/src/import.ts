@@ -900,7 +900,7 @@ function refused(reason: string): BoardImport {
 }
 
 /**
- * The most lines of front matter read: one a style field, and the lock's.
+ * The most lines of front matter read: one a style field a note takes, the lock's and the frame's.
  */
 const MAX_FRONT_MATTER_LINES = 14;
 
@@ -912,9 +912,9 @@ const FRONT_MATTER_TEXT = text({ max: 40 });
 /**
  * A style an export wrote as Markdown front matter (`styleFrontMatter`), whether it said the card
  * was locked in place (#132), and the Markdown after it. Front matter is read only when every
- * line is a style field or `locked: true`, so a file another tool wrote with front matter of its
- * own keeps it as text. Each value is a JSON string or a number, as the export writes it; the
- * kind's rules read the result again.
+ * line is a style field, `locked: true` or the frame the card sat in, which is left out, so a file
+ * another tool wrote with front matter of its own keeps it as text. Each value is a JSON string or
+ * a number, as the export writes it; the kind's rules read the result again.
  */
 export function styleFromFrontMatter(
   markdown: string,
@@ -930,12 +930,20 @@ export function styleFromFrontMatter(
       locked = true;
       continue;
     }
+    // The frame a card sat in is kept for a reader of the file; the board is not given one.
+    if (FRAME_LINE.test(line)) continue;
     const field = /^([A-Za-z]+): (.{1,40})$/.exec(line);
     if (field === null || !isStyleField(field[1])) return none;
     style.set(field[1], frontMatterValue(field[2] ?? ""));
   }
   return { style: Object.fromEntries(style), locked, rest: markdown.slice(match[0].length) };
 }
+
+/**
+ * The front matter line of the frame a card sat in: a JSON string of at most the 200 characters an
+ * export writes, each up to five parts here when JSON escapes it (`\u0001`).
+ */
+const FRAME_LINE = /^frame: "(?:[^"\\\r\n]|\\.){0,1000}"$/;
 
 /**
  * One front matter value: a JSON string, a number, or the word as it is.

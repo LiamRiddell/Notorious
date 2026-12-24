@@ -7,6 +7,7 @@
  * process now (ADR-0626, semanticChecker.test.ts).
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { fromFileUrl } from "@std/path";
 import { createRegistry } from "@notorious/commands";
 import {
   agentCommands,
@@ -61,6 +62,50 @@ function refusalOf(answer: StripAnswer): string {
   return !answer.ok && "message" in answer ? answer.message : "";
 }
 
+/**
+ * What `standIns/stripMemoryProbe.ts` reported about one script.
+ */
+interface StripProbe {
+  readonly ok: boolean;
+  readonly message: string;
+  readonly errors: number;
+  readonly elapsedMs: number;
+  readonly bystanderOk: boolean;
+  readonly growthBytes: number;
+}
+
+const STRIP_PROBE = new URL("./standIns/stripMemoryProbe.ts", import.meta.url);
+
+/**
+ * Strips `source` in a process of its own and reads how much that process grew. The test's own
+ * process is no place to read memory: `deno test --parallel` runs every test file as a thread of
+ * one process, so its resident memory moves with whichever other file is running, and a file
+ * that reads it fails when a neighbor allocates, whatever the checker did.
+ */
+async function stripInItsOwnProcess(source: string, settleMs: number): Promise<StripProbe> {
+  const child = new Deno.Command(Deno.execPath(), {
+    args: [
+      "run",
+      "--no-check",
+      "--node-modules-dir=manual",
+      "--allow-read",
+      "--allow-env",
+      fromFileUrl(STRIP_PROBE),
+      String(settleMs),
+    ],
+    stdin: "piped",
+    stdout: "piped",
+    stderr: "piped",
+  }).spawn();
+  const writer = child.stdin.getWriter();
+  await writer.write(new TextEncoder().encode(source));
+  await writer.close();
+  const output = await child.output();
+  const text = new TextDecoder().decode(output.stdout).trim();
+  assert(text.length > 0, `the probe printed nothing: ${new TextDecoder().decode(output.stderr)}`);
+  return JSON.parse(text.split("\n").at(-1) ?? "");
+}
+
 Deno.test("poc 6: a conditional-type bomb is refused at once, and another key's script is answered", async () => {
   const stripper = new CheckerStripper();
   try {
@@ -79,38 +124,23 @@ Deno.test("poc 6: a conditional-type bomb is refused at once, and another key's 
 });
 
 Deno.test("poc 9: a mapped-type bomb is refused at once without the process growing", async () => {
-  const stripper = new CheckerStripper();
-  try {
-    await stripper.strip("return 1;", declarations);
-    const before = Deno.memoryUsage().rss;
-    const started = performance.now();
-    const answer = await stripper.strip(mappedBomb(), declarations, "attacker");
-    assertStringIncludes(refusalOf(answer), "line 1 uses a type alias");
-    assert(performance.now() - started < CHECKER_DEADLINE_MS);
-    // The proof of concept grew the process by 3.5 GB; a refusal from the syntax tree grows it
-    // by what parsing 70 KB takes.
-    assert(Deno.memoryUsage().rss - before < 256 * 1024 * 1024);
-  } finally {
-    stripper.close();
-  }
+  const probe = await stripInItsOwnProcess(mappedBomb(), 0);
+  assert(!probe.ok);
+  assertStringIncludes(probe.message, "line 1 uses a type alias");
+  assertEquals(probe.errors, 1);
+  assert(probe.elapsedMs < CHECKER_DEADLINE_MS, `${probe.elapsedMs} ms`);
+  // The proof of concept grew the process by 3.5 GB; a refusal from the syntax tree grows it
+  // by what parsing 70 KB takes.
+  assert(probe.growthBytes < 256 * 1024 * 1024, `grew by ${probe.growthBytes} bytes`);
 });
 
 Deno.test("poc 11: spreads of unions are stripped at once, and the process does not grow", async () => {
-  const stripper = new CheckerStripper();
-  try {
-    await stripper.strip("return 1;", declarations);
-    const before = Deno.memoryUsage().rss;
-    const started = performance.now();
-    const answer = await stripper.strip(spreadBomb(), declarations, "attacker");
-    assert(answer.ok, JSON.stringify(answer));
-    // The type check took this process to its 4.4 GB heap limit; a strip takes milliseconds.
-    assert(performance.now() - started < CHECKER_DEADLINE_MS);
-    assert((await stripper.strip("return 2;", declarations, "bystander")).ok);
-    await new Promise((resolve) => setTimeout(resolve, 2_000));
-    assert(Deno.memoryUsage().rss - before < 256 * 1024 * 1024);
-  } finally {
-    stripper.close();
-  }
+  const probe = await stripInItsOwnProcess(spreadBomb(), 2_000);
+  assert(probe.ok, JSON.stringify(probe));
+  // The type check took this process to its 4.4 GB heap limit; a strip takes milliseconds.
+  assert(probe.elapsedMs < CHECKER_DEADLINE_MS, `${probe.elapsedMs} ms`);
+  assert(probe.bystanderOk);
+  assert(probe.growthBytes < 256 * 1024 * 1024, `grew by ${probe.growthBytes} bytes`);
 });
 
 Deno.test("type level: every construct that computes with types is refused by its line", () => {

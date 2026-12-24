@@ -91,7 +91,7 @@ function paragraphHtml(text: string): string {
 export function renderFaqRows(entries: readonly FaqEntry[]): string {
   return entries.map((entry, index) => {
     const answer = entry.paragraphs.map(paragraphHtml).join("");
-    return `<kit-section id="faq-${index + 1}" title="${entry.question}"${
+    return `<kit-section id="faq-${index + 1}" title="${escapeHtml(entry.question)}"${
       index === 0 ? " open" : ""
     }>${answer}</kit-section>`;
   }).join("\n");

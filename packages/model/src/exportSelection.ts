@@ -4,7 +4,8 @@
  * when the person exports only the blocks selected. The selection is the blocks named and what
  * their frames hold at any depth; a connector is kept when it joins two blocks of the selection
  * (or one and a free end), a comment thread when its block, or its connector, is kept, and the
- * board's own tags and layers stay, since they only name the blocks they are on. Nothing here
+ * board's own tags and layers stay, since they only name the blocks they are on. The whole board's
+ * blocks go along as `holders`, so a card still says which frame it sits in (#3984). Nothing here
  * reads text from a block, so the writers' own escaping and caps apply as they do to a whole board.
  *
  * ```mermaid
@@ -60,8 +61,9 @@ function isHeld(
 }
 
 /**
- * `board` with only the blocks named and what their frames hold. Ids that name no block are
- * ignored here: `blocksOffBoard` is how a caller refuses them by name first.
+ * `board` with only the blocks named and what their frames hold, and the whole board's blocks as
+ * its `holders`. Ids that name no block are ignored here: `blocksOffBoard` is how a caller refuses
+ * them by name first.
  */
 export function selectedForExport(board: ExportBoard, ids: readonly string[]): ExportBoard {
   const chosen = new Set(ids);
@@ -82,6 +84,7 @@ export function selectedForExport(board: ExportBoard, ids: readonly string[]): E
   return {
     ...board,
     blocks,
+    holders: board.holders ?? byId,
     connectors,
     ...(comments === undefined ? {} : { comments }),
   };

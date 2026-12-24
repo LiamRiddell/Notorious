@@ -98,7 +98,7 @@ Deno.test("export: JSON Canvas holds every card, frames as groups, and only whol
 
 Deno.test("export: Markdown is a file per note and sticky, top to bottom, frames left out", () => {
   const files = boardToMarkdown(BOARD);
-  assertEquals(files.map((file) => file.name), ["Untitled.md", "Trip budget.md"]);
+  assertEquals(files.map((file) => file.name), ["Ask about rail.md", "Trip budget.md"]);
   assertEquals(
     files[1]?.text,
     "# Trip budget\n\nflights = 2 * 640 GBP → £1,280.00\nA guess.\nTotal: flights → £1,280.00\n",

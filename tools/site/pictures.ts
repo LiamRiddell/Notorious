@@ -12,6 +12,7 @@
 import { join } from "@std/path";
 import { ArgumentError } from "@notorious/validation/errors";
 import { escapeHtml } from "./escape.ts";
+import { readAttributes } from "./tagText.ts";
 
 /**
  * What the build knows about one picture's files.
@@ -45,7 +46,6 @@ export interface PictureDetails {
 const DEFAULT_SHOWN = 1000;
 const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const TAG = /<site-picture((?:\s+[a-z][a-z0-9-]*="[^"]*")*)\s*><\/site-picture>/g;
-const ATTRIBUTE = /([a-z][a-z0-9-]*)="([^"]*)"/g;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
 
 /**
@@ -125,8 +125,7 @@ export function renderPictures(
   pictures: ReadonlyMap<string, PictureDetails>,
 ): string {
   return html.replaceAll(TAG, (_whole, attributes: string) => {
-    const given = new Map<string, string>();
-    for (const match of attributes.matchAll(ATTRIBUTE)) given.set(match[1] ?? "", match[2] ?? "");
+    const given = readAttributes(attributes);
     const name = given.get("name") ?? "";
     if (!NAME.test(name)) {
       throw new ArgumentError({ message: `picture name "${name}" is not a plain name` });

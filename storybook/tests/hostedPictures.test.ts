@@ -26,6 +26,7 @@ const matching: ComparisonResult = {
   sameSize: true,
   differentPixels: 0,
   differentShare: 0,
+  changedTile: undefined,
 };
 const differing = (pixels: number, sameSize = true): ComparisonResult => ({
   ...matching,

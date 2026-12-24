@@ -21,6 +21,32 @@ import { OPACITY_SHAPE } from "./styleParts.ts";
 export const UNNAMED_FRAME = "Untitled frame";
 
 /**
+ * The most holders one block is read under, so a chain of parents that loops ends.
+ */
+const MAX_HOLDERS = 32;
+
+/**
+ * The names of the frames `block` sits in, the outermost first, read up the chain of its holders
+ * (a group between two frames is passed through). A frame with no name of its own is left out, as
+ * an unnamed frame says nothing about what it holds, and a holder missing from `byId` ends the
+ * chain.
+ */
+export function framesAround(block: Block, byId: ReadonlyMap<string, Block>): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  let at = block.parent;
+  while (at !== null && seen.size < MAX_HOLDERS) {
+    if (seen.has(at)) break;
+    seen.add(at);
+    const holder = byId.get(at);
+    if (holder === undefined) break;
+    if (holder.kind === "frame" && holder.title.trim() !== "") names.unshift(holder.title.trim());
+    at = holder.parent;
+  }
+  return names;
+}
+
+/**
  * The name a new frame takes: "Frame N", one more than the highest "Frame N" already on the
  * board, so names never repeat while frames are added. Names that only look alike (another
  * script's digits, a space too many) do not count.

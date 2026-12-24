@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.40 (2026-12-24)
+
+### Fixed
+
+- Exporting a board to Markdown now names each sticky's file by its first words instead of Untitled. A card that sat in a frame keeps the frame's name at the top of its file.
+
 ## 0.35.39 (2026-12-24)
 
 ### Fixed

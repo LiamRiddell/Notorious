@@ -618,6 +618,12 @@ Deno.test("docs: headings get unique ids, and a long page lists them", () => {
     wrapDocumentationPage("board", "<h1>T</h1><h2>A</h2>").includes("On this page"),
     false,
   );
+  // A heading's reference reaches the list as it reaches the heading, escaped once.
+  const listed = wrapDocumentationPage(
+    "board",
+    '<h1>T</h1><p class="lede">Line.</p><h2>Cut &amp; paste</h2><h2>B</h2><h2>C</h2>',
+  );
+  assert(listed.includes(">Cut &amp; paste</a>"), listed);
   // Script-shaped heading text is escaped in the list and never closes the id attribute.
   const hostile = numberedHeadings('<h2>"><script>x</script></h2>');
   assert(!hostile.body.includes('id=""><script'));

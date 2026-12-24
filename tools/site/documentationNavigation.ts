@@ -8,6 +8,7 @@
  */
 import { ArgumentError } from "@notorious/validation/errors";
 import { escapeHtml } from "./escape.ts";
+import { readText } from "./tagText.ts";
 
 /**
  * One page of the docs: its slug (the file's name without `.html`), the words the navigation
@@ -123,7 +124,7 @@ export function numberedHeadings(
     let id = base;
     for (let count = 2; used.has(id); count += 1) id = `${base}-${count}`;
     used.add(id);
-    headings.push({ id, text: inner.replace(/<[^>]*>/g, "").trim() });
+    headings.push({ id, text: readText(inner.replace(/<[^>]*>/g, "").trim()) });
     return `<h2 id="${id}">${inner}</h2>`;
   });
   return { body: marked, headings };

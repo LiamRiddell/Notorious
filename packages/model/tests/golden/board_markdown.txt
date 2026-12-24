@@ -1,10 +1,14 @@
-=== Untitled.md ===
+=== Ask about rail.md ===
 Ask about rail
 === Pack.md ===
 # Pack
 
 Adapter
 === Trip budget.md ===
+---
+frame: "Week one"
+---
+
 # Trip budget
 
 flights = 2 * 640 GBP → £1,280.00
@@ -21,7 +25,7 @@ bad = 1 +
 
 # Heading
 plain line
-=== Untitled (2).md ===
+=== Untitled.md ===
 
 === Connections.md ===
 # Connections

@@ -12,7 +12,8 @@ import {
 } from "@notorious/protocol";
 import type { Connector } from "./boardTypes.ts";
 import type { Block } from "./blocks/block.ts";
-import { exportedBlock } from "./blocks/exportParts.ts";
+import { exportedBlock, frameFrontMatter } from "./blocks/exportParts.ts";
+import { framesAround } from "./blocks/frame.ts";
 import { blockDefinition } from "./blocks/registry.ts";
 import { layersOfBlocks } from "./boardLayers.ts";
 import { looseThreadsMarkdown, quotedThreads } from "./commentExport.ts";
@@ -23,6 +24,7 @@ import {
   type ExportBoard,
   type ExportFile,
   type ExportRename,
+  firstWords,
   safeFileName,
 } from "./exportFiles.ts";
 import type { DefinitionLookup } from "./exportJsonCanvas.ts";
@@ -87,18 +89,62 @@ function extraFiles(
 }
 
 /**
+ * Keeps the names the board's links to other boards are written with (`Budget.md`) from its cards,
+ * so a link never opens a card that only says the linked board's name. No file has the name until
+ * the link points at the board's own folder (#4224).
+ */
+function keepLinkedNames(board: ExportBoard, taken: Set<string>): void {
+  for (const { target } of board.blocks) {
+    const name = target === undefined ? null : board.links?.(target).markdown ?? null;
+    if (name !== null) taken.add(name.toLowerCase());
+  }
+}
+
+/**
+ * A card written as a file of its own, before it is named: the block as the export writes it, its
+ * title and its whole text.
+ */
+interface UnnamedCard {
+  readonly block: Block;
+  readonly title: string;
+  readonly text: string;
+}
+
+/**
+ * One card's file: its text with the frame it sits in (a theme, say) kept in its front matter, and
+ * named by its title, or when it has none by its first words, so the folder can be read (#3984).
+ * Only a name taken from a title is told to `renamed`; one made from words is not the person's.
+ */
+function cardFile(
+  { block, title, text }: UnnamedCard,
+  holders: ReadonlyMap<string, Block>,
+  taken: Set<string>,
+  renamed: ExportRename[] | undefined,
+): ExportFile {
+  const titled = title.trim() !== "";
+  const name = safeFileName(
+    titled ? title : firstWords(block.text),
+    ".md",
+    taken,
+    titled ? renamed : undefined,
+  );
+  const framed = frameFrontMatter(text, block, framesAround(block, holders));
+  return { name, text: framed.toWellFormed() };
+}
+
+/**
  * The board as Markdown, in the board's order from top left to bottom right: a file per block
  * whose kind writes one (each note and sticky, named by its title), then one file per section
  * holding the entries of the kinds that write into a section. A frame writes nothing: its
- * blocks are written as their own files.
+ * blocks are written as their own files. The files beside the cards take their names first, so a
+ * card saying "Connections" is the one numbered, never the list a reader looks for.
  */
 export function boardToMarkdown(
   board: ExportBoard,
   definitions: DefinitionLookup = blockDefinition,
   renamed?: ExportRename[],
 ): ExportFile[] {
-  const taken = new Set<string>();
-  const files: ExportFile[] = [];
+  const cards: UnnamedCard[] = [];
   // Each section's entries by the layer their blocks are on (ADR-0134).
   const sections = new Map<string, Map<string, string[]>>();
   const layers = board.layers ?? [DEFAULT_LAYER];
@@ -109,7 +155,7 @@ export function boardToMarkdown(
   // Each block's threads quoted under it (ADR-0192), by the block they are pinned to.
   const pinned = threadsByBlock(board.comments ?? []);
   const quoted = new Set<string>();
-  // Files in board order first, then a file per section, each name made safe and unique.
+  // Every block as text, in board order: a card of its own, or an entry of its section.
   for (const block of ordered) {
     const definition = definitions(block.kind);
     const markdown = definition?.formats.markdown;
@@ -128,8 +174,7 @@ export function boardToMarkdown(
       const file = markdown.file(exported, results);
       const tail = [data, hashtags, counts].filter((line) => line !== "").join("\n\n");
       const text = withTrailer(file.text, tail, "\n\n", discussion);
-      const name = safeFileName(file.title, ".md", taken, renamed);
-      files.push({ name, text: text.toWellFormed() });
+      cards.push({ block: exported, title: file.title, text });
       continue;
     }
     const byLayer = sections.get(markdown.section) ?? new Map<string, string[]>();
@@ -141,15 +186,27 @@ export function boardToMarkdown(
     byLayer.set(layer, entries);
     sections.set(markdown.section, byLayer);
   }
+  const taken = new Set<string>();
+  const beside = [...sectionFiles(sections, layers, taken), ...extraFiles(board, quoted, taken)];
+  keepLinkedNames(board, taken);
+  const holders = board.holders ?? new Map(board.blocks.map((block) => [block.id, block]));
+  return [...cards.map((card) => cardFile(card, holders, taken, renamed)), ...beside];
+}
+
+/**
+ * A file per section, holding its entries under a heading per layer when they are on several
+ * (ADR-0134).
+ */
+function sectionFiles(
+  sections: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>,
+  layers: readonly Layer[],
+  taken: Set<string>,
+): ExportFile[] {
   const used = new Set([...sections.values()].flatMap((byLayer) => [...byLayer.keys()]));
-  for (const [section, byLayer] of sections) {
-    files.push({
-      name: safeFileName(section, ".md", taken),
-      text: `# ${section}\n\n${sectionBody(byLayer, layers, used.size > 1)}`.toWellFormed(),
-    });
-  }
-  files.push(...extraFiles(board, quoted, taken));
-  return files;
+  return [...sections].map(([section, byLayer]) => ({
+    name: safeFileName(section, ".md", taken),
+    text: `# ${section}\n\n${sectionBody(byLayer, layers, used.size > 1)}`.toWellFormed(),
+  }));
 }
 
 /**

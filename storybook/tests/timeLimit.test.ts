@@ -25,6 +25,7 @@ Deno.test("time limit: seconds are read, anything else is refused with words", (
   ) {
     assertEquals(typeof parseTimeLimit(bad), "string", bad.slice(0, 12));
   }
+  // The limit is read from the command line, and never together with --update.
   assertEquals(runOptions(["--time-limit=90"]), {
     filters: [],
     update: false,
@@ -33,6 +34,7 @@ Deno.test("time limit: seconds are read, anything else is refused with words", (
     checkBuild: false,
     timeLimit: 90,
     includeHeld: false,
+    failOnTiles: false,
     affected: null,
   });
   assertEquals(typeof runOptions(["--time-limit=0"]), "string");

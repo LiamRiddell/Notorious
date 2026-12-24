@@ -3,13 +3,14 @@
  *
  * Tests of the website's one script (`site/assets/site.js`) in a small stand-in for a page: which
  * platform the download page shows (phones and tablets get the desktop note), where focus goes after a
- * choice, what the copy buttons say, and which visitors are never sent a video.
+ * choice, what the copy buttons say and copy from every built page, and which visitors are never
+ * sent a video.
  */
 import { assert, assertEquals } from "@std/assert";
-import { fromFileUrl } from "@std/path";
+import { fromFileUrl, join } from "@std/path";
 
-const scriptPath = fromFileUrl(new URL("../../site/assets/site.js", import.meta.url));
-const source = await Deno.readTextFile(scriptPath);
+const siteFolder = fromFileUrl(new URL("../../site", import.meta.url));
+const source = await Deno.readTextFile(join(siteFolder, "assets", "site.js"));
 
 type Listener = (event: { key?: string; preventDefault(): void }) => void;
 
@@ -93,7 +94,10 @@ interface Run {
 /**
  * Runs the script for one visitor on a page with a download block, a copy field and two clips.
  */
-function runScript(visitor: Visitor, options: { clipboard?: "ok" | "refused" | "none" } = {}): Run {
+function runScript(
+  visitor: Visitor,
+  options: { clipboard?: "ok" | "refused" | "none"; copyText?: string } = {},
+): Run {
   const root = new FakeElement();
   const choose = ["windows", "macos", "linux"].map((name) => {
     const button = new FakeElement();
@@ -111,7 +115,7 @@ function runScript(visitor: Visitor, options: { clipboard?: "ok" | "refused" | "
   label.textContent = "Copy";
   button.found.set(".nui-button__label", [label]);
   const text = new FakeElement();
-  text.textContent = "  abc123  ";
+  text.textContent = options.copyText ?? "  abc123  ";
   const status = new FakeElement();
   field.found.set("button", [button]);
   field.found.set(".nui-copy-field__text", [text]);
@@ -335,6 +339,81 @@ Deno.test("copy: a refused clipboard selects the text and says so, and the label
     assert(run.copyStatus.textContent.startsWith("Could not copy"));
     assertEquals(run.copied, []);
   }
+});
+
+/**
+ * One copy field of a built page, as a browser reads it: the text it shows and its tooltip.
+ */
+interface CopyField {
+  readonly shown: string;
+  readonly tooltip: string;
+}
+
+const REFERENCES: ReadonlyMap<string, string> = new Map([
+  ["&amp;", "&"],
+  ["&lt;", "<"],
+  ["&gt;", ">"],
+  ["&quot;", '"'],
+  ["&#x27;", "'"],
+]);
+const FIELD_TEXT =
+  /<div(?=[^>]*\sclass="nui-copy-field__text[ "])[^>]*\stitle="([^"]*)"[^>]*>([^<]*)<\/div>/g;
+const ESCAPED_ENTITY = /&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/i;
+
+/**
+ * Markup's text as a browser reads it, each of the five references the kit writes read once. Any
+ * other reference is left for the test to find.
+ */
+function readOnce(markup: string): string {
+  return markup.replace(/&[a-z0-9#]+;/g, (reference) => REFERENCES.get(reference) ?? reference);
+}
+
+/**
+ * The copy fields of one page. A field the pattern cannot read fails here, so none is passed over.
+ */
+function copyFieldsOf(page: string, html: string): CopyField[] {
+  const fields = [...html.matchAll(FIELD_TEXT)].map(([, tooltip, shown]) => ({
+    shown: readOnce(shown ?? ""),
+    tooltip: readOnce(tooltip ?? ""),
+  }));
+  const drawn = html.split('data-slot="copy-field"').length - 1;
+  assertEquals(fields.length, drawn, `${page} has a copy field this test cannot read`);
+  return fields;
+}
+
+/**
+ * The paths of the pages as they are published: every built page, without the sources.
+ */
+async function publishedPages(folder = ""): Promise<string[]> {
+  const pages: string[] = [];
+  for await (const entry of Deno.readDir(join(siteFolder, folder))) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory && path !== "source") pages.push(...await publishedPages(path));
+    else if (entry.isFile && entry.name.endsWith(".html")) pages.push(path.replaceAll("\\", "/"));
+  }
+  return pages.sort();
+}
+
+Deno.test("copy: every copy field on every built page copies exactly the text it shows, with no escaped entity", async () => {
+  const copiedFrom = new Map<string, string[]>();
+  for (const page of await publishedPages()) {
+    const fields = copyFieldsOf(page, await Deno.readTextFile(join(siteFolder, page)));
+    for (const { shown, tooltip } of fields) {
+      const run = runScript({ userAgent: LINUX }, { copyText: shown });
+      run.copyButton.press("click");
+      await settle();
+      assertEquals(run.copied, [shown], `${page} copies something else than it shows`);
+      assertEquals(tooltip, shown, `${page} has a tooltip that is not the text`);
+      const escaped = ESCAPED_ENTITY.exec(shown)?.[0];
+      assertEquals(escaped, undefined, `${page} copies an escaped entity in "${shown}"`);
+      copiedFrom.set(page, [...copiedFrom.get(page) ?? [], ...run.copied]);
+    }
+  }
+  // The command that was published broken, as a terminal needs it.
+  const unpack =
+    /^mkdir -p ~\/Applications && tar -xzf notorious-[\d.]+-linux-x64\.tar\.gz -C ~\/Applications$/;
+  const linux = copiedFrom.get("docs/install-linux.html") ?? [];
+  assertEquals(linux.filter((command) => unpack.test(command)).length, 1, linux.join("\n"));
 });
 
 Deno.test("videos: visitors who should not download them see posters and no observer watches them to play", () => {
