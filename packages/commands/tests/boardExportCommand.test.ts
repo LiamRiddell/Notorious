@@ -201,6 +201,25 @@ Deno.test("board.export.files: each note's results are in the text, and only the
   assertStringIncludes(files.get("Costs.md") ?? "", "rent = 3 * 100 → 300");
 });
 
+Deno.test("board.export.files: nothing is worked out for an export of more files than one answer holds", () => {
+  const notes = (count: number) =>
+    read(
+      Array.from(
+        { length: count },
+        (_unused, index) => block(`b${index}`, "note", { text: "2 + 2" }),
+      ),
+    );
+  const asked = (input: BoardExportFilesInput, count: number) =>
+    BOARD_EXPORT_FILES.works?.(input, notes(count)).length;
+  assertEquals(asked({ format: "markdown" }, 10_001), 0);
+  assertEquals(asked({ format: "markdown" }, 10_000), 10_000);
+  // These fit in one answer, so their results are still worked out.
+  assertEquals(asked({ format: "csv" }, 10_001), 10_001);
+  assertEquals(asked({ format: "canvas" }, 10_001), 10_001);
+  assertEquals(asked({ format: "markdown", blocks: ["b1"] }, 10_001), 1);
+  assertEquals(asked({ format: "markdown", blocks: ["nope"] }, 10_001), 0);
+});
+
 Deno.test("board.export.files: a choice the format has no use for is refused, not passed over", () => {
   const reply = read([block("n1", "note", { text: "Boat" })]);
   const blocks = refusalOf(answer({ format: "canvas", blocks: ["n1"] }, reply));

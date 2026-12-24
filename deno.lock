@@ -31,6 +31,7 @@
     "npm:@codemirror/commands@6.11.1": "6.11.1",
     "npm:@codemirror/state@6.7.6": "6.7.6",
     "npm:@codemirror/view@6.43.13": "6.43.13",
+    "npm:@cucumber/gherkin@43.1.2": "43.1.2",
     "npm:@jitl/quickjs-wasmfile-release-sync@0.32.0": "0.32.0",
     "npm:@tailwindcss/cli@4.3.3": "4.3.3",
     "npm:@types/node@18.19.130": "18.19.130",
@@ -221,6 +222,15 @@
         "style-mod",
         "w3c-keyname"
       ]
+    },
+    "@cucumber/gherkin@43.1.2": {
+      "integrity": "sha512-f7sx8NUuRZJDwvTEbwyDp8DWpZxFl1STiA/skPIrf3SfkFRhNUDat5CjtiUoyzFaFsfywZxJE2N94mG5g7LmZQ==",
+      "dependencies": [
+        "@cucumber/messages"
+      ]
+    },
+    "@cucumber/messages@35.0.0": {
+      "integrity": "sha512-lubB5srgXxXwz9uVIJXdk4dm+CdKj7qfrGNHqFvlBtt4wrUb9413KBOJUpdUWTasJmQe9pYAa2rYNIl3yfW4Ag=="
     },
     "@esbuild/aix-ppc64@0.25.5": {
       "integrity": "sha512-9o3TMmpmftaCMepOdA5k/yDw8SfInyzWWTjYTFCX3kPSDJMROQTb8jg+h9Cnwnmm1vOzvxN7gIfB5V2ewpjtGA==",
@@ -2789,6 +2799,7 @@
       "npm:@codemirror/commands@6.11.1",
       "npm:@codemirror/state@6.7.6",
       "npm:@codemirror/view@6.43.13",
+      "npm:@cucumber/gherkin@43.1.2",
       "npm:@jitl/quickjs-wasmfile-release-sync@0.32.0",
       "npm:@tailwindcss/cli@4.3.3",
       "npm:@types/node@18.19.130",

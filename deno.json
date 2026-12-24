@@ -134,7 +134,8 @@
     "ai": "npm:ai@7.0.186",
     "@ai-sdk/openai-compatible": "npm:@ai-sdk/openai-compatible@3.0.97",
     "@ai-sdk/anthropic/internal": "npm:@ai-sdk/anthropic@4.0.112/internal",
-    "@ai-sdk/provider": "npm:@ai-sdk/provider@4.0.39"
+    "@ai-sdk/provider": "npm:@ai-sdk/provider@4.0.39",
+    "@cucumber/gherkin": "npm:@cucumber/gherkin@43.1.2"
   },
   "compilerOptions": {
     "strict": true,
@@ -210,6 +211,7 @@
     "lint": "deno lint",
     "check": "deno check .",
     "test": "deno install && deno test --node-modules-dir=manual --allow-read --allow-write --allow-run --allow-env --allow-sys=hostname --allow-net=jsr.io,registry.npmjs.org,127.0.0.1",
+    "scenarios": "deno test --node-modules-dir=manual --no-check --allow-read --allow-write --allow-run --allow-env --allow-sys --allow-net=127.0.0.1 e2e/scenarios.test.ts e2e/windowScenarios.ts --",
     "boundaries": "deno run --allow-read --allow-net=jsr.io tools/boundaries.ts",
     "budgets": "deno run --allow-read tools/budgets.ts",
     "benchmark:vault": "deno run --allow-env=NOTORIOUS_HOSTED_RUNNER,GITHUB_STEP_SUMMARY --allow-read --allow-write --allow-run --v8-flags=--expose-gc benchmarks/vault.ts",

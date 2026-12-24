@@ -2,7 +2,7 @@
  * @module
  * The core as the app composes it and the gateway its agent endpoint serves over the app's own
  * runners, for tests that ask what an agent asks: a session of a scope and a mode, its tool list and
- * its calls. The core can be started again on the same vault, on which nobody has opened a board.
+ * its calls.
  */
 import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
@@ -41,10 +41,6 @@ export function textOf(result: Record<string, unknown>): string {
 export interface AgentRig {
   readonly core: AppCore;
   /**
-   * A folder of the test's own, the vault's folder beside whatever the test writes in it.
-   */
-  readonly root: string;
-  /**
    * A session in `mode` of an agent that may use every board, or the ones named.
    */
   open(mode: "tools" | "code", boards?: Scope["boards"]): AgentSession;
@@ -52,10 +48,6 @@ export interface AgentRig {
    * The tools a session is offered.
    */
   tools(session: AgentSession): Promise<Record<string, unknown>[]>;
-  /**
-   * A tool call's whole result, a refusal included.
-   */
-  asked(session: AgentSession, name: string, input: unknown): Promise<Record<string, unknown>>;
   /**
    * A tool call's result, failing the test when it is refused.
    */
@@ -85,13 +77,9 @@ async function ask(
 /**
  * What an agent asks of `gateway`, over `core`.
  */
-function rigOver(core: AppCore, gateway: McpGateway, root: string): AgentRig {
-  const asked: AgentRig["asked"] = (session, name, input) =>
-    ask(gateway, session, "tools/call", { name, arguments: input });
+function rigOver(core: AppCore, gateway: McpGateway): AgentRig {
   return {
     core,
-    root,
-    asked,
     command: (tool) => core.commands.fromTool(tool),
     open: (mode, boards = "all") => {
       const start = { id: 1, method: "initialize", params: { clientInfo: { name: "Reader" } } };
@@ -108,7 +96,7 @@ function rigOver(core: AppCore, gateway: McpGateway, root: string): AgentRig {
       return Array.isArray(listed) ? listed.filter(isRecord) : [];
     },
     call: async (session, name, input) => {
-      const result = await asked(session, name, input);
+      const result = await ask(gateway, session, "tools/call", { name, arguments: input });
       assert(result["isError"] !== true, `${name}: ${JSON.stringify(result).slice(0, 2_000)}`);
       return result;
     },
@@ -117,43 +105,30 @@ function rigOver(core: AppCore, gateway: McpGateway, root: string): AgentRig {
 
 /**
  * Runs a test over a core as the app composes it, every plugin's commands in, with an empty vault
- * open. `again` closes the core and starts another on the same vault.
+ * open.
  */
 export async function withAgentRig(
-  run: (rig: AgentRig, again: () => Promise<AgentRig>) => Promise<void>,
+  run: (rig: AgentRig) => Promise<void>,
 ): Promise<void> {
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-agent-rig-" }));
   const appState = new MemoryAppState();
-  const start = async () => {
-    const core = await AppCore.start(
-      {
-        appState,
-        person: "Sam",
-        defaultLocation: join(root, "Documents"),
-        pluginCommands: CORE_PLUGIN_PACKAGES,
-        boardWorker: BOARD_WORKER_URL,
-      },
-      () => newId(),
-    );
-    const gateway = createAgentGateway({ ...agentRunners(core), registry: core.commands });
-    return { core, gateway };
-  };
-  // What `again` replaces, so whichever core runs last is the one that is closed.
-  let now = await start();
-  const stop = async () => {
-    await now.gateway.closeAll();
-    await now.core.close();
-  };
+  const core = await AppCore.start(
+    {
+      appState,
+      person: "Sam",
+      defaultLocation: join(root, "Documents"),
+      pluginCommands: CORE_PLUGIN_PACKAGES,
+      boardWorker: BOARD_WORKER_URL,
+    },
+    () => newId(),
+  );
+  const gateway = createAgentGateway({ ...agentRunners(core), registry: core.commands });
   try {
-    await now.core.createVault("Answers", join(root, "Documents"));
-    await run(rigOver(now.core, now.gateway, root), async () => {
-      await stop();
-      now = await start();
-      await now.core.reopenLast();
-      return rigOver(now.core, now.gateway, root);
-    });
+    await core.createVault("Answers", join(root, "Documents"));
+    await run(rigOver(core, gateway));
   } finally {
-    await stop();
+    await gateway.closeAll();
+    await core.close();
     await removeWithRetry(root);
   }
 }

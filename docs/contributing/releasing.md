@@ -8,7 +8,9 @@ when a version tag is pushed.
 
 1. Every change since the last release has its changeset in `.changeset/` (see
    [.changeset/README.md](../../.changeset/README.md)).
-2. `deno task verify` is green on the branch you release from, on Windows and Linux.
+2. `deno task verify` is green on the branch you release from, on Windows and Linux. Then `deno task scenarios`
+   passes on Windows: verify runs the scenarios with no window, and this runs the window ones too
+   ([write-a-scenario.md](write-a-scenario.md)).
 3. The benchmarks that CI runs pass, and the canvas probe (`deno task storybook:perf --enforce`) holds its
    budgets on a quiet Windows machine. CI's own runners report a timing reading over its limit and do not
    fail on it, so the timing gate is this run, on the reference machine.

@@ -27,8 +27,8 @@ import { checkerCommand, type ChildCommand } from "../childCommand.ts";
 import { type ChildEnd, ChildProcess } from "../childProcess.ts";
 import { PERMISSION_NAMES } from "../isolate/permissions.ts";
 import { MAX_ERROR_MESSAGE } from "../runTypes.ts";
-import { MAX_CHECK_REQUEST_BYTES } from "./semanticMain.ts";
-import { type CheckError, MAX_CHECK_ERRORS } from "./typeCheck.ts";
+import { MAX_CHECK_ERRORS, MAX_CHECK_REQUEST_BYTES } from "./checkLimits.ts";
+import type { CheckError } from "./typeCheck.ts";
 
 /**
  * How long one check may take, from when the child is handed the script, before the child is

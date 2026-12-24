@@ -50,7 +50,7 @@ export interface MediaPage {
   waitForTimeout(milliseconds: number): Promise<void>;
   screenshot(
     options: {
-      readonly path: string;
+      readonly path?: string;
       readonly animations?: "disabled";
       readonly clip?: {
         readonly x: number;
@@ -95,7 +95,7 @@ export interface MediaPage {
 export interface MediaContextOptions {
   readonly viewport: { readonly width: number; readonly height: number };
   readonly deviceScaleFactor: number;
-  readonly colorScheme: "light";
+  readonly colorScheme: "light" | "dark";
   readonly reducedMotion?: "no-preference";
   readonly recordVideo?: Readonly<Record<string, unknown>>;
 }
@@ -115,6 +115,14 @@ export interface MediaContext {
   newPage(): Promise<MediaPage>;
   addInitScript: (script: string) => Promise<void>;
   newCDPSession: (page: MediaPage) => Promise<MediaDevtools>;
+  /**
+   * The trace of what the context's pages did: started, then stopped and written to `path`, or
+   * stopped and dropped when `path` is left out.
+   */
+  readonly tracing: {
+    start(options: { readonly screenshots: boolean; readonly snapshots: boolean }): Promise<void>;
+    stop(options?: { readonly path?: string }): Promise<void>;
+  };
   close(): Promise<void>;
 }
 

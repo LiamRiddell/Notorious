@@ -25,3 +25,4 @@ apps/desktop/ui/generated/
 # Launch media output (docs/architecture/launch-media.md)
 /.launch-media-out/
 /.board-check-out/
+/.scenario-out/

@@ -23,6 +23,7 @@ Every command is a `deno task` from the repository root, defined in [deno.json](
 | Run one package's tests | `deno task test packages/commands` |
 | Run one test file | `deno task test packages/plugin-timers/tests/timerCommands.test.ts` |
 | Run the tests whose name contains a phrase | `deno task test packages/plugin-timers --filter "app.timer.start"` |
+| Run every scenario, or one area, tag or what a change reaches | `deno task scenarios`, `deno task scenarios e2e/scenarios/vault`, `deno task scenarios @window`, `deno task scenarios --affected` (see [write-a-scenario.md](write-a-scenario.md)) |
 | Format the code | `deno fmt` (from the root, with no path) |
 | Check the format only | `deno fmt --check` |
 | Lint | `deno lint` |

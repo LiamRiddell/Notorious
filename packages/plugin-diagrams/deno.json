@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-diagrams",
-  "version": "0.35.44",
+  "version": "0.35.45",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

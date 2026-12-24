@@ -15,15 +15,9 @@
 import "./emptyEnvironment.ts";
 import { logFailure } from "@notorious/validation/errorReports";
 import { lineOf, LineReader } from "../processLines.ts";
-import { MAX_SCRIPT_CHARACTERS } from "../runTypes.ts";
 import { permissionStates, revokeAllPermissions } from "../isolate/permissions.ts";
+import { MAX_CHECK_REQUEST_BYTES } from "./checkLimits.ts";
 import { ScriptChecker } from "./typeCheck.ts";
-
-/**
- * The longest line the checker child reads, in bytes: a script and its declarations at four bytes a
- * character, and an envelope. The declarations are the session's, built by the core.
- */
-export const MAX_CHECK_REQUEST_BYTES = 4 * (MAX_SCRIPT_CHARACTERS + 1_000_000) + 4_096;
 
 /**
  * The heap, in bytes, past which a checker answers that it should be ended and started fresh, so

@@ -15,7 +15,7 @@ import { STROKE } from "./strokeDefinition.ts";
  */
 export const DRAWINGS_MODEL: ModelPart = Object.freeze({
   plugin: "drawings",
-  release: "0.35.44",
+  release: "0.35.45",
   version: 1,
   blockKinds: Object.freeze([
     "stroke",

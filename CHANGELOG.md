@@ -2,6 +2,13 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.45 (2026-12-24)
+
+### Fixed
+
+- The app takes about 20 MB less memory from the start. Its core was loading a compiler that only the check of agents' scripts needs, which has a process of its own.
+- An agent that asks for more files than one answer holds, such as a board of over 10,000 notes as Markdown, is told so before the notes are worked out. Before, it could wait half a minute or give up.
+
 ## 0.35.44 (2026-12-24)
 
 ### Fixed

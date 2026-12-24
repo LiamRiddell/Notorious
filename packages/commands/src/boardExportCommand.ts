@@ -27,6 +27,7 @@ import {
   blocksOffBoard,
   boardFiles,
   type ExportBoard,
+  type ExportFile,
   exportLinks,
   notesToWorkOut,
   type NoteText,
@@ -154,11 +155,27 @@ function boardOfRead(
 }
 
 /**
+ * The files an answer holds. A picture is only counted: its bytes are the vault's, and an answer is
+ * text.
+ */
+function textFiles(files: readonly ExportFile[]): readonly ExportFile[] {
+  return files.filter((file) => file.asset === undefined);
+}
+
+/**
  * The notes of a read whose results the export writes: those of the blocks asked for, so naming a
- * few blocks of a large board has only theirs worked out.
+ * few blocks of a large board has only theirs worked out. None for an export that is
+ * refused whatever the results are, as one of more files than an answer holds is: working out ten
+ * thousand notes first would only keep the agent waiting for the refusal.
  */
 function notesAsked(input: BoardExportFilesInput, reply: BlocksMessage): readonly NoteText[] {
   const board = boardOfRead(reply, NO_VAULT_BOARDS, new Map());
+  if (blocksOffBoard(board, input.blocks ?? []).length > 0) return [];
+  // Only a board of more blocks than that is worth writing twice to find out.
+  if (
+    board.blocks.length > MAX_EXPORT_FILES &&
+    textFiles(boardFiles(board, input).files).length > MAX_EXPORT_FILES
+  ) return [];
   const { blocks } = input.blocks === undefined ? board : selectedForExport(board, input.blocks);
   return notesToWorkOut(blocks);
 }
@@ -216,8 +233,7 @@ function exportAnswer(
     return { ok: false, code: "missing", message: `no block ${missing} on the board` };
   }
   const { files, renamed } = boardFiles(board, input);
-  // A picture is counted: its bytes are the vault's, and an answer is text.
-  const texts = files.filter((file) => file.asset === undefined);
+  const texts = textFiles(files);
   const characters = texts.reduce((total, file) => total + file.text.length, 0);
   return tooLarge(input, texts.length, characters) ?? {
     ok: true,

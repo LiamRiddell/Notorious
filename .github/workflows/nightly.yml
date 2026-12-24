@@ -30,3 +30,32 @@ jobs:
         run: deno install
       - name: deno task chaos
         run: deno task chaos
+
+  scenarios:
+    name: scenarios (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+      - name: deno install
+        run: deno install
+      # The window scenarios load Playwright from the Storybook install.
+      - name: deno install (storybook)
+        run: deno install --frozen
+        working-directory: storybook
+      - name: deno task scenarios
+        run: deno task scenarios
+      - name: keep what the failing scenarios left
+        if: failure()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: scenario-out
+          path: .scenario-out
+          # The folder's name starts with a dot, and the action leaves such files out unless it is told.
+          include-hidden-files: true
+          if-no-files-found: warn

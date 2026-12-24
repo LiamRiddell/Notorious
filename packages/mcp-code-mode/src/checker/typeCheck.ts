@@ -12,6 +12,7 @@
 import { cutText } from "../isolate/cutText.ts";
 import ts from "typescript";
 import { ES_LIBRARY, ROOT_LIBRARY } from "./generated/esLibrary.ts";
+import { MAX_CHECK_ERRORS } from "./checkLimits.ts";
 import { nearestName } from "./nearestName.ts";
 
 /**
@@ -22,11 +23,6 @@ export interface CheckError {
   readonly message: string;
   readonly code: number;
 }
-
-/**
- * The most errors one check answers; the rest are counted.
- */
-export const MAX_CHECK_ERRORS = 10;
 
 /**
  * The longest error message sent back, in characters.

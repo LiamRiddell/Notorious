@@ -104,6 +104,24 @@ function jobLines(source: Workflow, job: string): string[] {
 }
 
 /**
+ * Every step of `source` that keeps files as an artifact, each as its lines.
+ */
+function uploadSteps(source: Workflow): string[][] {
+  const steps: string[][] = [];
+  for (const [at, line] of source.lines.entries()) {
+    const indent = /^( *)(- )?uses: actions\/upload-artifact@/.exec(line)?.[1];
+    if (indent === undefined) continue;
+    // The step's own keys follow until a line that is indented less, or the next step.
+    const rest = source.lines.slice(at + 1);
+    const end = rest.findIndex((next) =>
+      next.trim() !== "" && (next.search(/\S/) < indent.length || /^ *- /.test(next))
+    );
+    steps.push([line, ...(end < 0 ? rest : rest.slice(0, end))]);
+  }
+  return steps;
+}
+
+/**
  * The top-level lines of the file before `jobs:`.
  */
 function header(source: Workflow): string[] {
@@ -905,4 +923,23 @@ Deno.test("no workflow asks for a Mac the Intel label replaced, and the pull req
     );
     assertEquals(asks, [], source.name);
   }
+});
+
+Deno.test("an artifact kept from a folder whose name starts with a dot says so, or it keeps nothing", async () => {
+  let kept = 0;
+  let hidden = 0;
+  for (const source of await workflows()) {
+    for (const step of uploadSteps(source)) {
+      kept++;
+      // The action leaves out every file and folder whose name starts with a dot, without a word.
+      if (!step.some((line) => /^\s*(path: |- |)[^#]*(^|[\s/])\.[A-Za-z]/.test(line))) continue;
+      hidden++;
+      assert(
+        step.some((line) => line.trim() === "include-hidden-files: true"),
+        `${source.name} keeps nothing of ${step.find((line) => line.includes("path:"))?.trim()}`,
+      );
+    }
+  }
+  assert(kept > 5, `only ${kept} steps that keep an artifact were read`);
+  assertEquals(hidden, 1);
 });
