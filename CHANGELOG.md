@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.39 (2026-12-24)
+
+### Fixed
+
+- The one time hint about the scroll wheel no longer covers the search field of More tools in a small window. It waits while the panel is open and comes back when you close it.
+
 ## 0.35.38 (2026-12-24)
 
 ### Fixed

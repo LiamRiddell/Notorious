@@ -3,7 +3,8 @@
  * The tool rail's layout (#207), run in both themes: the More tools panel left open beside the
  * rail, its search, a reordered rail, Frame unpinned from the panel and pinned back, and a rail
  * button's right-click menu moving a tool. Story files import only the harness
- * (tools/boundaries.ts, ADR-0020).
+ * (tools/boundaries.ts, ADR-0020). The one-time scroll wheel banner waits while the panel is open,
+ * in windows of 800 by 600 and 600 by 450 (#3968).
  */
 import {
   railMenuMovesATool,
@@ -13,6 +14,10 @@ import {
   toolsPanelSearches,
   unpinsFrameAndPinsItBack,
 } from "../../../storybook/harness/railLayoutPlays.ts";
+import {
+  hintReturnsWhenMoreToolsCloses,
+  hintWaitsForMoreTools,
+} from "../../../storybook/harness/railWheelHintPlays.ts";
 import { RailStory, type RailStoryArgs } from "../../../storybook/harness/railStory.tsx";
 import type { Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts";
 
@@ -76,4 +81,32 @@ export const UnpinAndPin: Story<RailStoryArgs> = {
 export const RailMenu: Story<RailStoryArgs> = {
   name: "Right-click Move up",
   play: railMenuMovesATool,
+};
+
+/**
+ * The scroll wheel banner and the open panel in a window of 800 by 600: the banner waits, the
+ * panel's search field is uncovered, and the banner returns when the panel closes.
+ */
+export const WheelHintAt800: Story<RailStoryArgs> = {
+  name: "The scroll hint waits for More tools at 800 by 600",
+  args: { width: 800, height: 600, wheelHint: true },
+  play: hintWaitsForMoreTools,
+};
+
+/**
+ * The same in a window of 600 by 450, the smallest the app supports.
+ */
+export const WheelHintAt600: Story<RailStoryArgs> = {
+  name: "The scroll hint waits for More tools at 600 by 450",
+  args: { width: 600, height: 450, wheelHint: true },
+  play: hintWaitsForMoreTools,
+};
+
+/**
+ * Closing the panel brings the waiting banner back, still to be answered.
+ */
+export const WheelHintReturns: Story<RailStoryArgs> = {
+  name: "The scroll hint returns when More tools closes",
+  args: { width: 800, height: 600, wheelHint: true },
+  play: hintReturnsWhenMoreToolsCloses,
 };

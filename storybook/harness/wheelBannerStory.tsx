@@ -21,11 +21,18 @@ export const BANNER_DEVICE: DeviceStorage = {
 };
 
 /**
+ * Makes the device one that was never asked about the wheel, for a story that shows the banner.
+ */
+export function forgetWheelAsked(): void {
+  KEPT.clear();
+}
+
+/**
  * The banner over the board's ground, on a device that has asked nothing: the memory is emptied
  * each time the story mounts.
  */
 export function WheelBannerStory(): ReactNode {
-  useState(() => KEPT.clear());
+  useState(forgetWheelAsked);
   return (
     <div className="relative h-screen w-full" style={{ background: "var(--canvas)" }}>
       <WheelChoiceBanner storage={BANNER_DEVICE} />

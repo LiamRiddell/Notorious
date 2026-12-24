@@ -19,11 +19,14 @@ import { lockableTool, type Tool } from "@notorious/canvas";
 import { followTool, pickTool } from "../../packages/app/src/boardPort.ts";
 import { viewsInOrder } from "../../packages/app/src/blocks/registry.ts";
 import type { BlockKindView, ToolVariant } from "../../packages/app/src/blocks/shared/contract.ts";
+import { BannerLaneHost } from "../../packages/app/src/bannerSlot.tsx";
 import { CanvasInsets } from "../../packages/app/src/canvasInsets.ts";
 import { RailColumn } from "../../packages/app/src/railColumn.tsx";
 import { storeRailLayout } from "../../packages/app/src/railLayoutStore.ts";
 import type { RailLayoutActions } from "../../packages/app/src/railLayoutActions.ts";
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
+import { WheelChoiceBanner } from "../../packages/app/src/wheelChoiceBanner.tsx";
+import { BANNER_DEVICE, forgetWheelAsked } from "./wheelBannerStory.tsx";
 import {
   type PageCall,
   RAIL_SLOTS,
@@ -60,6 +63,15 @@ export interface RailStoryArgs {
    * rail leaves to the panel); a fresh rail otherwise: the reference whiteboard's seven.
    */
   readonly layout?: "" | "panel" | "reordered" | "full";
+  /**
+   * The window's width in pixels, or 0 for the full width (#3968).
+   */
+  readonly width?: number;
+  /**
+   * Whether the one-time scroll wheel banner is asked on this board's lane, as on a device that
+   * has not been asked yet (#3968), so a story can check it against the open panel.
+   */
+  readonly wheelHint?: boolean;
 }
 
 /**
@@ -210,6 +222,8 @@ export function RailStory(args: RailStoryArgs): ReactNode {
     startLayout(layout, args.layout ?? "", slots);
     store.setTool(args.tool, args.locked === true);
     store.setHistory({ undo: args.undo, redo: args.redo });
+    // A device that was never asked about the wheel, for the stories that show the banner.
+    forgetWheelAsked();
     if (args.flyout !== undefined && args.flyout !== "") {
       store.openFlyout({ slot: args.flyout, focus: false });
     }
@@ -227,6 +241,7 @@ export function RailStory(args: RailStoryArgs): ReactNode {
     <div
       style={{
         height: args.height > 0 ? args.height : "100vh",
+        ...(args.width !== undefined && args.width > 0 ? { width: args.width } : {}),
         display: "flex",
       }}
     >
@@ -256,6 +271,14 @@ export function RailStory(args: RailStoryArgs): ReactNode {
                   penPresets={DEFAULT_PEN_PRESETS}
                   penCommand={() => {}}
                 />
+              )
+              : null}
+            {ready && args.wheelHint === true
+              ? (
+                <>
+                  <BannerLaneHost insets={insets} surface={surface} />
+                  <WheelChoiceBanner storage={BANNER_DEVICE} />
+                </>
               )
               : null}
           </div>

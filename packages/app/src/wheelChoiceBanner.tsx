@@ -9,13 +9,19 @@
  * one covered the working area of the board and took the presses meant for it (the packaged smoke's
  * clicks); Settings holds the same control with a demo of each choice. It asks once: the device keeps
  * that it asked, so no later board asks again. A kept value that is not the mark of an answer asks
- * once more.
+ * once more. It waits while the More tools panel is open (#3968): the panel is 450 wide and the
+ * banner is centered over the board, so in a window of 800 or less the two sat on each other and the
+ * banner hid the panel's search field. Waiting asks nothing and keeps nothing; the banner comes
+ * back with the choice it held when the panel closes.
  *
  * ```mermaid
  * flowchart LR
  *   OPEN["The first board opens"] --> KEPT{"wheel.asked kept?"}
- *   KEPT -->|"no"| ASK["The banner: sentence, Pans or Zooms, Done"]
+ *   KEPT -->|"no"| PANEL{"More tools open?"}
  *   KEPT -->|"yes"| NONE["Nothing"]
+ *   PANEL -->|"yes"| WAIT["Waits, nothing drawn"]
+ *   PANEL -->|"no"| ASK["The banner: sentence, Pans or Zooms, Done"]
+ *   WAIT -->|"the panel closes"| ASK
  *   ASK -->|"a different side"| RUN["app.view.wheel at once"]
  *   ASK -->|"Done, Enter, close or Escape"| MARK["kept asked"]
  * ```
@@ -68,6 +74,17 @@ export function markWheelAsked(storage: DeviceStorage | null = deviceStorage()):
 }
 
 /**
+ * Whether the banner is drawn: not once the wheel was asked about, and not while the More tools
+ * panel is open, since the panel and the banner would share the same part of a small window
+ * (#3968).
+ */
+export function wheelBannerShows(
+  state: { readonly asked: boolean; readonly panelOpen: boolean },
+): boolean {
+  return !state.asked && !state.panelOpen;
+}
+
+/**
  * The identifiers of the two sentences, which the control's description points at.
  */
 const SENTENCE_IDS = ["wheel-banner-pans", "wheel-banner-zooms"] as const;
@@ -83,6 +100,7 @@ export function WheelChoiceBanner(
   const storage = props.storage === undefined ? deviceStorage() : props.storage;
   const [asked, setAsked] = useState(() => wheelAsked(storage));
   const kept = useAppStore((state) => state.app?.preferences?.wheel);
+  const panelOpen = useBoardStore((state) => state.toolsPanelOpen);
   const words: WheelWords = {
     group: translate("wheel.banner.group"),
     pans: {
@@ -97,7 +115,7 @@ export function WheelChoiceBanner(
   const choice = useWheelChoice(kept, words, (side: WheelPreference) => {
     useBoardStore.getState().runner?.run({ command: "app.view.wheel", input: { choice: side } });
   });
-  if (asked) return null;
+  if (!wheelBannerShows({ asked, panelOpen })) return null;
   const finish = () => {
     // The banner leaves, so the keyboard goes back to the board if it was held in the banner.
     const held = document.activeElement;
