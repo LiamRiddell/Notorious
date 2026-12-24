@@ -27,7 +27,7 @@ import { siteTokensCss } from "../site/siteStyles.ts";
 import { posterSvg, themeTokens, tokenValue } from "../site/posters.ts";
 import { buildSiteFiles } from "../site/build.ts";
 
-import { removeWithRetry } from "#test-kit";
+import { PATH_ESCAPES, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 const siteFolder = fromFileUrl(new URL("../../site", import.meta.url));
 const kitFolder = fromFileUrl(new URL("../../packages/ui", import.meta.url));
 const render = { sanitizeOps: false, sanitizeResources: false } as const;
@@ -477,6 +477,75 @@ Deno.test("renderFaqRows: the first row is open, text is escaped and backticks d
   assert(!html.includes("<script>"));
   assertStringIncludes(html, 'id="faq-2" title="Second?">');
   assert(!html.includes('id="faq-2" title="Second?" open'));
+});
+
+Deno.test("renderFaqRows: a link in an answer is a link, beside code and more links", () => {
+  const html = renderFaqRows([{
+    question: "Where?",
+    paragraphs: [
+      "See the [tour & more](https://example.com/a?b=1&c=2), [here](https://example.com/) or `[x](y)`.",
+      "A [note] and (this) stay as they are. [Run `deno`](https://example.com/run) draws its code.",
+    ],
+  }]);
+  assertStringIncludes(
+    html,
+    '<a href="https://example.com/a?b=1&amp;c=2">tour &amp; more</a>, <a href="https://example.com/">here</a>',
+  );
+  assertStringIncludes(html, "or <code>[x](y)</code>.");
+  assertStringIncludes(html, "A [note] and (this) stay as they are");
+  assertStringIncludes(html, '<a href="https://example.com/run">Run <code>deno</code></a>');
+});
+
+Deno.test("renderFaqRows: a link to anything but an https address fails the build", () => {
+  for (
+    const address of [
+      "javascript:alert",
+      "http://example.com",
+      "//example.com",
+      "docs/export.html",
+      "data:text/html,x",
+      "https://",
+      "HTTPS://example.com",
+      "",
+      ...PATH_ESCAPES,
+      ...PROTOTYPE_WORDS,
+    ]
+  ) {
+    assertThrows(
+      () => renderFaqRows([{ question: "Q?", paragraphs: [`Go [there](${address}).`] }]),
+      Error,
+      "the FAQ link",
+      address,
+    );
+  }
+  // Every other way to write a link is refused in words that say how to write it, and never drawn raw.
+  for (
+    const text of [
+      "[a](javascript:alert(1))",
+      '[a](https://example.com "title")',
+      "[a](https://example.com/b(c))",
+      "[a](https",
+      "[a] (https://example.com)",
+      "[a][1]",
+      "See https://example.com for more.",
+      "See HTTP://example.com for more.",
+      "![a](https://example.com/a.png)",
+      "[![a](https://example.com/a.png)](https://example.com)",
+      "[[a]](x)",
+    ]
+  ) {
+    const paragraphs = [text];
+    assertThrows(() => renderFaqRows([{ question: "Q?", paragraphs }]), Error, "Q?", text);
+  }
+  // What is in the words or the address never becomes markup of its own.
+  const html = renderFaqRows([{
+    question: "Q?",
+    paragraphs: ['[<b>"x"</b>](https://example.com/"onclick="x)'],
+  }]);
+  assertStringIncludes(
+    html,
+    '<a href="https://example.com/&quot;onclick=&quot;x">&lt;b&gt;&quot;x&quot;&lt;/b&gt;</a>',
+  );
 });
 
 Deno.test({

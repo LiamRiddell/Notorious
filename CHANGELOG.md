@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.47 (2026-12-24)
+
+### Fixed
+
+- Links in the website's questions and answers are links now. On a phone one of them used to push the front page wider than the screen.
+
 ## 0.35.46 (2026-12-24)
 
 ### Security

@@ -129,6 +129,9 @@ Deno.test("structuredData: questions are the ones shown, answered in plain text"
   const text = JSON.stringify(faqPageData(entries.slice(0, 1)));
   assert(text.includes('"name":"Is it free?"'));
   assert(text.includes('"text":"Yes. Use deno if you like."'));
+  // A link is told by its words, and its address is left out.
+  const linked = [{ question: "Where?", paragraphs: ["In [the tour](https://example.com/a)."] }];
+  assert(JSON.stringify(faqPageData(linked)).includes('"text":"In the tour."'));
   assertFalse(text.includes("Second?"));
   assertEquals(shownFaqEntries("<p>no tag</p>", entries), []);
   assertEquals(shownFaqEntries('<site-faq count="2"></site-faq>', entries).length, 2);

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-stickies",
-  "version": "0.35.46",
+  "version": "0.35.47",
   "exports": {
     ".": "./module.ts",
     "./commands": "./commands.ts",

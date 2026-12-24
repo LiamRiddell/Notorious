@@ -5,7 +5,7 @@
  * a post, and the questions for a page that shows them. Nothing is typed twice, nothing is a rating
  * or a count, and the text is escaped so a title can never close the script that carries it.
  */
-import type { FaqEntry } from "./faq.ts";
+import { answerText, type FaqEntry } from "./faq.ts";
 import type { PageDates } from "./pageDates.ts";
 
 /**
@@ -102,14 +102,6 @@ export function articleData(input: StructuredDataInput): Record<string, unknown>
     author: publisher,
     publisher,
   };
-}
-
-/**
- * One answer as plain text: its paragraphs joined by a space, with the backticks that mark code
- * left out.
- */
-function answerText(entry: FaqEntry): string {
-  return entry.paragraphs.join(" ").replaceAll("`", "");
 }
 
 /**

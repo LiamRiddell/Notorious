@@ -68,6 +68,10 @@ Scenario: The note survives the core restarting
 It names who is there, one thing happens, and the outcome is something Sam could see. It would still be
 true if the vault's file format changed tomorrow.
 
+A scenario about two people says two people, and until people can join a board from another computer
+(0.73.0) its run may be one person in two windows
+(ADR-0717).
+
 Bad:
 
 ```gherkin

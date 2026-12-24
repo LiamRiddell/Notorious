@@ -4,8 +4,9 @@
  * it, so no answer is typed twice: each `## question` heading and the paragraphs under it become
  * one row of the page's FAQ, the first open. A page asks for the rows with
  * `<site-faq></site-faq>`, or `<site-faq count="6"></site-faq>` for only the first six, which are the
- * ones the file puts first. A row with no answer, no question at all, or a question the kit's
- * markup could not hold is an error, never an empty row on the page.
+ * ones the file puts first. An answer may hold `code` and [links](https://example.com). A row with
+ * no answer, no question at all, a question the kit's markup could not hold, or a link to anything
+ * but an `https` address is an error, never an empty row or a link that goes nowhere.
  */
 import { ArgumentError } from "@notorious/validation/errors";
 import { escapeHtml } from "./escape.ts";
@@ -73,16 +74,95 @@ export function readFaq(markdown: string): FaqEntry[] {
 }
 
 /**
- * One paragraph as HTML: the text escaped, and `code` in backticks drawn as code.
+ * A run of `code`, or a link with its words and its address, whichever comes first.
  */
-function paragraphHtml(text: string): string {
-  const parts = text.split("`");
-  const html = parts.map((part, index) =>
-    index % 2 === 1 && index < parts.length - 1
-      ? `<code>${escapeHtml(part)}</code>`
-      : escapeHtml(index % 2 === 1 ? `\`${part}` : part)
-  );
-  return `<p>${html.join("")}</p>`;
+const MARKED = /`([^`]*)`|(?<!!)\[([^[\]]+)\]\(([^()\s]*)\)/g;
+
+/**
+ * What is left of a link this build does not read: an address standing by itself, a link that names
+ * its address elsewhere, an image, and one with a title, brackets in its address or a line break in it.
+ */
+const UNREAD_LINK = /https?:\/\/|\]\s?\(|\]\[|!\[/i;
+
+/**
+ * An answer's text, with each run of code and each link handed to `code` and `link`, and what is
+ * between them to `plain`. Throws for a link to anything but an `https` address, and for one written
+ * in a way this does not read, since it would be drawn with its brackets and its address. `question`
+ * is named in what the author reads.
+ */
+function replaceMarks(
+  text: string,
+  question: string,
+  draw: {
+    readonly plain: (words: string) => string;
+    readonly code: (words: string) => string;
+    readonly link: (words: string, address: string) => string;
+  },
+): string {
+  // What stands between two marks is drawn as it is, then the mark, then what is left at the end.
+  let drawn = "";
+  let from = 0;
+  const plain = (words: string): string => {
+    const lost = UNREAD_LINK.exec(words);
+    if (lost === null) return draw.plain(words);
+    throw new ArgumentError({
+      message: `the answer to "${question}" has a link the build does not read, near ` +
+        `"${words.slice(Math.max(0, lost.index - 20), lost.index + 40)}". Write it as ` +
+        "[words](https://address) on one line, with no title and no image, and with %28 and %29 " +
+        "for brackets in the address.",
+    });
+  };
+  for (const match of text.matchAll(MARKED)) {
+    const [whole, code, words, address] = match;
+    drawn += plain(text.slice(from, match.index));
+    from = match.index + whole.length;
+    if (code !== undefined) {
+      drawn += draw.code(code);
+      continue;
+    }
+    if (words === undefined || address === undefined || !isWebAddress(address)) {
+      throw new ArgumentError({
+        message: `the FAQ link "${words ?? ""}" in the answer to "${question}" goes to ` +
+          `"${address ?? ""}". It has to be a whole address that starts with https://`,
+      });
+    }
+    drawn += draw.link(words, address);
+  }
+  return drawn + plain(text.slice(from));
+}
+
+/**
+ * Whether `address` is a whole `https` address, written as one.
+ */
+function isWebAddress(address: string): boolean {
+  return address.startsWith("https://") && URL.canParse(address);
+}
+
+/**
+ * One paragraph as HTML: the text escaped, `code` in backticks drawn as code, and links as links.
+ */
+function paragraphHtml(text: string, question: string): string {
+  const html = replaceMarks(text, question, {
+    plain: escapeHtml,
+    code: (words) => `<code>${escapeHtml(words)}</code>`,
+    link: (words, address) =>
+      `<a href="${escapeHtml(address)}">${
+        escapeHtml(words).replaceAll(/`([^`]*)`/g, "<code>$1</code>")
+      }</a>`,
+  });
+  return `<p>${html}</p>`;
+}
+
+/**
+ * One answer as plain text, for the data search engines read: its paragraphs joined by a space, a
+ * run of code or a link by its words alone.
+ */
+export function answerText(entry: FaqEntry): string {
+  return replaceMarks(entry.paragraphs.join(" "), entry.question, {
+    plain: (words) => words,
+    code: (words) => words,
+    link: (words) => words.replaceAll("`", ""),
+  });
 }
 
 /**
@@ -90,7 +170,7 @@ function paragraphHtml(text: string): string {
  */
 export function renderFaqRows(entries: readonly FaqEntry[]): string {
   return entries.map((entry, index) => {
-    const answer = entry.paragraphs.map(paragraphHtml).join("");
+    const answer = entry.paragraphs.map((each) => paragraphHtml(each, entry.question)).join("");
     return `<kit-section id="faq-${index + 1}" title="${escapeHtml(entry.question)}"${
       index === 0 ? " open" : ""
     }>${answer}</kit-section>`;

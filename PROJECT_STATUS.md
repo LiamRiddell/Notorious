@@ -33,8 +33,8 @@ canvas, through the same commands, on files the person owns.
 
 Some features in the code are held back until they are good enough to ship. Held back is not deleted:
 everything you already made is kept, drawn and exported as it was stored. The controls for a held
-feature are gone, and an agent that asks for one is told it is held back until a later release. Most
-return one release at a time, each when it is ready. Tables don't, we have dropped them.
+feature are gone, and an agent that asks for one is told it is held back until a later release. They
+return one release at a time, each when it is ready, and tables are among them.
 
 ## What is not proven
 
