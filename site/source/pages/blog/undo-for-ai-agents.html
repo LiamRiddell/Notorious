@@ -144,10 +144,10 @@
           <h2 class="text-card-title">What discard does not put back</h2>
           <p>Undo and discard share one planner and its gaps. Today they do not put back:</p>
           <ul class="plain-list">
-            <li>Formatting inside text, such as bold or list styles, because the history does not carry it.</li>
             <li>Comments the agent added, replied to, resolved or moved, and the point a comment was pinned at when the agent removed its block.</li>
             <li>Anything someone else changed after the agent did, on purpose. Text counts as one part, so if you typed into a note the agent also edited, the whole text stays as it is now.</li>
           </ul>
+          <p>Before version 0.35.48 they didn't put back formatting inside text either, such as bold or list styles. Now they do.</p>
           <p>One test runs every edit command an agent can use, discards the result and compares the board with how it was. Commands that do not come back whole are listed with a reason, and the test fails if one starts to come back or a new command is added that nobody ran. A list of gaps kept in a test stays honest.</p>
         </div>
 

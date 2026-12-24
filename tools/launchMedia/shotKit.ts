@@ -27,19 +27,24 @@ import type { MediaBrowser, MediaDevtools, MediaLocator, MediaPage } from "./pla
 export const COMPOSER = 'textarea[aria-keyshortcuts="Control+J"]';
 
 /**
- * The pointer's picture and the script that moves it with the page's own mouse events.
+ * The pointer's picture and the script that moves it with the page's own mouse events. The tip of
+ * the arrow, at 3 by 2 in its picture, is drawn exactly where the mouse is, and a press shrinks the
+ * picture alone, towards that tip. The element around it holds the place and is never scaled, since
+ * CSS applies `scale` outside `transform` and would pull the place towards the window's corner too.
  */
 export const CURSOR_SCRIPT = `(() => {
   const place = () => {
     if (document.getElementById("media-pointer") || !document.body) return;
     const pointer = document.createElement("div");
     pointer.id = "media-pointer";
-    pointer.style.cssText = "position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px);transition:scale 80ms;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))";
+    pointer.style.cssText = "position:fixed;left:-3px;top:-2px;width:22px;height:22px;pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))";
     pointer.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 2 L3 17 L7 13.5 L9.6 19.5 L12.2 18.4 L9.6 12.6 L15 12.4 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    const picture = pointer.firstElementChild;
+    picture.style.cssText = "display:block;transform-origin:3px 2px;transition:scale 80ms";
     document.body.appendChild(pointer);
     addEventListener("mousemove", (event) => { pointer.style.transform = "translate(" + event.clientX + "px," + event.clientY + "px)"; }, true);
-    addEventListener("mousedown", () => { pointer.style.scale = "0.85"; }, true);
-    addEventListener("mouseup", () => { pointer.style.scale = "1"; }, true);
+    addEventListener("mousedown", () => { picture.style.scale = "0.85"; }, true);
+    addEventListener("mouseup", () => { picture.style.scale = "1"; }, true);
   };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", place); else place();
 })()`;

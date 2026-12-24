@@ -1,0 +1,89 @@
+<!-- title: Whiteboard version history: get deleted notes back -->
+<!-- description: How to get back something you deleted from a whiteboard. Open History, copy it out of an earlier version and paste it. With the steps and the limits. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-24 -->
+<style>
+.figure > video,
+.figure > img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">Get back what you deleted from a board.</h1>
+        <p
+          class="lede text-card-title">Open an earlier version, copy the blocks you lost and paste them.</p>
+        <p
+          class="text-small muted">Notorious public alpha. You need version 0.35.48 or newer. Free and open source.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="docs-body">
+        <p>If you deleted something from a whiteboard and kept working, you don't have to undo everything you did since. In Notorious you open the board's version history, pick a version from before, copy what you lost, go back to now and paste.</p>
+        <p>We build Notorious, a free, open source, local first whiteboard where people and agents work on the same board. Here's the whole thing on a small board we made for this post.</p>
+        <figure class="figure">
+          <video data-clip muted loop playsinline preload="none" width="1600" height="900"
+            data-poster="{{ root }}media/features/history-copy-poster.webp"
+            aria-label="A board called Moving house with three sticky notes, a note with bold words and a link, and a checklist with two ticks. The note and the checklist are deleted and a new sticky is added. History is opened from the board menu and a version from before is chosen. The note and the checklist are copied out of it and pasted into the board as it is now, with the bold words, the link and the ticks still there.">
+            <source src="{{ root }}media/features/history-copy.webm" type="video/webm">
+            <source src="{{ root }}media/features/history-copy.mp4" type="video/mp4">
+          </video>
+          <figcaption>The note and the checklist come back. The sticky we added since stays where it is.</figcaption>
+        </figure>
+
+        <h2>How to get deleted blocks back</h2>
+        <ol>
+          <li>Open the board menu, the three dots beside the board's name. Choose Board, then History.</li>
+          <li>The panel lists the changes, newest first. Click one from before you deleted the blocks. The board shows as it was then, and it's read-only, so you can't break anything by looking.</li>
+          <li>Select the blocks you want and press <kbd>Ctrl</kbd> <kbd>C</kbd>.</li>
+          <li>Press Back to now, at the top of the board.</li>
+          <li>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>V</kbd> to put them back where they were. <kbd>Ctrl</kbd> <kbd>V</kbd> puts them at the pointer instead.</li>
+        </ol>
+        <figure class="figure">
+          <img src="{{ root }}media/blog/history-version.webp" width="1600" height="924"
+            loading="lazy"
+            alt="An earlier version of the board Moving house, with the note and the checklist selected. A bar over the board says Viewing Dec 24, 6:52 PM, read only, and To get blocks back, copy them, go back to now and paste. Restore isn't available yet. It has the buttons Back to now and Restore this version, which is dimmed. The History panel at the right lists Sam's changes, with the fourth one chosen.">
+          <figcaption>Step three. The version from before is on the screen, with the two blocks selected.</figcaption>
+        </figure>
+        <p>On a Mac, <kbd>Ctrl</kbd> is <kbd>Cmd</kbd>. If you only just deleted them, <kbd>Ctrl</kbd> <kbd>Z</kbd> is quicker. Undo is gone once you close the app though, and History isn't.</p>
+        <p>History is on unless you've turned it off. If its row in the menu is dimmed, the switch is in Settings, Labs.</p>
+
+        <h2>The formatting comes back too</h2>
+        <p>It didn't before this version. The history kept the words and left out how they were formatted, so a checklist you copied out of it had lost its ticks, bold words were plain and a link had no address. Nothing on the screen told you. That was our mistake, and it's fixed.</p>
+        <p>Now you get the blocks as they were, with their bold, links, bullets and ticks, their pictures, and the lines between them. Some older history is the exception, and that's in the list further down.</p>
+
+        <h2>How it works</h2>
+        <p>A board is a folder of files on your computer. What you change goes into a new file, and that file is written once and never changed. Deleting a note doesn't rub it out of the older files. It adds a change that says the note is gone. So Notorious can read the changes in order and draw the board as it was after any one of them.</p>
+        <p>That would grow forever, so it does tidy up. It packs the small files into bigger ones that hold the same changes. Changes older than 30 days are thinned to about one version an hour, and after a year to one a day. You can make that 7 days, 90 days or forever in Settings, Vault.</p>
+
+        <h2>What it can't do yet</h2>
+        <ul>
+          <li>You can't restore a whole version. The Restore button is there, but it's dimmed until we've built it.</li>
+          <li>The panel goes back 499 changes. If you deleted something before that, you can't reach it in the app yet.</li>
+          <li>Changes that were already thinned before you updated to 0.35.48 come back as plain text. Their formatting wasn't kept, so we can't bring it back.</li>
+          <li>It reads the changes when you open it. If you delete something while it's open, close it and open it again.</li>
+          <li>Comments don't come along with the blocks you copy.</li>
+          <li>If a picture's file has been moved to the trash, the picture can't be pasted, and neither can anything you copied with it.</li>
+        </ul>
+
+        <h2>Try it</h2>
+        <p>It's on the <a href="{{ root }}download.html">download page</a>, for Windows, macOS and Linux. The <a href="{{ root }}docs/board.html">board page</a> has the rest of what you can do on a board, and the code is on <a href="{{ githubUrl }}">GitHub</a>.</p>
+        <p>When you lose something on a board, is it usually a whole note, or words you changed inside one?</p>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>
