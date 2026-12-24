@@ -32,8 +32,9 @@ A silent install for a script: `notorious-<version>-windows-x64-setup.exe /VERYS
 
 ## Install from the zip
 
-Unzip `notorious-<version>-windows-x64.zip` into an empty folder you will keep and start `notorious.exe`. There is no
-shortcut and no uninstaller; delete the folder to remove it.
+Unzip `notorious-<version>-windows-x64.zip` into an empty folder of its own that you will keep and start `notorious.exe`.
+Do not use `Documents\Notorious`, because new vaults go there. There is no shortcut and no uninstaller. To remove it, check
+that there is no vault in the folder, then delete the folder.
 
 ## Update
 

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-templates",
-  "version": "0.35.42",
+  "version": "0.35.43",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

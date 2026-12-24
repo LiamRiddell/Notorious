@@ -1,5 +1,5 @@
 {
   "name": "@notorious/shell",
-  "version": "0.35.42",
+  "version": "0.35.43",
   "exports": "./module.ts"
 }

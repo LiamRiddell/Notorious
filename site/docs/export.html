@@ -121,6 +121,7 @@
   <li><span>JSON Canvas</span><span>One <code>.canvas</code> file, the open format for infinite canvases, that other tools can read.</span></li>
   <li><span>Vault backup</span><span>The whole vault as JSON Canvas files in a folder.</span></li>
 </ul>
+<p>Markdown lists a connector only when it has a label or a lock, and CSV leaves connectors out. JSON Canvas keeps them all.</p>
 <p>The dialog tells you how big a picture will be before anything is painted. An option that cannot apply says why next to its control.</p>
 
 <h2 id="copy-as-an-image">Copy as an image</h2>
@@ -130,7 +131,8 @@
 <p>Boards are files in your vault folder, in Notorious's own format. Export is how you open a board in another program. It is not needed to keep your work. See <a href="../docs/privacy-and-files.html">Privacy and your files</a>.</p>
 
 <h2 id="export-from-an-agent">Export from an agent</h2>
-<p>An agent connected over MCP can hand back a picture, a PDF or an SVG of a board with the tools <code>board_export_image</code>, <code>board_export_pdf</code> and <code>board_export_svg</code>, within what you let it reach. See <a href="../docs/mcp.html">Connect other agents over MCP</a>.</p>
+<p>An agent connected over MCP can export a board as Markdown, CSV or JSON Canvas with the tool <code>board_export_files</code>, which it also has beside its scripts in Code Mode. It gets the same files the Export dialog writes, each with its name and its text. A link to a board the agent may not use says that board is not available, in place of its name. The tool takes the board's id, which <code>notorious.boards()</code> gives in a script and <code>board_list</code> gives when each command is a tool. In Markdown or CSV it can ask for only some of the blocks by their ids, and a frame's id brings the cards inside it. JSON Canvas is always the whole board. Nothing is written to a folder, because a folder is yours to choose. The answer says how many pictures go with the files, but does not send them. An export of more than 10,000 files or 4,000,000 characters is refused, and the refusal says what to ask for instead.</p>
+<p>It can also hand back a picture, a PDF or an SVG with <code>board_export_image</code>, <code>board_export_pdf</code> and <code>board_export_svg</code>, while Notorious shows that board in a window. An agent reaches only the boards you let it reach. See <a href="../docs/mcp.html">Connect other agents over MCP</a>.</p>
 <nav class="docs-pager" aria-label="Previous and next page"><a href="../docs/agent.html" class="nui-button text-body-medium docs-pager__previous" data-slot="button" data-variant="outline" data-size="lg" data-surface="panel"><span class="nui-button__label">Previous: Working with the agent</span></a><a href="../docs/shortcuts.html" class="nui-button text-body-medium docs-pager__next" data-slot="button" data-variant="outline" data-size="lg" data-surface="panel"><span class="nui-button__label">Next: Keyboard shortcuts</span></a></nav></article></div>
     </main>
     <footer class="site-footer">

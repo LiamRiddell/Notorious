@@ -82,7 +82,7 @@ Setup for Codex CLI, Gemini CLI, Cursor, VS Code, Windsurf and Zed is on the sit
 
 The key dialog has three ready-made settings: the Claude Code command, the Claude Desktop entry and one general `mcpServers` entry (the shape Claude Code reads in `.mcp.json`). Other programs name the fields differently; the site page gives each.
 
-**Tool limits.** An agent that may use every command is offered 16 tools in Code Mode (about 14,000 characters of description; 6 for an agent limited to one board, 4 for a read-only agent) and about 180 with one tool per command (about 340,000 characters). Cursor (40 in the versions the site page read about), Windsurf (100) and VS Code (128 in one chat request) cap the tools they take, so leave agents for those programs in Code Mode, the default. Exporting a board as a picture, a PDF or an SVG is answered only while Notorious shows that board in a window.
+**Tool limits.** An agent that may use every command is offered 17 tools in Code Mode (about 17,500 characters of description; 7 for an agent limited to one board, 5 for a read-only agent) and about 185 with one tool per command (about 356,000 characters). Cursor (40 in the versions the site page read about), Windsurf (100) and VS Code (128 in one chat request) cap the tools they take, so leave agents for those programs in Code Mode, the default. Exporting a board as a picture, a PDF or an SVG is answered only while Notorious shows that board in a window.
 
 ### Any other client
 

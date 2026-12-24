@@ -1,0 +1,86 @@
+<!-- title: Export a whiteboard to Markdown with your AI agent -->
+<!-- description: Your agent can export a board as Markdown, CSV or JSON Canvas over MCP now. A real example, how the files are named and what it can't do yet. -->
+<!-- nav: blog -->
+<!-- published: 2026-12-24 -->
+<style>
+.figure > img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+</style>
+<article>
+  <section class="page-head">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="page-title">Ask your agent for the board as Markdown.</h1>
+        <p
+          class="lede text-card-title">It can export a whole board now, as Markdown, CSV or JSON Canvas.</p>
+        <p
+          class="text-small muted">Notorious public alpha, version {{ version }}. Free and open source.</p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section section--page section--last">
+    <div class="wrap">
+      <div class="docs-body">
+        <p>Your agent can export a whiteboard to Markdown in Notorious now, or to CSV or JSON Canvas. It asks over MCP and gets back the same files our Export dialog writes for you, each with its name and its text.</p>
+        <p>Until now an agent could only take a board out as a picture, a PDF or an SVG. You had the open text formats and it didn't. That was a gap on our side, because anything you can do on a board should be something your agent can do too.</p>
+
+        <h2>One board, start to finish</h2>
+        <p>We made this board for the post. It's a plan for moving a website to a new server, with sixteen stickies sorted into four frames, a note of what was decided and a small flow.</p>
+        <figure class="figure">
+          <img src="{{ root }}media/blog/export-board.webp" width="1600" height="1000"
+            alt="A Notorious board called Move to the new server. Sixteen stickies sit in four frames named Before the move, On the day, Afterwards and If it goes wrong. Below them are a note called What we decided and a flow from Copy the data to Switch DNS.">
+          <figcaption>The board we exported.</figcaption>
+        </figure>
+        <p>We gave an agent a key that can only read, which you'd do in Settings, Agents. An export doesn't change anything, so it needs no more than that. Then we connected with the key and ran this.</p>
+        <pre><code>const board = notorious.board("01MAK0PT3955N9J2THFPMTK0SM");
+const made = await board.export.files({ format: "markdown" });
+console.log(made.files.map((file) =&gt; file.name));</code></pre>
+        <p>That's a script in Code Mode, which new agents start in, and your agent runs it with a tool called <code>notorious_run</code>. The id in the first line is our board's, so put your own there. <code>console.log(await notorious.boards())</code> lists your boards and their ids. What a script prints is cut at 65,536 characters, so for whole files there's a second tool, <code>board_export_files</code>.</p>
+        <p>Nineteen files came back. There's one for each sticky, one for the note, one listing the shapes and one listing the labeled lines between them.</p>
+        <figure class="figure">
+          <img src="{{ root }}media/blog/export-files.webp" width="1600" height="1000"
+            loading="lazy"
+            alt="A list of 19 file names from one export, each sticky named by its words with its frame beside it, such as Point DNS at the new server.md in On the day. Three of the files are open, and the first starts with the line frame, On the day.">
+          <figcaption>What the agent got back. We laid it out for this picture. The names and the text are as they came.</figcaption>
+        </figure>
+        <p>They're ordinary Markdown files, so they'll sit in a repository or a notes folder like any other. You can ask for part of a board too. Your agent passes a frame's id and gets the cards inside it.</p>
+
+        <h2>The names used to be useless</h2>
+        <p>Stickies don't have titles, and the export named every file by its title. We found that out by exporting 40 stickies we'd sorted into nine frames. We got 40 files called Untitled, and nothing in them said which frame each one came from. All the sorting was gone.</p>
+        <p>Now a card with no title is named by its first words, and a card inside a frame has the frame's name at the top of its file. The Export dialog gives you the same files, because one piece of code makes them for both of you.</p>
+        <figure class="figure">
+          <img src="{{ root }}media/blog/export-dialog.webp" width="1600" height="1000"
+            loading="lazy"
+            alt="The Export dialog over the same board, with Format set to Markdown, a line saying it writes a file per note and sticky, and a folder chosen in Documents.">
+          <figcaption>The same export, done by hand.</figcaption>
+        </figure>
+
+        <h2>Why it hands over the files and doesn't save them</h2>
+        <p>The reason is that only you choose a folder, in the Export dialog. An agent can't answer that, and we didn't want one writing to a folder you were never shown. So it gets the names and the text, and saving them is between the agent and whatever you let it do on your computer.</p>
+
+        <h2>What it doesn't do yet</h2>
+        <ul>
+          <li>Pictures aren't sent. The answer says how many there are, and you'd use the Export dialog to get them.</li>
+          <li>CSV doesn't say which frame a sticky was in. Markdown does.</li>
+          <li>Markdown only lists a line with a label or a lock, and CSV lists none. JSON Canvas has them all.</li>
+          <li>An export past 10,000 files or 4,000,000 characters is refused, never cut short. Your agent can ask for a few frames at a time, but not in JSON Canvas.</li>
+        </ul>
+        <p>We ran all of this ourselves, with a script and with the official MCP client for TypeScript. There was no model in the loop, so we can't tell you yet how well yours will find the tool on its own.</p>
+
+        <h2>Try it</h2>
+        <p>It's in the version on the <a href="{{ root }}download.html">download page</a>, for Windows, macOS and Linux. The <a href="{{ root }}docs/mcp.html">MCP page</a> has the steps for connecting Claude Code and other agents, and the code is on <a href="{{ githubUrl }}">GitHub</a>.</p>
+        <p>Where do your boards go once they're finished, a repository, a spreadsheet or somewhere else?</p>
+        <div>
+          <kit-button variant="ghost" size="lg"
+            href="{{ root }}blog/index.html">All posts</kit-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</article>

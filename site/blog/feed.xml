@@ -6,7 +6,14 @@
     <description>News and notes from the people who build Notorious, starting with the public alpha.</description>
     <language>en</language>
     <atom:link href="https://liamriddell.github.io/Notorious/blog/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Export a whiteboard to Markdown with your AI agent</title>
+      <link>https://liamriddell.github.io/Notorious/blog/whiteboard-to-markdown.html</link>
+      <guid isPermaLink="true">https://liamriddell.github.io/Notorious/blog/whiteboard-to-markdown.html</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Your agent can export a board as Markdown, CSV or JSON Canvas over MCP now. A real example, how the files are named and what it can&#39;t do yet.</description>
+    </item>
     <item>
       <title>Claude Code canvas: rearrange what the agent plans</title>
       <link>https://liamriddell.github.io/Notorious/blog/claude-code-canvas.html</link>

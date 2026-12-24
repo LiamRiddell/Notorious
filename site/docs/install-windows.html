@@ -110,8 +110,8 @@
 </ol>
 
 <h2 id="or-use-the-zip">Or use the zip</h2>
-<p>Download <code>notorious-0.35.42-windows-x64.zip</code>, extract it to a folder you will keep, such as one in your Documents, and open notorious.exe in it. There is nothing to install.</p>
-<div class="nui-copy-field" style="--nui-copy-field-rows:1" data-slot="copy-field" data-rows="1"><div role="textbox" tabindex="0" aria-readonly="true" aria-label="Folder" class="nui-copy-field__text text-mono" title="Documents\Notorious">Documents\Notorious</div><button type="button" class="nui-button text-label nui-copy-field__button" data-slot="button" data-variant="ghost" data-size="sm" data-surface="panel" data-icon-start="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor" class="nui-icon nui-button__icon" data-slot="icon" data-icon="copy" data-size="sm" aria-hidden="true" focusable="false"><path d="M810-840h-480c-17 0-30 13-30 30v150h-150c-17 0-30 13-30 30v480c0 17 13 30 30 30h480c17 0 30-13 30-30v-150h150c17 0 30-13 30-30v-480c0-17-13-30-30-30zm-210 660h-420v-420h420zm180-180h-120v-270c0-17-13-30-30-30h-270v-120h420z"></path></svg><span class="nui-button__label">Copy</span></button><span class="nui-sr-only" role="status" aria-live="polite"></span></div>
+<p>Download <code>notorious-0.35.42-windows-x64.zip</code>, extract it to a folder of its own that you will keep, and open notorious.exe in it. There is nothing to install. Do not use <code>Documents\Notorious</code>. New vaults go there, and deleting the program's folder would delete them too. Before you give anybody a copy of the program's folder, delete <code>notorious.exe.WebView2</code> from it, because it can hold words you typed.</p>
+<div class="nui-copy-field" style="--nui-copy-field-rows:1" data-slot="copy-field" data-rows="1"><div role="textbox" tabindex="0" aria-readonly="true" aria-label="Folder" class="nui-copy-field__text text-mono" title="Documents\Notorious app">Documents\Notorious app</div><button type="button" class="nui-button text-label nui-copy-field__button" data-slot="button" data-variant="ghost" data-size="sm" data-surface="panel" data-icon-start="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 -960 960 960" fill="currentColor" class="nui-icon nui-button__icon" data-slot="icon" data-icon="copy" data-size="sm" aria-hidden="true" focusable="false"><path d="M810-840h-480c-17 0-30 13-30 30v150h-150c-17 0-30 13-30 30v480c0 17 13 30 30 30h480c17 0 30-13 30-30v-150h150c17 0 30-13 30-30v-480c0-17-13-30-30-30zm-210 660h-420v-420h420zm180-180h-120v-270c0-17-13-30-30-30h-270v-120h420z"></path></svg><span class="nui-button__label">Copy</span></button><span class="nui-sr-only" role="status" aria-live="polite"></span></div>
 
 <h2 id="check-your-download">Check your download</h2>
 <p>Run this in PowerShell from the folder holding the setup. Compare the result with the sum in the <code>.sha256</code> file beside the download on the release page. The zip has its own <code>.sha256</code> file.</p>
@@ -119,13 +119,16 @@
 
 <h2 id="where-notorious-keeps-things">Where Notorious keeps things</h2>
 <ul>
-  <li><strong>Your vaults</strong> are the folders you choose.</li>
-  <li><strong>App data</strong> holds your recent vaults, settings, the search index and the crash log. It is separate from your vaults.</li>
+  <li><strong>Your vaults</strong> are the folders you choose. A new one is offered in <code>Documents\Notorious</code>.</li>
+  <li><strong>App data</strong> is in <code>%APPDATA%\Notorious</code>. It holds your recent vaults, settings, the search index and the crash log, and it is separate from your vaults.</li>
+  <li><strong>The page cache</strong> is in <code>notorious.exe.WebView2</code>, beside the program. It can hold some of what you typed.</li>
   <li><strong>The keys of the models you add</strong> are kept in Windows Credential Manager.</li>
 </ul>
 
 <h2 id="update-and-uninstall">Update and uninstall</h2>
-<p>To update, run the new setup. To remove Notorious, uninstall it in Windows Settings, under Apps. If you use the zip, extract the new one over the old folder to update, and delete the folder to remove it. Your vaults are never inside the install folder, so none of these steps touches them.</p>
+<p>To update, run the new setup. To remove Notorious, uninstall it in Windows Settings, under Apps. If you use the zip, extract the new one over the old folder to update. To remove it, first check that there is no vault in the folder, then delete the folder.</p>
+<p>An earlier version of this page suggested <code>Documents\Notorious</code>, where new vaults go. If that is where you extracted it, never delete the whole folder. Delete only <code>notorious.exe</code>, <code>notorious.dll</code>, <code>AppIcon.ico</code>, <code>LICENSE</code>, <code>THIRD_PARTY_NOTICES.md</code> and the folder <code>notorious.exe.WebView2</code>. Everything else in there can be yours.</p>
+<p>The setup's uninstaller removes only the program and its page cache. It leaves your vaults, your app data and the keys in Credential Manager.</p>
 
 <h2 id="if-it-does-not-start">If it does not start</h2>
 <p>See <a href="../docs/troubleshooting.html">Troubleshooting and known issues</a>.</p>

@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.43 (2026-12-24)
+
+### Fixed
+
+- The Windows page no longer suggests unpacking the zip into Documents\Notorious, where new vaults go. If you did, don't delete that whole folder to remove Notorious, because your vaults can be in it. Delete only the program's files, which the Windows page lists.
+
 ## 0.35.42 (2026-12-24)
 
 ### Added

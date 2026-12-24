@@ -170,10 +170,10 @@
 <h2 id="choose-how-many-tools-the-agent-is-offered">Choose how many tools the agent is offered</h2>
 <p>An agent is offered its tools in one of two modes, and you choose in Settings, Agents, Change scope. New agents start in Code Mode, and the agent stays connected when you change it.</p>
 <ul class="docs-list">
-  <li><span>Code Mode</span><span>The agent writes one script against the commands it may use, and the script runs as one change and one undo step. An agent that may use every command is offered 16 tools, about 14,000 characters of description. An agent limited to one board is offered 6, and a read-only agent 4.</span></li>
-  <li><span>One tool per command</span><span>Each command it may use is a tool of its own: about 180 tools and about 340,000 characters for an agent that may use every command.</span></li>
+  <li><span>Code Mode</span><span>The agent writes one script against the commands it may use and runs it with the tool <code>notorious_run</code>, as one change and one undo step. A script takes a board by its id, and <code>notorious.boards()</code> lists the ids. An agent that may use every command is offered 17 tools, about 17,500 characters of description. An agent limited to one board is offered 7, and a read-only agent 5.</span></li>
+  <li><span>One tool per command</span><span>Each command it may use is a tool of its own: about 185 tools and about 356,000 characters for an agent that may use every command.</span></li>
 </ul>
-<p>Some programs cap how many tools they take. Cursor has capped all servers together at 40 in the versions we read about, Windsurf at 100, and VS Code takes 128 in one chat request. One tool per command is over every one of those caps, so leave Cursor, VS Code and Windsurf agents in Code Mode. Code Mode also keeps any program's context small, since one tool per command is about 340,000 characters of descriptions.</p>
+<p>Some programs cap how many tools they take. Cursor has capped all servers together at 40 in the versions we read about, Windsurf at 100, and VS Code takes 128 in one chat request. One tool per command is over every one of those caps, so leave Cursor, VS Code and Windsurf agents in Code Mode. Code Mode also keeps any program's context small, since one tool per command is about 356,000 characters of descriptions.</p>
 
 <h2 id="setup-for-each-program">Setup for each program</h2>
 <p>Each entry says plainly how far it was checked. <strong>Tested by us</strong> means we ran that program, or its bridge, against a running Notorious endpoint, and the entry says what we saw. <strong>From the documentation</strong> means the steps follow that program's own documentation as we read it on 22 December 2026, and we have not run it against Notorious. If a step here does not match what you see, the program has likely changed; the address and the header above are what every one of them needs.</p>
@@ -287,7 +287,7 @@ bearer_token_env_var = "NOTORIOUS_KEY"</code></pre>
   <li><strong>Join and arrange.</strong> Draw connectors with labels, wrap blocks in a named frame, and align, spread out and tidy a selection.</li>
   <li><strong>Work in a batch.</strong> Group many changes into one, which the board takes whole or not at all, and which undoes as one step.</li>
   <li><strong>Comment.</strong> Add and read comment threads.</li>
-  <li><strong>Hand back files.</strong> Export a board as a picture, a PDF or an SVG. These are answered only while Notorious shows that board in a window.</li>
+  <li><strong>Hand back files.</strong> Export a board as Markdown, CSV or JSON Canvas, as the files' names and text. Export it as a picture, a PDF or an SVG too, which are answered only while Notorious shows that board in a window.</li>
   <li><strong>Manage the vault.</strong> Make, move and restore boards and projects, within what it may reach.</li>
 </ul>
 <p>The full list, with every field of every tool, is in the <a href="https://github.com/LiamRiddell/Notorious/blob/main/docs/reference/mcp-tools.md">MCP tool reference</a> on GitHub. A feature that is not in the app yet has no tool, for agents as for people.</p>
