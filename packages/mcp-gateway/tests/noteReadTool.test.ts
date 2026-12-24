@@ -141,25 +141,27 @@ function linesOf(content: Record<string, unknown>): Record<string, unknown>[] {
   return Array.isArray(lines) ? lines.filter(isRecord) : [];
 }
 
-const WORKED: SolveRunner = () =>
-  Promise.resolve({
-    lines: [
-      { line: 1, text: "680 GBP", error: false },
-      { line: 3, text: "560 GBP", error: false },
-    ],
-    total: "1,240 GBP",
-  });
+const BUDGET = {
+  lines: [
+    { line: 1, text: "680 GBP", error: false },
+    { line: 3, text: "560 GBP", error: false },
+  ],
+  total: "1,240 GBP",
+};
+
+const WORKED: SolveRunner = (_board, notes) =>
+  Promise.resolve(new Map(notes.map(({ id }) => [id, BUDGET])));
 
 Deno.test("board_note_read: the lines with their kinds, each result and the Total", async () => {
   const asked: unknown[] = [];
-  const { gateway, session } = setUp((key, text) => {
-    asked.push([key, text]);
-    return WORKED(key, text);
+  const { gateway, session } = setUp((board, notes) => {
+    asked.push([board, notes]);
+    return WORKED(board, notes);
   });
-  // The note's own text is what Solve is asked, under a key that holds the board and the note.
+  // The note's own text is what Solve is asked, by its board and its id, and no other note's.
   const result = await call(gateway, session, { board: BOARD, id: "n1" });
   assertEquals(result.error, false);
-  assertEquals(asked, [[`${BOARD}:n1`, TEXT]]);
+  assertEquals(asked, [[BOARD, [{ id: "n1", text: TEXT }]]]);
   assertEquals(result.content["title"], "Budget");
   assertEquals(result.content["solve"], true);
   assertEquals(result.content["total"], "1,240 GBP");
@@ -181,7 +183,7 @@ Deno.test("board_note_read: the lines with their kinds, each result and the Tota
 });
 
 Deno.test("board_note_read: with no Solve, or Solve off, the lines come alone", async () => {
-  for (const solve of [undefined, () => Promise.resolve(null)]) {
+  for (const solve of [undefined, () => Promise.resolve(new Map())]) {
     const { gateway, session } = setUp(solve);
     const result = await call(gateway, session, { board: BOARD, id: "n1" });
     assertEquals(result.error, false);
@@ -216,7 +218,7 @@ Deno.test("board_note_read: a sticky and a missing block are refused, and Solve 
   let asked = 0;
   const { gateway, session } = setUp(() => {
     asked++;
-    return Promise.resolve(null);
+    return Promise.resolve(new Map());
   });
   const sticky = await call(gateway, session, { board: BOARD, id: "s1" });
   assertEquals(sticky.error, true);

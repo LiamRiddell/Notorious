@@ -12,7 +12,7 @@ import { CONTENT_ADD_INPUT, isAgentCommand, RECIPE_COMMAND_NAMES } from "@notori
 import { refusal, type Transport } from "@notorious/protocol";
 import { ownField } from "@notorious/validation";
 import { newId, type VaultRecord } from "@notorious/vault";
-import { type ExportFormat, type TreeEntry, type VaultBoards } from "@notorious/model";
+import type { ExportFormat, TreeEntry, VaultBoards } from "@notorious/model";
 import { type KnownFolder, withoutFolders } from "./agentMessages.ts";
 import { vaultBoardsFromTree } from "./vaultBoards.ts";
 import { projectsOfTree } from "./agentProjects.ts";
@@ -150,7 +150,7 @@ export abstract class AppCoreAgents extends AppCoreExports {
         folders,
         board: boardForExport(
           entry.name,
-          await this.openBoard(entry.documentId),
+          await this.boardToWrite(entry.documentId),
           entry.documentId,
         ),
       });

@@ -258,6 +258,7 @@ export class ApiCatalog {
       this.namespaces(),
       this.has("board.block.layout"),
       example,
+      this.has("board.export.files"),
     );
   }
 }

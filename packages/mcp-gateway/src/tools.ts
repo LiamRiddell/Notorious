@@ -34,14 +34,11 @@ import {
   list,
   NO_VAULT_BOARDS,
   object,
-  offeredWithout,
   optional,
   type RequestAnswer,
   type RequestCommand,
   scopedVaultBoards,
   text,
-  toolName,
-  unavailableKinds,
   VAULT_SEARCH_INPUT,
   type VaultBoards,
   vaultBoardsOf,
@@ -49,18 +46,15 @@ import {
 } from "@notorious/commands";
 import {
   anything,
-  BOARD_ID_PATTERN,
   COMMAND_NAME_PATTERN,
-  EDIT_GROUP_PATTERN,
   type LockDetails,
   MAX_COMMAND_NAME,
-  MAX_NOTE,
   MAX_RUN_OPERATIONS,
   type RefusalCode,
   type ServerMessage,
 } from "@notorious/protocol";
 import { cutText, safeName } from "@notorious/mcp-code-mode";
-import { check, dictionary, fieldsOf, ownField, unknownValue } from "@notorious/validation";
+import { check, dictionary, ownField, unknownValue } from "@notorious/validation";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { ConnectionError } from "./boardConnection.ts";
 import {
@@ -80,6 +74,7 @@ import { readContentForAgent } from "./contentReadTool.ts";
 import { routeToContent } from "./contentRunTool.ts";
 import { ACCESS, ACCESS_TOOL, accessTool, reachesEverything } from "./accessTool.ts";
 import { batchRefusal } from "./batchRefusal.ts";
+import { BOARD, EDIT_SESSION, NOTE, toolOf } from "./commandTool.ts";
 import { BATCH_DESCRIPTION } from "./batchDescription.ts";
 import type { BoardMessage, CallRoute } from "./callRoute.ts";
 import { doneSummary, replacedSummary, selectedSummary } from "./replySummaries.ts";
@@ -224,7 +219,8 @@ export interface ToolContext {
    */
   readonly find?: FindRunner | undefined;
   /**
-   * Works a note out for `board.note.read`; without it, that tool answers the lines alone.
+   * Works notes out for `board.note.read` and `board.export.files`; without it, each note is
+   * answered as its text alone.
    */
   readonly solve?: SolveRunner | undefined;
   /**
@@ -262,33 +258,6 @@ export const GATEWAY_TOOLS = Object.freeze({
 });
 
 /**
- * The `board` argument every board tool takes.
- */
-const BOARD = text({
-  max: 26,
-  pattern: BOARD_ID_PATTERN,
-  description: "The board's id, as board_list gives it",
-});
-
-/**
- * The `note` argument an edit's tool takes.
- */
-const NOTE = text({
-  max: MAX_NOTE,
-  description: "Why you are making this change, for the activity log",
-});
-
-/**
- * The `editSession` argument an edit's tool takes.
- */
-const EDIT_SESSION = text({
-  max: 64,
-  pattern: EDIT_GROUP_PATTERN,
-  description: "An id you choose for one editing session (letters, digits and hyphens). " +
-    "Consecutive text edits of one session to the same blocks are undone as one change.",
-});
-
-/**
  * Any value; the board actor reads a batch's inputs against each command's schema.
  */
 const ANY = anything();
@@ -308,35 +277,6 @@ const BATCH = object({
   note: optional(NOTE),
   editSession: optional(EDIT_SESSION),
 });
-
-/**
- * The parts of an object's JSON Schema a tool's schema builds on: its fields, and the names of
- * the ones it requires.
- */
-const OBJECT_JSON_SCHEMA = fieldsOf({
-  properties: dictionary(unknownValue(), { max: 1_000 }),
-  required: optional(list(text({ max: 200 }), { max: 1_000 })),
-});
-
-/**
- * A command's input schema (`json`) with the board, and for an edit the note, added.
- */
-function boardSchema(command: Command, json: JsonSchema = command.input.json): JsonSchema {
-  // Every command's input is an object schema, so its JSON Schema names its fields and the
-  // ones required; one that does not adds nothing but the board.
-  const read = check(OBJECT_JSON_SCHEMA, json);
-  const properties = read.ok ? read.value.properties : {};
-  const required = read.ok ? read.value.required ?? [] : [];
-  return {
-    ...json,
-    properties: {
-      board: BOARD.json,
-      ...properties,
-      ...(command.kind === "edit" ? { note: NOTE.json, editSession: EDIT_SESSION.json } : {}),
-    },
-    required: ["board", ...required],
-  };
-}
 
 /**
  * Whether a command is offered to an agent at all: app commands never (an agent never
@@ -391,21 +331,7 @@ export function listTools(context: ToolContext, session: AgentSession): Tool[] {
     offered(context, session, command) &&
     (!writes(command) || !session.scope.readOnly)
   );
-  const unavailable = unavailableKinds(context.registry);
-  const tools: Tool[] = commands.map((command) => {
-    const { description, input } = offeredWithout(command, unavailable);
-    return {
-      name: toolName(command.name),
-      title: command.title,
-      description,
-      inputSchema: command.kind === "edit" || command.kind === "request" ||
-          command.kind === "selection" || command.kind === "render"
-        ? boardSchema(command, input)
-        : input,
-      ...(command.output === undefined ? {} : { outputSchema: command.output.json }),
-      annotations: { readOnlyHint: command.effect === "read" },
-    };
-  });
+  const tools: Tool[] = commands.map((command) => toolOf(context, command));
   // Then the gateway's own: the list of boards, and the batch for agents that may write.
   tools.push({
     name: GATEWAY_TOOLS.list,

@@ -45,7 +45,7 @@ import {
 import { RECIPE_ID } from "@notorious/protocol/recipe";
 import { ownField } from "@notorious/validation";
 import { accessTool } from "./accessTool.ts";
-import { callCodeModeVaultTool, codeModeVaultTools } from "./codeModeVaultTools.ts";
+import { callCodeModeDirectTool, codeModeDirectTools } from "./codeModeDirectTools.ts";
 import { resolveScript } from "./recipeScript.ts";
 import { forModel } from "./modelErrors.ts";
 import type { RequestId } from "./jsonRpc.ts";
@@ -378,8 +378,8 @@ export function codeModeTools(context: ToolContext, session: AgentSession): Tool
   // Asking for more is offered as it is in tools mode: only where the person can be asked.
   const access = accessTool(context, session);
   if (access !== null) tools.push(access);
-  // The vault writes a run refuses are direct tools beside these four (ADR-0515).
-  tools.push(...codeModeVaultTools(context, session));
+  // What a run cannot do, a vault write or a whole export, is a direct tool beside these (ADR-0515).
+  tools.push(...codeModeDirectTools(context, session));
   return tools;
 }
 
@@ -439,9 +439,9 @@ export async function callCodeModeTool(
       // Asking for more runs as it does in tools mode.
       case GATEWAY_TOOLS.access:
         return await callTool(context, session, name, args);
-      // A vault write a run cannot make, as the same tool in tools mode (ADR-0515).
+      // What a run cannot do, as the same tool in tools mode (ADR-0515).
       default:
-        return await callCodeModeVaultTool(context, session, name, args);
+        return await callCodeModeDirectTool(context, session, name, args);
     }
   } catch (error) {
     if (error instanceof InputError) return refused(inputRefusalCode(error.path), error.message);
@@ -568,6 +568,20 @@ async function runOne(
 }
 
 /**
+ * What a run left out of its answer, a line for each: how much of its output, and why its return
+ * value is not there. The structured answer counts both, but an agent often reads the text alone, and
+ * output cut without a word reads as all there was.
+ */
+function leftOut({ output, omitted, returnNote }: TransactedRun["result"]): string[] {
+  const cut = `Output cut: it logged ${output.length + omitted} characters and ${output.length} ` +
+    "came back. Log less, or the rest in another run.";
+  return [
+    ...(omitted > 0 ? [cut] : []),
+    ...(returnNote === undefined ? [] : [`No return value came back: ${returnNote}.`]),
+  ];
+}
+
+/**
  * What a run answers: its output, its return value, the change it made or would make, or why it
  * applied nothing.
  */
@@ -587,8 +601,9 @@ export function runAnswer(run: TransactedRun): ToolResult {
     ...(result.error === undefined ? {} : { error: result.error }),
     ...(run.refused === undefined ? {} : { refused: run.refused }),
   };
-  // The script's own output first, then how the run ended.
+  // The script's own output first, then what was left out of it, then how the run ended.
   const lines = result.output.length > 0 ? [result.output] : [];
+  lines.push(...leftOut(result));
   if (result.error !== undefined) {
     const line = result.error.line === undefined ? "" : ` (line ${result.error.line})`;
     lines.push(`Error ${result.error.code}${line}: ${result.error.message}`);

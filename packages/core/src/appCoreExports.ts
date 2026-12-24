@@ -17,9 +17,15 @@ import {
   type ExportFormat,
   exportLinks,
   NO_VAULT_BOARDS,
+  notesToWorkOut,
+  type NoteText,
   type TreeEntry,
   type VaultBoards,
 } from "@notorious/model";
+import type { NoteWorkedOut } from "@notorious/solve-engine";
+import type { BoardSnapshot } from "./boardView.ts";
+import { workNotes } from "./noteWork.ts";
+import { openedView } from "./openedViews.ts";
 import { vaultBoardsFromTree } from "./vaultBoards.ts";
 import { MAIN_WINDOW } from "./windowSession.ts";
 import { VAULT_WORKER_GONE } from "./vaultThread.ts";
@@ -173,6 +179,29 @@ export abstract class AppCoreExports extends AppCoreTree {
   }
 
   /**
+   * The results of `notes` of `board`, by note, each worked out from the text given (noteWork.ts):
+   * from the person's view when the board is open with that text, else from the Solve pool.
+   */
+  protected async notesWorkedOut(
+    board: string,
+    notes: readonly NoteText[],
+  ): Promise<Map<string, NoteWorkedOut>> {
+    const opening = this.views.get(board);
+    const view = opening === undefined ? null : await openedView(opening);
+    return await workNotes(this.solve, view, notes);
+  }
+
+  /**
+   * The whole board as an export writes it: every note with the results of the text it has now, also
+   * on a board nobody has open, whose notes are still to be worked out when it is asked for.
+   */
+  protected async boardToWrite(board: string): Promise<BoardSnapshot> {
+    const snapshot = await this.openBoard(board);
+    const worked = await this.notesWorkedOut(board, notesToWorkOut(snapshot.blocks));
+    return { ...snapshot, results: [...worked].map(([block, note]) => ({ block, ...note })) };
+  }
+
+  /**
    * Writes a board into a folder outside the vault, in an open format (exportThread.ts).
    */
   override async exportBoard(
@@ -186,7 +215,7 @@ export abstract class AppCoreExports extends AppCoreTree {
     const known = this.boards(window).find((entry) => entry.id === board);
     if (known === undefined) throw boardMissing(`no board ${board.slice(0, 64)}`);
     const resolved = await this.exportFolder(folder, window);
-    const snapshot = await this.openBoard(board);
+    const snapshot = await this.boardToWrite(board);
     const links = exportLinks(await this.vaultBoards(window));
     return this.wrote(
       await exportToFolder(
@@ -479,7 +508,7 @@ export abstract class AppCoreExports extends AppCoreTree {
           continue;
         }
         taken.add(entry.documentId);
-        const snapshot = await this.openBoard(entry.documentId);
+        const snapshot = await this.boardToWrite(entry.documentId);
         const item = { folders: [], board: boardForExport(entry.name, snapshot, entry.documentId) };
         added.push(item);
         queue.push(item);

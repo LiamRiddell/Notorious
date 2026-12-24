@@ -167,18 +167,18 @@ Deno.test("an agent's note read is worked out through the same gate: nothing whi
   await withNote(async (core, board, events) => {
     // Off in Labs: the worker is not asked, the answer is none.
     await core.runCommand("app.plugin.set", { name: "solve", value: "off" });
-    assertEquals(await core.agentSolve(`${board}:n1`, "12 * 4"), null);
+    const asked = (text: string) => core.agentSolve(board, [{ id: "n1", text }]);
+    assertEquals(await asked("12 * 4"), new Map());
     await core.runCommand("app.plugin.set", { name: "solve", value: "on" });
     await until(() => (lastResults(events) ?? 0) > 0);
-    // On: the same text is worked out, under a key that is not the person's own copy.
-    const worked = await core.agentSolve(`${board}:n1`, "12 * 4\nsecond line = 3 m + 4 m");
-    assertEquals(worked?.lines[0]?.text, "48");
+    // On: the text the person's card shows is answered as the card has it, and another text of the
+    // same note is worked out apart from the person's own copy.
+    assertEquals((await asked("12 * 4")).get("n1")?.lines[0]?.text, "48");
+    const other = await asked("12 * 5\nsecond line = 3 m + 4 m");
+    assertEquals(other.get("n1")?.lines[0]?.text, "60");
     // Hostile text is only text: the answer is lines or none, never a crash.
-    const hostile = await core.agentSolve(
-      `${board}:n1`,
-      "<script>alert(1)</script>\n__proto__ = 1",
-    );
-    assert(hostile === null || Array.isArray(hostile.lines));
+    const hostile = (await asked("<script>alert(1)</script>\n__proto__ = 1")).get("n1");
+    assert(hostile === undefined || Array.isArray(hostile.lines));
     // The person's own results are untouched by the agent's read.
     assert((lastResults(events) ?? 0) > 0);
   });

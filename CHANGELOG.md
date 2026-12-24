@@ -2,6 +2,17 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.42 (2026-12-24)
+
+### Added
+
+- An agent can now export a board as Markdown, CSV or JSON Canvas, the same files the Export dialog writes. It gets each file's name and text, since only you choose a folder. An agent limited to some boards is never told the name of another.
+
+### Fixed
+
+- Exporting thousands of cards with the same name, or none, as Markdown no longer freezes the app for seconds.
+- An export now holds the sums of every note, also on boards you haven't opened since the app started. Before, exporting a project or the vault could write those notes without their results.
+
 ## 0.35.41 (2026-12-24)
 
 ### Changed

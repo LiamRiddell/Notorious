@@ -185,7 +185,8 @@ export function scriptLiteral(value: unknown): string {
 }
 
 /**
- * The example as a script line: a read logs what it answers, a write awaits its result.
+ * The example as a script line: a read logs what it answers, or the part of it the command's
+ * `exampleReads` takes, and a write awaits its result.
  */
 export function exampleOf(command: Command): string {
   const input = exampleInput(command);
@@ -193,5 +194,7 @@ export function exampleOf(command: Command): string {
     ? ""
     : scriptLiteral(input);
   const call = `await ${callOf(command)}(${argument})`;
-  return command.effect === "read" ? `console.log(${call});` : `${call};`;
+  if (command.effect !== "read") return `${call};`;
+  const logged = command.exampleReads === undefined ? call : `(${call})${command.exampleReads}`;
+  return `console.log(${logged});`;
 }

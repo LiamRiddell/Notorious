@@ -23,16 +23,15 @@ import {
   CanceledError,
   IOError,
   LimitExceededError,
-  NotFoundError,
   NotoriousError,
   toNotoriousError,
 } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import {
-  blocksOffBoard,
+  type BoardFiles,
+  boardFiles,
   type ContentExport,
   type ExportBoard,
-  exportBoard,
   type ExportBoardAt,
   exportCollection,
   type ExportFile,
@@ -42,7 +41,6 @@ import {
   type ExportTemplate,
   NO_EXPORT_LINKS,
   NO_VAULT_BOARDS,
-  selectedForExport,
   type VaultBoards,
 } from "@notorious/model";
 import {
@@ -134,20 +132,6 @@ export function boardExportOptions(
 }
 
 /**
- * Refuses a selection that names a block the board does not hold, by the first such id (cut to 64
- * characters) and how many there are, before anything is written (#2612).
- */
-function refuseBlocksOffBoard(board: ExportBoard, selection: readonly string[]): void {
-  const missing = blocksOffBoard(board, selection);
-  if (missing.length === 0) return;
-  throw new NotFoundError({
-    code: "item.not-found",
-    message: `no block ${(missing[0] ?? "").slice(0, 64)} on the board`,
-    context: { what: "block", count: missing.length },
-  });
-}
-
-/**
  * Writes `snapshot` as `format` into `folder`, which must already exist and be resolved
  * (canonicalFolder), through an export worker fenced to it, with each picture's original read
  * through `pictures` and the drive's free space asked of `space` first. `input` is the command's
@@ -166,26 +150,17 @@ export function exportToFolder(
   space: SpaceProbe = NO_SPACE_PROBE,
   input: unknown = null,
 ): Promise<ExportResult> {
-  const renames: ExportRename[] = [];
-  const options = boardExportOptions(input);
-  // JSON Canvas is always the whole board; the text formats may be of a selection.
-  const selection = format === "canvas" ? null : options.selection;
-  const { keepColors } = options;
-  const whole = { ...boardForExport(name, snapshot), links };
+  const board = { ...boardForExport(name, snapshot), links };
+  const { keepColors, selection } = boardExportOptions(input);
+  let made: BoardFiles;
   try {
-    if (selection !== null) refuseBlocksOffBoard(whole, selection);
+    made = boardFiles(board, { format, blocks: selection, keepColors });
   } catch (error) {
     return Promise.reject(toNotoriousError(error, "core"));
   }
-  const files = exportBoard(
-    selection === null ? whole : selectedForExport(whole, selection),
-    format,
-    renames,
-    { keepColors },
-  );
-  return writeToFolder(named(files, format, fileName), folder, progress, pictures, {
+  return writeToFolder(named(made.files, format, fileName), folder, progress, pictures, {
     space,
-    renames,
+    renames: made.renamed,
   });
 }
 

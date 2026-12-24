@@ -5,6 +5,7 @@
  * with their counts. It holds nothing about the key, the session, the time or the vault, so the
  * same commands always give the same bytes and a provider's prompt cache keeps it.
  */
+import { DEFAULT_LIMITS } from "./runTypes.ts";
 
 /**
  * The preamble's opening: how a script reaches Notorious.
@@ -33,9 +34,23 @@ const LAYOUT_STACK_ONLY =
   '  await board.layout.stack(stickies, { direction: "row" });               // one after another\n\n';
 
 /**
- * The rest of the opening, after the layout line.
+ * How much one run hands back, so a script takes what it needs and never logs a whole board to find
+ * the end missing.
  */
-const OPENING_END =
+const HANDS_BACK = "One run hands back at most " +
+  `${DEFAULT_LIMITS.outputCharacters} characters of output and as many of its return value, and ` +
+  "says when it left some out. ";
+
+/**
+ * Where whole files come from, named only while the command is offered.
+ */
+const WHOLE_EXPORT = "For a board's whole Markdown, CSV or JSON Canvas files, call the " +
+  "board_export_files tool beside notorious_run. ";
+
+/**
+ * The rest of the opening, after the layout line, up to what a run hands back.
+ */
+const OPENING_MIDDLE =
   "Types are checked before the run (not in a session run): a mistake is refused with its line and " +
   "nothing runs, and a call with wrong input is refused when it runs. A " +
   "refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says " +
@@ -45,7 +60,12 @@ const OPENING_END =
   "functions and classes for your next run here (a failed run ends the session). Pass recipe: an id " +
   "from vault_recipe_list in place of script to run a saved script, under your own scope. A script " +
   "cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, " +
-  "store a picture): the vault_ tools beside notorious_run do that. The script runs in a small " +
+  "store a picture): the vault_ tools beside notorious_run do that. ";
+
+/**
+ * The end of the opening.
+ */
+const OPENING_END = "The script runs in a small " +
   "sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is " +
   "there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).\n\n";
 
@@ -96,9 +116,10 @@ export function preambleOf(
   namespaces: readonly { readonly namespace: string; readonly count: number }[],
   layoutEngines = true,
   describeExample: string | null = "board.frame.wrap",
+  exportsFiles = false,
 ): string {
   const opening = OPENING_START + (layoutEngines ? LAYOUT_WITH_ENGINES : LAYOUT_STACK_ONLY) +
-    OPENING_END;
+    OPENING_MIDDLE + HANDS_BACK + (exportsFiles ? WHOLE_EXPORT : "") + OPENING_END;
   const listed = namespaces.map(({ namespace, count }) => `${namespace} (${count})`).join(", ");
   return `${opening}The API has ${size} commands. ${
     findingOf(exampleNamespace(namespaces), describeExample)

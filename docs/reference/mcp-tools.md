@@ -3023,6 +3023,29 @@ Command `board.connector.check`, reads only.
 | `limits.outgoing` | no       | whole number from 0 to 10000. The most connectors that may leave the first block, counting this one.      |
 | `limits.incoming` | no       | whole number from 0 to 10000. The most connectors that may arrive at the second block, counting this one. |
 
+### `board_export_files`
+
+Export a board as Markdown, CSV or JSON Canvas: Answers a board as files of an open format: each
+file's `name` and whole `text`, the same ones the Export dialog writes for a person, with each
+note's worked results. `blocks` narrows markdown and csv to some blocks and what their frames hold.
+`pictures` counts the picture files the dialog would write too, and `renamed` lists the names
+changed so every system accepts them. The board is read as it is now, your own edits and those of
+the run you ask in included. A link to a board you may not use says only that it is not available to
+you. An export past 10,000 files or 4,000,000 characters is refused, never cut, and says what to ask
+for instead. A script's run hands back far less than that, so call the board_export_files tool
+itself for whole files, and make the call in a script to look at them or work on their text. Nothing
+on the board changes and nothing is written to a folder: only a person chooses one, in the Export
+dialog.
+
+Command `board.export.files`, reads only.
+
+| Field        | Required | Value                                                                                                                                                                                                                                                     |
+| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `board`      | yes      | The board's id, as `board_list` gives it.                                                                                                                                                                                                                 |
+| `format`     | yes      | "canvas", "markdown", "csv". markdown (a file for each card, named by its title or first words, and lists of the rest), csv (a file for each kind of block) or canvas (one JSON Canvas file).                                                             |
+| `blocks`     | no       | list of 1 to 10000 (text, up to 64 characters, matching `^[A-Za-z0-9_-]{1,64}$`), none twice. For markdown or csv, the blocks to write, with what their frames hold; the whole board when left out. Refused with canvas, which is always the whole board. |
+| `keepColors` | no       | true or false. For markdown, whether text colors are kept as HTML spans and highlights as <mark> with their color; left out, colors are dropped and a highlight is a bare <mark>.                                                                         |
+
 ### `board_find`
 
 Find on the board: Finds the blocks and connectors of the board whose words match `query`, as the

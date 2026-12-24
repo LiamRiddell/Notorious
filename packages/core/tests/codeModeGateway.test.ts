@@ -101,7 +101,7 @@ function structuredOf(result: Record<string, unknown>): Record<string, unknown> 
   return isRecord(content) ? content : {};
 }
 
-Deno.test("code mode gateway: a key in Code Mode is offered Code Mode's tools alone", async () => {
+Deno.test("code mode gateway: a key in Code Mode is offered Code Mode's tools and the export alone", async () => {
   const { open, tools, call, close } = setUp();
   try {
     const code = open("code");
@@ -109,8 +109,10 @@ Deno.test("code mode gateway: a key in Code Mode is offered Code Mode's tools al
       "notorious_run",
       "notorious_api_search",
       "notorious_api_describe",
+      "board_export_files",
     ]);
-    // No hybrid: a command's own tool is unknown to a key in Code Mode, and the reverse.
+    // The export's answer is larger than a run hands back, so it is a tool of its own (ADR-0515).
+    // No hybrid beyond that: any other command's tool is unknown to a key in Code Mode, and the reverse.
     const own = await call(code.session, "board_block_move", { board: BOARD, id: "a", x: 1, y: 1 });
     assert("error" in own && String(own["error"]).includes("unknown tool"), JSON.stringify(own));
     const plain = open("tools", WRITER, "fedcba9876543210");
@@ -310,6 +312,7 @@ Deno.test("code mode gateway: a mode change moves a connected session at once an
       "notorious_run",
       "notorious_api_search",
       "notorious_api_describe",
+      "board_export_files",
     ]);
     // The same mode again tells no one, and another agent's sessions are left as they are.
     assertEquals(gateway.setAgentMode("abcdef0123456789", "code"), 0);

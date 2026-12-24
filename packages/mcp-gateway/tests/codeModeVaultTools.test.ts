@@ -1,6 +1,7 @@
 /**
- * The vault writes a Code Mode session is offered as direct tools (ADR-0515, amending ADR-0413,
- * #2949): the set is listed beside Code Mode's own tools and nothing else of the vault is; a call
+ * What a Code Mode session is offered as direct tools (ADR-0515, amending ADR-0413, #2949, #3986): the
+ * vault writes, and the read whose answer a run has no room for (`codeModeDirectExport.test.ts` asks
+ * it). The set is listed beside Code Mode's own tools and nothing else of the vault is; a call
  * to one is the call tools mode makes, with the same scope check, so a read only key and a key
  * scoped to some boards are refused honestly and the core hears nothing; a tool outside the set is
  * unknown in Code Mode; the set costs a small part of the tools-mode list; and hostile arguments
@@ -15,6 +16,7 @@ import { inProcessPair } from "@notorious/protocol";
 import {
   AgentSession,
   CODE_MODE_VAULT_WRITES,
+  CODE_MODE_WHOLE_READS,
   McpGateway,
   type Scope,
   type VaultRunner,
@@ -183,7 +185,8 @@ Deno.test("each tool of the set is the tool tools mode lists, byte for byte", as
   };
   const inCode = byName(code.result);
   const inTools = byName(tools.result);
-  for (const command of CODE_MODE_VAULT_WRITES) {
+  for (const command of [...CODE_MODE_VAULT_WRITES, ...CODE_MODE_WHOLE_READS]) {
+    assert(inCode.has(tool(command)), command);
     assertEquals(inCode.get(tool(command)), inTools.get(tool(command)), command);
   }
 });

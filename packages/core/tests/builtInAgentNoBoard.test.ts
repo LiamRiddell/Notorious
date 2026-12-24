@@ -358,6 +358,7 @@ const READ_ONLY_TOOLS: readonly string[] = [
   "board_block_info",
   "board_block_read",
   "board_blocks_copy",
+  "board_export_files",
   "board_find",
   "board_list",
   "board_note_read",

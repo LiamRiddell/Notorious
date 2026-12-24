@@ -13,7 +13,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { PROTOTYPE_WORDS } from "#test-kit";
 import { CollaborationServer } from "@notorious/collaboration-server";
-import { MAX_VAULT_SEARCH_LIMIT } from "@notorious/commands";
+import { createRegistry, MAX_VAULT_SEARCH_LIMIT } from "@notorious/commands";
 import { Board } from "@notorious/model";
 import { AgentSession, CodeModeRunner, McpGateway } from "@notorious/mcp-gateway";
 import { IsolateLoader } from "@notorious/mcp-code-mode";
@@ -162,18 +162,18 @@ Deno.test("answer schemas: each read's answer holds to its schema, from a real b
   }
 });
 
-Deno.test("answer schemas: the tools give each schema as outputSchema, and no other tool has one", async () => {
+Deno.test("answer schemas: each command that declares an answer gives it as its tool's outputSchema", async () => {
   const { open, ask, close } = setUp();
   try {
     const listed = await ask(open("tools"), "tools/list", {});
     const tools = Array.isArray(listed["tools"]) ? listed["tools"].filter(isRecord) : [];
-    const withSchema = tools.filter((tool) => tool["outputSchema"] !== undefined)
-      .map((tool) => String(tool["name"])).sort();
-    assertEquals(withSchema, [
-      "board_block_read",
-      "board_find",
-      "vault_search",
-    ]);
+    // Read from the registry, so a command that declares an answer later is held to it too. The
+    // answers of every such tool are checked in `apps/desktop/tests/toolAnswerSchemas.test.ts`.
+    const registry = createRegistry();
+    for (const tool of tools) {
+      assertEquals(tool["outputSchema"], registry.fromTool(tool["name"])?.output?.json);
+    }
+    assert(tools.some((tool) => tool["outputSchema"] !== undefined));
     const read = tools.find((tool) => tool["name"] === "board_block_read");
     assertEquals(read?.["outputSchema"], BLOCK_READ_ANSWER.json);
   } finally {

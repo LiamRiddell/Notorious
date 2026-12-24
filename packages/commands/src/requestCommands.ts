@@ -12,6 +12,7 @@ import {
   FRAGMENT_VERSION,
 } from "@notorious/model/fragment";
 import { type BlocksMessage, MAX_LOCK_BLOCKS } from "@notorious/protocol";
+import { BOARD_EXPORT_FILES } from "./boardExportCommand.ts";
 import { FIELDS } from "./boardCommandInputs.ts";
 import { copyAnswer } from "./copyPlans.ts";
 import { FIND_INPUT, findAnswer, type FindFilter, findSearch } from "./findPlans.ts";
@@ -150,6 +151,7 @@ const NOTE_READ: RequestCommand<NoteReadInput> & { readonly name: "board.note.re
 export const REQUEST_COMMANDS: readonly RequestCommand[] = [
   FIND,
   NOTE_READ,
+  BOARD_EXPORT_FILES,
   withOutput(
     BLOCK_READ_ANSWER,
     request(

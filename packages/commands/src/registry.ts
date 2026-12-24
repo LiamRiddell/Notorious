@@ -120,6 +120,13 @@ export interface CommandBase<Input> {
    * it, an example is made from the schema.
    */
   readonly example?: Readonly<Record<string, unknown>>;
+  /**
+   * For a read whose whole answer can be more than a run hands back (`board.export.files`): what its
+   * example takes of the answer before it logs it, as the script writes it after the call
+   * (`.files.length`), so an agent that copies the example is not answered cut. Without it the
+   * example logs the whole answer.
+   */
+  readonly exampleReads?: string;
 }
 
 /**

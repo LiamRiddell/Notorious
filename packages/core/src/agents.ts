@@ -70,7 +70,7 @@ export interface AgentEndpointOptions {
    */
   readonly find?: FindRunner;
   /**
-   * Works a note out with Solve, for `board.note.read`.
+   * Works notes out with Solve, for `board.note.read` and `board.export.files`.
    */
   readonly solve?: SolveRunner;
   /**
@@ -117,7 +117,7 @@ export function agentRunners(
     },
     vault: core.agentVaultRunner,
     find: (board, query, kinds, vault) => core.agentFind(board, query, kinds, vault),
-    solve: (key, text) => core.agentSolve(key, text),
+    solve: (board, notes) => core.agentSolve(board, notes),
     requestAccess: core.agentWiden,
     newThread: () => newId(),
     ...(withThreads ? { threads: agentThreads(core) } : {}),

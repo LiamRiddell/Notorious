@@ -257,6 +257,34 @@ export function firstWords(text: string): string {
 }
 
 /**
+ * The next number to try for a name given out before, by the set of names it was given out from. A
+ * board of thousands of untitled cards asks for the same name thousands of times, and counting up
+ * from 2 for each held the core's thread for seconds. Names are only ever added to a set, so a
+ * number passed once is never free again.
+ */
+const NEXT_NUMBERS: WeakMap<ReadonlySet<string>, Map<string, number>> = new WeakMap();
+
+/**
+ * `stem` with `extension`, or the first of `stem (2)`, `stem (3)` and on that is not one of
+ * `taken`, compared without case.
+ */
+function freeName(stem: string, extension: string, taken: ReadonlySet<string>): string {
+  const plain = `${stem}${extension}`;
+  const key = plain.toLowerCase();
+  if (!taken.has(key)) return plain;
+  const numbers = NEXT_NUMBERS.get(taken) ?? new Map<string, number>();
+  NEXT_NUMBERS.set(taken, numbers);
+  let number = numbers.get(key) ?? 2;
+  let candidate = `${stem} (${number})${extension}`;
+  while (taken.has(candidate.toLowerCase())) {
+    number += 1;
+    candidate = `${stem} (${number})${extension}`;
+  }
+  numbers.set(key, number + 1);
+  return candidate;
+}
+
+/**
  * A file name Windows, macOS and Linux all accept, made from `name` with `extension`, and not
  * one of `taken` (compared without case, as Windows does): characters a name may not hold
  * become spaces, control and invisible characters go, leading and trailing dots and spaces go, a
@@ -290,10 +318,7 @@ export function safeFileName(
   // A name Windows keeps for a device, whatever follows its first dot (#799).
   const device = isDeviceName(stem);
   if (device) stem = `_${stem}`;
-  let candidate = `${stem}${extension}`;
-  for (let number = 2; taken.has(candidate.toLowerCase()); number++) {
-    candidate = `${stem} (${number})${extension}`;
-  }
+  const candidate = freeName(stem, extension, taken);
   taken.add(candidate.toLowerCase());
   // A name a system would refuse is told; one only cut short, numbered or left blank is not.
   if (renamed !== undefined && given.trim() !== "" && (device || cleaned !== given)) {

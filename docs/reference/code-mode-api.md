@@ -19,14 +19,14 @@ To find blocks and lay them out, use board.query and board.layout:
   const stickies = await board.query({ kind: "sticky", text: "todo" });   // typed handles
   await board.layout.grid(stickies, { columns: 3 });                      // or .stack, .tree
 
-Types are checked before the run (not in a session run): a mistake is refused with its line and nothing runs, and a call with wrong input is refused when it runs. A refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says what would help. All edits of one run are one change and one undo step on one board, or nothing if the script fails. Pass preview: true to see the change without applying it. Pass session: true to keep the script's top-level variables, functions and classes for your next run here (a failed run ends the session). Pass recipe: an id from vault_recipe_list in place of script to run a saved script, under your own scope. A script cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, store a picture): the vault_ tools beside notorious_run do that. The script runs in a small sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).
+Types are checked before the run (not in a session run): a mistake is refused with its line and nothing runs, and a call with wrong input is refused when it runs. A refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says what would help. All edits of one run are one change and one undo step on one board, or nothing if the script fails. Pass preview: true to see the change without applying it. Pass session: true to keep the script's top-level variables, functions and classes for your next run here (a failed run ends the session). Pass recipe: an id from vault_recipe_list in place of script to run a saved script, under your own scope. A script cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, store a picture): the vault_ tools beside notorious_run do that. One run hands back at most 65536 characters of output and as many of its return value, and says when it left some out. For a board's whole Markdown, CSV or JSON Canvas files, call the board_export_files tool beside notorious_run. The script runs in a small sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).
 
-The API has 244 commands. Find what you need before you write the script:
+The API has 245 commands. Find what you need before you write the script:
   notorious_api_search({ query: "move blocks into a frame" })  ranked commands, one line each
   notorious_api_search({ query: "board.block.*" })             one namespace
   notorious_api_describe({ names: ["board.frame.wrap"] })      declarations and an example
 
-Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.tag (4), vault.style (4), board.blocks (3), board.export (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1), vault.thread (1).
+Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.export (4), board.tag (4), vault.style (4), board.blocks (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1), vault.thread (1).
 ```
 
 ## The declarations
@@ -1805,6 +1805,38 @@ interface BoardApi {
     }): Promise<EditResult>;
   };
   readonly export: {
+    /**
+     * Export a board as Markdown, CSV or JSON Canvas. Answers a board as files of an open format: each file's `name` and whole `text`, the same ones the Export dialog writes for a person, with each note's worked results. `blocks` narrows markdown and csv to some blocks and what their frames hold. `pictures` counts the picture files the dialog would write too, and `renamed` lists the names changed so every system accepts them. The board is read as it is now, your own edits and those of the run you ask in included. A link to a board you may not use says only that it is not available to you. An export past 10,000 files or 4,000,000 characters is refused, never cut, and says what to ask for instead. A script's run hands back far less than that, so call the board_export_files tool itself for whole files, and make the call in a script to look at them or work on their text. Nothing on the board changes and nothing is written to a folder: only a person chooses one, in the Export dialog.
+     * Reads only. Tool: board_export_files.
+     * @example console.log((await notorious.board(boardId).export.files({ format: "markdown" })).files.map((file) => [file.name, file.text.length]));
+     */
+    files(input: {
+      /** markdown (a file for each card, named by its title or first words, and lists of the rest), csv (a file for each kind of block) or canvas (one JSON Canvas file). */
+      format: "canvas" | "markdown" | "csv";
+      /** For markdown or csv, the blocks to write, with what their frames hold; the whole board when left out. Refused with canvas, which is always the whole board (1 to 10000 items). */
+      blocks?: string[];
+      /** For markdown, whether text colors are kept as HTML spans and highlights as <mark> with their color; left out, colors are dropped and a highlight is a bare <mark>. */
+      keepColors?: boolean;
+    }): Promise<{
+      /** The board's last change in the files (0 to 9007199254740991). */
+      seq: number;
+      /** (at most 10000 items). */
+      files: Array<{
+        /** The file's name, as the dialog writes it (1 to 200 characters). */
+        name: string;
+        /** The file's whole text, as the dialog writes it. CSV starts with a byte order mark (U+FEFF), which spreadsheets want: drop it before you parse the text yourself (at most 4000000 characters). */
+        text: string;
+      }>;
+      /** How many picture files the dialog writes beside these; none is in the answer (0 to 9007199254740991). */
+      pictures: number;
+      /** (at most 10000 items). */
+      renamed: Array<{
+        /** (at most 300 characters). */
+        from: string;
+        /** (1 to 200 characters). */
+        to: string;
+      }>;
+    }>;
     /**
      * Export the board as an image. Answers the PNG a person's Export board saves as a picture: the blocks named, or the whole board when none are, what their frames hold and the connectors between them included, painted by the window showing the board. It writes no file: a person chooses the folder. With `area` only that part of the board is painted, as a person draws it; with `width` the picture is that many pixels wide in place of `scale` (never both); with `type` jpg it is a JPEG, painted on the board's color (a transparent background is refused invalid). With no window showing the board this is refused no_board; a picture wider or taller than 8,192 pixels is scaled down to fit, which the answer says; one larger than 16 MB after two repaints at a smaller scale (the answer says it was scaled down) is refused too_large; more than 10,000 top level blocks are refused invalid; an area that holds none of the board's blocks is refused missing.
      * Reads only. Tool: board_export_image.

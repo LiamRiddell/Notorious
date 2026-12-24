@@ -78,6 +78,7 @@ export {
 } from "./src/supervisor.ts";
 export {
   type AgentEndpointOptions,
+  agentRunners,
   agentThreads,
   createAgentGateway,
   FULL_ACCESS,

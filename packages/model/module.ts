@@ -351,6 +351,13 @@ export { type ExportLineResult, textWithResults } from "./src/blocks/exportParts
 export { CONTENT_TOP_NAMES, contentLinkLine } from "./src/exportContentLinks.ts";
 export { blocksOffBoard, selectedForExport } from "./src/exportSelection.ts";
 export {
+  type BoardFiles,
+  boardFiles,
+  type BoardFilesAsked,
+  notesToWorkOut,
+  type NoteText,
+} from "./src/boardFiles.ts";
+export {
   EXPORT_EXTENSIONS,
   exportedAssetName,
   exportExtension,

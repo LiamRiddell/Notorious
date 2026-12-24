@@ -189,6 +189,7 @@ Deno.test("commands: every request builds the protocol request it names", () => 
     "board.block.read": {},
     "board.find": { query: "budget" },
     "board.note.read": { id: "a" },
+    "board.export.files": { format: "csv" },
     "board.blocks.copy": { ids: ["a"] },
     "board.style.copy": { id: "a" },
     "board.block.info": { ids: ["a"] },

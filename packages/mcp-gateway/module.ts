@@ -108,7 +108,7 @@ export {
   type SessionApi,
   sessionApi,
 } from "./src/codeModeTools.ts";
-export { CODE_MODE_VAULT_WRITES } from "./src/codeModeVaultTools.ts";
+export { CODE_MODE_VAULT_WRITES, CODE_MODE_WHOLE_READS } from "./src/codeModeDirectTools.ts";
 export { CANCEL_NOTIFICATION } from "./src/runCancel.ts";
 export {
   MAX_PROGRESS_LINE,

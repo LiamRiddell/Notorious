@@ -576,6 +576,13 @@ export {
   type VaultSearchPointed,
 } from "./src/vaultSearch.ts";
 export {
+  BOARD_EXPORT_FILES,
+  BOARD_EXPORT_FILES_ANSWER,
+  BOARD_EXPORT_FILES_INPUT,
+  type BoardExportFilesInput,
+  MAX_AGENT_EXPORT_CHARACTERS,
+} from "./src/boardExportCommand.ts";
+export {
   AGENT_CONTENT_RUN,
   AGENT_CONTENT_RUN_ANSWER,
   AGENT_CONTENT_RUN_INPUT,

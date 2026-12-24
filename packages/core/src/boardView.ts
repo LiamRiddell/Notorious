@@ -26,6 +26,7 @@ import {
   foreignBlock,
   foreignBlocks,
   freeInTurn,
+  type NoteText,
   settleParents,
 } from "@notorious/model";
 import {
@@ -36,7 +37,6 @@ import {
   type Layer,
   type LockDetails,
   type PresenceEntry,
-  ProtocolError,
   sameAnchor,
   sameConnectorStyle,
   sameLabels,
@@ -48,10 +48,10 @@ import {
   type VoteState,
 } from "@notorious/protocol";
 import type { NoteWorkedOut, SolvePriority } from "@notorious/solve-engine";
-import { isExpected } from "@notorious/validation/errors";
 import { yieldToEventLoop } from "@notorious/common";
 import { logFailure } from "./failureLog.ts";
 import type { BoardEvent, BoardPatch, NoteResults } from "./boardEvents.ts";
+import { WorkedNotes } from "./workedNotes.ts";
 
 export type { BoardEvent, BoardPatch, NoteResults };
 
@@ -333,14 +333,9 @@ export class BoardView {
   readonly #emit: (event: BoardEvent) => void;
   readonly #solve: Solve;
   /**
-   * Each note's text as last worked out, so only a changed text is worked out again.
+   * The board's notes as Solve has them worked out.
    */
-  readonly #texts = new Map<string, string>();
-  readonly #results = new Map<string, NoteWorkedOut>();
-  /**
-   * The notes sent to be worked out and not yet answered, which a new view can move up.
-   */
-  readonly #waiting = new Set<string>();
+  readonly #notes: WorkedNotes;
   /**
    * The part of the board on the person's screen, as their presence last said, or null before
    * it has said.
@@ -386,6 +381,10 @@ export class BoardView {
     this.#replica = replica;
     this.#emit = emit;
     this.#solve = solve;
+    this.#notes = new WorkedNotes(
+      solve,
+      (results) => this.#emit({ type: "board.results", board, results }),
+    );
     this.#connectors = replica.connectors();
     this.#startView = JSON.stringify(replica.startView());
     this.#background = JSON.stringify(replica.background());
@@ -515,21 +514,15 @@ export class BoardView {
   #work(block: Block, priority: SolvePriority): void {
     if (this.#solve.isOn?.() === false || blockDefinition(block.kind)?.solve !== true) return;
     if (block.foreign === true) return;
-    if (this.#texts.get(block.id) === block.text) return;
-    this.#texts.set(block.id, block.text);
-    this.#waiting.add(block.id);
-    this.#solve.work(block.id, block.text, priority).then((answer) => {
-      if (answer === null) return;
-      this.#waiting.delete(block.id);
-      this.#results.set(block.id, answer);
-      const results = { block: block.id, ...answer };
-      this.#emit({ type: "board.results", board: this.board, results });
-    }, (error) => {
-      // A note Solve cannot work out shows no results; the board itself is unaffected. A Solve
-      // worker that stopped is its pool's to log, and anything else is logged here.
-      this.#waiting.delete(block.id);
-      if (!isExpected(error, [ProtocolError])) logFailure(error);
-    });
+    this.#notes.work(block, priority);
+  }
+
+  /**
+   * The results of `notes` this view has worked out of the very texts given, by note, waiting for
+   * the ones being worked out now (workedNotes.ts).
+   */
+  workedOut(notes: readonly NoteText[]): Promise<Map<string, NoteWorkedOut>> {
+    return this.#notes.workedOut(notes);
   }
 
   /**
@@ -546,7 +539,7 @@ export class BoardView {
    * same way. A collapsed note, or one off the screen, stays where it is.
    */
   #moveUp(block: Block): void {
-    if (this.#area === null || !this.#waiting.has(block.id)) return;
+    if (this.#area === null || !this.#notes.waits(block.id)) return;
     if (waitingInArea([block.id], () => block, this.#area).length > 0) {
       this.#solve.prioritize(block.id, "visible");
     }
@@ -558,7 +551,7 @@ export class BoardView {
    * person's screen first.
    */
   recalculate(): void {
-    this.#texts.clear();
+    this.#notes.sendAgain();
     for (const block of this.#blocks()) this.#work(block, this.#unedited(block));
   }
 
@@ -568,12 +561,7 @@ export class BoardView {
    * again. The notes' text is not touched.
    */
   clearResults(): void {
-    for (const block of this.#results.keys()) {
-      this.#emit({ type: "board.results", board: this.board, results: { block, lines: [] } });
-    }
-    this.#results.clear();
-    this.#texts.clear();
-    this.#waiting.clear();
+    this.#notes.clear();
   }
 
   /**
@@ -593,7 +581,7 @@ export class BoardView {
   seen(area: ViewArea): void {
     this.#area = area;
     const blockOf = (id: string) => this.#replica.block(id);
-    for (const id of waitingInArea(this.#waiting, blockOf, area)) {
+    for (const id of waitingInArea(this.#notes.waiting, blockOf, area)) {
       this.#solve.prioritize(id, "visible");
     }
   }
@@ -641,7 +629,7 @@ export class BoardView {
       presence: this.#others(this.client.presenceOf(this.board)),
       vote: this.client.voteOf(this.board),
       session: this.client.peer?.session ?? "",
-      results: [...this.#results].map(([block, answer]) => ({ block, ...answer })),
+      results: this.#notes.results,
       history: this.#history,
       startView: this.#replica.startView(),
       background: this.#replica.background(),
@@ -817,9 +805,7 @@ export class BoardView {
     const block = this.#replica.block(id) ?? foreignBlock(this.#replica, id);
     if (block === undefined) {
       found.removed.push(id);
-      this.#texts.delete(id);
-      this.#results.delete(id);
-      this.#waiting.delete(id);
+      this.#notes.forget(id);
       return;
     }
     found.blocks.push(block);

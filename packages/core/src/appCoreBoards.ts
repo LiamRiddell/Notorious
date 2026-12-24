@@ -31,6 +31,7 @@ import {
   type WriteResultView,
   type WriterView,
 } from "@notorious/protocol";
+import type { NoteText } from "@notorious/model";
 import { newId } from "@notorious/vault";
 import { type NoteWorkedOut } from "@notorious/solve-engine";
 import { MAIN_WINDOW } from "./windowSession.ts";
@@ -415,15 +416,16 @@ export abstract class AppCoreBoards extends AppCoreAgents {
   }
 
   /**
-   * A note's text worked out for an agent's `board.note.read` (#1742): its lines' results and its
-   * Total, as the person's board shows them, through the same Solve gate. Null while Solve is off
-   * (nothing is sent to a worker), when a newer read of the same note overtook this one, or when
-   * the worker could not work the text out; the agent then reads the lines alone. `key` names the
-   * note for the worker apart from the person's own copy of it, so the read never overtakes what
-   * the person types.
+   * The results of notes of `board` an agent reads (`board.note.read`, #1742, and
+   * `board.export.files`), as the person's board shows them and through the same Solve gate, worked
+   * out as a person's export has them (`notesWorkedOut`). A note without any is left out: every one
+   * while Solve is off, when nothing is sent to a worker, and one Solve could not work out.
    */
-  async agentSolve(key: string, text: string): Promise<NoteWorkedOut | null> {
-    return await this.solve.work(`agent:${key}`, text, "visible");
+  agentSolve(
+    board: string,
+    notes: readonly NoteText[],
+  ): Promise<ReadonlyMap<string, NoteWorkedOut>> {
+    return this.notesWorkedOut(board, notes);
   }
 
   /**
