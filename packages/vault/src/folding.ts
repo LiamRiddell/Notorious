@@ -18,8 +18,8 @@
  */
 import { type Retention } from "@notorious/protocol";
 import {
-  ARCHIVE_FORMAT,
   archiveChain,
+  archiveFormatOf,
   type ArchivePiece,
   type Checkpoint,
   type HistoryVersion,
@@ -130,7 +130,7 @@ export function foldPieces(pieces: readonly ArchivePiece[]): ArchivePiece | null
   const last = pieces.at(-1);
   if (first === undefined || last === undefined) return null;
   const checkpoints = foldCheckpoints(pieces.flatMap((piece) => piece.checkpoints));
-  return { format: ARCHIVE_FORMAT, from: first.from, to: last.to, checkpoints };
+  return { format: archiveFormatOf(checkpoints), from: first.from, to: last.to, checkpoints };
 }
 
 /**

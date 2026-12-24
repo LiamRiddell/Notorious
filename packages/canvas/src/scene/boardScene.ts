@@ -122,16 +122,6 @@ export class BoardScene extends BoardSceneOverlay {
   }
 
   /**
-   * The connector whose line is within reach of `screen`, as a press would take it, or undefined
-   * over a card, away from every line or for a point not on the screen. Read only: the dev
-   * feedback tool's board inspection asks it to name a line.
-   */
-  connectorAtScreen(screen: Point): string | undefined {
-    if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return undefined;
-    return this.connectorAt(screenToBoard(this.internalCamera, screen));
-  }
-
-  /**
    * The board rectangle that holds connector `id`'s drawn line, or undefined for none.
    */
   connectorBounds(id: string): Rect | undefined {

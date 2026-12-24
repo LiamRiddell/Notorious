@@ -1,7 +1,7 @@
 /**
  * @module
  * The part of hot apply that runs inside the development page (ADR-0641, docs/architecture/
- * dev-feedback.md, Hot apply). It is the first module of the page's own build, so React Refresh's
+ * dev-page.md, Hot apply). It is the first module of the page's own build, so React Refresh's
  * hook is in place before React DOM starts. Each component file registers what it holds
  * (`notoriousHot.register`, appended by the build); a patch of one file is loaded as a module,
  * checked, and swapped in with React Refresh, which re-renders the components of the swapped
@@ -13,7 +13,6 @@
 /// <reference path="./reactRefresh.d.ts" />
 import * as Refresh from "react-refresh/runtime";
 import { ArgumentError } from "@notorious/validation/errors";
-import { HOT_SWAP_AFTER_EVENT, HOT_SWAP_BEFORE_EVENT } from "./hotEvents.ts";
 
 /**
  * What the page keeps of one registered file.
@@ -212,8 +211,7 @@ function restore(key: string, before: Record<string, unknown>): void {
 }
 
 /**
- * Loads the patch at `url`, checks it and swaps it in. The page's events around the swap let the
- * overlay see the old look and the new one.
+ * Loads the patch at `url`, checks it and swaps it in.
  */
 async function applyPatch(key: string, url: string): Promise<HotOutcome> {
   const file = files.get(key);
@@ -272,10 +270,9 @@ async function swap(
   hot: NonNullable<PatchModule["__notoriousHotModule"]>,
   module: PatchModule,
 ): Promise<HotOutcome> {
-  // Steps: tell the overlay the old look is showing, install and refresh while listening for
-  // errors, undo and refuse on any, else keep the new components and tell the new look is showing.
+  // Steps: install and refresh while listening for errors, undo and refuse on any, else keep the
+  // new components.
   const before = file.components;
-  globalThis.dispatchEvent(new Event(HOT_SWAP_BEFORE_EVENT));
   let reported: unknown[];
   try {
     reported = await reportedDuring(() => {
@@ -296,7 +293,6 @@ async function swap(
   }
   file.components = { ...hot.components };
   file.exports = { ...module };
-  globalThis.dispatchEvent(new Event(HOT_SWAP_AFTER_EVENT));
   return { state: "applied", names: Object.keys(hot.components) };
 }
 

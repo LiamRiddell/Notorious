@@ -7,6 +7,8 @@
  */
 import { BLOCK_REACTIONS, BLOCK_TAGS, type Reaction, STYLE_FIELDS } from "@notorious/protocol";
 import { check } from "@notorious/validation";
+import { checkLines, checkMarks, type TextFormat } from "./blocks/textMarks.ts";
+import { blockDefinition } from "./blocks/registry.ts";
 import { ITEM_ID } from "./limits.ts";
 import { readBlock } from "./board.ts";
 import { STYLE_KEYS } from "./boardStyles.ts";
@@ -142,7 +144,7 @@ export function readArchivedBlock(id: string, fields: ArchivedBlockFields): Hist
   }
   const block = readBlock(id, stored);
   if (block === undefined) return null;
-  const { text: _text, ...rest } = block;
+  const { text: _text, marks: _marks, lines: _lines, ...rest } = block;
   const tags = check(BLOCK_TAGS, fields.tags);
   const reactions = check(BLOCK_REACTIONS, fields.reactions);
   const withTags = tags.ok && tags.value.length > 0 ? { ...rest, tags: tags.value } : rest;
@@ -151,4 +153,19 @@ export function readArchivedBlock(id: string, fields: ArchivedBlockFields): Hist
   return reactions.ok && reactions.value.length > 0
     ? { ...withTags, reactions: reactions.value }
     : withTags;
+}
+
+/**
+ * Reads the marks and list lines the archive kept with a block's text (ADR-0121): each list as it
+ * is when `kind` takes it and all of it fits `text`, and as none otherwise, so a piece made by hand
+ * puts no mark past the end of a text and no link the board would refuse into a replay.
+ */
+export function readArchivedFormat(kind: unknown, text: string, format: TextFormat): TextFormat {
+  const rule = blockDefinition(kind)?.fields.richText;
+  const marks = checkMarks(format.marks ?? [], text, rule);
+  const lines = checkLines(format.lines ?? [], text, rule, true);
+  return {
+    ...(marks.ok && marks.value.length > 0 ? { marks: marks.value } : {}),
+    ...(lines.ok && lines.value.length > 0 ? { lines: lines.value } : {}),
+  };
 }

@@ -19,8 +19,6 @@ apps/desktop/ui/generated/
 # The UI check's own scratch: trial surfaces, workbench builds and run history (docs/architecture/ui-check.md).
 .uicheck/
 .workbench/
-# The dev feedback tool's store and overlay bundle (ADR-0562); never shipped
-/.feedback/
 
 # Launch media output (docs/architecture/launch-media.md)
 /.launch-media-out/

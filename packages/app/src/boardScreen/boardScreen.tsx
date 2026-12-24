@@ -136,7 +136,7 @@ function OpenBoardScreen(
       },
     [controller],
   );
-  const cardActions = useCardActions(commands, props.bridge);
+  const cardActions = useCardActions(commands, props.bridge, host);
   const boardCall = useBoardCall(props.bridge, props.board);
   // "Check spelling", on unless the person turned it off (#212).
   const spelling = useAppStore((state) => checksSpelling(state.app?.preferences?.spelling));

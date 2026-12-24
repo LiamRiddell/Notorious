@@ -9,7 +9,6 @@
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
-import { FEEDBACK_MARKER } from "../devFeedback/marker.ts";
 import {
   BUILD_FOLDER,
   buildFolderProblems,
@@ -279,18 +278,4 @@ Deno.test("checksumText: the SHA-256 of the bytes, in sha256sum's form", async (
     await checksumText(new TextEncoder().encode("abc"), "a.zip"),
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a.zip\n",
   );
-});
-
-Deno.test("packageWindows: hostile: a build that holds the dev feedback marker is refused, nothing written", async () => {
-  const root = await fakeRepository();
-  try {
-    await Deno.writeTextFile(
-      join(root, BUILD_FOLDER, "notorious.exe"),
-      `${"x".repeat(100_000)}<script data-${FEEDBACK_MARKER}="on"></script>`,
-    );
-    await assertRejects(() => packageWindows(root), Error, "dev feedback marker");
-    assertEquals(await namesIn(join(root, "dist")), ["notorious"], "no zip or checksum");
-  } finally {
-    await removeWithRetry(root);
-  }
 });

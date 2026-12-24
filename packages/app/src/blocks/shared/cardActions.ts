@@ -31,6 +31,12 @@ export interface CardActions {
    */
   runApp?(command: CardAppCommand, input: unknown): void;
   /**
+   * Selects the block `id` alone and gives the board the keyboard, as a press on the block's words
+   * does, for a control that is refused with a key that works on the selection (a box on a locked
+   * block, #3999). Left out where a card has no board around it.
+   */
+  selectAlone?(id: string): void;
+  /**
    * The block whose name is being typed on its card, or null.
    */
   readonly naming: string | null;

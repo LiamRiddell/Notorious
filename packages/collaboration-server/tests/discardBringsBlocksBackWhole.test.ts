@@ -1,6 +1,6 @@
 /**
- * Taking a thread's work back brings a block the thread removed back whole (#834): its style,
- * turn, link, board link target, frame options, points, picture, fold, lock, layer and tags, as
+ * Taking a thread's work back brings a block the thread removed back whole (#834): its text with its
+ * bold, links, bullets and ticks (#3999), its style, turn, link, board link target, frame options, points, picture, fold, lock, layer and tags, as
  * it was just before the thread removed it. Its tags go on in a further run with its lock after
  * them; a tag the board no longer has is left out and named, and a layer the board no longer has
  * or that is locked leaves the block on Default and is named. The plan reads back through the
@@ -15,6 +15,7 @@ import { createRegistry } from "@notorious/commands";
 import { TAG_STAND_IN } from "./tagStandIn.ts";
 import {
   type CommandCall,
+  MAX_OPERATION_TEXT,
   MAX_OPERATIONS,
   MAX_RUN_OPERATIONS,
   MAX_STROKE_POINTS,
@@ -184,6 +185,54 @@ Deno.test("discard whole: a styled, locked, turned and linked block comes back a
   assertEquals(plan.afterwards, []);
   assert(plan.calls.some((call) => call.command === "board.block.lock"));
   assertEquals([plan.tagsLeftOut, plan.layersLeftOut], [[], []]);
+});
+
+Deno.test("discard whole: a bold sticky with a link and a ticked checklist come back formatted", () => {
+  const { before, after } = removedAndBack((board) => {
+    board.addBlock(sticky("a"));
+    board.markText("a", 0, 8, "bold", true);
+    board.markText("a", 7, 8, "link", "https://example.com/plan");
+    board.addBlock({ ...sticky("t", 300), kind: "textBlock", text: "Book\nCall\nPay" });
+    board.setList("t", 0, 13, "check");
+    board.setList("t", 5, 5, "checked", 1);
+  }, ["a", "t"]);
+  assertEquals(after, before);
+  assertEquals([after[0]?.marks?.length, after[1]?.lines?.length], [2, 3]);
+});
+
+Deno.test("discard whole: a text longer than one command takes comes back formatted all along", () => {
+  const { before, after, plan } = removedAndBack((board) => {
+    board.addBlock({ ...sticky("t"), kind: "textBlock", text: "x".repeat(9) });
+    // Bold up to the very end of the first command's piece, and a second piece with no mark at all,
+    // which must not go on in it.
+    for (let at = 0; at < 2; at++) {
+      board.insertText("t", 0, "word\n".repeat(MAX_OPERATION_TEXT / 5));
+    }
+    board.markText("t", 0, MAX_OPERATION_TEXT, "bold", true);
+    board.markText("t", 2 * MAX_OPERATION_TEXT + 1, 2 * MAX_OPERATION_TEXT + 5, "italic", true);
+    board.setList("t", 2 * MAX_OPERATION_TEXT, 2 * MAX_OPERATION_TEXT, "bullet");
+  }, ["t"]);
+  assertEquals(plan.calls.map((call) => call.command), [
+    "board.block.add",
+    "board.text.insert",
+    "board.text.insert",
+  ]);
+  assert(after[0]?.text === before[0]?.text, "the whole text");
+  assertEquals([after[0]?.marks, after[0]?.lines], [before[0]?.marks, before[0]?.lines]);
+});
+
+Deno.test("discard whole: words the thread changed before it removed the block come back as they were", () => {
+  const scenario = new Scenario().by(false, (board) => {
+    board.addBlock(sticky("a"));
+    board.markText("a", 0, 6, "bold", true);
+  });
+  const before = scenario.board.block("a");
+  scenario.by(true, (board) => board.deleteText("a", 0, 8)).by(true, (board) => {
+    board.removeBlock("a");
+  });
+  scenario.discard();
+  const after = scenario.board.block("a");
+  assertEquals([after?.text, after?.marks], [before?.text, before?.marks]);
 });
 
 Deno.test("discard whole: a stroke with the most points, a picture and a board link come back", () => {

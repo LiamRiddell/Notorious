@@ -88,7 +88,7 @@ async function formatted(text: string): Promise<string> {
 Deno.test("tokens tool: reads the real tokens.json", () => {
   const specification = readTokens(real());
   assertEquals(specification.name, "Notorious UI");
-  assertEquals(specification.colors.length, 183);
+  assertEquals(specification.colors.length, 165);
   // The kit's 15 type styles and the website's text-hero, text-section and text-card-title.
   assertEquals(specification.type.length, 18);
   assert(specification.colors.some((token) => token.name === "secondary-hover"));
@@ -490,13 +490,6 @@ Deno.test("tokens tool: the new families share the one set of names", async () =
 });
 
 /**
- * The 18 thread color tokens: six slots of fill, ink and ring (ADR-0640).
- */
-const THREAD_TOKENS = [1, 2, 3, 4, 5, 6].flatMap((slot) =>
-  ["fill", "ink", "ring"].map((part) => `thread-${slot}-${part}`)
-);
-
-/**
  * The steps More contrast takes in place of the quiet pair, in both themes (#2964, ADR-0522).
  */
 const MORE_CONTRAST_TOKENS = [
@@ -593,8 +586,6 @@ Deno.test("tokens tool: the real set carries the overhaul's tokens (design speci
     ...MORE_CONTRAST_TOKENS,
     // The room the agent chat gives its title row (#3156).
     "chat-header-height",
-    // The per-thread colors of the dev feedback overlay (ADR-0640).
-    ...THREAD_TOKENS,
   ]);
   const before = (tokens: readonly { name: string }[]) =>
     tokens.filter((token) => !later.has(token.name)).length;

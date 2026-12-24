@@ -9,6 +9,7 @@ import type { Bridge } from "@notorious/app/coreClient";
 import type { AppCore } from "@notorious/core";
 import { PROVIDER_TEST } from "@notorious/protocol/providers";
 import { join } from "@std/path";
+import type { MediaPage } from "../../tools/launchMedia/playwrightLoader.ts";
 import { ScenarioError } from "./gherkin.ts";
 
 /**
@@ -79,6 +80,17 @@ export interface Person {
    * bright as they were before the last press.
    */
   undimmedRows(): Promise<number[]>;
+  /**
+   * Takes back everything the agent called `agent` did on the board, as Undo on its turns in the
+   * chat does.
+   */
+  undoesAgent(agent: string): Promise<void>;
+  /**
+   * The page in front of the person, for a step whose words only a window can keep: a menu of the
+   * board, the clipboard, the History panel. It is used with the pointer and the keyboard, as every
+   * other verb here uses it.
+   */
+  readonly page: MediaPage;
 }
 
 /**
@@ -226,5 +238,26 @@ export class CorePerson implements Person {
    */
   undimmedRows(): Promise<number[]> {
     return Promise.reject(needsWindow("Seeing what is dimmed"));
+  }
+
+  /**
+   * Runs the command the chat's Undo runs, for all the agent did. Throws `scenario.step.failed` when
+   * it changed nothing, with the reason the core gave.
+   */
+  async undoesAgent(agent: string): Promise<void> {
+    const { core, board } = this.#place();
+    const input = { board, kind: "agent", name: agent, since: 0 };
+    const answer = await core.runCommand("vault.board.writer.undo", input);
+    if (Reflect.get(answer, "undone") !== true) {
+      const why = String(Reflect.get(answer, "refused") ?? "there was nothing to undo");
+      throw new ScenarioError("scenario.step.failed", `The undo changed nothing: ${why}`);
+    }
+  }
+
+  /**
+   * Always throws `scenario.step.needs-window`: there is no page without one.
+   */
+  get page(): MediaPage {
+    throw needsWindow("What a page shows");
   }
 }

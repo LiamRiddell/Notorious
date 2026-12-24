@@ -29,12 +29,19 @@ import type { NoteRow } from "../note/noteRows.ts";
 import type { ScreenLine } from "../note/noteDecorations.ts";
 
 /**
+ * What a note's parts ask the core: the colors of its lines and the words its editor offers. Asks
+ * only, never an edit. An edit goes through the board's commands (`CardActions`), which refuse it
+ * while the board is read only.
+ */
+export type NoteAsk = Extract<CoreMethodName, "solve.tokens" | "solve.suggest">;
+
+/**
  * How a note on a board reaches the core: the board's id and a Core API call, as the board's own
  * parts make it.
  */
 export interface BoardCall {
   readonly board: string;
-  call<Name extends CoreMethodName>(
+  call<Name extends NoteAsk>(
     method: Name,
     params: Record<string, unknown>,
   ): Promise<CoreMethodReply<Name>>;

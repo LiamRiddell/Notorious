@@ -1,7 +1,7 @@
 /**
  * @module
  * The page's two scripts built by esbuild's incremental context instead of a new `deno bundle`
- * each time (docs/architecture/dev-feedback.md, Live updates). Deno's plugin for esbuild resolves
+ * each time (docs/architecture/dev-page.md, Live updates). Deno's plugin for esbuild resolves
  * and loads modules; `cachedPlugin` remembers its answers, so a rebuild after a one file change
  * reads that one file and takes about half a second where a fresh bundle of the 4580 modules took
  * 4 to 17. The first script gets the same swaps `deno task bundle` gives it (the page's stand-ins
@@ -25,7 +25,6 @@ import {
 import { type BuildReading } from "./buildOutput.ts";
 import { MAX_ERROR_CHARACTERS } from "./events.ts";
 import { cachedPlugin, newPluginCache } from "./cachedPlugin.ts";
-import { anchoredOptions, anchorPlugin } from "./anchorPlugin.ts";
 import { DEV_BUNDLE_MARKER } from "./devBundleMarker.ts";
 import { hotApplyEnabled, hotPlugin } from "./hotPlugin.ts";
 
@@ -87,27 +86,25 @@ export interface IncrementalBuild {
 }
 
 /**
- * Starts the first script's context. With `anchors` on (the dev feedback tool is on) every host
- * element of the repository's code carries `data-nv-src` (see `anchorPlugin`); off, the build is
- * the plain one.
+ * Starts the first script's context.
  */
-export async function startFirstBuild(anchors = false): Promise<IncrementalBuild> {
+export async function startFirstBuild(): Promise<IncrementalBuild> {
   const loro = onDisk(new URL("../../packages/model/src/pageLoro.ts", import.meta.url));
   const cache = newPluginCache();
   const context = await esbuild.context({
     plugins: [
       swapPlugin(FIRST_BUNDLE_SWAPS, loro),
-      ...(anchors ? [anchorPlugin()] : []),
       // Component files tell the page what they hold, so an edit can be swapped in place.
       ...(hotApplyEnabled() ? [hotPlugin(ROOT, onDisk(ENTRY))] : []),
-      cachedPlugin(denoPlugin({ configPath: `${ROOT}deno.json`, preserveJsx: anchors }), cache),
+      cachedPlugin(denoPlugin({ configPath: `${ROOT}deno.json` }), cache),
     ],
     entryPoints: [onDisk(ENTRY)],
     bundle: true,
     format: "esm",
     platform: "browser",
     outfile: BUNDLE_PATH,
-    ...(anchors ? anchoredOptions(ROOT) : { jsx: "automatic", jsxImportSource: "react" }),
+    jsx: "automatic",
+    jsxImportSource: "react",
     // The bundle is shared with the desktop app, which refuses it by this first line.
     banner: { js: DEV_BUNDLE_MARKER },
     logLevel: "silent",

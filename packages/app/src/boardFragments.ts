@@ -16,18 +16,21 @@ import {
 
 /**
  * A fragment source over the page's blocks and connectors. A block of a kind this build does not
- * know is left out, as the board leaves it out of every read, and what the page knows of a board
- * link's board (`link`, read from this vault) stays behind: a copy carries only the `target`.
+ * know is left out, as the board leaves it out of every read, and so is what the page put on a block
+ * to draw it: a picture it decoded, a table's covers, its tags' names and colors, and a link's board.
+ * A copy carries what the board holds of each (`image`, `table`, `tags`, `target`), and a paste
+ * refuses a field it does not know, so one left on would paste nothing.
  */
 export function sceneFragmentSource(
   blocks: readonly SceneBlock[],
   connectors: readonly SceneConnector[],
 ): FragmentSource {
-  const known = blocks.flatMap(({ link: _link, points, ...block }) =>
-    isBlockKind(block.kind)
-      ? [{ ...block, kind: block.kind, ...(points === undefined ? {} : { points: [...points] }) }]
-      : []
-  );
+  const known = blocks.flatMap((drawn) => {
+    const { picture: _picture, covers: _covers, chips: _chips, link: _link, ...held } = drawn;
+    const { points, kind, ...block } = held;
+    if (!isBlockKind(kind)) return [];
+    return [{ ...block, kind, ...(points === undefined ? {} : { points: [...points] }) }];
+  });
   return plainFragmentSource(known, connectors);
 }
 

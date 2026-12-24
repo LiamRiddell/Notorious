@@ -24,7 +24,7 @@ Deno.test("hot source: only component files under the page's folders may be patc
   assert(isHotFile(ROOT, "d:/REPO/apps/desktop/ui/x.tsx"));
   assert(isHotFile(ROOT, "packages/app/src/x.tsx"));
   assert(!isHotFile(ROOT, "D:\\repo\\packages\\app\\src\\x.ts"));
-  assert(!isHotFile(ROOT, "D:\\repo\\tools\\devFeedback\\overlay\\x.tsx"));
+  assert(!isHotFile(ROOT, "D:\\repo\\tools\\devLive\\tests\\x.tsx"));
   assert(!isHotFile(ROOT, "D:\\repo\\packages\\app\\tests\\x.tsx"));
   assert(!isHotFile(ROOT, "D:\\repo\\packages\\app\\src\\x.stories.tsx"));
   assert(!isHotFile(ROOT, "D:\\repo\\packages\\app\\src\\x.test.tsx"));

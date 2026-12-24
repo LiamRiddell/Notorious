@@ -68,7 +68,8 @@ async function submenuShows(
 }
 
 /**
- * The Board submenu: History dimmed with its reason, the rest lit.
+ * The Board submenu: History lit with nothing written under it, Board details asking the chrome for
+ * the details panel, then History opening the board's side panel on it (#3999).
  */
 export async function boardSubmenuShows(): Promise<void> {
   await submenuShows("Board", [
@@ -81,21 +82,27 @@ export async function boardSubmenuShows(): Promise<void> {
     "Show in File Explorer",
     "Delete board",
   ]);
-  expectEqual(
-    menuRow("History").getAttribute("aria-disabled"),
-    "true",
-    "no board history yet",
-  );
-  expectTrue(
-    (menuRow("History").textContent ?? "").includes("later version"),
-    "History says why it is dimmed",
-  );
+  expectEqual(menuRow("History").getAttribute("aria-disabled"), null, "History is lit");
+  expectEqual(menuRow("History").textContent?.trim(), "History", "and needs no words");
   // Pressing Board details asks the chrome to show the details panel.
   await pressWithMouse(menuRow("Board details"));
   await waitUntil(
     () => CHROME_ASKS.includes("details"),
     "Board details asked for",
   );
+  // The submenus drawn open are the first opening's, so the second one opens Board itself.
+  await waitUntil(() => menuNamed("Board menu") === null, "the menu closed by the choice");
+  await pressWithMouse(byId("board-island-menu"));
+  await waitUntil(() => menuNamed("Board menu") !== null, "the board menu again");
+  await pressWithMouse(menuRow("Board"));
+  await waitUntil(() => panelRows(1).includes("History"), "the Board submenu again");
+  await pressWithMouse(menuRow("History"));
+  await waitUntil(
+    () => useBoardStore.getState().sidePanel === "history",
+    "the side panel open on History",
+  );
+  // The store outlives the story, so the panel is closed for the next one and for the picture.
+  useBoardStore.getState().setSidePanel(null);
 }
 
 /**

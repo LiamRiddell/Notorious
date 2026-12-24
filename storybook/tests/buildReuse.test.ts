@@ -2,11 +2,11 @@
  * @module
  * Whether a finished Storybook build is reused (ADR-0633): `staleReason` answers undefined only for
  * a build that is whole, stamped and of this tree, and by name for every other case; the stamp of
- * a build made with the dev feedback overlay is its own; `ui:check` reads its build through the
+ * a build made with a switch on is its own; `ui:check` reads its build through the
  * same refusal. Hostile: a missing file of the build, a corrupt or foreign stamp, an edit after the
- * build, an overlay build taken for a plain one, the `current` command's exit code.
+ * build, a build with a switch on taken for a plain one, the `current` command's exit code.
  */
-import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import {
   beginStamp,
   BUILD_FILES,
@@ -122,7 +122,6 @@ Deno.test("build reuse: a build made with a switch on is never taken for a plain
       const hash = await stampHash(
         root,
         (name) => name === each.name ? each.value : undefined,
-        () => Promise.resolve(""),
       );
       assertEquals(hash.length, 64);
       assert(!seen.has(hash), each.name);
@@ -139,17 +138,8 @@ Deno.test("build reuse: a build made with a switch on is never taken for a plain
     const both = await stampHash(
       root,
       (name) => BUILD_SWITCHES.find((each) => each.name === name)?.value,
-      () => Promise.resolve(""),
     );
     assert(!seen.has(both));
-    // The overlay's session file is part of an overlay build.
-    const overlay = (session: string) =>
-      stampHash(
-        root,
-        (name) => name === "NOTORIOUS_DEV_FEEDBACK" ? "on" : undefined,
-        () => Promise.resolve(session),
-      );
-    assertNotEquals(await overlay("port 1"), await overlay("port 2"));
     // A build of the process's own environment is stamped and checked the same way.
     const output = await build(root);
     const name = "STORYBOOK_READABLE_BUILD";

@@ -20,6 +20,7 @@ Deno.test("person: what only a window can do fails without one, and never asks t
     () => person.presses(),
     () => person.seesDialog(),
     () => person.undimmedRows(),
+    () => Promise.resolve().then(() => person.page),
   ];
   for (const act of acts) {
     const error = await assertRejects(act, ScenarioError, "Tag the scenario @window");

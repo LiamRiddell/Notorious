@@ -1,3 +1,4 @@
+import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { present } from "#test-kit";
 import {
@@ -7,7 +8,12 @@ import {
   seededRandom,
   writerTagText,
 } from "@notorious/model";
-import type { BlockView, ConnectorView, Playhead } from "@notorious/protocol";
+import {
+  type BlockView,
+  type ConnectorView,
+  parseReplayReply,
+  type Playhead,
+} from "@notorious/protocol";
 import { type FrameContent, FULL_FRAME_BLOCKS, ReplayIndex, ReplaySession } from "../module.ts";
 import { randomHistory, viewOf } from "./replayFixture.ts";
 
@@ -22,7 +28,8 @@ function indexOf(bytes: Uint8Array): ReplayIndex {
 }
 
 /**
- * What a client draws: the frames applied in order, as the page applies patches.
+ * What a client draws: the frames applied in order, as the page applies patches, each read through
+ * the protocol's schema first, as it is on its way to the page.
  */
 class Screen {
   blocks = new Map<string, BlockView>();
@@ -31,6 +38,8 @@ class Screen {
 
   apply(frame: FrameContent): void {
     assertEquals(frame.seq, this.seq + 1, "frames arrive in order");
+    const sent = parseReplayReply({ type: "replay.frame", id: 1, session: "r1", ...frame });
+    assert(sent.ok, sent.ok ? "" : sent.problem.message);
     this.seq = frame.seq;
     if (frame.full) {
       this.blocks.clear();

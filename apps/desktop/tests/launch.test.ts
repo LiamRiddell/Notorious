@@ -34,7 +34,7 @@ Deno.test("the app in a browser tab grants the same network as the app, and noth
   assertEquals(args.filter((arg) => arg.startsWith("--allow-net")), [NET_FLAG]);
   assertEquals(args.some((arg) => arg.startsWith("--allow-ffi")), false);
   assertEquals(args.includes("-A") || args.includes("--allow-all"), false);
-  // ADR-0613: the live task starts esbuild, which Deno cannot narrow, so it holds plain --allow-run.
+  // ADR-0641, ADR-0687: the live task starts esbuild, which Deno cannot narrow, so it holds plain --allow-run.
   // The one-shot task keeps the narrow set, and neither task holds the system or the FFI.
   assertEquals(args.includes("--allow-run"), true);
   assertEquals(args.some((arg) => arg.startsWith("--allow-sys")), false);

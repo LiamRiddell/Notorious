@@ -169,9 +169,10 @@ function preference(name: string, value: string): BoardMenuAction {
 }
 
 /**
- * What one row does, given the board menu's view and a switch or radio row's new state.
+ * What one row does, given the board menu's view and a switch or radio row's new state; null for a
+ * row that is drawn dimmed and runs nothing now.
  */
-type RowAction = (view: BoardMenuView, checked: boolean | undefined) => BoardMenuAction;
+type RowAction = (view: BoardMenuView, checked: boolean | undefined) => BoardMenuAction | null;
 
 /**
  * A switch row's new state: the state reported, else the opposite of the state shown.
@@ -200,6 +201,12 @@ const ROWS: ReadonlyMap<string, RowAction> = new Map<string, RowAction>([
   // Each Export as row opens the dialog on its own format (#3855); the dialog still lets it change.
   ["board.export.markdown", () => page("app.export.open", { format: "markdown" })],
   ["board.export.json-canvas", () => page("app.export.open", { format: "canvas" })],
+  // History opens the panel, and is dimmed while the plugin is off (`historyPanelRow`, #3999).
+  [
+    "board.history",
+    () =>
+      commandIsShown("app.history.toggle") ? page("app.history.toggle", { visible: true }) : null,
+  ],
   ["board.details", () => ({ kind: "board", does: "details" })],
   ["board.reveal", () => ({ kind: "board", does: "reveal" })],
   ["board.delete", () => ({ kind: "board", does: "delete" })],
@@ -327,6 +334,20 @@ function refused(
 }
 
 /**
+ * The History row, which opens the History panel. It is the one row of a plugin that stays while its
+ * plugin is off, dimmed with where to turn it on: a person who lost a block looks for it here.
+ */
+function historyPanelRow(): NuiMenuItem {
+  const off = !commandIsShown("app.history.toggle");
+  return {
+    label: translate("boardMenu.board.history"),
+    value: "board.history",
+    icon: "history",
+    ...refused(off ? translate("boardMenu.board.historyOff") : null),
+  };
+}
+
+/**
  * The reason a row that needs a selection cannot run, or null.
  */
 function needsSelection(view: BoardMenuView): string | null {
@@ -338,6 +359,8 @@ function needsSelection(view: BoardMenuView): string | null {
  * File Explorer, then Delete board.
  */
 function boardRows(view: BoardMenuView): NuiMenuItem[] {
+  // The submenu is as wide as its longest line, so a dimmed row's reason is a few words: a sentence
+  // pushed it under the side panel in a window 1280 wide (#3999).
   return [
     {
       label: translate("boardMenu.board.rename"),
@@ -371,13 +394,7 @@ function boardRows(view: BoardMenuView): NuiMenuItem[] {
         },
       ],
     },
-    // Board history is planned in collaboration.md; until then its row says so.
-    {
-      label: translate("boardMenu.board.history"),
-      value: "board.history",
-      icon: "history",
-      ...refused(translate("boardMenu.board.historyLater")),
-    },
+    historyPanelRow(),
     { label: translate("boardMenu.board.details"), value: "board.details", icon: "info" },
     {
       label: translate("boardMenu.board.showInExplorer"),
@@ -774,15 +791,16 @@ function rowAction(value: string): RowAction | undefined {
 
 /**
  * Whether a row may be offered: a row that runs a command of a plugin that is off is not (#1560).
- * A row with no action of its own (a submenu, a heading) is judged by its rows.
+ * A row with no action of its own (a submenu, a heading) is judged by its rows, and one that runs
+ * nothing now (History while it is off) is drawn dimmed.
  */
 function rowIsShown(item: NuiMenuItem, view: BoardMenuView): boolean {
   if (typeof item === "string") return true;
   const value = item.value;
   // A row a feature held back names by its value is not offered (ADR-0421).
   if (typeof value === "string" && !featureChoiceIsOn("row", value)) return false;
-  const does = typeof value === "string" ? rowAction(value)?.(view, undefined) : undefined;
-  return does === undefined || does.kind === "board" ||
+  const does = typeof value === "string" ? rowAction(value)?.(view, undefined) ?? null : null;
+  return does === null || does.kind === "board" ||
     commandIsShown(does.call.command, does.call.input);
 }
 

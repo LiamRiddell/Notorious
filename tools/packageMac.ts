@@ -35,7 +35,6 @@
  *   Adhoc --> Zip[notorious.app and the notices, modes set] --> Sum[.sha256 beside it]
  * ```
  */
-import { refuseMarkerInBuild } from "./devFeedback/exclusion.ts";
 import { join } from "@std/path";
 import { check, oneOf } from "@notorious/validation";
 import {
@@ -414,11 +413,6 @@ export async function packageMac(
       message: `the build cannot be packed:\n${problems.join("\n")}`,
     });
   }
-  // The dev feedback overlay must never ship (ADR-0562): a build that holds its marker is refused.
-  await refuseMarkerInBuild(
-    listed.filter((entry) => entry.kind === "file" && entry.path.startsWith("Contents/MacOS/"))
-      .map((entry) => join(bundle, ...entry.path.split("/"))),
-  );
   const plist = join(bundle, "Contents", "Info.plist");
   const minimum = bundleMinimumMacOS(bundle, listed);
   const stamped = stampBundleVersion(await Deno.readTextFile(plist), version);

@@ -6,6 +6,7 @@
  * from `threadDiscard.ts`, which decides the claims.
  */
 import { blockDefinition, type HistoryBlock, holdsBlocks } from "@notorious/model";
+import { sliceFormat } from "@notorious/model/blocks";
 import {
   type CommandCall,
   type ConnectorTarget,
@@ -23,8 +24,7 @@ import {
   idCalls,
   inRunOrder,
   leavesEmbed,
-  textCalls,
-  textPieces,
+  takesPart,
   withPart,
 } from "./discardCalls.ts";
 import { type Aspect, type Claim, Claims, PARTS, sameConnector } from "./discardClaims.ts";
@@ -32,6 +32,14 @@ import { planDefinitions } from "./discardDefinitions.ts";
 import { lookCalls } from "./discardLooks.ts";
 import { extraPartCalls, type PartNames } from "./discardParts.ts";
 import { type DiscardPlan, MAX_RESTORED_REACTIONS } from "./discardPlan.ts";
+import {
+  textPieces,
+  type WrittenBack,
+  writtenBack,
+  writtenCalls,
+  writtenInserts,
+  type WrittenText,
+} from "./discardWriting.ts";
 import { type ReplayIndex } from "./replayIndex.ts";
 
 /**
@@ -41,12 +49,11 @@ import { type ReplayIndex } from "./replayIndex.ts";
 const MAX_FRAME_DEPTH = 64;
 
 /**
- * A block to add back: its fields and text as they were before the thread removed it, and the
- * point it is taken from, just before the thread first changed it.
+ * A block to add back: its fields and text, with how that was formatted, as they were before the
+ * thread removed it, and the point it is taken from, just before the thread first changed it.
  */
-interface Readd {
+interface Readd extends WrittenText {
   readonly fields: HistoryBlock;
-  readonly text: string;
   readonly from: number;
 }
 
@@ -274,14 +281,38 @@ export class PlanWriter {
     before: HistoryBlock,
   ): Readd {
     let fields = before;
-    let text = this.#index.textAt(id, removedAfter);
+    let written = this.#writtenAt(id, removedAfter);
     for (const [aspect, claim] of parts) {
       const earlier = this.#index.fieldsAt(id, claim.from);
       if (claim.spoiled || claim.from >= removedAfter || earlier === null) continue;
-      if (aspect === "text") text = this.#index.textAt(id, claim.from);
-      else if (aspect !== "exists") fields = withPart(fields, earlier, aspect);
+      if (aspect === "text") {
+        written = this.#writtenBack(id, claim, removedAfter)?.written ?? written;
+      } else if (aspect !== "exists") fields = withPart(fields, earlier, aspect);
     }
-    return { fields, text, from: removedAfter };
+    return { fields, ...written, from: removedAfter };
+  }
+
+  /**
+   * Block `id`'s text as it goes back from how it was after change `end`: as it was before the thread's
+   * claim, with what someone else did to its formatting since and as its type takes it now, or null
+   * when it stays as it is.
+   */
+  #writtenBack(id: string, claim: Claim, end: number): WrittenBack | null {
+    const before = this.#writtenAt(id, claim.from);
+    const [was, now] = [claim.from, end].map((point) => this.#index.fieldsAt(id, point)?.kind);
+    if (claim.reformatted !== true && was === now) return { written: before, kept: false };
+    const definition = blockDefinition(now);
+    if (definition === undefined) return null;
+    const [wrote, held] = [claim.last, end].map((point) => this.#writtenAt(id, point));
+    if (wrote === undefined || held === undefined) return null;
+    return writtenBack(before, wrote, held, definition.fields.richText);
+  }
+
+  /**
+   * Block `id`'s text and how it is formatted after change `point`.
+   */
+  #writtenAt(id: string, point: number): WrittenText {
+    return { text: this.#index.textAt(id, point), format: this.#index.formatAt(id, point) };
   }
 
   /**
@@ -306,37 +337,66 @@ export class PlanWriter {
     const guarded = now !== null && now.locked && !lockIsOurs;
     let restored = false;
     let kept = false;
-    let changed = false;
     for (const [aspect, claim] of inRunOrder(claimed)) {
       const target = this.#index.fieldsAt(id, claim.from);
       if (now === null || target === null) {
         kept = true;
         continue;
       }
-      const calls = this.#partCalls(id, aspect, claim.from, target, now);
-      if (calls.length === 0) continue;
-      if (
-        claim.spoiled || guarded || (aspect === "parent" && !this.#canHold(target.parent, id))
-      ) {
-        kept = true;
-        continue;
-      }
-      if (aspect === "parent") this.#parents.set(id, target.parent);
-      // A fold goes back after the connectors it follows, which the run draws last.
-      if (aspect === "folded" && target.folded === true) this.#folds.push(id);
-      else if (aspect === "size" && leavesEmbed(target, now)) this.#resizes.push(...calls);
-      else if (aspect === "layer") {
-        const depth = this.#index.framesAbove(id, this.#last).length;
-        this.#layerMoves.push({ depth, calls });
-      } else this.#restores.push(...calls);
-      restored = changed = true;
+      const part = this.#decidePart(id, aspect, claim, target, now, guarded);
+      restored ||= part.restored;
+      kept ||= part.kept;
     }
     if (now !== null && lock !== undefined) {
-      if (lockIsOurs && this.#lockBack(id, lock, now, changed)) restored = true;
+      if (lockIsOurs && this.#lockBack(id, lock, now, restored)) restored = true;
       else if (!lockIsOurs) kept = true;
     }
     if (restored) this.#restored++;
     if (kept) this.#kept++;
+  }
+
+  /**
+   * Puts part `aspect` of block `id` back to what it was in `target`, and answers whether it went back
+   * and whether some of it stays: someone changed it since, the block is locked (`guarded`), its frame
+   * can't hold it, or its type was switched to one that doesn't take it.
+   */
+  #decidePart(
+    id: string,
+    aspect: Aspect,
+    claim: Claim,
+    target: HistoryBlock,
+    now: HistoryBlock,
+    guarded: boolean,
+  ): { readonly restored: boolean; readonly kept: boolean } {
+    const { calls, kept } = aspect === "text"
+      ? this.#textBack(id, claim)
+      : { calls: this.#partCalls(id, aspect, claim.from, target, now), kept: false };
+    if (calls.length === 0) return { restored: false, kept };
+    if (
+      claim.spoiled || guarded || !takesPart(now.kind, aspect, target) ||
+      (aspect === "parent" && !this.#canHold(target.parent, id))
+    ) return { restored: false, kept: true };
+    if (aspect === "parent") this.#parents.set(id, target.parent);
+    // A fold goes back after the connectors it follows, which the run draws last.
+    if (aspect === "folded" && target.folded === true) this.#folds.push(id);
+    else if (aspect === "size" && leavesEmbed(target, now)) this.#resizes.push(...calls);
+    else if (aspect === "layer") {
+      const depth = this.#index.framesAbove(id, this.#last).length;
+      this.#layerMoves.push({ depth, calls });
+    } else this.#restores.push(...calls);
+    return { restored: true, kept };
+  }
+
+  /**
+   * The commands that take the thread's part of block `id`'s text back, and whether some of it stays.
+   */
+  #textBack(id: string, claim: Claim): { readonly calls: CommandCall[]; readonly kept: boolean } {
+    const now = this.#writtenAt(id, this.#last);
+    const back = claim.spoiled ? null : this.#writtenBack(id, claim, this.#last);
+    if (back !== null) return { calls: writtenCalls(id, now, back.written), kept: back.kept };
+    // It stays whole, which leaves nothing of the thread's when it reads as it did before.
+    const before = this.#writtenAt(id, claim.from);
+    return { calls: [], kept: writtenCalls(id, now, before).length > 0 };
   }
 
   /**
@@ -354,7 +414,7 @@ export class PlanWriter {
 
   /**
    * The commands that turn `aspect` of block `id` from `now` back into `target`; none when it
-   * already matches.
+   * already matches. Its text goes back on its own (`#textBack`).
    */
   #partCalls(
     id: string,
@@ -386,14 +446,13 @@ export class PlanWriter {
         return target.parent === now.parent
           ? []
           : [{ command: "board.block.reparent", input: { id, parent: target.parent } }];
-      case "text":
-        return textCalls(id, this.#index.textAt(id, this.#last), this.#index.textAt(id, from));
       case "style":
       case "rotation":
       case "link":
         return lookCalls(id, aspect, target, now);
       case "locked":
       case "exists":
+      case "text":
         return [];
       default:
         return extraPartCalls(id, aspect, target, now, this.#names, from);
@@ -456,21 +515,22 @@ export class PlanWriter {
   }
 
   /**
-   * The commands adding one block back with its text, the text in pieces a command takes, and
-   * on its layer by the layer's name when the board can take it there.
+   * The commands adding one block back with its text, the text in pieces a command takes, each with
+   * its own marks and lines, and on its layer by the layer's name when the board can take it there.
    */
   #addBlockCalls(readd: Readd, parent: string | null): CommandCall[] {
-    const { fields, text } = readd;
-    const [head = "", ...rest] = textPieces(text);
+    const { fields, text, format } = readd;
+    const [head = ""] = textPieces(text);
     const layer = this.#layerOf(readd);
-    const block = { ...addInput(fields, head, parent), ...(layer === null ? {} : { layer }) };
-    const calls: CommandCall[] = [{ command: "board.block.add", input: { block } }];
-    let at = head.length;
-    for (const piece of rest) {
-      calls.push({ command: "board.text.insert", input: { id: fields.id, at, text: piece } });
-      at += piece.length;
-    }
-    return calls;
+    const block = {
+      ...addInput(fields, head, parent),
+      ...sliceFormat(text, format, 0, head.length, true),
+      ...(layer === null ? {} : { layer }),
+    };
+    return [
+      { command: "board.block.add", input: { block } },
+      ...writtenInserts(fields.id, readd, head.length),
+    ];
   }
 
   /**

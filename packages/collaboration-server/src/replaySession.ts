@@ -82,8 +82,8 @@ export class ReplaySession {
   /**
    * How the board differs between two playheads, by block id, each list sorted. A block is
    * moved when its place changed, and changed when any other field did (#836): its kind, size,
-   * title, text, parent as stored, style, rotation, flips, lock, stacking key, layer, tags, link,
-   * board link target, fold, frame options, points or picture.
+   * title, text and how it is formatted, parent as stored, style, rotation, flips, lock, stacking
+   * key, layer, tags, link, board link target, fold, frame options, points or picture.
    */
   compare(from: Playhead, to: Playhead): ComparisonContent {
     // Only blocks the changes between touched can differ, so only those are looked at.
@@ -120,8 +120,8 @@ export class ReplaySession {
 
   /**
    * Whether a block that exists at both points differs in anything but its place: any of its
-   * fields, compared whole, or its text. The text is read only when the changes between edited
-   * it, so comparing a moved note does not rebuild its text twice.
+   * fields, compared whole, its text or how that is formatted. The text is read only when the
+   * changes between edited it, so comparing a moved note does not rebuild its text twice.
    */
   #edited(
     id: string,
@@ -133,6 +133,7 @@ export class ReplaySession {
     const { x: _beforeX, y: _beforeY, ...beforeFields } = before;
     const { x: _afterX, y: _afterY, ...afterFields } = after;
     if (!sameFields(beforeFields, afterFields)) return true;
+    if (!sameFields(this.index.formatAt(id, start), this.index.formatAt(id, end))) return true;
     return this.index.textEditedBetween(id, start, end) &&
       this.index.textAt(id, start) !== this.index.textAt(id, end);
   }

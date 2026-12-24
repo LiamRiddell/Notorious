@@ -173,9 +173,8 @@ export const NoteCard = memo(function NoteCard(props: CardBodyProps): ReactNode 
     [note.rows, block.id, find],
   );
   const changed = useChangedRows(note.rows);
-  const blockId = block.id;
   // A press on a checklist box runs the command an agent calls, one change, one undo step.
-  const onCheck = useCheckLine(blockId);
+  const onCheck = useCheckLine(block);
   const summary = useMemo(
     () => block.collapsed && total === undefined ? foldedSummary(results) : undefined,
     [block.collapsed, total, results],

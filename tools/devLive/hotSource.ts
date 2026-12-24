@@ -1,6 +1,6 @@
 /**
  * @module
- * Reads a component file's text for hot apply (ADR-0641, docs/architecture/dev-feedback.md, Hot
+ * Reads a component file's text for hot apply (ADR-0641, docs/architecture/dev-page.md, Hot
  * apply): which files may be patched into an open page, which of their top level names are
  * components, the hooks each component calls (its signature, so a changed hook list resets state
  * and an unchanged one keeps it), and the imports the page must hand a patch. Everything here is

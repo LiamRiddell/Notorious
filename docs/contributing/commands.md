@@ -48,18 +48,17 @@ to fix. In order:
 3. Lint: `deno lint`
 4. Typecheck: `deno check .`
 5. Boundaries: `tools/boundaries.ts`
-6. The dev feedback exclusion check: no shipped source names the development feedback tool
-7. Budgets: `tools/budgets.ts`
-8. Migrations: `tools/migrationCheck.ts`
-9. Document links: `tools/documentLinks.ts`
-10. Release counts: `tools/releaseCounts.ts --check`
-11. Style: `tools/style/main.ts`
-12. Licenses: `tools/licenses.ts`
-13. Tests: `deno test --parallel` over the whole workspace
-14. The UI check: `tools/uiGateRun.ts`, which builds Storybook and draws the stories of the UI files your
+6. Budgets: `tools/budgets.ts`
+7. Migrations: `tools/migrationCheck.ts`
+8. Document links: `tools/documentLinks.ts`
+9. Release counts: `tools/releaseCounts.ts --check`
+10. Style: `tools/style/main.ts`
+11. Licenses: `tools/licenses.ts`
+12. Tests: `deno test --parallel` over the whole workspace
+13. The UI check: `tools/uiGateRun.ts`, which builds Storybook and draws the stories of the UI files your
     change touches. It runs only when such a file changed. `NOTORIOUS_SKIP_UI_CHECK=1` skips it, loudly,
     on a machine with no browser.
-15. Bundle size: `tools/bundleSize.ts`, which bundles the page and holds it to its limits
+14. Bundle size: `tools/bundleSize.ts`, which bundles the page and holds it to its limits
 
 The gates that only read run side by side. The install, the tests and the bundle size run alone.
 
@@ -78,7 +77,6 @@ The gates that only read run side by side. The install, the tests and the bundle
 | Page storage | `deno task page-storage` | The page reads and writes browser storage only through its one gate. |
 | The UI check | `deno task ui:check` | A rendered check of a UI surface and its stories ([ui-components.md](ui-components.md)). |
 | The UI gate | `deno task ui:gate` | What `verify` runs: the UI check on the stories of the files you changed. |
-| Dev feedback exclusion | `deno run --allow-read tools/devFeedback/exclusion.ts` | The development feedback tool is in no shipped source. |
 
 ## Generated files
 

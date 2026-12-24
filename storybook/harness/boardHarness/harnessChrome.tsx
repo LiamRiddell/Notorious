@@ -327,14 +327,22 @@ export function HarnessFloatingChrome(
 
 /**
  * What the harness's cards may do from their own controls, as the board screen gives them: run
- * through the page's runner, and which card is being named.
+ * through the page's runner, select a block on the board drawn in `surface`, and which card is being
+ * named.
  */
-export function useHarnessCardActions(run: (call: PageCall) => void): CardActions {
+export function useHarnessCardActions(
+  run: (call: PageCall) => void,
+  surface: React.RefObject<HTMLDivElement | null>,
+): CardActions {
   const naming = useBoardStore((state) => state.naming);
   return useMemo(() => ({
     run: (command: CommandName, input: unknown) => run({ command, input }),
+    selectAlone: (id: string) => {
+      run({ command: "board.selection.set", input: { ids: [id] } });
+      surface.current?.focus({ preventScroll: true });
+    },
     naming,
-  }), [run, naming]);
+  }), [run, surface, naming]);
 }
 
 /**

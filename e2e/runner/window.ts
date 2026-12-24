@@ -436,6 +436,17 @@ export class PagePerson implements Person {
   }
 
   /**
+   * Always throws `scenario.invalid`: no `@window` scenario undoes an agent yet.
+   */
+  undoesAgent(): Promise<void> {
+    return Promise.reject(notInWindow("Undoing an agent's changes"));
+  }
+
+  get page(): MediaPage {
+    return this.#page;
+  }
+
+  /**
    * Keeps the trace, a picture of the page and `words` in `folder`, for a run that failed.
    */
   async keeps(folder: string, words: string): Promise<void> {

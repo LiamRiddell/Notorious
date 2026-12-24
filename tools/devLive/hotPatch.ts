@@ -1,6 +1,6 @@
 /**
  * @module
- * Makes the patch for one saved component file (ADR-0641, docs/architecture/dev-feedback.md, Hot
+ * Makes the patch for one saved component file (ADR-0641, docs/architecture/dev-page.md, Hot
  * apply) and writes it where the development server picks it up. The file is compiled by itself
  * with esbuild's transform, which takes about 10 ms where the page's rebuild takes half a second,
  * and its imports are rewritten to read the modules the page already holds. A file that cannot be
@@ -27,7 +27,7 @@ import {
 export const HOT_PATH = join(GENERATED_FOLDER, HOT_FILE);
 
 /**
- * An entry that says no patch was made, and why, in words the overlay can show.
+ * An entry that says no patch was made, and why, in words the page can print.
  */
 function refused(id: number, message: string): HotEntry {
   return { version: 1, id, covers: false, message };

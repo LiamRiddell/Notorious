@@ -21,7 +21,7 @@ export const TextCard = memo(function TextCard(props: CardBodyProps): ReactNode 
   const { block } = props;
   const translate = useTranslate();
   const look = textLook(block);
-  const onCheck = useCheckLine(block.id);
+  const onCheck = useCheckLine(block);
   return (
     <Nui.TextBlock
       className={look.className}

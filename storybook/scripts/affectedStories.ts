@@ -109,8 +109,7 @@ export function isTailwindScanned(path: string): boolean {
  * Whether a path is a story file the build lists.
  */
 export function isStoryFile(path: string): boolean {
-  return /^(packages\/[^/]+|tools\/devFeedback)\/stories\/[^/]+\.stories\.tsx$/
-    .test(path);
+  return /^packages\/[^/]+\/stories\/[^/]+\.stories\.tsx$/.test(path);
 }
 
 /**

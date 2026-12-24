@@ -2695,5 +2695,12 @@
     ],
     "reason": "New story: a name typed with another file type's ending takes the chosen format's ending, another dot in a name stays, a name that is only an ending takes the board's name, and Export writes the name the File row shows; first pictures, viewed in both themes",
     "issue": 4116
+  },
+  {
+    "stories": [
+      "board-record-panel--history-viewing"
+    ],
+    "reason": "The note over an earlier version says how to get blocks back (copy them, go back to now and paste) in place of saying that editing is off, on the same two lines; the picture also takes the selection blue (ADR-0624). Viewed in both themes",
+    "issue": 3999
   }
 ]

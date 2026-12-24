@@ -12,6 +12,10 @@
  * The history has the board built fifty blocks a change, then edits by two writers apart and
  * merged every ten changes (moves, text typed and removals), so it holds concurrent changes as
  * a synced board does. Run with `deno task benchmark:history [blocks] [edits]`.
+ *
+ * The run fails when a write of the agent is not answered or is refused, so it never reports a
+ * scrub that nothing wrote beside. `--unanswered` has the live board's vault stay silent, which
+ * shows that failure.
  */
 import { Board, CrdtDocument, seededRandom } from "@notorious/model";
 import {
@@ -20,8 +24,10 @@ import {
   HISTORY_WORKER_URL,
   portTransport,
   ReplayClient,
+  type Reply,
 } from "@notorious/collaboration-server";
 import { WorkerChannel } from "@notorious/protocol";
+import { InvalidOperationError } from "@notorious/validation/errors";
 import { printLine, printTable } from "../tools/terminal.ts";
 import { missedBudgets, readBudgetsFile, reportMisses } from "./budgetCheck.ts";
 import { percentile, roundToTenth } from "./sampling.ts";
@@ -37,6 +43,23 @@ const BLOCKS_PER_CHANGE = 50;
  * How often the agent writes to the live board while the playhead moves, per second.
  */
 const AGENT_PER_SECOND = 20;
+
+/**
+ * How many of the board's blocks the agent moves, one after another and round again.
+ */
+const AGENT_BLOCKS = 1_000;
+
+/**
+ * How long the agent waits for an answer from a board whose vault stays silent. Short, since none
+ * comes.
+ */
+const SILENT_DEADLINE_MS = 5_000;
+
+/**
+ * Whether the live board's vault says it kept each batch, as the vault worker does, or says
+ * nothing, so no write is ever answered (ADR-0317).
+ */
+export type VaultAnswers = "kept" | "silent";
 
 /**
  * How many changes the board takes between the first session closing and the next opening.
@@ -164,55 +187,117 @@ function fencedWorker(module: URL, name: string): Worker {
 }
 
 /**
+ * Why the agent stopped at its write number `write`, which was answered with `reply`: nothing
+ * answered it, or the board refused it.
+ */
+export function unfinishedWrite(write: number, reply: Exclude<Reply, { type: "done" }>): string {
+  return reply.code === "not_ready"
+    ? `The agent's writes were not answered: write ${write}, ${reply.message}`
+    : `The agent's write ${write} was refused: ${reply.code}, ${reply.message}`;
+}
+
+/**
  * An agent writing to the live board in a board worker, measuring each write's round trip.
  */
-class LiveAgent {
-  readonly latencies: number[] = [];
-  readonly #channel: WorkerChannel;
+export class LiveAgent {
+  readonly #channel = new WorkerChannel(fencedWorker(BOARD_WORKER_URL, "board"));
+  readonly #vault = new MessageChannel();
+  readonly #connection = new MessageChannel();
   readonly #client: CollaborationClient;
-  #timer: ReturnType<typeof setTimeout> | undefined;
+  readonly #latencies: number[] = [];
+  #finishing = false;
+  /**
+   * The writing, which ends with why it stopped early, or null when it was asked to finish.
+   */
+  #writing: Promise<string | null> = Promise.resolve(null);
 
-  private constructor(channel: WorkerChannel, client: CollaborationClient) {
-    this.#channel = channel;
-    this.#client = client;
+  private constructor(answers: VaultAnswers) {
+    this.#client = new CollaborationClient(
+      portTransport(this.#connection.port1),
+      answers === "silent" ? SILENT_DEADLINE_MS : undefined,
+    );
+    // The board answers a write once the vault says its batch is kept (ADR-0317).
+    const vault = this.#vault.port1;
+    let kept = 0;
+    vault.onmessage = (event) => {
+      if (answers === "kept" && event.data instanceof Uint8Array) {
+        vault.postMessage({ kept: kept += 1 });
+      }
+    };
   }
 
-  static async start(state: Uint8Array): Promise<LiveAgent> {
-    const channel = new WorkerChannel(fencedWorker(BOARD_WORKER_URL, "board"));
-    const changes = new MessageChannel();
-    changes.port1.onmessage = () => {};
-    await channel.call(
-      { type: "collaboration.open", board: BOARD, state },
-      [changes.port2],
-      60_000,
-    );
-    const connection = new MessageChannel();
-    channel.post({ type: "collaboration.connect" }, [connection.port2]);
-    const client = new CollaborationClient(portTransport(connection.port1));
-    await client.hello({ kind: "agent", name: "Live agent" });
-    await client.subscribe(BOARD);
-    const agent = new LiveAgent(channel, client);
-    agent.#write(0);
+  /**
+   * Opens `state` on a board worker and starts writing to it. Closes all it opened when the board
+   * does not open or refuses the agent.
+   */
+  static async start(state: Uint8Array, answers: VaultAnswers): Promise<LiveAgent> {
+    const agent = new LiveAgent(answers);
+    try {
+      await agent.#join(state);
+    } catch (error) {
+      agent.close();
+      throw error;
+    }
+    // Some blocks of a built history are removed again, so the agent moves those still there.
+    const document = CrdtDocument.create();
+    document.import(state);
+    const ids = [...Board.open(document).blocks().keys()].slice(0, AGENT_BLOCKS);
+    agent.#writing = agent.#write(ids);
     return agent;
   }
 
-  #write(count: number): void {
-    this.#timer = setTimeout(async () => {
+  async #join(state: Uint8Array): Promise<void> {
+    await this.#channel.call(
+      { type: "collaboration.open", board: BOARD, state },
+      [this.#vault.port2],
+      60_000,
+    );
+    this.#channel.post({ type: "collaboration.connect" }, [this.#connection.port2]);
+    await this.#client.hello({ kind: "agent", name: "Live agent" });
+    await this.#client.subscribe(BOARD);
+  }
+
+  /**
+   * Moves the blocks `ids` in turn until asked to finish, once at least. Answers why it stopped
+   * when a write was not done.
+   */
+  async #write(ids: readonly string[]): Promise<string | null> {
+    let count = 0;
+    do {
+      const id = ids[count % ids.length];
+      if (id === undefined) return "The agent has no block to write to";
       const at = performance.now();
-      const id = `b${count % 1_000}`;
       const reply = await this.#client.command(
         BOARD,
         [{ action: "move", id, x: count, y: 0 }],
         null,
       );
-      if (reply.type === "done") this.latencies.push(performance.now() - at);
-      this.#write(count + 1);
-    }, 1000 / AGENT_PER_SECOND);
+      count += 1;
+      if (reply.type !== "done") return unfinishedWrite(count, reply);
+      this.#latencies.push(performance.now() - at);
+      await new Promise((done) => setTimeout(done, 1000 / AGENT_PER_SECOND));
+    } while (!this.#finishing);
+    return null;
   }
 
-  stop(): void {
-    clearTimeout(this.#timer);
+  /**
+   * Lets the write under way end and answers how long each write took, in milliseconds, shortest
+   * first. Throws `InvalidOperationError` when a write was not answered or was refused.
+   */
+  async finish(): Promise<number[]> {
+    this.#finishing = true;
+    const problem = await this.#writing;
+    if (problem !== null) throw new InvalidOperationError({ message: problem });
+    return this.#latencies.sort((left, right) => left - right);
+  }
+
+  /**
+   * Ends the writing, the connection and the worker.
+   */
+  close(): void {
+    this.#finishing = true;
     this.#client.close();
+    this.#vault.port1.close();
     this.#channel.close();
   }
 }
@@ -252,15 +337,17 @@ function dragPoints(changes: number, count: number): number[] {
 }
 
 /**
- * Builds the history, opens a session and scrubs it while an agent writes live.
+ * Builds the history, opens a session and scrubs it while an agent writes live. Throws
+ * `InvalidOperationError` when a write of the agent was not answered or was refused.
  */
 export async function run(
   blocks = 10_000,
   edits = 5_000,
   dragSeeks = 300,
+  answers: VaultAnswers = "kept",
 ): Promise<HistoryResult> {
   const bytes = buildHistory(blocks, edits);
-  const agent = await LiveAgent.start(bytes);
+  const agent = await LiveAgent.start(bytes, answers);
   const channel = new WorkerChannel(fencedWorker(HISTORY_WORKER_URL, "history"));
   const client = new ReplayClient(channel);
   try {
@@ -282,7 +369,7 @@ export async function run(
     at = performance.now();
     await client.open("bench-again", BOARD, grown);
     const reopenMs = performance.now() - at;
-    const writes = [...agent.latencies].sort((left, right) => left - right);
+    const writes = await agent.finish();
     return {
       blocks,
       changes: opened.changes,
@@ -297,7 +384,7 @@ export async function run(
       agentP95Ms: roundToTenth(percentile(writes, 95)),
     };
   } finally {
-    agent.stop();
+    agent.close();
     channel.close();
   }
 }
@@ -327,6 +414,8 @@ if (import.meta.main) {
   const result = await run(
     Number.isInteger(blocks) && blocks > 0 ? blocks : 10_000,
     Number.isInteger(edits) && edits >= 0 ? edits : 5_000,
+    300,
+    Deno.args.includes("--unanswered") ? "silent" : "kept",
   );
   const file = { deno: Deno.version.deno, os: Deno.build.os, arch: Deno.build.arch, ...result };
   printTable([result]);

@@ -1,16 +1,15 @@
 /**
  * @module
- * The small pieces the commands of a discard are built from (ADR-0055, ADR-0180, ADR-0671): text cut
- * into pieces a command takes, the commands that turn a text back, the fields of a part copied from
- * an earlier block, the order parts go back in, the add call of a block that comes back and the
- * follow-up calls that name blocks a few at a time. Split from `threadDiscard.ts`.
+ * The small pieces the commands of a discard are built from (ADR-0055, ADR-0180, ADR-0671): the fields
+ * of a part copied from an earlier block, which parts a block's type takes, the order parts go back
+ * in, the add call of a block that comes back and the follow-up calls that name blocks a few at a time. Split from `threadDiscard.ts`;
+ * a block's text and its formatting are in `discardWriting.ts`.
  */
-import type { HistoryBlock, HistoryConnector } from "@notorious/model";
+import { blockDefinition, type HistoryBlock, type HistoryConnector } from "@notorious/model";
 import { linkCardView } from "@notorious/model/blocks";
-import { type CommandCall, MAX_OPERATION_TEXT } from "@notorious/protocol";
+import type { CommandCall } from "@notorious/protocol";
 import { type Aspect, type Claim } from "./discardClaims.ts";
 import { EXTRA_PARTS, withExtraPart } from "./discardParts.ts";
-import { spliceBetween } from "./replayTracks.ts";
 
 /**
  * The most blocks one follow-up command names (a fold, a lock or a tag): 20, so a discard's run
@@ -18,44 +17,6 @@ import { spliceBetween } from "./replayTracks.ts";
  * makes (ADR-0180).
  */
 export const FOLLOW_UP_BLOCKS = 20;
-
-/**
- * `text` cut into pieces a text command takes: each at most MAX_OPERATION_TEXT UTF-16 code
- * units, never splitting a surrogate pair. Empty text has no pieces.
- */
-export function textPieces(text: string): string[] {
-  const pieces: string[] = [];
-  let offset = 0;
-  while (offset < text.length) {
-    let end = Math.min(text.length, offset + MAX_OPERATION_TEXT);
-    const last = text.charCodeAt(end - 1);
-    if (end < text.length && last >= 0xd800 && last <= 0xdbff) end--;
-    pieces.push(text.slice(offset, end));
-    offset = end;
-  }
-  return pieces;
-}
-
-/**
- * The commands that turn block `id`'s text from `now` into `target`: one delete of what
- * differs, then inserts of what should be there, positions in UTF-16 code units.
- */
-export function textCalls(id: string, now: string, target: string): CommandCall[] {
-  const splice = spliceBetween(now, target);
-  const calls: CommandCall[] = [];
-  if (splice.remove > 0) {
-    calls.push({
-      command: "board.text.delete",
-      input: { id, at: splice.at, length: splice.remove },
-    });
-  }
-  let at = splice.at;
-  for (const text of textPieces(splice.insert)) {
-    calls.push({ command: "board.text.insert", input: { id, at, text } });
-    at += text.length;
-  }
-  return calls;
-}
 
 /**
  * The fields of `block` that make up `aspect`.
@@ -100,6 +61,29 @@ export function withPart(
   const extra = EXTRA_PARTS.find((part) => part === aspect);
   if (extra !== undefined) return withExtraPart(fields, earlier, extra);
   return { ...fields, ...pick(earlier, aspect) };
+}
+
+/**
+ * Whether a block of kind `kind` takes part `aspect` as `target` had it. Someone may have switched the
+ * block's type since, and a note, for one, carries no tags and doesn't turn. The board refuses such a
+ * part, and with it the whole run it is in. What a text takes is `writtenBack`'s to say.
+ */
+export function takesPart(kind: string, aspect: Aspect, target: HistoryBlock): boolean {
+  const definition = blockDefinition(kind);
+  if (kind === target.kind || definition === undefined) return true;
+  // Each part a type may be without; every type has the others.
+  switch (aspect) {
+    case "tags":
+      return target.tags === undefined || definition.fields.tags === true;
+    case "rotation":
+      return (target.rotation ?? 0) === 0 || definition.rotatable;
+    case "collapsed":
+      return !target.collapsed || definition.fields.collapsible;
+    case "title":
+      return target.title === "" || definition.fields.title !== "none";
+    default:
+      return true;
+  }
 }
 
 /**

@@ -178,7 +178,7 @@ Deno.test("notes: the part for developers is left out, and only that part", () =
  */
 function assertReadable(item: string): void {
   assertEquals(
-    /deno task|design mode|dev feedback|dev loop|storybook|test suite|public tree|repository/i
+    /deno task|storybook|test suite|public tree|repository/i
       .test(item),
     false,
     item,

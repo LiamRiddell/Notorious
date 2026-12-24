@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const ENCRYPTION_MODEL: ModelPart = Object.freeze({
   plugin: "encryption",
-  release: "0.35.47",
+  release: "0.35.48",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

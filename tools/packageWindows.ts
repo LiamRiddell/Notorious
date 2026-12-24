@@ -25,7 +25,6 @@
  * them. With no provider configured the task prints that the build is unsigned and goes on; with
  * a provider's variables half set, or two providers' variables set and none named, it refuses.
  */
-import { refuseMarkerInBuild } from "./devFeedback/exclusion.ts";
 import { join } from "@std/path";
 import { check, fieldsOf, text } from "@notorious/validation";
 import { compareVersions } from "./release.ts";
@@ -269,13 +268,6 @@ export async function packageWindows(
       message: `the build cannot be packed:\n${problems.join("\n")}`,
     });
   }
-
-  // The dev feedback overlay must never ship (ADR-0562): a build that holds its marker is refused.
-  await refuseMarkerInBuild(
-    PACKAGE_FILES.filter((file) => file.source === "build").map((file) =>
-      join(root, BUILD_FOLDER, file.name)
-    ),
-  );
   if (signing !== undefined) {
     await signWithPlan(
       signing,

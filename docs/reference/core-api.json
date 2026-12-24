@@ -21352,6 +21352,89 @@
                   ],
                   "additionalProperties": false
                 },
+                "marks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "A position in the text, in UTF-16 code units"
+                      },
+                      "to": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "A position in the text, in UTF-16 code units"
+                      },
+                      "mark": {
+                        "enum": [
+                          "bold",
+                          "italic",
+                          "underline",
+                          "strike",
+                          "link",
+                          "color",
+                          "highlight"
+                        ],
+                        "type": "string",
+                        "description": "bold, italic, underline, strike, link, color or highlight"
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 2048,
+                        "description": "A link's address, or a color's name or #rrggbb"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to",
+                      "mark"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 100000,
+                  "description": "Runs of marked text: bold, italic, underline, strike, a link, a color or highlight"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "The line, counted from 0"
+                      },
+                      "list": {
+                        "enum": [
+                          "bullet",
+                          "ordered",
+                          "check",
+                          "checked"
+                        ],
+                        "type": "string",
+                        "description": "bullet, ordered, check or checked"
+                      },
+                      "indent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4,
+                        "description": "Levels of indent, 0 to 4"
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "list"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 100000,
+                  "description": "The lines that are list items, each once"
+                },
                 "tags": {
                   "type": "array",
                   "items": {

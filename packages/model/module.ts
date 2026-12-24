@@ -301,7 +301,11 @@ export {
   type HistorySpan,
   historySpans,
 } from "./src/boardHistory.ts";
-export { type ArchivedBlockFields, readArchivedBlock } from "./src/boardHistoryArchive.ts";
+export {
+  type ArchivedBlockFields,
+  readArchivedBlock,
+  readArchivedFormat,
+} from "./src/boardHistoryArchive.ts";
 export {
   headingText,
   MAX_EXPORTED_NODES,

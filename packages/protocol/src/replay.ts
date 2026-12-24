@@ -75,6 +75,7 @@ import { STROKE_POINTS } from "./strokePoints.ts";
 import { IMAGE_ASSET } from "./imageAsset.ts";
 import { BLOCK_REACTIONS, REACTOR } from "./blockReaction.ts";
 import { BLOCK_TAGS, MAX_BOARD_TAGS } from "./blockTag.ts";
+import { TEXT_LINES, TEXT_MARKS } from "./richText.ts";
 import { LAYER_ID, MAX_LAYER_NAME } from "./boardLayer.ts";
 
 /**
@@ -294,6 +295,12 @@ const FRAME_BLOCK: Schema<BlockView> = object({
    * An image's picture (ADR-0117); left out for every other kind.
    */
   image: optional(IMAGE_ASSET),
+  /**
+   * The marks over its text and the list format of its lines (ADR-0121), as they were at that
+   * point; left out when it had none, and for every kind that takes none.
+   */
+  marks: optional(TEXT_MARKS),
+  lines: optional(TEXT_LINES),
   /**
    * The ids of the board's tags the block carries (ADR-0123), in the board's order; left out when
    * it carries none.

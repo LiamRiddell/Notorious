@@ -2,12 +2,18 @@
  * @module
  * A press on a checklist box (#1742, #1740): the line it sits on is turned on or off by the
  * command an agent calls, `board.text.check`, one change and one undo step, whether the box is a
- * note's task line or a text block's checklist line. The press runs through the board's call, so
- * it is a command like any other and a card drawn alone (no board) does nothing.
+ * note's task line or a text block's checklist line. The press runs through the card's actions, as a
+ * card's own buttons do, so it is held to what every edit of the person's is held to: a board that is
+ * read only refuses it and says why (an earlier version shows the boxes it had then, and a press
+ * there must never tick the board as it is now, #3999), and a locked block says how to unlock it. The
+ * key it names works on the selection of a board that has the keyboard, so a press on a locked
+ * block's box selects the block and leaves a field the person was typing in, as a press on its words
+ * does. On any other block the selection stays as it is. A card drawn alone (no board) does nothing.
  */
 import { useCallback, useContext } from "react";
+import type { SceneBlock } from "@notorious/canvas";
 import { translate } from "../../language.ts";
-import { BoardCallContext } from "./noteParts.ts";
+import { CardActionsContext } from "./cardActions.ts";
 
 /**
  * What a press on a box asks of a block's text: the line, counted from 0.
@@ -23,16 +29,15 @@ export function checkItemName(): string {
 }
 
 /**
- * The press handler of block `blockId`'s checklist boxes: it runs `board.text.check` for the line
- * and hands a failure to the page's watchdog.
+ * The press handler of `block`'s checklist boxes: it runs `board.text.check` for the line, and the
+ * board says a refusal. A locked block is selected first and alone, so the key the refusal names
+ * unlocks it and nothing else.
  */
-export function useCheckLine(blockId: string): CheckLine {
-  const call = useContext(BoardCallContext);
+export function useCheckLine(block: Pick<SceneBlock, "id" | "locked">): CheckLine {
+  const actions = useContext(CardActionsContext);
+  const { id, locked } = block;
   return useCallback((line: number) => {
-    if (call === null) return;
-    const commands = [{ command: "board.text.check", input: { id: blockId, line } }];
-    call.call("board.run", { board: call.board, commands, note: null }).catch(
-      (error: unknown) => reportError(error),
-    );
-  }, [call, blockId]);
+    if (locked) actions.selectAlone?.(id);
+    actions.run("board.text.check", { id, line });
+  }, [actions, id, locked]);
 }

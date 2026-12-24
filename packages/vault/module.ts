@@ -255,6 +255,7 @@ export {
   archiveChain,
   archivedChanges,
   archiveFilesTo,
+  archiveFormatOf,
   type ArchivePiece,
   buildArchivePiece,
   canonicalJson,

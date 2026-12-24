@@ -115,7 +115,7 @@ export const CORE_MESSAGES = {
   "boardMenu.background.lightBlue": "Light blue",
   "boardMenu.background.lightGreen": "Light green",
   "boardMenu.board.delete": "Delete board",
-  "boardMenu.board.historyLater": "Board history comes in a later version",
+  "boardMenu.board.historyOff": "Turn on History in Settings, Labs",
   "boardMenu.board.explorerUnavailable": "File Explorer cannot be opened here",
   "boardMenu.edit.nothingToUndo": "Nothing to undo",
   "boardMenu.edit.nothingToRedo": "Nothing to redo",

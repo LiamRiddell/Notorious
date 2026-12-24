@@ -1,27 +1,26 @@
 /**
  * @module
  * The script that listens, in each development tab, for what the server pushes
- * (docs/architecture/dev-feedback.md, Live updates). It runs inside the development shim, which is
+ * (docs/architecture/dev-page.md, Live updates). It runs inside the development shim, which is
  * hashed into the page's policy, so it is plain script text and not a module. It keeps the tab's
  * bridge id (the shim does, in session storage), so a reload lands on the same bridge.
  */
 
 import { PAGE_BUILD_META } from "@notorious/protocol";
-import { STYLE_SWAP_AFTER_EVENT, STYLE_SWAP_BEFORE_EVENT } from "./styleSwapEvents.ts";
-import { HOT_NOTE_EVENT, HOT_NOTE_KEY } from "./hotEvents.ts";
+import { HOT_NOTE_KEY, MAX_NOTE_CHARACTERS } from "./hotEvents.ts";
 
 /**
  * The script text. `notoriousTab` is the shim's promise of the tab's id.
  *
  * It opens one `EventSource` for the tab. A style sheet message swaps the page's style text in
- * place, so a style change moves nothing on the board; two events around the swap let the overlay
- * morph the element a thread follows from its old look to its new one. A reload message, or a reconnect that finds
+ * place, so a style change moves nothing on the board. A reload message, or a reconnect that finds
  * another build than the one the tab loaded, reloads the page, unless a component patch already
  * swapped in what the build holds. A hot message carries such a patch (ADR-0641): the page runtime
- * loads it and swaps it in with React Refresh, so the component updates in place with its state, between
- * the same two events. A patch that cannot be applied, or a change that cannot be patched, leaves the
- * reason in session storage and the next reload message reloads, as it always did. An error message draws a calm
- * panel over the page and the page underneath carries on; the next good build removes it.
+ * loads it and swaps it in with React Refresh, so the component updates in place with its state.
+ * A patch that cannot be applied, or a change that cannot be patched, leaves the reason in session
+ * storage and the next reload message reloads; the page that comes back prints the reason once in
+ * the console and forgets it. An error message draws a calm panel over the page and the page
+ * underneath carries on; the next good build removes it.
  */
 export const LIVE_CLIENT = `(function () {
   if (typeof EventSource !== "function") return;
@@ -146,19 +145,23 @@ export const LIVE_CLIENT = `(function () {
   var hotPending = 0;
   var hotRefusal = null;
   var hotApplied = false;
-  var sayHot = function (state, message) {
-    try { window.dispatchEvent(new CustomEvent("${HOT_NOTE_EVENT}", { detail: { state: state, message: message } })); } catch (error) { notoriousReport(error); }
-  };
+  // Why the last reload was not a swap in place is said once, here, and then forgotten.
+  try {
+    var hotNote = sessionStorage.getItem("${HOT_NOTE_KEY}");
+    if (hotNote) {
+      sessionStorage.removeItem("${HOT_NOTE_KEY}");
+      console.info(String(hotNote).slice(0, ${MAX_NOTE_CHARACTERS}));
+    }
+  } catch (error) { notoriousReport(error); }
   var reload = function () {
     // Keeping the view is a courtesy: whatever it throws, the reload still happens.
     try { saveState(); } catch (error) { notoriousReport(error); }
-    // The reason a patch was not swapped in is said once the page is back, in the overlay.
+    // The reason a patch was not swapped in is said once the page is back, in its console.
     if (hotRefusal) {
       try { sessionStorage.setItem("${HOT_NOTE_KEY}", "This change could not be applied in place, so the page reloaded: " + hotRefusal + "."); } catch (error) { notoriousReport(error); }
     }
     location.reload();
   };
-  var nameOf = function (file) { return String(file).split("/").pop(); };
   var applyHot = function (event) {
     if (!event.patch || !event.file) {
       hotRefusal = event.message || "the change could not be patched";
@@ -170,7 +173,7 @@ export const LIVE_CLIENT = `(function () {
       if (hotRefusal) return;
       if (!runtime || typeof runtime.applyPatch !== "function") { hotRefusal = "this page was built without hot apply"; return; }
       return runtime.applyPatch(event.file, event.patch).then(function (outcome) {
-        if (outcome.state === "applied") { hotApplied = true; sayHot("applied", "Updated " + nameOf(event.file) + " in place."); }
+        if (outcome.state === "applied") hotApplied = true;
         else {
           hotRefusal = outcome.reason;
           // A boundary that caught the new code's failure stays failed, so the page reloads now
@@ -198,11 +201,7 @@ export const LIVE_CLIENT = `(function () {
   var swapStyles = function (css) {
     var sheet = document.head.querySelector("style");
     if (!sheet || sheet.textContent === css) return;
-    // The overlay reads the old look on the first event and the new look on the second, so the
-    // element it follows can move from one to the other (Live morph).
-    window.dispatchEvent(new Event("${STYLE_SWAP_BEFORE_EVENT}"));
     sheet.textContent = css;
-    window.dispatchEvent(new Event("${STYLE_SWAP_AFTER_EVENT}"));
   };
   var handle = function (event) {
     if (event.kind === "hello") {

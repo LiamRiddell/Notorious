@@ -172,7 +172,6 @@
       "site/sitemap.xml",
       "site/assets/kit/",
       "site/media/",
-      "tools/devLoop/kitIndex.md",
       "tools/tests/fixtures/",
       "packages/model/tests/fixtures/",
       "packages/ui/tokens/",
@@ -195,7 +194,6 @@
       ]
     },
     "exclude": [
-      "tools/devLoop/kitIndex.md",
       "tools/tests/fixtures/",
       "packages/ui/src/base/",
       "packages/ui/src/kit/"
@@ -276,7 +274,7 @@
     "board:check": "deno run --allow-read --allow-write --allow-env --allow-run --allow-sys --allow-net=127.0.0.1 tools/boardChecks/main.ts",
     "launch:features": "deno run --allow-read --allow-write --allow-env --allow-run --allow-sys --allow-net=127.0.0.1 tools/launchMedia/features.ts",
     "page:dev": "deno run --allow-read --allow-write --allow-env --allow-net --allow-run tools/pageLive.ts",
-    "page:dev:once": "deno task bundle && deno task feedback:bundle && deno run --allow-read --allow-write --allow-env --allow-net --allow-sys=hostname tools/pageDev.ts",
+    "page:dev:once": "deno task bundle && deno run --allow-read --allow-write --allow-env --allow-net --allow-sys=hostname tools/pageDev.ts",
     "kit:sync": "deno run --allow-read --allow-write=packages/ui/src/kit tools/kitSync.ts",
     "kit:patch": "deno run --allow-read=packages/ui/src/kit --allow-write=packages/ui/src/kit/bundle.js,packages/ui/src/kit/bundle.css,packages/ui/src/kit/index.d.ts tools/kitPatches.ts",
     "shadcn:sync": "deno run --allow-read --allow-write=packages/ui/src/base tools/shadcnSync.ts",
@@ -301,7 +299,6 @@
     "release": "deno run --allow-read --allow-write tools/release.ts",
     "icons": "deno run --allow-read --allow-write=apps/desktop/icons tools/ico.ts",
     "icons:sync": "deno run --allow-read=packages/ui --allow-write=packages/ui/src/iconPaths.ts,packages/ui/src/iconMap.ts --allow-net=unpkg.com tools/icons.ts && deno fmt -q packages/ui/src/iconPaths.ts packages/ui/src/iconMap.ts",
-    "devloop:kit-index": "deno run --allow-read=packages/ui,tools/devLoop --allow-write=tools/devLoop/kitIndex.md tools/devLoop/writeKitIndex.ts",
     "tokens:sync": "deno run --allow-read=packages/ui --allow-write=packages/ui/src/tokens.ts,packages/ui/src/sizeTokens.ts,packages/ui/src/motionTokens.ts,packages/ui/src/colorTokens.ts,packages/ui/src/typeTokens.ts tools/tokens.ts && deno fmt -q packages/ui/src/tokens.ts packages/ui/src/sizeTokens.ts packages/ui/src/motionTokens.ts packages/ui/src/colorTokens.ts packages/ui/src/typeTokens.ts",
     "desktop": "deno run --allow-read --allow-write --allow-env apps/desktop/main.ts",
     "dev": "deno run --allow-read --allow-run --allow-env=APPDATA,WEBVIEW2_USER_DATA_FOLDER --allow-write tools/dev.ts",
@@ -326,8 +323,8 @@
     "installer:linux": "deno run --allow-read --allow-write --allow-run tools/installerLinux.ts",
     "storybook:styles": "deno run --config deno.json --allow-read --allow-write=dist/storybook --allow-run --allow-env storybook/scripts/pageStyles.ts",
     "storybook": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A npm:storybook@10.6.1 dev --config-dir configuration --port 6106 --host 127.0.0.1 --no-open --ci",
-    "storybook:build": "deno run -A storybook/scripts/buildStamp.ts current && deno run --allow-read tools/devFeedback/exclusion.ts --build dist/storybook || deno task storybook:build:fresh",
-    "storybook:build:fresh": "deno run -A storybook/scripts/buildStamp.ts guarded && deno run --allow-read tools/devFeedback/exclusion.ts --build dist/storybook",
+    "storybook:build": "deno run -A storybook/scripts/buildStamp.ts current || deno task storybook:build:fresh",
+    "storybook:build:fresh": "deno run -A storybook/scripts/buildStamp.ts guarded",
     "storybook:build:steps": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A npm:storybook@10.6.1 build --config-dir configuration --output-dir ../dist/storybook/static --quiet",
     "storybook:build:unlock": "deno run -A storybook/scripts/buildStamp.ts unlock",
     "storybook:test": "deno task storybook:styles && cd storybook && deno install --frozen && deno run -A scripts/interactionTests.ts",
@@ -359,8 +356,6 @@
     "storybook:menu-ring": "deno task storybook:build && cd storybook && deno install --frozen && deno run -A scripts/menuRingRun.ts",
     "storybook:link-export": "deno task storybook:build && cd storybook && deno install --frozen && deno run -A scripts/linkExportRun.ts",
     "storybook:material": "deno task storybook:build && cd storybook && deno install --frozen && deno run -A scripts/materialProbe.ts",
-    "i18n": "deno test --allow-read --allow-write=tools/i18nBaseline.json tools/tests/i18nGate.test.ts --",
-    "feedback": "deno run --allow-read --allow-write=.feedback --allow-net=127.0.0.1 --allow-env=NOTORIOUS_DEV_FEEDBACK tools/feedback.ts",
-    "feedback:bundle": "deno bundle --platform browser --format iife --output .feedback/overlay.js tools/devFeedback/overlay/main.ts"
+    "i18n": "deno test --allow-read --allow-write=tools/i18nBaseline.json tools/tests/i18nGate.test.ts --"
   }
 }

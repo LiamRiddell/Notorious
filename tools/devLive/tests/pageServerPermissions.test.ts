@@ -38,11 +38,38 @@ Deno.test("page server: the live server starts pageDev.ts with the host name and
   assert(PAGE_SERVER_PERMISSIONS.includes("--allow-sys=hostname"));
   const sys = PAGE_SERVER_PERMISSIONS.filter((flag) => flag.startsWith("--allow-sys"));
   assertEquals(sys, ["--allow-sys=hostname"]);
-  // Run stays fenced to the two programs the feedback panel starts (ADR-0619), never whole.
-  assert(PAGE_SERVER_PERMISSIONS.includes("--allow-run=git,deno"));
-  assertFalse(PAGE_SERVER_PERMISSIONS.includes("--allow-run"));
+  // The server starts no program, so it holds no run permission in any form, an empty list included.
+  assertEquals(PAGE_SERVER_PERMISSIONS.filter((flag) => flag.startsWith("--allow-run")), []);
   assertFalse(PAGE_SERVER_PERMISSIONS.includes("--allow-all"));
   assertFalse(PAGE_SERVER_PERMISSIONS.includes("-A"));
+});
+
+Deno.test("page server: a process with these flags is refused when it starts a program", async () => {
+  const probe = `
+    const state = (command) => Deno.permissions.querySync({ name: "run", command }).state;
+    let started = "started";
+    try {
+      await new Deno.Command("git", { args: ["--version"], stdout: "null", stderr: "null" }).output();
+    } catch (error) {
+      started = error instanceof Deno.errors.NotCapable ? "refused" : "failed";
+    }
+    console.log(JSON.stringify({ git: state("git"), deno: state("deno"), any: state(), started }));
+  `;
+  const folder = await Deno.makeTempDir({ prefix: "page-permissions-" });
+  const script = join(folder, "probe.ts");
+  await Deno.writeTextFile(script, probe);
+  const output = await new Deno.Command(Deno.execPath(), {
+    // The whole set the server runs with, so a flag added later that lets a program run shows here.
+    args: ["run", "--no-prompt", ...PAGE_SERVER_PERMISSIONS, script],
+    stdout: "piped",
+    stderr: "piped",
+  }).output().finally(() => removeWithRetry(folder));
+  assertEquals(output.code, 0, new TextDecoder().decode(output.stderr));
+  const states: unknown = JSON.parse(new TextDecoder().decode(output.stdout));
+  for (const name of ["git", "deno", "any"]) {
+    assertNotEquals(Reflect.get(Object(states), name), "granted", `${name} stays refused`);
+  }
+  assertEquals(Reflect.get(Object(states), "started"), "refused");
 });
 
 Deno.test("page server: a process with these flags can read the host name for a worker and no other system value", async () => {

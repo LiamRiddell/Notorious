@@ -7,7 +7,8 @@
  *
  * Text is kept apart from the other fields, as edits: a full copy every `TEXT_CHECKPOINT`
  * edits and one splice (where, how much went, what came) between, so an hour of typing in a
- * long note costs its splices, not a copy of the note per keystroke.
+ * long note costs its splices, not a copy of the note per keystroke. How a text is formatted is
+ * kept the same way (formatTrack.ts).
  *
  * ```mermaid
  * flowchart LR
@@ -81,20 +82,29 @@ export class ValueTrack<T> {
 }
 
 /**
- * One edit to a text: `remove` characters at `at` replaced by `insert`. Positions count
- * UTF-16 code units, as JavaScript strings do.
+ * What a splice track keeps: a text or a list, cut and joined the same way.
  */
-interface Splice {
+interface Sequence<Body> {
+  readonly length: number;
+  slice(start: number, end?: number): Body;
+  concat(...parts: Body[]): Body;
+}
+
+/**
+ * One edit to a text or a list: `remove` places at `at` replaced by `insert`. A text's places are
+ * UTF-16 code units, as JavaScript strings count them.
+ */
+export interface Splice<Body> {
   readonly at: number;
   readonly remove: number;
-  readonly insert: string;
+  readonly insert: Body;
 }
 
 /**
  * The splice that turns `before` into `after`: what lies between their common start and their
  * common end.
  */
-export function spliceBetween(before: string, after: string): Splice {
+export function spliceBetween(before: string, after: string): Splice<string> {
   const shortest = Math.min(before.length, after.length);
   let start = 0;
   while (start < shortest && before.charCodeAt(start) === after.charCodeAt(start)) start++;
@@ -110,71 +120,94 @@ export function spliceBetween(before: string, after: string): Splice {
   };
 }
 
-function applySplice(text: string, splice: Splice): string {
-  return text.slice(0, splice.at) + splice.insert + text.slice(splice.at + splice.remove);
+function applySplice<Body extends Sequence<Body>>(body: Body, splice: Splice<Body>): Body {
+  return body.slice(0, splice.at).concat(splice.insert, body.slice(splice.at + splice.remove));
 }
 
 /**
- * What a block's text was after each change that edited it.
+ * What a text or a list was after each change that edited it.
  */
-export class TextTrack {
+export class SpliceTrack<Body extends Sequence<Body>> {
   readonly #indexes: number[] = [];
   /**
-   * A full copy of the text, or the splice from the entry before.
+   * A full copy, or the splice from the entry before.
    */
-  readonly #entries: (string | Splice)[] = [];
-  #latest = "";
+  readonly #entries: ({ readonly whole: Body } | Splice<Body>)[] = [];
+  readonly #empty: Body;
+  /**
+   * Finds the splice that turns one body into another.
+   */
+  readonly #between: (before: Body, after: Body) => Splice<Body>;
+  #latest: Body;
   #sinceFull = 0;
   /**
-   * The last text read, by entry, since scrubbing reads the same text again and again.
+   * The last body read, by entry, since scrubbing reads the same one again and again.
    */
-  #cache: { entry: number; text: string } | null = null;
+  #cache: { readonly entry: number; readonly body: Body } | null = null;
+
+  constructor(empty: Body, between: (before: Body, after: Body) => Splice<Body>) {
+    this.#empty = empty;
+    this.#between = between;
+    this.#latest = empty;
+  }
 
   /**
-   * Records the text after change `index`. Changes are added in order; a second text for the
-   * same change is a later entry, which a lookup finds first.
+   * Records the body after change `index`. Changes are added in order; a second one for the same
+   * change is a later entry, which a lookup finds first, and one the change left as it was is no
+   * entry.
    */
-  add(index: number, text: string): void {
-    const splice = spliceBetween(this.#latest, text);
+  add(index: number, body: Body): void {
+    const splice = this.#between(this.#latest, body);
+    const first = this.#entries.length === 0;
+    if (!first && splice.remove === 0 && splice.insert.length === 0) return;
     // A full copy when the chain is long, when this is the first entry, or when the splice
-    // would hold most of the text anyway.
-    const full = this.#entries.length === 0 || this.#sinceFull >= TEXT_CHECKPOINT ||
-      splice.insert.length * 2 > text.length;
+    // would hold most of the body anyway.
+    const full = first || this.#sinceFull >= TEXT_CHECKPOINT ||
+      splice.insert.length * 2 > body.length;
     this.#indexes.push(index);
-    this.#entries.push(full ? text : splice);
+    this.#entries.push(full ? { whole: body } : splice);
     this.#sinceFull = full ? 0 : this.#sinceFull + 1;
-    this.#latest = text;
+    this.#latest = body;
   }
 
   /**
-   * The text after change `point`, or empty before the first entry.
+   * The body after change `point`, or empty before the first entry.
    */
-  at(point: number): string {
-    return this.#textOfEntry(lastAtOrBefore(this.#indexes, point));
+  at(point: number): Body {
+    return this.#bodyOfEntry(lastAtOrBefore(this.#indexes, point));
   }
 
   /**
-   * True when the text was edited by a change after `from` and at or before `to`.
+   * True when the body was edited by a change after `from` and at or before `to`.
    */
   editedBetween(from: number, to: number): boolean {
     const index = this.#indexes[lastAtOrBefore(this.#indexes, to)];
     return index !== undefined && index > from;
   }
 
-  #textOfEntry(entry: number): string {
-    if (entry < 0) return "";
-    if (this.#cache !== null && this.#cache.entry === entry) return this.#cache.text;
+  #bodyOfEntry(entry: number): Body {
+    if (entry < 0) return this.#empty;
+    if (this.#cache !== null && this.#cache.entry === entry) return this.#cache.body;
     // Walk back to the nearest full copy, then apply the splices after it in order.
     // The first entry is always a full copy; the walk stops there whatever it holds.
     let start = entry;
     let base = this.#entries[start];
-    while (typeof base !== "string" && start > 0) base = this.#entries[--start];
-    let text = typeof base === "string" ? base : "";
+    while (base !== undefined && !("whole" in base) && start > 0) base = this.#entries[--start];
+    let body = base !== undefined && "whole" in base ? base.whole : this.#empty;
     for (let at = start + 1; at <= entry; at++) {
       const splice = this.#entries[at];
-      if (splice !== undefined && typeof splice !== "string") text = applySplice(text, splice);
+      if (splice !== undefined && !("whole" in splice)) body = applySplice(body, splice);
     }
-    this.#cache = { entry, text };
-    return text;
+    this.#cache = { entry, body };
+    return body;
+  }
+}
+
+/**
+ * What a block's text was after each change that edited it.
+ */
+export class TextTrack extends SpliceTrack<string> {
+  constructor() {
+    super("", spliceBetween);
   }
 }

@@ -3,14 +3,15 @@
  * A replay index: a board's whole history as plain data, built once from the changes a
  * `BoardHistoryReader` reports and then asked about any point (ADR-0040). It keeps the
  * timeline (when, who, why and how many blocks each change touched), a track per block, per
- * block text and per connector (replayTracks.ts), and which changes touched what, so the
- * difference between two points is found from the changes between them.
+ * block text (replayTracks.ts) and its format (formatTrack.ts) and per connector, and which
+ * changes touched what, so the difference between two points is found from the changes between
+ * them.
  *
  * ```mermaid
  * flowchart LR
  *   READER["BoardHistoryReader<br/>one change at a time"] -->|"add"| INDEX["ReplayIndex"]
  *   INDEX --> TIMELINE["Timeline entries"]
- *   INDEX --> TRACKS["Tracks per block,<br/>text and connector"]
+ *   INDEX --> TRACKS["Tracks per block, text,<br/>format and connector"]
  *   INDEX --> TOUCHED["What each change touched"]
  *   TRACKS & TOUCHED --> ANSWER["A block, a connector<br/>or a difference at any point"]
  * ```
@@ -24,6 +25,7 @@ import {
   MAX_TEXT,
   peerTag,
 } from "@notorious/model";
+import type { TextFormat } from "@notorious/model/blocks";
 import type {
   AuthorFilter,
   BlockView,
@@ -35,6 +37,7 @@ import type {
   TimelineEntry,
 } from "@notorious/protocol";
 import { type CommitAuthorship, readCommitGroup, readCommitMessage } from "./commitMessage.ts";
+import { FormatTrack, PLAIN } from "./formatTrack.ts";
 import { lastAtOrBefore, TextTrack, ValueTrack } from "./replayTracks.ts";
 
 /**
@@ -132,6 +135,11 @@ export class ReplayIndex {
   readonly #latestTime: number[] = [];
   readonly #blocks = new Map<string, ValueTrack<HistoryBlock>>();
   readonly #texts = new Map<string, TextTrack>();
+  /**
+   * A track for each block whose text was ever formatted (ADR-0121); a board of plain text has
+   * none.
+   */
+  readonly #formats = new Map<string, FormatTrack>();
   readonly #connectors = new Map<string, ValueTrack<HistoryConnector>>();
   /**
    * A track per tag and per layer of the board (#834): what taking a thread's work back names
@@ -172,6 +180,7 @@ export class ReplayIndex {
       let track = this.#texts.get(id);
       if (track === undefined) this.#texts.set(id, track = new TextTrack());
       track.add(index, text);
+      this.#addFormat(id, index, change.formats?.get(id));
     }
     for (const [id, fields] of change.connectors) {
       this.#trackOf(this.#connectors, id).add(index, fields);
@@ -195,6 +204,18 @@ export class ReplayIndex {
       layers: [...(change.layers?.keys() ?? [])],
     });
     this.#latestTime.push(Math.max(this.#latestTime.at(-1) ?? 0, change.time));
+  }
+
+  /**
+   * Records how block `id`'s text is formatted after change `index`, undefined for plain text.
+   */
+  #addFormat(id: string, index: number, format: TextFormat | undefined): void {
+    let track = this.#formats.get(id);
+    if (track === undefined) {
+      if (format === undefined) return;
+      this.#formats.set(id, track = new FormatTrack());
+    }
+    track.add(index, format ?? PLAIN);
   }
 
   #trackOf<T>(tracks: Map<string, ValueTrack<T>>, id: string): ValueTrack<T> {
@@ -342,6 +363,14 @@ export class ReplayIndex {
   }
 
   /**
+   * The marks over a block's text and its list lines after change `point`, each left out when it
+   * has none.
+   */
+  formatAt(id: string, point: number): TextFormat {
+    return this.#formats.get(id)?.at(point) ?? PLAIN;
+  }
+
+  /**
    * True when the block's text was edited after `from` and up to `to`, in either order.
    */
   textEditedBetween(id: string, from: number, to: number): boolean {
@@ -350,7 +379,7 @@ export class ReplayIndex {
 
   /**
    * A block as a frame draws it after change `point`, its parent settled the way the board
-   * settles it, or null when it did not exist. Its text is read within the board's limit as the
+   * settles it and its text formatted as it was, or null when it did not exist. Its text is read within the board's limit as the
    * board reads it (`withinLimits`, #810): two replicas that each typed within the limit can
    * merge past it, and the text is then cut at the limit on a whole character.
    */
@@ -358,7 +387,8 @@ export class ReplayIndex {
     const fields = this.fieldsAt(id, point);
     if (fields === null) return null;
     const parent = this.#keepsParent(id, point) ? fields.parent : null;
-    return { ...fields, parent, text: cutWhole(this.textAt(id, point), MAX_TEXT) };
+    const text = cutWhole(this.textAt(id, point), MAX_TEXT);
+    return { ...fields, parent, text, ...this.formatAt(id, point) };
   }
 
   /**

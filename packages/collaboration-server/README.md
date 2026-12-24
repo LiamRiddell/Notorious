@@ -31,4 +31,5 @@ May depend on: `@notorious/protocol`, `@notorious/model`, `@notorious/vault`, `@
 
 The protocol is in collaboration-protocol.md; the measurements in ADR-0014.
 `deno task benchmark:collaboration` times fifteen writers in real time;
-`deno task benchmark:history` scrubs a 10,000-block board's history while an agent writes to it.
+`deno task benchmark:history` scrubs a 10,000-block board's history while an agent writes to it, and
+times the agent's writes too.

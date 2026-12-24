@@ -26,7 +26,6 @@
  *   Check -->|yes| Tar[notorious/ with modes set] --> Gzip[.tar.gz] --> Sum[.sha256 beside it]
  * ```
  */
-import { refuseMarkerInBuild } from "./devFeedback/exclusion.ts";
 import { join } from "@std/path";
 import { ArgumentError, InvalidOperationError, NotFoundError } from "@notorious/validation/errors";
 import { compareVersions } from "./release.ts";
@@ -212,12 +211,6 @@ export async function packageLinux(root: string, expected?: string): Promise<Lin
       message: `the build cannot be packed:\n${problems.join("\n")}`,
     });
   }
-  // The dev feedback overlay must never ship (ADR-0562): a build that holds its marker is refused.
-  await refuseMarkerInBuild(
-    LINUX_PACKAGE_FILES.filter((file) => file.source === "build").map((file) =>
-      join(root, BUILD_FOLDER, file.from ?? file.name)
-    ),
-  );
   const entries = await linuxEntries(root);
   const archive = join(root, "dist", name);
   const checksum = `${archive}.sha256`;

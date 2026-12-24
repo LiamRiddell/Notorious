@@ -103,31 +103,17 @@ function directive(policy: string, name: string): string {
     "";
 }
 
-Deno.test("decorate: without the feedback tool the policy gains the patch path in script-src alone", () => {
-  const html = decoratePage(HTML, 5000, null);
+Deno.test("decorate: the policy gains the patch path in script-src alone", () => {
+  const html = decoratePage(HTML, 5000);
   const policy = policyOf(html);
   assertStringIncludes(directive(policy, "script-src"), "http://127.0.0.1:5000/dev/hot/");
   // The path, not the origin: the rest of the policy is as it was.
   assert(!directive(policy, "script-src").includes("http://127.0.0.1:5000 "));
   assertEquals(directive(policy, "connect-src"), "connect-src http://127.0.0.1:9");
   assertEquals(directive(policy, "default-src"), "default-src 'none'");
-  assert(!html.includes("overlay.js"));
-});
-
-Deno.test("decorate: with the feedback tool the overlay's origin is added after the patch path", () => {
-  const html = decoratePage(HTML, 5000, { origin: "http://127.0.0.1:6000", token: "a".repeat(32) });
-  const policy = policyOf(html);
-  assertStringIncludes(directive(policy, "script-src"), "http://127.0.0.1:5000/dev/hot/");
-  assertStringIncludes(directive(policy, "script-src"), "http://127.0.0.1:6000");
-  assertStringIncludes(directive(policy, "connect-src"), "http://127.0.0.1:6000");
-  assertStringIncludes(html, "/overlay.js");
 });
 
 Deno.test("decorate: a page with no policy is not given one, and the page text is kept", () => {
   const bare = "<!doctype html><body><p>x</p></body>";
-  assertEquals(decoratePage(bare, 5000, null), bare);
-  assertStringIncludes(
-    decoratePage(bare, 5000, { origin: "http://127.0.0.1:6000", token: "b".repeat(32) }),
-    "<p>x</p>",
-  );
+  assertEquals(decoratePage(bare, 5000), bare);
 });

@@ -4,8 +4,8 @@
  * screenful at a time (#1446), a writer with a hostile name, and the banner while a moment is
  * viewed, in a lane inside the canvas edges (#1185).
  */
-import "#plugin-words";
-import { assert, assertStringIncludes } from "@std/assert";
+import { escaped } from "#plugin-words";
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { HistoryState } from "@notorious/app/plugin";
 import { HistoryBody, PastBanner } from "../src/historyPanel.tsx";
@@ -154,6 +154,14 @@ Deno.test("past banner: says when, offers Back to now, and Restore waits for its
     assertStringIncludes(html, "Restore this version");
     assertStringIncludes(html, "disabled");
   }
+});
+
+Deno.test("past banner: its note says Restore isn't available exactly while the button is dimmed", () => {
+  const html = renderToStaticMarkup(<PastBanner time={null} back={() => {}} />);
+  const [button = ""] = /<button\b(?:(?!<\/button>).)*Restore this version/s.exec(html) ?? [];
+  assert(button !== "", "the banner draws Restore this version");
+  const dimmed = /^<button\b[^>]*\bdisabled/.test(button);
+  assertEquals(html.includes(escaped("Restore isn't available yet")), dimmed);
 });
 
 Deno.test("past banner: in the board's one banner lane, never placed by itself (#1185, #1714)", () => {

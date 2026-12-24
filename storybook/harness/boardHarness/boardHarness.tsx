@@ -107,7 +107,7 @@ export function BoardHarness(props: BoardHarnessProps): ReactNode {
   }, []);
   const grid = useBoardStore(shownGrid);
   useEffect(() => scene?.setGridStyle(grid), [scene, grid]);
-  const cardActions = useHarnessCardActions(run);
+  const cardActions = useHarnessCardActions(run, host);
   // A story may make one block's card fail (#95); every other story draws the registry's views.
   const failingBlock = props.failingBlock;
   const lookup = useMemo(

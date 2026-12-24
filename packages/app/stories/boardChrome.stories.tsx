@@ -205,7 +205,7 @@ export const BoardMenu: Story<ChromeStoryArgs> = {
 };
 
 /**
- * The board menu with Board open: History dimmed with its reason, and Board details.
+ * The board menu with Board open: Board details, and History opening its panel.
  */
 export const BoardMenuBoard: Story<ChromeStoryArgs> = {
   name: "Board menu, Board",

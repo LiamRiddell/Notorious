@@ -38,7 +38,8 @@ const CYRILLIC_A = String.fromCodePoint(0x430);
  */
 function randomBlock(board: Board, random: () => number, step: number, id: string): void {
   const frames = [...board.blocks().values()].filter((block) => block.kind === "frame");
-  const kind = random() < 0.2 ? "frame" : random() < 0.5 ? "sticky" : "note";
+  const card = random() < 0.5 ? "sticky" : random() < 0.5 ? "note" : "textBlock";
+  const kind = random() < 0.2 ? "frame" : card;
   const parent = kind === "frame" ? undefined : frames[Math.floor(random() * frames.length)]?.id;
   board.addBlock({
     id,
@@ -47,15 +48,34 @@ function randomBlock(board: Board, random: () => number, step: number, id: strin
     y: Math.floor(random() * 1000),
     w: 100,
     h: 80,
-    title: `T${step}`,
-    text: random() < 0.5 ? "Flights: 2 x 640" : `a${FACE}b`,
+    // A text block has no title of its own.
+    title: kind === "textBlock" ? "" : `T${step}`,
+    text: random() < 0.5 ? "Flights: 2 x 640" : `a${FACE}b\nc`,
     ...(parent === undefined ? {} : { parent }),
   });
 }
 
 /**
- * Makes one random edit: an add, a move, text typed or deleted with awkward characters, a fold,
- * a connector, a frame change or a removal. Throws when the board refuses it.
+ * Formats a random run of a block's text: bold or a link put on or taken off, or in a text block
+ * the lines the run touches made a checklist, ticked or made plain. Throws when the board refuses
+ * it, as it does for a note.
+ */
+function randomFormat(board: Board, random: () => number, id: string): void {
+  const length = board.textLength(id);
+  const from = Math.floor(random() * length);
+  const to = from + 1 + Math.floor(random() * (length - from));
+  if (board.block(id)?.kind === "textBlock" && random() < 0.6) {
+    board.setList(id, from, from, random() < 0.4 ? "check" : random() < 0.7 ? "checked" : null);
+    return;
+  }
+  const value = random() < 0.3 ? null : true;
+  if (random() < 0.6) board.markText(id, from, to, "bold", value);
+  else board.markText(id, from, to, "link", value === null ? null : "https://example.com/");
+}
+
+/**
+ * Makes one random edit: an add, a move, text typed or deleted with awkward characters, text
+ * formatted, a fold, a connector, a frame change or a removal. Throws when the board refuses it.
  */
 function randomEdit(board: Board, random: () => number, step: number, next: () => number): void {
   const ids = [...board.blocks().keys()];
@@ -71,6 +91,7 @@ function randomEdit(board: Board, random: () => number, step: number, next: () =
   const other = pick();
   const frame = [...board.blocks().values()].find((block) => block.kind === "frame");
   if (roll < 0.45) board.moveBlock(id, Math.floor(random() * 1000), Math.floor(random() * 1000));
+  else if (roll < 0.55) randomFormat(board, random, id);
   else if (roll < 0.65) {
     const typed = random() < 0.5 ? "x" : `${FACE}${CYRILLIC_A}`;
     board.insertText(id, Math.floor(random() * (length + 1)), typed);

@@ -100,7 +100,7 @@ function pieceWith(
 Deno.test("archive reactions: a piece keeps them and reads them back", async () => {
   const board = reactedBoard();
   const piece = buildArchivePiece(board.document.exportSnapshot(), Number.POSITIVE_INFINITY);
-  assertEquals(piece.format, ARCHIVE_FORMAT);
+  assertEquals(piece.format, 1, "no text on it is formatted");
   const { name, bytes } = await encodeArchivePiece(piece);
   assertEquals(await decodeArchivePiece(bytes, name), piece);
   const held = replayed(piece.checkpoints).get("a");

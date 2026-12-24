@@ -425,10 +425,6 @@ const NOT_RESTORED: Readonly<Record<string, string>> = Object.freeze({
   "startview.clear": "the history does not record who changed the board's start view",
   "block.react":
     "a reaction is its reactor's own, and the agent's cannot be taken back by the person",
-  "blocks.format": "the history does not carry a block's text marks",
-  "text.format": "the history does not carry a block's text marks",
-  "text.list": "the history does not carry a block's text list format",
-  "text.check": "the history does not carry a block's text list format",
   "comment.add": "comments are kept by their own thread, not by the block history",
   "comment.reply": "comments are kept by their own thread, not by the block history",
   "comment.resolve": "comments are kept by their own thread, not by the block history",

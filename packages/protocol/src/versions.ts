@@ -45,7 +45,8 @@ export interface FormatVersions {
    */
   readonly protocol: number;
   /**
-   * The newest archive format a deleted-block archive piece is written in.
+   * The newest format a piece of the history archive is written in. A piece is written in the lowest
+   * format that holds it (ADR-0175).
    */
   readonly archive: number;
   /**
@@ -67,7 +68,7 @@ export const FORMAT_VERSIONS: FormatVersions = Object.freeze({
   threadMessagesSchema: 1,
   fragment: 6,
   protocol: 67,
-  archive: 1,
+  archive: 2,
   vault: 3,
 });
 

@@ -2,6 +2,20 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.48 (2026-12-24)
+
+### Fixed
+
+- Pressing a checklist box while you look at an earlier version of a board no longer ticks a task on the board as it is now. It tells you the board is read-only. Pressing a box on a locked block now selects the block and tells you which key unlocks it.
+- You can copy or cut a picture on a board and paste it again. Before, the paste was refused, and so was everything you had copied along with the picture.
+- An earlier version of a board now shows its text as it was, with the bold, links, bullets and ticks it had, and blocks you copy out of it keep them. Undoing an agent's changes puts formatting back too.
+- History in the board menu now opens the History panel, where you can look at a board as it was and copy blocks out of it, so blocks you deleted before you last closed the app can come back. It lists the newest 499 changes. You can't restore a whole version yet, and the switch in Settings, Labs is now called History.
+- You can undo an agent's changes after you switched the type of a block it changed, and when it changed one emoji for another. Before, the whole undo could be refused. A task you ticked since stays ticked.
+
+### Removed
+
+- The comment and chat tool that ran beside the app for its own developers is gone. The app you install is unchanged.
+
 ## 0.35.47 (2026-12-24)
 
 ### Fixed

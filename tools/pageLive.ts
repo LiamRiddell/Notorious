@@ -1,9 +1,9 @@
 /**
  * @module
  * `deno task page:dev`: the app in a browser tab that updates itself while it is edited
- * (docs/architecture/desktop-shell.md, Debugging and development; docs/architecture/dev-feedback.md,
- * Live updates). It keeps `deno bundle --watch` running for the page's two scripts and a style
- * watcher for the Tailwind sheet, writes the build status and the ready marker beside the bundle
+ * (docs/architecture/desktop-shell.md, Debugging and development; docs/architecture/dev-page.md).
+ * It keeps `deno bundle --watch` running for the page's two scripts and a style watcher for the
+ * Tailwind sheet, writes the build status and the ready marker beside the bundle
  * as each build ends, and runs `tools/pageDev.ts`, which pushes each change to every open tab.
  * A build that fails is shown in the page and the last good page keeps running; a watcher that
  * exits is started again.
@@ -39,11 +39,6 @@ import { hotApplyEnabled } from "./devLive/hotPlugin.ts";
 import { HOT_PATH, patchEntry, refreshBaselines, writeHotEntry } from "./devLive/hotPatch.ts";
 import { BuildOutput, type BuildReading, combineReadings } from "./devLive/buildOutput.ts";
 import { STATUS_PATH, writeBuildStatus } from "./devLive/status.ts";
-import { defaultStore } from "./devFeedback/cli.ts";
-import { feedbackIsOff } from "./devFeedback/ensure.ts";
-import { FEEDBACK_SWITCH_VARIABLE } from "./devFeedback/marker.ts";
-import { runAgentLoop } from "./devLoop/agent.ts";
-import { claudeIsReady } from "./devLoop/preflight.ts";
 import {
   type IncrementalBuild,
   startFirstBuild,
@@ -71,7 +66,7 @@ const STYLE_SETTLE_MS = 120;
 
 const readings = new Map<string, BuildReading>();
 /**
- * What can be stopped when the process stops: a child process, a watcher or the agent loop.
+ * What can be stopped when the process stops: a child process or a watcher.
  */
 const children = new Set<{ kill(): void }>();
 let stopping = false;
@@ -221,9 +216,7 @@ export function changesScripts(path: string): boolean {
 async function keepBuilding(): Promise<void> {
   // Steps: start both contexts, build once, then rebuild after each settled burst of saves.
   const builds: [string, IncrementalBuild][] = [];
-  // Host elements carry their source (data-nv-src) while the dev feedback tool is on.
-  const anchors = !feedbackIsOff(Deno.env.get(FEEDBACK_SWITCH_VARIABLE));
-  const starts = [["first", () => startFirstBuild(anchors)], ["second", startSecondBuild]] as const;
+  const starts = [["first", startFirstBuild], ["second", startSecondBuild]] as const;
   for (const [name, start] of starts) {
     await record(name, { state: "building", message: "" });
     builds.push([name, await start()]);
@@ -367,19 +360,17 @@ function existing(folder: string): boolean {
 
 /**
  * The permissions the page server runs with: the real core's own (read, write, environment and the
- * network, which each worker is then fenced inside), `git` and `deno` to run for the feedback panel's
- * Done and Revert (ADR-0619), and the host name alone of the system, which the chat's stream worker
- * is handed on because the `ai` package reads it when it loads (ADR-0532). A worker can hold no more
- * than its parent, so without the last one every chat turn on the development page failed to start
- * its worker. It is the same single reading the packaged app grants (`desktopPermissions`), nothing
- * wider, and no other program may be run.
+ * network, which each worker is then fenced inside) and the host name alone of the system, which the
+ * chat's stream worker is handed on because the `ai` package reads it when it loads (ADR-0532). A
+ * worker can hold no more than its parent, so without the last one every chat turn on the
+ * development page failed to start its worker. It is the same single reading the packaged app
+ * grants (`desktopPermissions`), nothing wider. The server starts no program, so it may run none.
  */
 export const PAGE_SERVER_PERMISSIONS: readonly string[] = Object.freeze([
   "--allow-read",
   "--allow-write",
   "--allow-env",
   "--allow-net",
-  "--allow-run=git,deno",
   "--allow-sys=hostname",
 ]);
 
@@ -402,13 +393,6 @@ async function serve(): Promise<number> {
 if (import.meta.main) {
   await Deno.mkdir(dirname(BUNDLE_PATH), { recursive: true });
   await Deno.writeTextFile(IMPORT_MAP, firstBundleImportMap());
-  // The feedback overlay's script, built once (ADR-0562).
-  await new Deno.Command(Deno.execPath(), {
-    args: ["task", "feedback:bundle"],
-    cwd: ROOT,
-    stdout: "null",
-    stderr: "inherit",
-  }).output();
   stopOnSignals(() => {
     stopping = true;
     for (const child of children) {
@@ -421,25 +405,6 @@ if (import.meta.main) {
     return Promise.resolve();
   });
   printLine("Building the page the first time; it stays live after that.");
-  // The agent: the owner's own Claude Code answers what is said in the panel. Turned off with
-  // NOTORIOUS_DEV_AGENT=off, for an owner who runs their own session on the feedback tool.
-  if (Deno.env.get("NOTORIOUS_DEV_AGENT") !== "off") {
-    const ready = await claudeIsReady(ROOT);
-    if (ready === null) {
-      const stop = new AbortController();
-      children.add({ kill: () => stop.abort() });
-      void runAgentLoop({
-        store: defaultStore(),
-        root: ROOT,
-        signal: stop.signal,
-        statusPath: STATUS_PATH,
-      })
-        .catch((error: unknown) => loggedFallback(error, undefined, "process"));
-      printLine("The dev agent is on: comments and messages in the panel go to your Claude Code.");
-    } else {
-      printLine(`The dev agent is off: ${ready}`);
-    }
-  }
   if (Deno.env.get("NOTORIOUS_PAGE_BUNDLER") === "deno") {
     // The earlier path, a whole `deno bundle --watch` for each script, for when esbuild cannot run.
     startDenoBundles();

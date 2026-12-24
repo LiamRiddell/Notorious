@@ -108,7 +108,7 @@ function pieceWith(block: Record<string, unknown>, format = ARCHIVE_FORMAT) {
 Deno.test("archive fields: a piece keeps tags, layer and target, and reads them back", async () => {
   const board = taggedBoard();
   const piece = buildArchivePiece(board.document.exportSnapshot(), Number.POSITIVE_INFINITY);
-  assertEquals(piece.format, ARCHIVE_FORMAT);
+  assertEquals(piece.format, 1, "no text on it is formatted");
   const { name, bytes } = await encodeArchivePiece(piece);
   const read = await decodeArchivePiece(bytes, name);
   assertEquals(read, piece);

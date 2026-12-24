@@ -5,6 +5,7 @@
  * board at the cut. Every frame from the cut on draws the board as it was, as a replay of the
  * whole history does.
  */
+import "#sticky-kind";
 import { assert, assertEquals } from "@std/assert";
 import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
 import { BoardHistoryReader, CrdtDocument } from "@notorious/model";
@@ -60,8 +61,11 @@ function drawn(session: ReplaySession, index: number) {
 }
 
 Deno.test("thinned replay: with its archive, every change is a step and the cut on reads exactly", async () => {
-  const history = randomHistory(120);
-  const cut = 70;
+  const history = randomHistory(300);
+  const cut = 220;
+  const formatted = [...present(history.states[cut - 1], "the cut").blocks.values()]
+    .filter((block) => block.marks !== undefined || block.lines !== undefined);
+  assert(formatted.length > 1, "the archive holds formatted text to read back");
   const { state, archive } = await thinned(history, cut);
   const session = await sessionOf(state, archive);
   const whole = await sessionOf(history.bytes, []);

@@ -1,11 +1,14 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { InvalidOperationError } from "@notorious/validation/errors";
 import {
   buildHistory,
   CHANGES_BETWEEN_OPENS,
   checkBudget,
   grownHistory,
   type HistoryResult,
+  LiveAgent,
   run,
+  unfinishedWrite,
 } from "../history.ts";
 import { readBudgetsFile } from "../budgetCheck.ts";
 import { budgetsFile } from "./budgetFile.ts";
@@ -82,6 +85,56 @@ Deno.test("bench history: a small run scrubs through real workers", async () => 
   // runs files in parallel, so a time measured in it says more about the machine than the code.
   assert(Number.isFinite(measured.scrubP95Ms) && Number.isFinite(measured.jumpP95Ms));
   assert(Number.isFinite(measured.reopenMs));
+  assert(measured.agentWrites > 0);
+  assert(Number.isFinite(measured.agentP95Ms));
+});
+
+Deno.test("bench history: the agent goes round a board with few blocks", async () => {
+  // The drag alone takes a second, which is time for many more writes than the board has blocks.
+  const measured = await run(3, 0, 60);
+  assert(measured.agentWrites > 3, `only ${measured.agentWrites} writes`);
+});
+
+Deno.test("bench history: a run whose agent is never answered fails and says so", async () => {
+  const refused = await assertRejects(() => run(200, 40, 5, "silent"), InvalidOperationError);
+  assertStringIncludes(refused.message, "The agent's writes were not answered: write 1,");
+});
+
+Deno.test("bench history: an agent on a board with no blocks fails and says so", async () => {
+  const agent = await LiveAgent.start(buildHistory(0, 0), "kept");
+  try {
+    const refused = await assertRejects(() => agent.finish(), InvalidOperationError);
+    assertStringIncludes(refused.message, "no block to write to");
+  } finally {
+    agent.close();
+  }
+});
+
+Deno.test("bench history: a write with no answer reads apart from one the board refused", () => {
+  const refusal = { type: "refused", id: 3, locks: [], retryAfter: null } as const;
+  assertEquals(
+    unfinishedWrite(1, { ...refusal, code: "not_ready", message: "no answer in time" }),
+    "The agent's writes were not answered: write 1, no answer in time",
+  );
+  assertEquals(
+    unfinishedWrite(21, { ...refusal, code: "missing", message: "no block b20" }),
+    "The agent's write 21 was refused: missing, no block b20",
+  );
+});
+
+// A process of its own, since a worker or a port left open keeps a process from ending, which the
+// test runner does not notice.
+Deno.test("bench history: an agent whose board does not open leaves nothing running", async () => {
+  const history = JSON.stringify(import.meta.resolve("../history.ts"));
+  const script = `const { LiveAgent } = await import(${history});
+    await LiveAgent.start(new Uint8Array([1, 2, 3]), "kept").catch(() => console.log("refused"));`;
+  const { success, stdout } = await new Deno.Command(Deno.execPath(), {
+    args: ["eval", "--no-check", script],
+    cwd: new URL("../../", import.meta.url),
+    signal: AbortSignal.timeout(30_000),
+  }).output();
+  assertEquals(new TextDecoder().decode(stdout).trim(), "refused");
+  assert(success, "the process had to be stopped");
 });
 
 Deno.test("bench history: the real budgets file holds the budget this benchmark checks", async () => {

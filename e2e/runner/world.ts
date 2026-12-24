@@ -7,11 +7,13 @@
  */
 import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../../apps/desktop/plugins/modelJoin.ts";
+import { encodeBase64 } from "@std/encoding/base64";
 import { join } from "@std/path";
-import { present, removeWithRetry } from "#test-kit";
+import { eventually, present, removeWithRetry } from "#test-kit";
 import { toolName } from "@notorious/commands";
 import { agentRunners, AppCore, composeWorkerEntries, startAgentEndpoint } from "@notorious/core";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
+import type { CommandCall } from "@notorious/protocol";
 import { type AppState, KvAppState, newId } from "@notorious/vault";
 import { BOARD_WORKER_URL } from "../../apps/desktop/plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../../apps/desktop/plugins/core.ts";
@@ -23,7 +25,10 @@ import {
   scenarioAccess,
   ScenarioAgent,
 } from "./agent.ts";
+import type { BoardMoment } from "./boardContents.ts";
+import { DevPageRun } from "./devPage.ts";
 import { ScenarioError } from "./gherkin.ts";
+import { HistoryBenchmark } from "./historyBenchmark.ts";
 import { CorePerson, type Person } from "./person.ts";
 import { PersonsPage } from "./personsPage.ts";
 import type { RunKind, Theme } from "./select.ts";
@@ -38,6 +43,13 @@ const ROOT = join(import.meta.dirname ?? ".", "..", "..");
 // The board-reading workers start from the app's entries, as the app's core starts them.
 composeWorkerEntries(APP_WORKER_ENTRIES);
 allowSlowThreadStart();
+
+/**
+ * How long a step waits for a block somebody else holds, and how long between two asks, in
+ * milliseconds. Whoever wrote last holds it for a few seconds.
+ */
+const HOLD_MS = 30_000;
+const HOLD_PAUSE_MS = 250;
 
 /**
  * The worker a scenario can stop.
@@ -111,6 +123,10 @@ export interface Exported {
  * One scenario's core, vault and agent.
  */
 export class World {
+  /**
+   * The development page, for a scenario about working on the app itself.
+   */
+  readonly dev: DevPageRun = new DevPageRun();
   readonly #ground: Ground;
   #core: AppCore;
   #endpoint: McpEndpoint;
@@ -121,6 +137,7 @@ export class World {
   readonly #exports: Exported[] = [];
   #agent: ScenarioAgent | null = null;
   #answer: AgentAnswer | null = null;
+  #kept: BoardMoment | null = null;
   #nextId = 1;
   #boardName: string | null = null;
   #window: PagePerson | null = null;
@@ -129,6 +146,10 @@ export class World {
   readonly #kind: RunKind;
   readonly #theme: Theme;
   readonly #atCore: Person;
+  /**
+   * The history benchmark, which needs nothing of the core.
+   */
+  readonly historyBenchmark = new HistoryBenchmark();
 
   private constructor(ground: Ground, core: AppCore, kind: RunKind, theme: Theme) {
     this.#ground = ground;
@@ -277,9 +298,9 @@ export class World {
    * keeps nothing and answers null.
    */
   async keepsEvidence(folder: string, said: string): Promise<string | null> {
-    if (this.#window === null) return null;
-    await this.#window.keeps(folder, said);
-    return folder;
+    await this.#window?.keeps(folder, said);
+    const kept = await this.dev.keeps(folder, said);
+    return this.#window !== null || kept ? folder : null;
   }
 
   /**
@@ -290,6 +311,68 @@ export class World {
       throw new ScenarioError("scenario.invalid", "The scenario has no board yet");
     }
     return this.#board;
+  }
+
+  /**
+   * Runs `commands` on the board as one change of Sam's, for a Given that sets the stage, and answers
+   * once a window opening the board is given it. A block somebody else holds is asked for again until
+   * it is free. Throws `scenario.invalid` when the board refuses.
+   */
+  async sets(commands: readonly CommandCall[]): Promise<void> {
+    const ran = await eventually(
+      async () => {
+        const answer = await this.#core.run(this.board, commands, null);
+        return answer.ok || answer.code !== "locked" ? answer : null;
+      },
+      "the blocks being free",
+      HOLD_MS,
+      HOLD_PAUSE_MS,
+    );
+    if (!ran.ok) {
+      throw new ScenarioError("scenario.invalid", `The board refused the stage: ${ran.message}`);
+    }
+    await eventually(
+      async () => (await this.boardNow()).seq >= (ran.seq ?? 0),
+      "the board hearing the change",
+    );
+  }
+
+  /**
+   * Stores the picture `bytes` in the open vault, as a picture dropped on a board is stored.
+   */
+  storesPicture(bytes: Uint8Array): ReturnType<AppCore["storeImage"]> {
+    return this.#core.storeImage(encodeBase64(bytes));
+  }
+
+  /**
+   * The board as a window is given it when it opens it now.
+   */
+  boardNow(): ReturnType<AppCore["openBoard"]> {
+    return this.#core.openBoard(this.board);
+  }
+
+  /**
+   * Whether the vault has the picture `asset`.
+   */
+  async hasPicture(asset: string): Promise<boolean> {
+    return (await this.#core.readImage(asset)).data.length > 0;
+  }
+
+  /**
+   * Keeps what the board holds now, for a step that compares it with a later moment.
+   */
+  async keepsBoard(): Promise<void> {
+    this.#kept = await this.boardNow();
+  }
+
+  /**
+   * What the board held when a step last kept it. A step that asks before that is written wrong.
+   */
+  get keptBoard(): BoardMoment {
+    if (this.#kept === null) {
+      throw new ScenarioError("scenario.invalid", "No step kept what the board held");
+    }
+    return this.#kept;
   }
 
   /**
@@ -441,6 +524,17 @@ export class World {
   async quits(): Promise<void> {
     if (this.#hasQuit) return;
     this.#hasQuit = true;
+    try {
+      await this.dev.close();
+    } finally {
+      await this.#closeAppAndCore();
+    }
+  }
+
+  /**
+   * Closes the window, and the core also when the window does not close.
+   */
+  async #closeAppAndCore(): Promise<void> {
     try {
       await this.#closesWindow();
       this.#closesPage();

@@ -307,7 +307,6 @@ export async function storyFilesOf(root: URL): Promise<string[]> {
     "--exclude-standard",
     "--",
     "packages/*/stories/*.stories.tsx",
-    "tools/devFeedback/stories/*.stories.tsx",
   ]);
   return listed.split("\0").filter((path) => isStoryFile(path)).sort();
 }

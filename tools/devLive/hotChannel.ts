@@ -1,6 +1,6 @@
 /**
  * @module
- * The development server's side of hot apply (ADR-0641, docs/architecture/dev-feedback.md, Hot
+ * The development server's side of hot apply (ADR-0641, docs/architecture/dev-page.md, Hot
  * apply). The build watcher writes one entry to the hot file for each settled burst of saves; this
  * keeps the patch to serve, tells every tab, and remembers whether the next build is already held
  * by a patch, so the reload that build would cause can be skipped by the tabs that applied it.

@@ -32,7 +32,6 @@ Deno.test("verify runs every gate the plan names", () => {
     "lint",
     "typecheck",
     "boundaries",
-    "dev feedback exclusion",
     "budgets",
     "migrations",
     "doc links",

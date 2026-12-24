@@ -103,8 +103,9 @@ export const LABS_MESSAGES = {
   "settings.labs.timers.description": "A countdown timer on the board.",
   "settings.labs.presence.title": "Presence and reactions",
   "settings.labs.presence.description": "Follow others and bring them to your view.",
-  "settings.labs.history.title": "History and replay",
-  "settings.labs.history.description": "Replay a board's changes and bring an earlier point back.",
+  "settings.labs.history.title": "History",
+  "settings.labs.history.description":
+    "Look at a board as it was and copy blocks from it. You can't restore a whole version yet.",
   "settings.labs.solve.title": "Solve in notes",
   "settings.labs.solve.description": "Notes that work out numbers, units and money as you type.",
   "settings.labs.aiAgent.title": "Built-in agent and models",

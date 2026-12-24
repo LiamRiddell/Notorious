@@ -14,7 +14,8 @@
  *
  * A block is read with every field the board reads (ADR-0175): its board link's target, its
  * layer, and the tags it carries, read against the board's tags at that change as the board reads
- * them. A change to the board's tags (a tag added, renamed or removed) changes how every block
+ * them. Its text is reported with its marks and list lines (ADR-0121), so an earlier version is
+ * drawn and copied formatted as it was. A change to the board's tags (a tag added, renamed or removed) changes how every block
  * storing that tag reads, so the reader keeps which blocks store each tag and reports them with
  * that change.
  *
@@ -51,6 +52,7 @@ import {
   type PeerID,
 } from "loro-crdt";
 import type { Block } from "./blocks/block.ts";
+import type { TextFormat } from "./blocks/textMarks.ts";
 import {
   type ConnectorAnchor,
   type ConnectorLabel,
@@ -62,6 +64,8 @@ import {
 } from "@notorious/protocol";
 import { ITEM_ID } from "./limits.ts";
 import { readBlock } from "./board.ts";
+import { richTextOf } from "./boardTextChecks.ts";
+import { FIRST_INDENT_KEY, FIRST_LIST_KEY, readFormat, RICH_KEY } from "./richText.ts";
 import { STYLE_KEY_PREFIX } from "./boardStyles.ts";
 import {
   comparePeerIds,
@@ -89,10 +93,10 @@ import { blockOfBoxKey, BoardBoxes, BOXES_ROOT, type StoredBox } from "./blockBo
 import { readConnector } from "./historyConnectors.ts";
 
 /**
- * A block's fields at a point in history, its text apart (the text is reported only when it
- * changes, so a move does not copy a long note).
+ * A block's fields at a point in history, its text and how that is formatted apart (both are
+ * reported only when they change, so a move does not copy a long note).
  */
-export type HistoryBlock = Omit<Block, "text">;
+export type HistoryBlock = Omit<Block, "text" | "marks" | "lines">;
 
 /**
  * A connector's fields at a point in history. Whether its ends exist is for the reader of the
@@ -158,9 +162,14 @@ export interface HistoryChange {
    */
   readonly blocks: ReadonlyMap<string, HistoryBlock | null>;
   /**
-   * The text of each block whose text it changed, as the text is after the change.
+   * The text of each block whose text or formatting it changed, as the text is after the change.
    */
   readonly texts: ReadonlyMap<string, string>;
+  /**
+   * The marks and list lines of each text in `texts` that has any (ADR-0121). A block in `texts`
+   * and not here has plain text after the change. Left out when no text it changed has any.
+   */
+  readonly formats?: ReadonlyMap<string, TextFormat>;
   /**
    * Each connector it touched, as it is after the change, or null when it is gone.
    */
@@ -222,6 +231,17 @@ interface ReadBlock {
   readonly block: HistoryBlock;
   readonly carried: readonly string[];
 }
+
+/**
+ * What a change did to the blocks it touched, as `HistoryChange` names it.
+ */
+type DescribedBlocks = Pick<HistoryChange, "blocks" | "texts" | "formats">;
+
+/**
+ * The keys of a block that say how its text reads: whether it was ever marked, its first line's
+ * list, which has no line break before it to hold one, and its kind, which says what it takes.
+ */
+const FORMAT_KEYS: readonly string[] = ["kind", RICH_KEY, FIRST_LIST_KEY, FIRST_INDENT_KEY];
 
 /**
  * What a reader used after `free` says.
@@ -530,7 +550,11 @@ export class BoardHistoryReader {
     }
     if (typeof key !== "string") return;
     into.add(key);
-    if (root === "blocks" && field === "text") this.#touched.texts.add(key);
+    if (root !== "blocks") return;
+    // A mark is an edit of the text itself; the rest of a text's format is in the block's own keys.
+    const formatted = field === undefined && diff.type === "map" &&
+      FORMAT_KEYS.some((name) => Object.hasOwn(diff.updated, name));
+    if (field === "text" || formatted) this.#touched.texts.add(key);
   }
 
   /**
@@ -549,7 +573,7 @@ export class BoardHistoryReader {
   #describe(span: DescribedSpan, from: LoroDoc): HistoryChange {
     const connectorsMap = from.getMap("connectors");
     const connectors = new Map<string, HistoryConnector | null>();
-    const { blocks, texts } = this.#describeBlocks(from, this.#foldsAt(from));
+    const { blocks, texts, formats } = this.#describeBlocks(from, this.#foldsAt(from));
     const tags = entriesOf(from, TAGS_ROOT, this.#touched.tags, readTag);
     const layers = entriesOf(from, LAYERS_ROOT, this.#touched.layers, readLayer);
     for (const id of this.#touched.connectors) {
@@ -565,6 +589,7 @@ export class BoardHistoryReader {
       message: span.message,
       blocks,
       texts,
+      ...(formats === undefined ? {} : { formats }),
       connectors,
       ...(tags.size === 0 ? {} : { tags }),
       ...(layers.size === 0 ? {} : { layers }),
@@ -572,18 +597,16 @@ export class BoardHistoryReader {
   }
 
   /**
-   * Each block the change touched as it now is, with its text only when the change touched the
-   * text, and each block whose tags read differently because the change touched the board's
+   * Each block the change touched as it now is, with its text and format only when the change
+   * touched either, and each block whose tags read differently because the change touched the board's
    * tags (ADR-0175), as it now is.
    */
-  #describeBlocks(
-    from: LoroDoc,
-    folds: BlockFolds,
-  ): { blocks: Map<string, HistoryBlock | null>; texts: Map<string, string> } {
+  #describeBlocks(from: LoroDoc, folds: BlockFolds): DescribedBlocks {
     const blocksMap = from.getMap("blocks");
     const boxes = new BoardBoxes(from);
     const blocks = new Map<string, HistoryBlock | null>();
     const texts = new Map<string, string>();
+    const formats = new Map<string, TextFormat>();
     if (this.#touched.tags.size > 0) this.#boardTags = null;
     const tags = (): readonly Tag[] => (this.#boardTags ??= documentTags(from));
     for (const id of this.#touched.blocks) {
@@ -596,6 +619,8 @@ export class BoardHistoryReader {
       if (!(value instanceof LoroMap) || fields === null || !this.#touched.texts.has(id)) continue;
       const body = value.get("text");
       texts.set(id, body instanceof LoroText ? body.toString() : "");
+      const format = readFormat(value, richTextOf(fields.kind));
+      if (format.marks !== undefined || format.lines !== undefined) formats.set(id, format);
     }
     for (const id of this.#retagged(blocksMap)) {
       // A carrier gone by now was reported when it went.
@@ -604,7 +629,7 @@ export class BoardHistoryReader {
         blocks.set(id, this.#readBlock(id, value, boxes.of(id), { tags, folds }));
       }
     }
-    return { blocks, texts };
+    return { blocks, texts, ...(formats.size === 0 ? {} : { formats }) };
   }
 
   /**
@@ -864,7 +889,7 @@ function readFields(
   }
   const block = readBlock(id, stored, box);
   if (block === undefined) return null;
-  const { text: _text, ...fields } = block;
+  const { text: _text, marks: _marks, lines: _lines, ...fields } = block;
   const carried = storedTagsOf(stored);
   // Reactions are read as the board reads them (#894, ADR-0184), so a replay shows them as they
   // stood after the change.

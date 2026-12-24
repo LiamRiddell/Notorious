@@ -2,7 +2,7 @@
  * @module
  * The screen a reloaded page opens on while no board is shown (the second half of ADR-0324's kept
  * view, `pageKeep.ts` for the board's half). Settings returned to Home and Home to its top after
- * the dev loop's reload, because only the board shown, its camera and its panels were kept. The
+ * the development page's reload, because only the board shown, its camera and its panels were kept. The
  * watchdog now also writes the Settings section or Home's scroll offset to the window's session
  * storage with each beat, and the page opens them again through the app's own navigation state
  * (`openSettings`, the Home scroll the home screen takes once), never by driving the page.

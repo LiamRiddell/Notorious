@@ -1,37 +1,21 @@
 /**
  * @module
- * What the hot apply parts share (ADR-0641, docs/architecture/dev-feedback.md, Hot apply): the
- * names of the two events the live client dispatches around a swap, the key the reason for a
- * reload is kept under across it, and the hot file the build watcher writes beside the bundle. The
- * hot file is read through a schema: it is a file another process wrote.
+ * What the hot apply parts share (ADR-0641, docs/architecture/dev-page.md, Hot apply): the
+ * key the reason for a reload is kept under across it, and the hot file the build watcher writes
+ * beside the bundle. The hot file is read through a schema: it is a file another process wrote.
  */
 import { boolean, check, type Infer, number, object, optional, text } from "@notorious/validation";
-import { STYLE_SWAP_AFTER_EVENT, STYLE_SWAP_BEFORE_EVENT } from "./styleSwapEvents.ts";
 
 /**
- * Dispatched on the window just before a patched component is swapped in; the page still shows the
- * old look. It is the pair the style swap dispatches (Live morph), so the element a thread follows
- * moves from its old look to its new one for a component change as it does for a style change.
- */
-export const HOT_SWAP_BEFORE_EVENT = STYLE_SWAP_BEFORE_EVENT;
-
-/**
- * Dispatched on the window just after the swap and React's re-render ran; the page shows the new
- * look.
- */
-export const HOT_SWAP_AFTER_EVENT = STYLE_SWAP_AFTER_EVENT;
-
-/**
- * Dispatched on the window with the plain words of what hot apply did: `detail` is
- * `{ state: "applied" | "reloading", message }`.
- */
-export const HOT_NOTE_EVENT = "notorious-dev:hot-note";
-
-/**
- * The session storage key the live client leaves the reason for a reload under, so the overlay
- * says it once the page is back.
+ * The session storage key the live client leaves the reason for a reload under, so the page that
+ * comes back prints it once in its console.
  */
 export const HOT_NOTE_KEY = "notorious.devLive.note";
+
+/**
+ * The most characters of that reason the page prints; a longer one is cut.
+ */
+export const MAX_NOTE_CHARACTERS = 2_000;
 
 /**
  * The hot file's name, in the generated folder beside the bundle.

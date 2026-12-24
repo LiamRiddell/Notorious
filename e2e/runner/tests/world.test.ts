@@ -3,9 +3,16 @@
  * its files alone, and the temporary folder is gone after the world closes, also when a step
  * threw first.
  */
-import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertRejects,
+  assertStringIncludes,
+  assertThrows,
+} from "@std/assert";
 import { ScenarioError } from "../gherkin.ts";
 import { join } from "@std/path";
+import { eventually } from "#test-kit";
 import { World } from "../world.ts";
 
 /**
@@ -86,6 +93,58 @@ Deno.test("world: a window run has no person until there is a vault to open", as
     assertEquals(error.problem, "scenario.invalid");
     await world.keepsEvidence(join(world.root, "evidence"), "nothing failed");
     assertEquals(await exists(join(world.root, "evidence")), false);
+  } finally {
+    await world.close();
+  }
+});
+
+/**
+ * The command that adds a sticky called `id` that reads `text`.
+ */
+function added(id: string, text: string) {
+  const block = { id, kind: "sticky", x: 0, y: 0, w: 200, h: 200, text };
+  return { command: "board.block.add", input: { block } };
+}
+
+Deno.test("world: a stage is there once it is set, and a moment that was kept stays as it was", async () => {
+  const world = await World.start();
+  try {
+    await world.makeBoard("Plan");
+    assertThrows(() => world.keptBoard, ScenarioError, "No step kept");
+    await world.sets([added("a", "First"), added("b", "Second")]);
+    assertEquals(await world.person.stickies(), ["First", "Second"]);
+    await world.keepsBoard();
+    await world.sets([{ command: "board.block.remove", input: { id: "a" } }]);
+    assertEquals((await world.boardNow()).blocks.map((block) => block.id), ["b"]);
+    assertEquals(world.keptBoard.blocks.map((block) => block.id), ["a", "b"]);
+    // A stage the board refuses is a scenario written wrong, and is never passed over.
+    const gone = [{ command: "board.block.move", input: { id: "nobody", x: 0, y: 0 } }];
+    const refused = await assertRejects(() => world.sets(gone), ScenarioError);
+    assertEquals(refused.problem, "scenario.invalid");
+  } finally {
+    await world.close();
+  }
+});
+
+Deno.test("world: an agent's work is undone and the person's stays, and a picture is stored", async () => {
+  const world = await World.start();
+  try {
+    await world.makeBoard("Plan");
+    await world.sets([added("mine", "Mine")]);
+    await world.connectAgent("Planner", "writer");
+    await world.agentCalls("board.block.add", added("theirs", "Theirs").input);
+    await eventually(async () => (await world.person.stickies()).length === 2, "both stickies");
+    // An undo that changes nothing fails its step, so none is taken for one that did.
+    const none = await assertRejects(() => world.person.undoesAgent("Nobody"), ScenarioError);
+    assertStringIncludes(none.message, "nothing to undo");
+    await eventually(async () => (await world.boardNow()).locks.length === 0, "the lock going");
+    await world.person.undoesAgent("Planner");
+    await eventually(async () => (await world.person.stickies()).length === 1, "the undo landing");
+    assertEquals(await world.person.stickies(), ["Mine"]);
+    const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"></svg>';
+    const { asset, width, height } = await world.storesPicture(new TextEncoder().encode(drawing));
+    assertEquals([width, height, await world.hasPicture(asset)], [4, 3, true]);
+    await assertRejects(() => world.hasPicture(`${"0".repeat(64)}.svg`));
   } finally {
     await world.close();
   }

@@ -193,7 +193,7 @@ Deno.test("board menu: its rows show the board's grid, snapping, minimap, histor
   assertEquals(rows.get("preferences.proximity")?.checked, false, "no joining by default");
   assertEquals(rows.get("preferences.smartDrawing")?.checked, false, "smart drawing off");
   assertEquals(rows.get("help.shortcuts")?.kbd, "F1");
-  assertEquals(rows.get("board.history")?.disabled, true, "no board history yet");
+  assertEquals(rows.get("board.history")?.disabled, undefined, "History opens its panel");
   const off = rowsOf({
     ...VIEW,
     grid: "none",
@@ -311,15 +311,17 @@ Deno.test("board menu: each lit row names the registered command it runs", () =>
     run("preferences.smartDrawing", undefined, { ...VIEW, smartDrawing: true }),
     preference("smartDrawing", "off"),
   );
+  // History opens the panel, never closes it: the row shows no state to say which it would do.
+  assertEquals(run("board.history"), page("app.history.toggle", { visible: true }));
   assertEquals(run("board.duplicate"), { kind: "board", does: "duplicate" });
   assertEquals(run("board.details"), { kind: "board", does: "details" });
   assertEquals(run("board.reveal"), { kind: "board", does: "reveal" });
   // Cut, Copy and Paste run the clipboard's view commands, as the block menu's rows do.
   assertEquals(run("edit.cut"), page("app.selection.cut"));
   assertEquals(run("edit.paste"), page("app.board.paste"));
-  // Submenus, the dimmed History and anything else run nothing.
+  // Submenus and anything else run nothing.
   const nothing = [...PROTOTYPE_WORDS, ...TEXT_EDGES, "board", "edit", "board.export"];
-  for (const value of [...nothing, "board.history", "accessibility.shortcuts", "view.zoom"]) {
+  for (const value of [...nothing, "accessibility.shortcuts", "view.zoom"]) {
     assertEquals(run(value), null, JSON.stringify(value));
   }
 });

@@ -10,7 +10,6 @@
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
-import { FEEDBACK_MARKER } from "../devFeedback/marker.ts";
 import { ArgumentError, InvalidOperationError, NotFoundError } from "@notorious/validation/errors";
 import { BUILD_FOLDER, BUILD_MARKERS } from "../packageWindows.ts";
 import {
@@ -179,20 +178,4 @@ Deno.test("every repository file the archive takes is in the repository", async 
   assertMatch(entry, /^Icon=notorious$/m);
   assertMatch(entry, /^Exec=notorious$/m);
   assertMatch(entry, /^StartupWMClass=notorious$/m);
-});
-
-Deno.test("packageLinux: hostile: a build that holds the dev feedback marker is refused, nothing written", async () => {
-  const root = await fakeRepository();
-  try {
-    await Deno.writeTextFile(
-      join(root, BUILD_FOLDER, "notorious.so"),
-      `${"y".repeat(70_000)}data-${FEEDBACK_MARKER}`,
-    );
-    await assertRejects(() => packageLinux(root), InvalidOperationError, "dev feedback marker");
-    const written: string[] = [];
-    for await (const entry of Deno.readDir(join(root, "dist"))) written.push(entry.name);
-    assertEquals(written, ["notorious"]);
-  } finally {
-    await removeWithRetry(root);
-  }
 });

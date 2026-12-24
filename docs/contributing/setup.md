@@ -100,10 +100,9 @@ save updates the open tabs. `dev` is the real app: on first start it asks you to
 vault. Any empty folder will do. In `dev` on Windows the web view's profile lives in a `webview` folder
 inside the app data folder, never in the repository.
 
-`page:dev` also starts two things worth knowing about. It serves the agents' address on port 47321, the same
-one the installed app uses, so quit the app first. And if Claude Code is installed and signed in, it turns on
-the dev agent: what you write in the page's feedback panel goes to your own Claude Code, which uses your account
-and can change files in your clone. It says so as it starts. `NOTORIOUS_DEV_AGENT=off` leaves it out.
+`page:dev` also serves the agents' address on port 47321, the same one the installed app uses, so quit the
+app first. The page is the app and nothing else, and the task starts no program but its own bundler, style
+watcher and page server (dev-page.md).
 
 `deno task verify` takes a while on a first run, since it bundles, builds Storybook when a UI file changed
 and runs every test. Run it before you push, and fix everything it reports.

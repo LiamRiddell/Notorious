@@ -329,7 +329,7 @@ Deno.test("affected: files nothing reads are left alone, files the build reads a
   assertEquals(mode("docs/plan-changes.md"), "stories");
   assertEquals(mode(".changeset/a.md", "added"), "stories");
   assertEquals(mode("packages/app/tests/shared.test.ts"), "stories");
-  assertEquals(mode("tools/devLoop/x.ts"), "stories");
+  assertEquals(mode("tools/site/x.ts"), "stories");
   assertEquals(mode("storybook/retakes.json"), "stories");
   assertEquals(mode("storybook/screenshots/a--b.light.png"), "stories");
   // The build reads these, and no import of a story names them.
@@ -547,7 +547,7 @@ Deno.test("affected: story ids come from the build's index by the file each entr
 
 Deno.test("affected: a story file and a build input are told by path", () => {
   assert(isStoryFile("packages/app/stories/a.stories.tsx"));
-  assert(isStoryFile("tools/devFeedback/stories/a.stories.tsx"));
+  assert(!isStoryFile("tools/site/stories/a.stories.tsx"));
   assert(!isStoryFile("packages/app/stories/helper.tsx"));
   assert(!isStoryFile("packages/app/src/stories/a.stories.tsx"));
   assert(readByBuild("packages/app/src/a.ts"));

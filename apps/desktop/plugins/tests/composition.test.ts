@@ -132,7 +132,8 @@ Deno.test("the core's registry made from the list follows each plugin's switch",
 /**
  * The plugin packages' commands that the shared packages' rows name, with an input each row gives:
  * the comments plugin's Add comment in the board's and a block's right-click menus and the
- * selection toolbar (#208), and its switches in the board menu's and the main menu's View (#209).
+ * selection toolbar (#208), its switches in the board menu's and the main menu's View (#209), and
+ * the history plugin's panel from the board menu's History row (#3999).
  */
 const ROWS_HANDED_IN: readonly (readonly [string, unknown])[] = [
   ["app.comment.add", { block: "n1" }],
@@ -140,6 +141,7 @@ const ROWS_HANDED_IN: readonly (readonly [string, unknown])[] = [
   ["app.comment.add", {}],
   ["app.comments.toggle", { visible: false }],
   ["app.comments.panel", { visible: true }],
+  ["app.history.toggle", { visible: true }],
 ];
 
 Deno.test("each plugin package command the shared rows name is handed in, and reads their input", () => {

@@ -61,6 +61,7 @@ export interface MediaPage {
     },
   ): Promise<unknown>;
   addStyleTag(options: { readonly content: string }): Promise<unknown>;
+  setViewportSize(size: { readonly width: number; readonly height: number }): Promise<void>;
   getByText(text: string, options?: { readonly exact?: boolean }): MediaLocator;
   getByRole(
     role: string,
@@ -74,7 +75,11 @@ export interface MediaPage {
     click(
       x: number,
       y: number,
-      options?: { readonly clickCount?: number; readonly delay?: number },
+      options?: {
+        readonly clickCount?: number;
+        readonly delay?: number;
+        readonly button?: "left" | "right";
+      },
     ): Promise<void>;
     wheel(deltaX: number, deltaY: number): Promise<void>;
   };

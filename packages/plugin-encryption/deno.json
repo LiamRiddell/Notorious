@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-encryption",
-  "version": "0.35.47",
+  "version": "0.35.48",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

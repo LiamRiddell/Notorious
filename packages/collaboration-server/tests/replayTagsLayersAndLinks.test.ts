@@ -10,7 +10,7 @@ import { assertEquals } from "@std/assert";
 import { expectPrototypeUntouched, present, PROTOTYPE_WORDS } from "#test-kit";
 import { Board, BoardHistoryReader, CrdtDocument, seededRandom } from "@notorious/model";
 import { parseReplayReply, type ReplayArchive } from "@notorious/protocol";
-import { ARCHIVE_FORMAT, buildArchivePiece, encodeArchivePiece } from "@notorious/vault";
+import { buildArchivePiece, encodeArchivePiece } from "@notorious/vault";
 import { ReplayHost, ReplayIndex, ReplaySession } from "../module.ts";
 import { changesBeforeStart } from "../src/replayStart.ts";
 import { type BoardState, viewOf } from "./replayFixture.ts";
@@ -192,7 +192,7 @@ Deno.test("replay tags: a thinned board replayed through its archive draws them 
   const cut = 70;
   const piece = buildArchivePiece(bytes, cut);
   // Every archive format started again at 1 under vault format 3 (#2108).
-  assertEquals(piece.format, ARCHIVE_FORMAT, "a piece holding tags, layers or targets");
+  assertEquals(piece.format, 1, "a piece holding tags, layers or targets and no formatted text");
   const document = CrdtDocument.create();
   document.import(bytes);
   const state = document.exportThinnedSnapshot(piece.to);

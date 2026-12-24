@@ -3,7 +3,8 @@
  * every block and connector goes back to how it was at the point, and the plan counts what it
  * adds, changes and removes. Restoring to before the board existed empties it, restoring to now
  * does nothing, a playhead outside the history is moved to its edge, a plan run twice does
- * nothing more, and random histories restored to any point give the board as it was then.
+ * nothing more, and random histories restored to any point give the board as it was then, its
+ * texts formatted as they were (#3999).
  */
 import { assert, assertEquals } from "@std/assert";
 import { Board, BoardHistoryReader, seededRandom } from "@notorious/model";
@@ -204,16 +205,68 @@ Deno.test("board restore: random histories restored to any point give the board 
   }
 });
 
+Deno.test("board restore: random formatted texts go back to every point, marks, lists and all", () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    for (const point of [0, 7, 19, 38]) {
+      const scenario = randomScenario(seed, randomFormat, 40);
+      scenario.restore(point);
+      assertEquals(scenario.state(), scenario.states[point], `seed ${seed}, point ${point}`);
+      assertEquals(scenario.restore(point).calls, [], "nothing is left to do");
+    }
+  }
+});
+
+Deno.test("board restore: a mark or a tick alone is a change that goes back, and is counted", () => {
+  const scenario = new Scenario()
+    .by(null, (board) => board.addBlock({ ...note("t"), kind: "textBlock", text: "Book\nCall" }))
+    .by(null, (board) => board.setList("t", 0, 9, "check"))
+    .by(AGENT, (board) => board.setList("t", 0, 0, "checked"))
+    .by(AGENT, (board) => board.markText("t", 0, 4, "strike", true));
+  const plan = scenario.restore(1);
+  assertEquals(plan.blocks, { added: 0, changed: 1, removed: 0 });
+  assertEquals(scenario.state(), scenario.states[1]);
+});
+
 /**
- * Sixty random edits by the person and an agent, as the discard tests make them.
+ * Random edits by the person and an agent, as the discard tests make them.
  */
-function randomScenario(seed: number): Scenario {
+function randomScenario(seed: number, edit = randomEdit, steps = 60): Scenario {
   const random = seededRandom(seed);
   const scenario = new Scenario();
-  for (let step = 0; step < 60; step++) {
-    scenario.by(random() < 0.4 ? AGENT : null, (board) => randomEdit(board, random, step));
+  for (let step = 0; step < steps; step++) {
+    scenario.by(random() < 0.4 ? AGENT : null, (board) => edit(board, random, step));
   }
   return scenario;
+}
+
+/**
+ * One random edit of two text blocks: typed into, cut, bold, linked, colored, listed, ticked or
+ * indented, or the block deleted and made again under its old name.
+ */
+function randomFormat(board: Board, random: () => number, step: number): void {
+  const id = random() < 0.5 ? "one" : "two";
+  if (!board.hasBlock(id)) {
+    board.addBlock({ ...note(id, step), kind: "textBlock", text: `Book\n${FACE} Call\nPay` });
+    return;
+  }
+  const length = board.textLength(id);
+  const from = Math.floor(random() * length);
+  const to = from + 1 + Math.floor(random() * (length - from));
+  const roll = random();
+  // A run that would cut a face in half is refused, and the step commits an empty change.
+  try {
+    if (roll < 0.2) board.insertText(id, from, random() < 0.4 ? "\n" : "word ");
+    else if (roll < 0.35) board.deleteText(id, from, to - from);
+    else if (roll < 0.5) board.markText(id, from, to, "bold", random() < 0.7 ? true : null);
+    else if (roll < 0.6) board.markText(id, from, to, "link", "https://example.com/");
+    else if (roll < 0.7) board.markText(id, from, to, "color", "red");
+    else if (roll < 0.9) {
+      const list = random() < 0.4 ? "check" : random() < 0.6 ? "checked" : null;
+      board.setList(id, from, to, list, list === null ? undefined : Math.floor(random() * 3));
+    } else board.removeBlock(id);
+  } catch {
+    return;
+  }
 }
 
 function randomEdit(board: Board, random: () => number, step: number): void {

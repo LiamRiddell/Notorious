@@ -392,9 +392,9 @@ Deno.test("archive: a piece built from a board's history holds every change up t
   }
   assertEquals(Reflect.get(Object(last.get("n0")), "x"), 50);
   assertEquals(whole.from, {});
-  // Every piece is written in the one archive format.
+  // A piece with no formatted text is written in the lowest format, which every build reads.
   assertEquals(buildArchivePiece(history, 0), {
-    format: ARCHIVE_FORMAT,
+    format: 1,
     from: {},
     to: {},
     checkpoints: [],

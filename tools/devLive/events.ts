@@ -1,6 +1,6 @@
 /**
  * @module
- * The messages the development server pushes to every open tab (docs/architecture/dev-feedback.md,
+ * The messages the development server pushes to every open tab (docs/architecture/dev-page.md,
  * Live updates), and the build status file the watcher writes. Both are read through schemas: the
  * status file is a file another process wrote, and a tab reads only what these schemas allow.
  */

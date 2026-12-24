@@ -3,8 +3,8 @@
  * The history archive (ADR-0064, #352): a board's history before a cut, kept as hourly
  * checkpoints once the changes themselves are thinned. A piece runs from one version of the
  * board to a later one and holds a checkpoint for each hour that had changes: every block, text
- * and connector the hour touched, as it was at the hour's end, and every change of the hour with
- * its time and message, so who did what is kept in full.
+ * (with its marks and list lines, ADR-0121) and connector the hour touched, as it was at the hour's
+ * end, and every change of the hour with its time and message, so who did what is kept in full.
  *
  * A piece is a write-once file, `docs/<id>/history/<sha256>.hist`, named by the hash of its
  * bytes. Its bytes are JSON with every object's keys sorted and every list in a fixed order, so
@@ -25,7 +25,9 @@ import {
   type HistoryConnector,
   isPlainStyle,
   readArchivedBlock,
+  readArchivedFormat,
 } from "@notorious/model";
+import type { TextFormat } from "@notorious/model/blocks";
 import {
   BLOCK_REACTIONS,
   BLOCK_STYLE,
@@ -47,6 +49,8 @@ import {
   ROTATION_VIEW,
   STACK_KEY_VIEW,
   STROKE_POINTS,
+  TEXT_LINES,
+  TEXT_MARKS,
 } from "@notorious/protocol";
 import {
   boolean,
@@ -68,11 +72,17 @@ import { sha256Hex, VaultFileError } from "./files.ts";
 import { StorageExistsError, StorageMissingError, type VaultStorage } from "@notorious/storage";
 
 /**
- * The archive format this build writes and reads; a piece with a higher one was written by a newer
- * Notorious and is refused by name. Vault format 3 started it again at 1 (ADR-0404 §1): a piece of
- * format 1 may hold every field below, each left out when the block had none.
+ * The newest archive format this build writes and reads; a piece with a higher one was written by a
+ * newer Notorious and is refused by name. Vault format 3 started it again at 1 (ADR-0404 §1): a
+ * piece of format 1 may hold every field below but a text's marks and lines, each left out when the
+ * block had none. Format 2 adds those two (ADR-0121).
  */
 export const ARCHIVE_FORMAT = FORMAT_VERSIONS.archive;
+
+/**
+ * The format of a piece that holds no formatted text, which an older build reads whole.
+ */
+const PLAIN_TEXT_FORMAT = 1;
 
 /**
  * The largest piece read, so a hostile file cannot exhaust memory.
@@ -194,6 +204,17 @@ const ARCHIVE_CONNECTOR = object({
 });
 
 /**
+ * A block's text at a checkpoint with its marks and the lines that are list items (ADR-0121), each
+ * left out when it had none, and by a piece of format 1, whose texts then read as plain.
+ */
+const ARCHIVE_TEXT = object({
+  id: ITEM_ID,
+  text: LONG_TEXT,
+  marks: optional(TEXT_MARKS),
+  lines: optional(TEXT_LINES),
+});
+
+/**
  * One checkpoint: the hour it closes, what the hour touched as it was at the hour's end (null
  * for a block or connector gone by then), and every change made in it. A connector's anchors
  * (ADR-0083) are left out for an `auto` end, and by a piece written before connectors had them,
@@ -202,7 +223,7 @@ const ARCHIVE_CONNECTOR = object({
 const CHECKPOINT = object({
   hour: COUNT,
   blocks: list(object({ id: ITEM_ID, block: nullable(ARCHIVE_BLOCK) }), { max: MAX_ENTRIES }),
-  texts: list(object({ id: ITEM_ID, text: LONG_TEXT }), { max: MAX_ENTRIES }),
+  texts: list(ARCHIVE_TEXT, { max: MAX_ENTRIES }),
   connectors: list(
     object({
       id: ITEM_ID,
@@ -267,7 +288,9 @@ export function checkpointsOf(changes: Iterable<HistoryChange>): Checkpoint[] {
     }
     // Later changes in the hour replace what earlier ones left, so the hour's end is kept.
     for (const [id, block] of change.blocks) open.blocks.set(id, block);
-    for (const [id, body] of change.texts) open.texts.set(id, wellFormed(body));
+    for (const [id, body] of change.texts) {
+      open.texts.set(id, archivedText(id, body, change.formats?.get(id)));
+    }
     for (const [id, connector] of change.connectors) {
       open.connectors.set(
         id,
@@ -290,7 +313,7 @@ export function checkpointsOf(changes: Iterable<HistoryChange>): Checkpoint[] {
 interface OpenCheckpoint {
   readonly hour: number;
   readonly blocks: Map<string, HistoryBlock | null>;
-  readonly texts: Map<string, string>;
+  readonly texts: Map<string, Infer<typeof ARCHIVE_TEXT>>;
   readonly connectors: Map<string, HistoryConnector | null>;
   readonly changes: { time: number; message: string | null }[];
 }
@@ -339,6 +362,35 @@ function archivedBlock(block: HistoryBlock): Infer<typeof ARCHIVE_BLOCK> {
 }
 
 /**
+ * Block `id`'s text as a checkpoint holds it: well formed, with plain copies of its marks and lines
+ * when it has any.
+ */
+function archivedText(
+  id: string,
+  body: string,
+  format: TextFormat | undefined,
+): Infer<typeof ARCHIVE_TEXT> {
+  const { marks, lines } = format ?? {};
+  return {
+    id,
+    text: wellFormed(body),
+    ...(marks === undefined ? {} : { marks: marks.map((mark) => ({ ...mark })) }),
+    ...(lines === undefined ? {} : { lines: lines.map((line) => ({ ...line })) }),
+  };
+}
+
+/**
+ * The format a piece of `checkpoints` is written in: the lowest that holds them (ADR-0175), so an
+ * older build goes on reading a piece with no formatted text.
+ */
+export function archiveFormatOf(checkpoints: readonly Checkpoint[]): number {
+  const formatted = checkpoints.some(({ texts }) =>
+    texts.some(({ marks, lines }) => marks !== undefined || lines !== undefined)
+  );
+  return formatted ? ARCHIVE_FORMAT : PLAIN_TEXT_FORMAT;
+}
+
+/**
  * A checkpoint in its fixed order: entries sorted by id, changes in the order they were read.
  */
 function closeCheckpoint(open: OpenCheckpoint): Checkpoint {
@@ -348,7 +400,7 @@ function closeCheckpoint(open: OpenCheckpoint): Checkpoint {
       id,
       block: block === null ? null : archivedBlock(block),
     })),
-    texts: sortedById(open.texts).map(([id, body]) => ({ id, text: body })),
+    texts: sortedById(open.texts).map(([, text]) => text),
     connectors: sortedById(open.connectors).map(([id, connector]) => ({
       id,
       connector: connector === null ? null : archivedConnector(connector),
@@ -411,7 +463,7 @@ export function buildArchivePiece(
     const kept = to === null ? changes : changes.filter((change) => reaches(to, change));
     const checkpoints = checkpointsOf(kept);
     return {
-      format: ARCHIVE_FORMAT,
+      format: archiveFormatOf(checkpoints),
       from: versionAfter(start, []),
       to: to === null ? versionAfter(start, changes) : versionAfter(to, []),
       checkpoints,
@@ -687,7 +739,14 @@ export function changesOfCheckpoint(checkpoint: Checkpoint): HistoryChange[] {
   for (const { id, block } of checkpoint.blocks) {
     blocks.set(id, block === null ? null : readArchivedBlock(id, block));
   }
-  const texts = new Map(checkpoint.texts.map(({ id, text: body }) => [id, body]));
+  const texts = new Map<string, string>();
+  const formats = new Map<string, TextFormat>();
+  for (const { id, text: body, ...kept } of checkpoint.texts) {
+    texts.set(id, body);
+    // What a text takes is its block's to say, which every checkpoint that holds the text holds too.
+    const format = readArchivedFormat(blocks.get(id)?.kind, body, kept);
+    if (format.marks !== undefined || format.lines !== undefined) formats.set(id, format);
+  }
   const connectors = new Map<string, HistoryConnector | null>(
     checkpoint.connectors.map(({ id, connector }) => [
       id,
@@ -712,6 +771,7 @@ export function changesOfCheckpoint(checkpoint: Checkpoint): HistoryChange[] {
     message: change.message,
     blocks: index === last ? blocks : new Map<string, HistoryBlock | null>(),
     texts: index === last ? texts : new Map<string, string>(),
+    ...(index === last && formats.size > 0 ? { formats } : {}),
     connectors: index === last ? connectors : new Map<string, HistoryConnector | null>(),
   }));
 }

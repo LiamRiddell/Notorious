@@ -1,16 +1,28 @@
 /**
  * @module
  * The open board read-only (#237, ADR-0109): writes are refused before they reach the core and
- * said once, undo and redo and edits are refused, the menus keep only the rows that read, the
- * scene is told, writable again sends edits at once, and a board from a newer Notorious opens
- * read-only instead of failing.
+ * said once, a press on a checklist box among them (#3999), undo and redo and edits are refused,
+ * the menus keep only the rows that read, the scene is told, writable again sends edits at once,
+ * and a board from a newer Notorious opens read-only instead of failing. A box pressed on a block
+ * locked in place selects the block, so the key the refusal names unlocks that one.
  */
 import { type BoardMessage, messageText } from "../src/boardMessage.ts";
 import { assert, assertEquals } from "@std/assert";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import type { BoardScene, SceneBlock } from "@notorious/canvas";
+import { ownField } from "@notorious/validation";
+import { present } from "#test-kit";
 import { taskFrames } from "../src/eventFrames.ts";
+import { CardActionsContext } from "../src/blocks/shared/cardActions.ts";
+import { type CheckLine, useCheckLine } from "../src/blocks/shared/checkLine.ts";
 import { BoardController } from "../src/boardController.ts";
+import { boardPort } from "../src/boardPort.ts";
+import { useCardActions } from "../src/boardScreen/boardScreenHooks.tsx";
+import { PageCommands } from "../src/pageCommands/pageCommands.ts";
 import { Bridge } from "../src/bridge.ts";
+import { currentPlatform } from "../src/keyboard/keyPress.ts";
+import { lockedRefusalText } from "../src/lockSelection.ts";
 import type { BoardSnapshot } from "../src/types.ts";
 import { fakeCore, settle } from "./fakeCore.ts";
 
@@ -157,10 +169,14 @@ function hostElement(): HTMLElement {
 }
 
 /**
- * An open board holding a note, whose core answers every write, with what reaches the person
- * and the scene, and the methods the page sent.
+ * An open board holding `blocks`, one note when left out, whose core answers every write with
+ * `writes`, with what reaches the person and the scene, and the methods the page sent.
  */
-async function openBoard(refuse?: Error, writes: () => object = () => ({ ok: true, seq: 2 })) {
+async function openBoard(
+  refuse?: Error,
+  writes: (params: unknown) => object = () => ({ ok: true, seq: 2 }),
+  blocks: readonly SceneBlock[] = [note("a")],
+) {
   // What reaches the scene, the person and the core, and a core that answers every write.
   const calls: string[] = [];
   const said: string[] = [];
@@ -169,11 +185,11 @@ async function openBoard(refuse?: Error, writes: () => object = () => ({ ok: tru
   const core = fakeCore({
     snapshot: () => {
       if (refuse !== undefined) return Promise.reject(refuse);
-      return Promise.resolve({ name: "board.snapshot", data: snapshot([note("a")]) });
+      return Promise.resolve({ name: "board.snapshot", data: snapshot(blocks) });
     },
-    answer: (method) => {
+    answer: (method, params) => {
       sent.push(method);
-      return Promise.resolve(writes());
+      return Promise.resolve(writes(params));
     },
   });
   const bridge = new Bridge(core.bindings);
@@ -201,7 +217,7 @@ async function openBoard(refuse?: Error, writes: () => object = () => ({ ok: tru
     controller.close();
     bridge.stop();
   };
-  return { controller, calls, said, sent, told, done };
+  return { controller, bridge, calls, said, sent, told, done };
 }
 
 const MOVE = { command: "board.block.move", input: { id: "a", x: 10, y: 0 } } as const;
@@ -230,6 +246,114 @@ Deno.test("read-only board: a write is refused before the core, said once, and g
     assertEquals(await board.controller.run([MOVE]), true);
     // The selection run and this one: both reached the core.
     assertEquals(board.sent.filter((method) => method === "board.run").length, 2);
+    board.done();
+  });
+});
+
+/**
+ * What a press on a box of block `block` runs, drawn as a card on the board's screen is: the press
+ * handler goes through the card's actions the screen gives it and the page's own runner of commands.
+ * `focused` hears the board being given the keyboard.
+ */
+function boxPress(
+  { controller, bridge }: Pick<Awaited<ReturnType<typeof openBoard>>, "controller" | "bridge">,
+  block: Pick<SceneBlock, "id" | "locked">,
+  focused: () => void = () => {},
+): CheckLine {
+  const commands = new PageCommands(boardPort(controller));
+  const presses: CheckLine[] = [];
+  const Card = () => {
+    presses.push(useCheckLine(block));
+    return null;
+  };
+  const surface = { current: { focus: focused } };
+  const Screen = () => {
+    const actions = useCardActions(commands, bridge, surface);
+    return createElement(CardActionsContext.Provider, { value: actions }, createElement(Card));
+  };
+  renderToStaticMarkup(createElement(Screen));
+  return present(presses[0], "the box's press");
+}
+
+Deno.test("read-only board: a box pressed in an earlier version ticks nothing on the board and says why", async () => {
+  await withPage(async () => {
+    const board = await openBoard();
+    const press = boxPress(board, note("a"));
+    board.controller.setReadOnly("viewing_past", "Read-only: you are viewing an earlier version");
+    press(1);
+    await settle(5);
+    assertEquals(board.sent.filter((method) => method === "board.run"), []);
+    assertEquals(board.said, ["Read-only: you are viewing an earlier version"]);
+    // Back to now, the same press reaches the board.
+    board.controller.setReadOnly(null);
+    press(1);
+    await settle(5);
+    assertEquals(board.sent.filter((method) => method === "board.run").length, 1);
+    board.done();
+  });
+});
+
+Deno.test("read-only board: a box the board refuses to tick says the board's reason", async () => {
+  await withPage(async () => {
+    const refused = { ok: false, code: "bad_block", message: "line 9 is not a checklist line" };
+    const board = await openBoard(undefined, () => refused);
+    boxPress(board, note("a"))(9);
+    await settle(5);
+    assertEquals(board.said.length, 1);
+    board.done();
+  });
+});
+
+Deno.test("locked block: a pressed box selects it alone, and the key it names unlocks it and nothing else", async () => {
+  await withPage(async () => {
+    const ana: SceneBlock["lockedBy"] = { kind: "person", name: "Ana" };
+    const locked = { ...note("list"), locked: true, lockedBy: ana };
+    const message = "Locked by Ana. Unlock block list to change it (edit 1)";
+    const runs: unknown[] = [];
+    const board = await openBoard(
+      undefined,
+      (params) => {
+        // Anything else the page tells the core (where the pointer is) runs no command.
+        const commands = ownField(params, "commands");
+        const [call] = Array.isArray(commands) ? commands : [];
+        if (call !== undefined) runs.push(call);
+        return ownField(call, "command") === "board.text.check"
+          ? { ok: false, code: "locked_block", message }
+          : { ok: true, seq: 2 };
+      },
+      [note("other"), locked],
+    );
+    // With another block selected, as in the middle of other work, and then with nothing selected.
+    for (const before of [["other"], ["list", "other"], []]) {
+      runs.length = 0;
+      let focused = 0;
+      board.controller.select(before);
+      boxPress(board, locked, () => focused++)(1);
+      await settle(5);
+      assertEquals(board.controller.selection, ["list"]);
+      assertEquals(focused, 1, "a field with the keyboard would keep the key from the board");
+      assertEquals(board.said.at(-1), lockedRefusalText(message, currentPlatform()));
+      await board.controller.toggleLock();
+      assertEquals(runs, [
+        { command: "board.text.check", input: { id: "list", line: 1 } },
+        { command: "board.block.unlock", input: { ids: ["list"] } },
+      ]);
+    }
+    board.done();
+  });
+});
+
+Deno.test("free block: a pressed box ticks its line and leaves the selection as it was", async () => {
+  await withPage(async () => {
+    const board = await openBoard(undefined, undefined, [note("other"), note("list")]);
+    let focused = 0;
+    board.controller.select(["other"]);
+    boxPress(board, note("list"), () => focused++)(0);
+    await settle(5);
+    assertEquals(board.controller.selection, ["other"]);
+    assertEquals(focused, 0, "the keyboard stays where it was too");
+    assertEquals(board.sent.filter((method) => method === "board.run").length, 1);
+    assertEquals(board.said, []);
     board.done();
   });
 });

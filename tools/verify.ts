@@ -58,11 +58,6 @@ export const STEPS: readonly Step[] = [
     name: "boundaries",
     command: [DENO, "run", "--allow-read", "--allow-net=jsr.io", "tools/boundaries.ts"],
   },
-  {
-    // No shipped source names the dev feedback tool, which must never ship (ADR-0562).
-    name: "dev feedback exclusion",
-    command: [DENO, "run", "--allow-read", "tools/devFeedback/exclusion.ts"],
-  },
   { name: "budgets", command: [DENO, "run", "--allow-read", "tools/budgets.ts"] },
   {
     name: "migrations",

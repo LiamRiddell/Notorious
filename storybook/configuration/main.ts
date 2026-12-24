@@ -62,53 +62,11 @@ function pageStyles(): string {
 }
 
 /**
- * The dev feedback overlay's script element for Storybook's preview (ADR-0562), or an empty string.
- * Only a run started with `NOTORIOUS_DEV_FEEDBACK=on` and a running feedback server (`deno task
- * feedback serve`) gets it, so builds and test runs never carry it. This file runs in Storybook's own
- * process and cannot import the workspace, so it reads the session file by hand and trusts only a
- * loopback port and a hex token.
- */
-function feedbackScript(): string {
-  if (Deno.env.get("NOTORIOUS_DEV_FEEDBACK") !== "on") return "";
-  try {
-    const session: unknown = JSON.parse(
-      Deno.readTextFileSync(
-        new URL("../../.feedback/session.json", import.meta.url),
-      ),
-    );
-    const port = typeof session === "object" && session !== null
-      ? Reflect.get(session, "port")
-      : null;
-    const token = typeof session === "object" && session !== null
-      ? Reflect.get(session, "token")
-      : null;
-    if (
-      !Number.isInteger(port) || typeof token !== "string" ||
-      !/^[0-9a-f]{32,128}$/.test(token)
-    ) {
-      return "";
-    }
-    return `<script src="http://127.0.0.1:${port}/overlay.js?token=${token}"></script>`;
-  } catch (error) {
-    // No session file yet, or one that is not JSON: the preview has no overlay.
-    if (
-      !(error instanceof Deno.errors.NotFound || error instanceof SyntaxError)
-    ) throw error;
-    return "";
-  }
-}
-
-/**
  * The configuration Storybook reads.
  */
 const configuration = {
-  // The dev feedback overlay's stories live with the tool, outside the shipped packages, and join only a
-  // run started with `NOTORIOUS_DEV_FEEDBACK=on`, so a published build never carries them (ADR-0562).
   stories: [
     "../../packages/*/stories/*.stories.tsx",
-    ...(Deno.env.get("NOTORIOUS_DEV_FEEDBACK") === "on"
-      ? ["../../tools/devFeedback/stories/*.stories.tsx"]
-      : []),
     // The stories that make the browser go silent are the proof of the story run's watchdog, and
     // join only a run that asks for them (storybook/fixtures/silentBrowser.stories.tsx).
     ...(Deno.env.get("NOTORIOUS_STORYBOOK_FIXTURES") === "silent-browser"
@@ -124,8 +82,7 @@ const configuration = {
     `${head}
 <style id="notorious-page-styles">
 ${pageStyles()}
-</style>
-${feedbackScript()}`,
+</style>`,
   viteFinal: (vite: ViteConfiguration): ViteConfiguration => ({
     ...vite,
     plugins: [

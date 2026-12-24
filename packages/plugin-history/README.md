@@ -35,7 +35,8 @@ the four board commands (`AppCore.restoreBoard`, `AppCore.undoAuthor`), with the
 `@notorious/commands` and the answers in the protocol; the side panel and its state in the board
 store; the page's readers of the board's record (`HistoryReader`, `ActivityFeed`), which the view
 reaches through `SidePanelViewProps.record`; and the board's read-only drawing of a past moment. All
-of it works the same with the plugin off. The main menu's History row stays in the shared View menu.
+of it works the same with the plugin off. The main menu's History row stays in the shared View menu,
+and the board menu's stays in Board, dimmed with where to turn History on while the plugin is off.
 See plugins.md, "The history plugin's seam".
 
 The plugin's words are its own (ADR-0401): its English is `words.ts` (`./words`), which the app's

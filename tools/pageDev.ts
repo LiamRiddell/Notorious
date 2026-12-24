@@ -32,16 +32,12 @@ import { ModelFetcher } from "../apps/desktop/modelThread.ts";
 import { RatesFetcher } from "../apps/desktop/ratesThread.ts";
 import { ReleaseFetcher } from "../apps/desktop/updateThread.ts";
 import { printLine } from "./terminal.ts";
-import { loggedFallback } from "@notorious/validation/errorReports";
-import { ensureFeedbackSafely } from "./devFeedback/ensure.ts";
-import { injectOverlay } from "./devFeedback/inject.ts";
 import { TabBridges, tabOf } from "./pageDevTabs.ts";
 import { LIVE_CLIENT } from "./devLive/liveClient.ts";
 import { LiveChannel } from "./devLive/liveChannel.ts";
 import { watchLiveUpdates } from "./devLive/watchUpdates.ts";
 import { HOT_ROUTE, HotPatches } from "./devLive/hotChannel.ts";
 import { HOT_PATH } from "./devLive/hotPatch.ts";
-import { widenPolicy } from "./devFeedback/inject.ts";
 import { CORE_PLUGIN_PACKAGES } from "../apps/desktop/plugins/core.ts";
 import { BOARD_WORKER_URL } from "../apps/desktop/plugins/boardWorkerUrl.ts";
 import { UNRELEASED_VARIABLE } from "../apps/desktop/unreleasedSwitch.ts";
@@ -144,8 +140,8 @@ export interface DevelopmentEnds {
    */
   readonly bridgeOf: (tab: string) => Pick<PageBridge, "receive" | "next">;
   /**
-   * What the dev feedback tool does to the page text before it is sent (ADR-0562); the page as
-   * bundled when left out.
+   * What this server does to the page text before it is sent (`decoratePage`); the page as bundled
+   * when left out.
    */
   readonly decorate?: (html: string) => string;
   /**
@@ -174,23 +170,30 @@ async function fontResponse(ends: DevelopmentEnds, id: string | null): Promise<R
 }
 
 /**
+ * A Content Security Policy with `source` added to the sources of the directive called `name`. A
+ * policy without that directive is left alone, since the page then falls back to its default,
+ * which the policy does not name.
+ */
+function widenPolicy(policy: string, source: string, name: string): string {
+  return policy.split(";").map((part) => {
+    const directive = part.trim().split(/\s+/)[0] ?? "";
+    return directive === name ? `${part.trimEnd()} ${source}` : part;
+  }).join(";");
+}
+
+/**
  * The dev page text with the policy widened by the one path patches are served from (the path, not
  * the origin: a patch is a script the page loads from this server's hot folder and from nowhere
- * else), and the feedback overlay added after it when the tool is running (ADR-0562, ADR-0641).
+ * else, ADR-0641). Nothing else is changed and nothing is added to the page.
  */
-export function decoratePage(
-  html: string,
-  port: number,
-  feedback: { readonly origin: string; readonly token: string } | null,
-): string {
-  const widened = html.replace(
+export function decoratePage(html: string, port: number): string {
+  return html.replace(
     /(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/,
     (_whole, before: string, policy: string, after: string) =>
       `${before}${
-        widenPolicy(policy, `http://127.0.0.1:${port}${HOT_ROUTE}`, ["script-src"])
+        widenPolicy(policy, `http://127.0.0.1:${port}${HOT_ROUTE}`, "script-src")
       }${after}`,
   );
-  return feedback === null ? widened : injectOverlay(widened, feedback.origin, feedback.token);
 }
 
 /**
@@ -290,10 +293,7 @@ if (import.meta.main) {
   const hot = new HotPatches();
   const stopLive = watchLiveUpdates(source, live, undefined, { path: HOT_PATH, patches: hot });
   source.watch(undefined, Deno.env.get("NOTORIOUS_PAGE_LIVE") === "on" ? 40 : undefined);
-  // The dev feedback tool (ADR-0562): the owner clicks elements and comments, the agent fixes them.
   // This server is never shipped, so the page text it sends is decorated here and nowhere else.
-  // A failure to start the tool is logged and the page carries on without it (ADR-0319).
-  const feedback = await ensureFeedbackSafely();
   Deno.serve(
     { hostname: "127.0.0.1", port, onListen: () => {} },
     (request) =>
@@ -302,7 +302,7 @@ if (import.meta.main) {
         live,
         hot,
         bridgeOf: (tab) => tabs.of(tab),
-        decorate: (html: string) => decoratePage(html, port, feedback),
+        decorate: (html: string) => decoratePage(html, port),
       }),
   );
   // The agent endpoint's port may already be taken by the app itself running beside this page;
@@ -330,7 +330,6 @@ if (import.meta.main) {
     stopLive();
     live.close();
     await source.close();
-    await feedback?.stop().catch((error: unknown) => loggedFallback(error, undefined, "process"));
     tabs.close();
     await core.close();
   });

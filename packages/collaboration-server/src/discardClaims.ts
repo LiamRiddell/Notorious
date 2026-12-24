@@ -18,6 +18,7 @@ import { DefinitionClaims, noteUse } from "./discardDefinitions.ts";
 import { stylePatch } from "./discardLooks.ts";
 import { EXTRA_PARTS, type ExtraPart, extraPartsChanged } from "./discardParts.ts";
 import { type ReplayIndex } from "./replayIndex.ts";
+import { sameFields } from "./sameFields.ts";
 
 /**
  * The parts of a block a writer changes on their own, each put back on its own.
@@ -53,12 +54,19 @@ export const PARTS: readonly Aspect[] = [
 ];
 
 /**
- * A part the thread changed: the point just before it first changed it, and whether another
- * writer has changed the same part since.
+ * A part the thread changed: the point just before it first changed it, the change it last changed it
+ * in, and whether another writer has changed the same part since.
  */
 export interface Claim {
   readonly from: number;
+  last: number;
   spoiled: boolean;
+  /**
+   * Set on a text whose formatting another writer changed since the thread's last change to it, and
+   * whose words nobody did: the words go back and the formatting that changed since stays
+   * (`writtenBack`).
+   */
+  reformatted?: boolean;
 }
 
 /**
@@ -73,19 +81,28 @@ export class Claims {
   readonly definitions = new DefinitionClaims();
 
   /**
-   * Records that the thread changed `aspect` of block `id` after `from`, unless it already had.
+   * Records that the thread changed `aspect` of block `id` after `from`. The first change says what the
+   * part goes back to. One to a text another writer formatted since the last keeps that text, since it
+   * can't be told any more what of its formatting is whose.
    */
   claimBlock(id: string, aspect: Aspect, from: number): void {
     let parts = this.blocks.get(id);
     if (parts === undefined) this.blocks.set(id, parts = new Map());
-    if (!parts.has(aspect)) parts.set(aspect, { from, spoiled: false });
+    const claim = parts.get(aspect);
+    if (claim === undefined) {
+      parts.set(aspect, { from, last: from + 1, spoiled: false });
+      return;
+    }
+    claim.last = from + 1;
+    if (claim.reformatted === true) claim.spoiled = true;
   }
 
   /**
    * Records that the thread changed connector `id` after `from`, unless it already had.
    */
   claimConnector(id: string, from: number): void {
-    if (!this.connectors.has(id)) this.connectors.set(id, { from, spoiled: false });
+    if (this.connectors.has(id)) return;
+    this.connectors.set(id, { from, last: from + 1, spoiled: false });
   }
 
   /**
@@ -94,6 +111,14 @@ export class Claims {
   spoilBlock(id: string, aspect: Aspect): void {
     const claim = this.blocks.get(id)?.get(aspect);
     if (claim !== undefined) claim.spoiled = true;
+  }
+
+  /**
+   * Marks the thread's claim on the text of block `id`, if any, as formatted by another writer.
+   */
+  reformatText(id: string): void {
+    const claim = this.blocks.get(id)?.get("text");
+    if (claim !== undefined) claim.reformatted = true;
   }
 
   /**
@@ -106,14 +131,32 @@ export class Claims {
 }
 
 /**
- * The parts of block `id` that change `point` changed, found by comparing the block before and
- * after it, so a write of the same value changes nothing.
+ * What one change did to a block.
  */
-function aspectsChanged(index: ReplayIndex, id: string, point: number): Aspect[] {
+interface BlockChange {
+  /**
+   * The parts it changed.
+   */
+  readonly aspects: readonly Aspect[];
+  /**
+   * Whether it changed the words of the text or only how they are formatted, null when neither. Told of
+   * a switch of the block's type too, which writes a list's boxes and a title into the words, and takes
+   * off the marks the new type doesn't take.
+   */
+  readonly writing: "words" | "format" | null;
+}
+
+/**
+ * What change `point` did to block `id`, found by comparing the block before and after it, so a write
+ * of the same value changes nothing.
+ */
+function changeOf(index: ReplayIndex, id: string, point: number): BlockChange {
   const before = index.fieldsAt(id, point - 1);
   const after = index.fieldsAt(id, point);
-  if (before === null && after === null) return [];
-  if (before === null || after === null || before.kind !== after.kind) return ["exists"];
+  if (before === null && after === null) return { aspects: [], writing: null };
+  if (before === null || after === null) return { aspects: ["exists"], writing: null };
+  const writing = writingChanged(index, id, point);
+  if (before.kind !== after.kind) return { aspects: ["exists"], writing };
   const aspects: Aspect[] = [];
   if (before.x !== after.x || before.y !== after.y) aspects.push("position");
   if (before.w !== after.w || before.h !== after.h) aspects.push("size");
@@ -125,11 +168,20 @@ function aspectsChanged(index: ReplayIndex, id: string, point: number): Aspect[]
   if ((before.href ?? null) !== (after.href ?? null)) aspects.push("link");
   if (before.locked !== after.locked) aspects.push("locked");
   aspects.push(...extraPartsChanged(before, after));
+  // How a text is formatted is part of it, so bold put on a word is taken back as a word typed is.
+  if (writing !== null) aspects.push("text");
+  return { aspects, writing };
+}
+
+/**
+ * Whether change `point` changed the words of block `id` or only how they are formatted.
+ */
+function writingChanged(index: ReplayIndex, id: string, point: number): BlockChange["writing"] {
   if (
     index.textEditedBetween(id, point - 1, point) &&
     index.textAt(id, point - 1) !== index.textAt(id, point)
-  ) aspects.push("text");
-  return aspects;
+  ) return "words";
+  return sameFields(index.formatAt(id, point - 1), index.formatAt(id, point)) ? null : "format";
 }
 
 /**
@@ -160,12 +212,15 @@ export function noteBlock(
   point: number,
   ours: boolean,
 ): void {
-  const aspects = aspectsChanged(index, id, point);
+  const { aspects, writing } = changeOf(index, id, point);
   for (const aspect of aspects) {
     if (ours) claims.claimBlock(id, aspect, point - 1);
-    else claims.spoilBlock(id, aspect);
+    else if (aspect !== "text") claims.spoilBlock(id, aspect);
   }
   if (ours || aspects.length === 0) return;
+  // New words of someone else's keep the text, and new formatting alone keeps only itself.
+  if (writing === "words") claims.spoilBlock(id, "text");
+  if (writing === "format") claims.reformatText(id);
   if (aspects.includes("tags") || aspects.includes("layer")) {
     noteUse(claims.definitions, index.fieldsAt(id, point - 1), index.fieldsAt(id, point));
   }

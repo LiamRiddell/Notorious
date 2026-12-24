@@ -1,7 +1,7 @@
 /**
  * @module
  * The esbuild plugin that makes the page's own build ready for hot apply (ADR-0641,
- * docs/architecture/dev-feedback.md, Hot apply). It does two things and only in the development
+ * docs/architecture/dev-page.md, Hot apply). It does two things and only in the development
  * build. The page entry gets the runtime as its first import, so React Refresh's hook is in place
  * before React DOM starts; and each component file the patch rules allow gets an epilogue that
  * registers its components and the modules it imports with the runtime.

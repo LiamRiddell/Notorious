@@ -3,7 +3,7 @@
  * The axe pass on every alpha kind's stories (#1888). The Storybook preview fails every story that
  * has an accessibility violation (`a11y: { test: "error" }` in `storybook/configuration/preview.tsx`),
  * in both themes, so a kind's stories are clean unless something turns the check off. This test reads
- * every story file, every story harness file, the dev feedback tool's stories and the preview (which has its own test, since the addon's
+ * every story file, every story harness file and the preview (which has its own test, since the addon's
  * name sits in `main.ts`), and
  * fails on any `a11y` token that is not exactly that one form, any unknown tag on a story, and any
  * story that turns the check off or narrows it without being listed here by name with its reason.
@@ -19,10 +19,9 @@ import { axeSwitchesIn, blankComments, strangeTagsIn } from "./axeSwitches.ts";
 const ROOT = fromFileUrl(new URL("../../", import.meta.url));
 
 /**
- * Where stories live, as Storybook's configuration loads them: every package's `stories` folder, and
- * the dev feedback tool's.
+ * Where stories live, as Storybook's configuration loads them: every package's `stories` folder.
  */
-const STORY_FOLDERS: readonly string[] = ["packages", "tools/devFeedback/stories"];
+const STORY_FOLDERS: readonly string[] = ["packages"];
 
 /**
  * Where code that stories share lives, which is read for the same tokens since a constant defined
@@ -86,7 +85,7 @@ async function everythingFound(): Promise<string[]> {
     const root = join(ROOT, folder);
     for (const file of await codeFiles(root)) {
       const path = shown(file);
-      if (!path.includes("/stories/") && !path.startsWith("tools/devFeedback/stories/")) continue;
+      if (!path.includes("/stories/")) continue;
       const source = await Deno.readTextFile(file);
       for (const one of axeSwitchesIn(source)) found.push(`${path}::${one.story}`);
       for (const one of strangeTagsIn(source)) found.push(`${path}::${one.story} tags`);

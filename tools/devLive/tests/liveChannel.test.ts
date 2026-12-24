@@ -4,7 +4,6 @@ import { plainMessage, readBuildStatus } from "../events.ts";
 import { LiveChannel, MAX_CONNECTIONS, MAX_QUEUED_MESSAGES } from "../liveChannel.ts";
 import { stylesOf } from "../watchUpdates.ts";
 import { LIVE_CLIENT } from "../liveClient.ts";
-import { STYLE_SWAP_AFTER_EVENT, STYLE_SWAP_BEFORE_EVENT } from "../styleSwapEvents.ts";
 
 /**
  * Reads what is waiting on a stream without waiting for more.
@@ -149,7 +148,17 @@ Deno.test("live client: a reload, a style swap and an error panel act on a fake 
   const reported: string[] = [];
   const appended: string[] = [];
   const events: string[] = [];
-  const sheet = { textContent: "old" };
+  const swaps: string[] = [];
+  const sheet = {
+    text: "old",
+    get textContent(): string {
+      return this.text;
+    },
+    set textContent(value: string) {
+      swaps.push(value);
+      this.text = value;
+    },
+  };
   const fakeDocument = {
     querySelector: () => ({ getAttribute: () => "build-1" }),
     head: { querySelector: () => sheet },
@@ -203,14 +212,10 @@ Deno.test("live client: a reload, a style swap and an error panel act on a fake 
     assertEquals(reloads.length, 0);
     send('{"kind":"css","css":"new{}"}');
     assertEquals(sheet.textContent, "new{}");
-    // The overlay is told just before the swap (the old text still there) and just after it.
-    assertEquals(events, [
-      `${STYLE_SWAP_BEFORE_EVENT}:old`,
-      `${STYLE_SWAP_AFTER_EVENT}:new{}`,
-    ]);
-    // The same text again is no swap, so nothing is dispatched.
+    // The same text again is no swap, and the page is told nothing about either.
     send('{"kind":"css","css":"new{}"}');
-    assertEquals(events.length, 2);
+    assertEquals(swaps, ["new{}"]);
+    assertEquals(events, []);
     send('{"kind":"reload","build":"build-1"}');
     assertEquals(reloads.length, 0);
     send('{"kind":"reload","build":"build-2"}');

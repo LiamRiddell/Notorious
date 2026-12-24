@@ -12,7 +12,7 @@ import { PAGE_BUILD_META } from "@notorious/protocol";
 import { LIVE_CLIENT } from "../liveClient.ts";
 import { LiveChannel } from "../liveChannel.ts";
 import { HotPatches } from "../hotChannel.ts";
-import { HOT_NOTE_KEY } from "../hotEvents.ts";
+import { HOT_NOTE_KEY, MAX_NOTE_CHARACTERS } from "../hotEvents.ts";
 import { hotPlugin } from "../hotPlugin.ts";
 import { compilePatch, patchEntry } from "../hotPatch.ts";
 import { BASELINES } from "../hotSource.ts";
@@ -93,6 +93,12 @@ interface Demo {
 const SHIM = `const notoriousReport = (error) => console.error("dev page:", error);
 const notoriousTab = Promise.resolve("tab");
 sessionStorage.setItem("loads", String(Number(sessionStorage.getItem("loads") ?? 0) + 1));
+const notoriousInfo = console.info.bind(console);
+console.info = (...words) => {
+  // React's own first line starts with a style mark; the page's own words do not.
+  if (!String(words[0]).startsWith("%c")) sessionStorage.setItem("said", JSON.stringify([...JSON.parse(sessionStorage.getItem("said") ?? "[]"), words.join(" ")]));
+  notoriousInfo(...words);
+};
 ${LIVE_CLIENT}`;
 
 /**
@@ -215,6 +221,21 @@ async function click(page: PlaywrightPage): Promise<void> {
 
 const TEXT = `document.getElementById("b")?.textContent ?? ""`;
 
+/**
+ * Everything the page's console was told with `console.info` since the tab opened, one line each.
+ */
+const SAID = `JSON.parse(sessionStorage.getItem("said") ?? "[]").join("\\n")`;
+
+/**
+ * How many lines the page's console was told.
+ */
+const SAID_COUNT = `JSON.parse(sessionStorage.getItem("said") ?? "[]").length`;
+
+/**
+ * The reason kept across a reload; the live client clears it once it has said it.
+ */
+const KEPT_NOTE = `sessionStorage.getItem("${HOT_NOTE_KEY}")`;
+
 Deno.test("hot apply: a swap keeps the state and the element, and takes far under a second", {
   ignore: browser === null,
 }, async () => {
@@ -238,7 +259,8 @@ Deno.test("hot apply: a swap keeps the state and the element, and takes far unde
       await page.evaluate<unknown>(`window.kept === document.getElementById("b")`),
       true,
     );
-    assertEquals(await page.evaluate<unknown>(`window.swaps`), ["before", "after"]);
+    // The swap is announced to nothing on the page: no event goes out around it.
+    assertEquals(await page.evaluate<unknown>(`window.swaps`), []);
     // The new handler works on the kept state.
     await click(page);
     assertEquals(await page.evaluate<unknown>(TEXT), "Count is 3");
@@ -415,7 +437,7 @@ Deno.test(
 );
 
 Deno.test(
-  "live client: a refused patch reloads on the build, and leaves its reason for the overlay",
+  "live client: a refused patch reloads on the build, and says its reason in the console",
   { ignore: browser === null },
   async () => {
     const demo = await startDemo();
@@ -427,7 +449,7 @@ Deno.test(
       demo.served.build = "b2";
       demo.channel.publish({ kind: "reload", build: "b2", covered: true });
       await until(page, `sessionStorage.getItem("loads") === "2"`);
-      const note = await page.evaluate<string>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`);
+      const note = await page.evaluate<string>(SAID);
       assertStringIncludes(note, "could not be applied in place");
       assertStringIncludes(note, "nameThatIsNotDefined");
     } finally {
@@ -447,17 +469,17 @@ Deno.test("live client: a change that cannot be patched says so in plain words a
     demo.served.build = "b2";
     demo.channel.publish({ kind: "reload", build: "b2" });
     await until(page, `sessionStorage.getItem("loads") === "2"`);
-    const note = await page.evaluate<string>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`);
+    const note = await page.evaluate<string>(SAID);
     assertStringIncludes(note, "React context");
     // A plain reload with no hot message before it leaves no note.
-    await page.evaluate<void>(`sessionStorage.removeItem("${HOT_NOTE_KEY}")`);
+    // The reason was said once and cleared, so the next reload says nothing more.
+    assertEquals(await page.evaluate<number>(SAID_COUNT), 1);
+    assertEquals(await page.evaluate<string | null>(KEPT_NOTE), null);
     demo.served.build = "b3";
     demo.channel.publish({ kind: "reload", build: "b3" });
     await until(page, `sessionStorage.getItem("loads") === "3"`);
-    assertEquals(
-      await page.evaluate<string | null>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`),
-      null,
-    );
+    assertEquals(await page.evaluate<number>(SAID_COUNT), 1);
+    assertEquals(await page.evaluate<string | null>(KEPT_NOTE), null);
   } finally {
     await demo.stop();
   }
@@ -533,7 +555,7 @@ Deno.test("live client: a component the page's first script never held reloads w
     demo.served.build = "b2";
     demo.channel.publish({ kind: "reload", build: "b2", covered: demo.hot.takeCovered() });
     await until(page, `sessionStorage.getItem("loads") === "2"`);
-    const note = await page.evaluate<string>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`);
+    const note = await page.evaluate<string>(SAID);
     assertStringIncludes(note, "does not know this file");
   } finally {
     await demo.stop();
@@ -564,7 +586,7 @@ Deno.test(
       demo.channel.publish({ kind: "reload", build: "b2", covered: demo.hot.takeCovered() });
       await until(second, `sessionStorage.getItem("loads") === "2"`);
       assertStringIncludes(
-        await second.evaluate<string>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`),
+        await second.evaluate<string>(SAID),
         "tab two says no",
       );
       await first.evaluate<void>(`new Promise((done) => setTimeout(done, 300))`);
@@ -610,12 +632,104 @@ Deno.test(
       await click(page);
       await until(page, `window.notoriousDevLive === true`);
       // The old UI and state cannot come back in place (the boundary stays failed), so the page
-      // reloads and shows the last build's page again, with the reason in the overlay's note.
+      // reloads and shows the last build's page again, with the reason said in its console.
       await saveAndPush(demo, COUNTER(`throw new Error("render boom");`), 81);
       await until(page, `sessionStorage.getItem("loads") === "2"`);
       await until(page, `document.getElementById("b") !== null`);
-      const note = await page.evaluate<string>(`sessionStorage.getItem("${HOT_NOTE_KEY}")`);
+      const note = await page.evaluate<string>(SAID);
       assertStringIncludes(note, "failed as it rendered");
+    } finally {
+      await demo.stop();
+    }
+  },
+);
+
+/**
+ * Every element under the body that the demo did not draw and the test page did not hold.
+ */
+const STRANGERS = `[...document.body.querySelectorAll("*")]
+  .filter((element) => element.id !== "app" && element.id !== "b" && element.tagName !== "SCRIPT")
+  .map((element) => element.tagName)`;
+
+/**
+ * How many elements carry an attribute naming where in the source they were written.
+ */
+const PLACED = `[...document.querySelectorAll("*")]
+  .filter((element) => element.getAttributeNames().some((name) => /src$|source/.test(name) && name !== "src"))
+  .length`;
+
+/**
+ * Saves a change to the part the page shows and waits for the page to show it.
+ */
+async function saveAPart(demo: Demo): Promise<void> {
+  await until(demo.page, `window.notoriousDevLive === true`);
+  await saveAndPush(demo, EDITED, 91);
+  await until(demo.page, `document.getElementById("b").textContent === "Count now 0"`);
+}
+
+Deno.test(
+  "live client: a patch that is swapped in adds no element to the page",
+  { ignore: browser === null },
+  async () => {
+    const demo = await startDemo();
+    try {
+      await saveAPart(demo);
+      assertEquals(await demo.page.evaluate<string[]>(STRANGERS), []);
+    } finally {
+      await demo.stop();
+    }
+  },
+);
+
+Deno.test(
+  "live client: a patch and the build that covers it reload nothing, mark no element and say nothing",
+  { ignore: browser === null },
+  async () => {
+    const demo = await startDemo();
+    try {
+      await saveAPart(demo);
+      demo.served.build = "b2";
+      demo.channel.publish({ kind: "reload", build: "b2", covered: demo.hot.takeCovered() });
+      await demo.page.evaluate<void>(`new Promise((done) => setTimeout(done, 300))`);
+      assertEquals(await demo.page.evaluate<string>(`sessionStorage.getItem("loads")`), "1");
+      assertEquals(await demo.page.evaluate<string[]>(STRANGERS), []);
+      assertEquals(await demo.page.evaluate<number>(PLACED), 0);
+      assertEquals(await demo.page.evaluate<number>(SAID_COUNT), 0);
+    } finally {
+      await demo.stop();
+    }
+  },
+);
+
+Deno.test(
+  "live client: a hostile reason for a reload is cut, said once in the console and never put on the page",
+  { ignore: browser === null },
+  async () => {
+    const demo = await startDemo();
+    try {
+      const { page } = demo;
+      await until(page, `window.notoriousDevLive === true`);
+      // A hostile reason: longer than the console is given, and shaped like a script.
+      const reason = `<script>alert(1)</script>${"x".repeat(3_000)}`;
+      demo.channel.publish(demo.hot.accept({ version: 1, id: 92, covers: false, message: reason }));
+      demo.served.build = "b2";
+      demo.channel.publish({ kind: "reload", build: "b2" });
+      await until(page, `sessionStorage.getItem("loads") === "2"`);
+      await until(page, `document.getElementById("b") !== null`);
+      const said = await page.evaluate<string>(SAID);
+      assertStringIncludes(said, "could not be applied in place");
+      assertEquals(said.length, MAX_NOTE_CHARACTERS);
+      assertEquals(await page.evaluate<number>(SAID_COUNT), 1);
+      assertEquals(await page.evaluate<string | null>(KEPT_NOTE), null);
+      assertEquals(
+        await page.evaluate<number>(`document.querySelectorAll("body script").length`),
+        2,
+      );
+      // A second reload has nothing more to say.
+      demo.served.build = "b3";
+      demo.channel.publish({ kind: "reload", build: "b3" });
+      await until(page, `sessionStorage.getItem("loads") === "3"`);
+      assertEquals(await page.evaluate<number>(SAID_COUNT), 1);
     } finally {
       await demo.stop();
     }

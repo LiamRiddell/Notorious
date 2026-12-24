@@ -12,7 +12,8 @@ import type { PluginWordsSlice } from "@notorious/app/plugin";
 export const HISTORY_WORDS = {
   plugin: "history",
   english: {
-    "rec.lookNote": "Editing is off while you look. Restore this version is not available yet.",
+    "rec.lookNote":
+      "To get blocks back, copy them, go back to now and paste. Restore isn't available yet.",
     "rec.pointGone": "That point is not in this board's history",
     "rec.hisFail": "History could not be read",
     "rec.boardHistory": "Board history",

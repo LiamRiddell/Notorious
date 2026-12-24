@@ -51,7 +51,6 @@ export const BUILD_INPUTS: readonly string[] = [
   "apps/desktop/plugins",
   "tools/testComposition",
   "tools/devLive",
-  "tools/devFeedback",
   "tools/kitStyles.ts",
   "tools/kitPatches.ts",
   "tools/kitUnavailablePatches.ts",
@@ -134,8 +133,6 @@ export async function treeHash(root: URL): Promise<string> {
  * fails when it reads another name that is not listed here.
  */
 export const BUILD_SWITCHES: readonly { readonly name: string; readonly value: string }[] = [
-  // The dev feedback overlay's script is part of the preview (ADR-0562).
-  { name: "NOTORIOUS_DEV_FEEDBACK", value: "on" },
   // The proof of the story run's watchdog adds a story that hangs the page.
   { name: "NOTORIOUS_STORYBOOK_FIXTURES", value: "silent-browser" },
   // A build for profiles keeps its code readable instead of minified.
@@ -144,39 +141,19 @@ export const BUILD_SWITCHES: readonly { readonly name: string; readonly value: s
 
 /**
  * The hash a build is stamped with and checked against: the tree's hash, and for a build made with
- * a switch on, a hash of its own that names the switches (and, for the overlay, the session file it
- * reads), so such a build is never taken for a plain one or for one with other switches.
+ * a switch on, a hash of its own that names the switches, so such a build is never taken for a plain
+ * one or for one with other switches.
  */
 export async function stampHash(
   root: URL,
   environment: (name: string) => string | undefined = (name) => Deno.env.get(name),
-  readSession: () => Promise<string> = () => readOverlaySession(root),
 ): Promise<string> {
   const hash = await treeHash(root);
   const active = BUILD_SWITCHES.filter((each) => environment(each.name) === each.value)
     .map((each) => `${each.name}=${each.value}`);
   if (active.length === 0) return hash;
-  const overlay = active.some((each) => each.startsWith(`${OVERLAY_SWITCH}=`));
-  const session = overlay ? await readSession() : "";
-  const marked = new TextEncoder().encode(`${active.join(" ")} ${hash} ${session}`);
+  const marked = new TextEncoder().encode(`${active.join(" ")} ${hash}`);
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", marked)));
-}
-
-/**
- * The switch of the dev feedback overlay.
- */
-const OVERLAY_SWITCH = "NOTORIOUS_DEV_FEEDBACK";
-
-/**
- * The overlay's session file (its port and token, never committed), which a build with the overlay
- * on reads; empty when there is none.
- */
-async function readOverlaySession(root: URL): Promise<string> {
-  try {
-    return await Deno.readTextFile(new URL(".feedback/session.json", root));
-  } catch (error) {
-    return fallbackWhenExpected(error, "", Deno.errors.NotFound);
-  }
 }
 
 /**

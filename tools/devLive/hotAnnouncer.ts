@@ -1,7 +1,7 @@
 /**
  * @module
  * Writes the hot file for each settled burst of saves, one burst at a time and in burst order
- * (ADR-0641, docs/architecture/dev-feedback.md, Hot apply). A compile of one component can take
+ * (ADR-0641, docs/architecture/dev-page.md, Hot apply). A compile of one component can take
  * longer than the next save arrives, so the bursts are chained on one promise: an entry is never
  * written before the entry of an earlier burst, and the ids the entries carry run without gaps,
  * which is how the server tells that a write was missed.

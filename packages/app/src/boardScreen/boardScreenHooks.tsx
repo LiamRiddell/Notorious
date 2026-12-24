@@ -8,7 +8,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { Bridge } from "../bridge.ts";
 import { chooseImport } from "../importFolderInput.ts";
 import { BoardController } from "../boardController.ts";
-import { BoardInspector, hostBoxOf, pictureScale } from "../boardInspection.ts";
 import { boardPort, bulkSticky, followTool } from "../boardPort.ts";
 import type { CommandName } from "../blocks/shared/contract.ts";
 import { type CardActions } from "../blocks/shared/cardActions.ts";
@@ -60,27 +59,11 @@ export function useController(
     const closeMenu = () => {
       if (useBoardStore.getState().menu !== null) store.openMenu(null);
     };
-    // Answers a script's read only questions about what the canvas draws (boardInspection.ts).
-    const inspection = new BoardInspector(
-      document,
-      () => opened.dropperScene,
-      () => hostBoxOf(host.current, board),
-      // A block's picture is painted as the frames panel paints a frame's (boardInspection.ts).
-      async (id, block) => {
-        const pictures = opened.boardFrames.pictures;
-        const source = pictures?.source([id]) ?? null;
-        const made = source === null
-          ? null
-          : await pictures?.paint(source, pictureScale(block.w, block.h));
-        return made?.png ?? null;
-      },
-    );
     const opened = new BoardController(board, bridge, {
       tool: followTool,
       camera: (camera, zoomTarget) => {
         closeMenu();
         store.setCamera(camera, zoomTarget);
-        inspection.moved();
       },
       zoomTarget: (zoom) => store.setZoomTarget(zoom),
       selection: store.setSelection,
@@ -109,7 +92,6 @@ export function useController(
       command: (command, input) => runCall(commands, { command, input }),
       changed: () => {
         setRevision((value) => value + 1);
-        inspection.moved();
       },
       unavailable: () => store.setStopped(true),
       newerFormat: () => store.setNewerFormat(true),
@@ -145,7 +127,6 @@ export function useController(
     if (host.current !== null) {
       void opened.open(host.current).catch((error) => store.say(failure(String(error))));
     }
-    inspection.start();
     setOpened({ controller: opened, commands });
     // Leaving the page (quitting, reloading) ends an open edit first, sending what was typed,
     // and saves where the board is viewed.
@@ -159,7 +140,6 @@ export function useController(
       stopVault();
       stopReturn();
       removeEventListener("pagehide", leaving);
-      inspection.stop();
       // The main menu stops reaching this board's commands as it goes.
       if (useBoardStore.getState().commands === made) {
         useBoardStore.getState().setCommands(null);
@@ -246,15 +226,24 @@ export function listenToMouseBack(
 }
 
 /**
- * What the board's cards may do: run a command through the page's runner or the core's, and name one.
+ * What the board's cards may do: run a command through the page's runner or the core's, select a block
+ * on the board drawn in `surface`, and name one.
  */
-export function useCardActions(commands: PageCommands | null, bridge: Bridge): CardActions {
+export function useCardActions(
+  commands: PageCommands | null,
+  bridge: Bridge,
+  surface: { readonly current: Pick<HTMLElement, "focus"> | null },
+): CardActions {
   const naming = useBoardStore((state) => state.naming);
   return useMemo(() => ({
     run: (command: CommandName, input: unknown) => runCall(commands, { command, input }),
     runApp: (command, input) => runAppCommand(bridge, command, input),
+    selectAlone: (id: string) => {
+      runCall(commands, { command: "board.selection.set", input: { ids: [id] } });
+      surface.current?.focus({ preventScroll: true });
+    },
     naming,
-  }), [commands, bridge, naming]);
+  }), [commands, bridge, surface, naming]);
 }
 
 /**

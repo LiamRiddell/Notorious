@@ -92,8 +92,8 @@ Scenario: Journal replay works
 
 ## Add a step
 
-The steps are in `e2e/steps/`, one file per area (`board.ts`, `exports.ts`, `settings.ts`), and `all.ts` puts them in one
-table. Read them before writing a new one, since most scenarios need none. A step is a sentence with `{string}`, `{int}` and `{word}` in it and a function on the world:
+The steps are in `e2e/steps/`, one file per area (`benchmarks.ts`, `board.ts`, `copying.ts`, `devPage.ts`, `exports.ts`, `history.ts`, `locking.ts`, `lookingBack.ts`, `settings.ts`, `typedLeftovers.ts`, `undoing.ts`), and `all.ts` puts them in one
+table. `richBoard.ts` holds a board with a block of each common kind, for a scenario that needs more than a sticky. Read them before writing a new one, since most scenarios need none. A step is a sentence with `{string}`, `{int}` and `{word}` in it and a function on the world:
 
 ```ts
 steps.defineStep("{word} adds a sticky {string}", async (world, args) => {
@@ -132,7 +132,12 @@ The rules a step keeps:
   about, not the outcome.
 - What a person does is a method of `Person` in `e2e/runner/person.ts`, written twice: on the core in
   `CorePerson`, and in the window in `PagePerson` (`e2e/runner/window.ts`), where it finds things by role
-  and name. A thing only the window can do throws `scenario.step.needs-window` in `CorePerson`.
+  and name. A thing only the window can do throws `scenario.step.needs-window` in `CorePerson`. A step whose
+  words only a window can keep, such as a row of a menu or the clipboard, uses the page itself
+  (`world.person.page`) with the pointer and the keyboard, and never asks it for more than a person sees.
+- A Given that sets the stage runs the board's commands with `world.sets`, which waits until a window would
+  be given the change. A Then about everything a board holds compares two moments of it (`world.keepsBoard`,
+  `world.boardNow` and `contentsOf` in `e2e/runner/boardContents.ts`).
 
 ## When one fails
 

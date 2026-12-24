@@ -4,7 +4,7 @@
  * holding every file `deno desktop` wrote, the launcher and the runtime library executable, the
  * version stamped into `Info.plist`, and `LICENSE` and `THIRD_PARTY_NOTICES.md` beside it; a
  * bundle with a link, a file outside `Contents/`, no launcher, a Windows build left in the folder,
- * the dev feedback marker, a wrong version or the unreleased 0.0.0 is refused with nothing
+ * a wrong version or the unreleased 0.0.0 is refused with nothing
  * written; the ad-hoc signature is asked for on a Mac only and a failed one stops the package; and
  * the checksum beside the zip is the zip's own. The bundle is a fixture shaped like the one
  * `deno desktop --target aarch64-apple-darwin` writes on Windows, since a Mac is not here.
@@ -19,7 +19,6 @@ import {
   IOError,
   NotFoundError,
 } from "@notorious/validation/errors";
-import { FEEDBACK_MARKER } from "../devFeedback/marker.ts";
 import {
   bundleExecutable,
   MAC_APP_NAME,
@@ -284,24 +283,6 @@ Deno.test("packageMac refuses a folder with no bundle, a missing notice, a wrong
     );
   } finally {
     await removeWithRetry(unreleased);
-  }
-});
-
-Deno.test("packageMac: hostile: a bundle that holds the dev feedback marker is refused, nothing written", async () => {
-  const root = await fakeRepository();
-  try {
-    await Deno.writeTextFile(
-      join(root, MAC_BUILD_FOLDER, "Contents", "MacOS", "libruntime.dylib"),
-      `${"y".repeat(70_000)}data-${FEEDBACK_MARKER}`,
-    );
-    await assertRejects(
-      () => packageMac(root, { architecture: "arm64", adHocSign: false }),
-      InvalidOperationError,
-      "dev feedback marker",
-    );
-    assertEquals(await names(join(root, "dist")), ["notorious.app"]);
-  } finally {
-    await removeWithRetry(root);
   }
 });
 

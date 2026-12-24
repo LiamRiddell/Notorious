@@ -225,6 +225,27 @@ Deno.test("author undo: a part another writer changed since stays, the other par
   assertEquals(scenario.block("a"), { x: 700, title: "" });
 });
 
+Deno.test("author undo: bold and ticks the author put on come off, unless someone wrote there since", () => {
+  const list = (id: string) => ({ ...note(id), kind: "textBlock" as const, text: "Book\nCall" });
+  const scenario = new Scenario()
+    .by(null, (board) => {
+      for (const id of ["a", "b"]) board.addBlock(list(id));
+      board.markText("a", 0, 4, "italic", true);
+    })
+    .by(AGENT, (board) => {
+      board.markText("a", 0, 9, "bold", true);
+      board.setList("a", 0, 9, "checked");
+      board.markText("b", 0, 4, "bold", true);
+    })
+    // The person goes on writing in the second, so the agent's bold in it stays.
+    .by(null, (board) => board.insertText("b", 9, " Anna"));
+  const plan = scenario.undo(RESEARCH, scenario.time(1));
+  assertEquals([plan.changes, plan.restored, plan.kept], [1, 1, 1]);
+  const [first, second] = ["a", "b"].map((id) => scenario.board.block(id));
+  assertEquals([first?.marks, first?.lines], [[{ from: 0, to: 4, mark: "italic" }], undefined]);
+  assertEquals([second?.text, second?.marks?.length], ["Book\nCall Anna", 1]);
+});
+
 Deno.test("author undo: a block the author added stays when another writer worked on it", () => {
   const scenario = new Scenario()
     .by(AGENT, (board) => {
