@@ -1,6 +1,6 @@
 {
   "name": "@notorious/app",
-  "version": "0.35.37",
+  "version": "0.35.38",
   "exports": {
     ".": "./module.ts",
     "./coreClient": "./coreClient.ts",

@@ -15,7 +15,7 @@ import { MERMAID } from "./diagramDefinition.ts";
  */
 export const DIAGRAMS_MODEL: ModelPart = Object.freeze({
   plugin: "diagrams",
-  release: "0.35.37",
+  release: "0.35.38",
   version: 1,
   blockKinds: Object.freeze([
     "mermaid",

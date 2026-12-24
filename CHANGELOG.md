@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.38 (2026-12-24)
+
+### Fixed
+
+- A message that names a folder writes your home folder as ~ the way the log does, including account names with spaces.
+
 ## 0.35.37 (2026-12-23)
 
 ### Fixed

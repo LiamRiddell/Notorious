@@ -316,6 +316,11 @@ Deno.test("nav: every refusal reads as a sentence, with the vault's name as text
 Deno.test("nav: a refusal's notice is its reason, trimmed, cut, or a sentence of its own (#1191)", () => {
   assertEquals(noticeText(new Error("  no tree entry 9@9 ")), "no tree entry 9@9");
   assertEquals(noticeText(new Error("")), "That could not be done.");
+  // A path in the reason is written with `~`, as the log writes it (#3933).
+  assertEquals(
+    noticeText(new Error("Could not save c:/USERS/Sam Lee\\Notes/000004.chg: access denied")),
+    "Could not save ~\\Notes/000004.chg: access denied",
+  );
   assertEquals(noticeText(new Error(" \n\t ")), "That could not be done.");
   // A thrown value that is not an Error carries no reason the page can trust as a sentence.
   for (const value of VALUE_EDGES) assertEquals(noticeText(value), "That could not be done.");

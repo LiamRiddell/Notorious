@@ -83,6 +83,24 @@ Deno.test("keyboard add: 'Sticky note added' is sent as plain, neutral text", ()
   assertEquals(typeof said[0], "string");
 });
 
+Deno.test("board message: a failure shortens a home folder as the log does, on every system (#3933)", () => {
+  for (
+    const [words, shortened] of [
+      [
+        "Could not save C:\\Users\\Sam Lee\\Notes\\a.chg: access denied",
+        "Could not save ~\\Notes\\a.chg: access denied",
+      ],
+      ["Could not save c:/USERS/Sam Lee\\Notes/a.chg", "Could not save ~\\Notes/a.chg"],
+      ["Could not save /Users/Mary Ann/Notes/a.chg", "Could not save ~/Notes/a.chg"],
+      ["Could not save /home/sam/Notes/a.chg", "Could not save ~/Notes/a.chg"],
+      ["The folder C:\\Users\\sam does not exist", "The folder ~ does not exist"],
+      ["Could not save /srv/home/x", "Could not save /srv/home/x"],
+    ] as const
+  ) {
+    assertEquals(messageText(failure(words)), shortened);
+  }
+});
+
 Deno.test("board message: a failure never names the person's home folder", () => {
   const windows = failure("Could not save C:\\Users\\Sam Lee\\Documents\\vault: access denied");
   assertEquals(messageText(windows), "Could not save ~\\Documents\\vault: access denied");

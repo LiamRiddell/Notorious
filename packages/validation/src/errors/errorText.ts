@@ -78,26 +78,64 @@ export function cleanText(value: string, max: number): string {
 }
 
 /**
- * A home folder in a path, on Windows (`C:\Users\name`), Linux (`/home/name`) or macOS
- * (`/Users/name`), up to the folder's own name.
+ * The home folder pattern, once built.
  */
-const HOME_FOLDER = /(?:[A-Za-z]:[\\/]+Users[\\/]+|\/home\/|\/Users\/)[^\\/\s"'`:]+/gi;
+let homeFolder: RegExp | undefined;
 
 /**
- * `value` with the home folder written as `~`: the folder named by `home` when given, and any
- * other person's home folder the patterns know, so a path in a stack never says who ran it.
+ * The pattern that finds a home folder in a path, on Windows (`C:\Users\name`, any letter case
+ * and either slash, or `/mnt/c/Users/name` from the Linux subsystem), Linux (`/home/name`) or
+ * macOS (`/Users/name`), up to the folder's own name. It begins where a word does, so `/srv/home/x`
+ * and `/usr/home/x` are not one.
+ *
+ * It is built the first time it is asked for, never as the module loads, so a script that makes an
+ * error and never shortens a path carries none of it (ADR-0326).
+ */
+function homeFolderPattern(): RegExp {
+  // One character of a person's account name: any but a space, a slash, the characters a Windows
+  // account or file name cannot hold, and the quotes and brackets that end a path in a sentence.
+  const character = "[^\\s\\\\/:*?\"<>|,;=+\\[\\]'\\x60()]";
+  // One word of a name, which may hold an apostrophe between its letters (O'Brien).
+  const word = `${character}+(?:'${character}+)*`;
+  // A name with spaces (Sam Lee, up to six words) counts only when a slash follows it, so the words
+  // after a path in a sentence ("C:\Users\sam does not exist") stay; one word counts wherever it ends.
+  const name = `(?:${word}(?: ${word}){1,5}(?=[\\\\/])|${word})`;
+  homeFolder ??= new RegExp(
+    `(?<![A-Za-z0-9])(?:[A-Za-z]:|/mnt/[a-z])[\\\\/]+Users[\\\\/]+${name}` +
+      `|(?<![\\w.~-])/(?:Users|home)/${name}`,
+    "giu",
+  );
+  return homeFolder;
+}
+
+/**
+ * A pattern for the folder `home`, written with either slash, and in any letter case when it is a
+ * Windows path; null for a home too short to be one, which would shorten every path.
+ */
+function homePattern(home: string): RegExp | null {
+  const trimmed = home.replace(/[\\/]+$/, "");
+  if (trimmed.length < 3) return null;
+  const leading = /^[\\/]*/.exec(trimmed)?.[0].length ?? 0;
+  const parts = trimmed.slice(leading).split(/[\\/]+/).map((part) =>
+    part.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+  );
+  const windows = /^[A-Za-z]:|^[\\/]{2}/.test(trimmed);
+  // What may follow the end of the folder: a slash, space, quote, bracket or other mark that ends
+  // it, or nothing, so `/data/al` is never read as the start of `/data/alice`.
+  const after = "(?=\\.*(?:$|[\\\\/\\s:;,\"'\\x60)\\]>}|]))";
+  const start = leading === 0 ? "(?<![\\w.~-])" : `(?<![\\w.~-])[\\\\/]{${leading}}`;
+  return new RegExp(`${start}${parts.join("[\\\\/]+")}${after}`, windows ? "giu" : "gu");
+}
+
+/**
+ * `value` with the home folder written as `~`: any home folder the patterns know (so a path in a
+ * stack never says who ran it, whoever's it is), then the folder named by `home` when given, on
+ * its own words: `/home/al` never cuts into `/home/alice`.
  */
 export function shortenHome(value: string, home?: string): string {
-  let out = value;
-  if (home !== undefined && home.length >= 3) {
-    // A Windows path may be written with either slash; both spellings are shortened.
-    for (
-      const spelling of new Set([home, home.replaceAll("\\", "/"), home.replaceAll("/", "\\")])
-    ) {
-      out = out.replaceAll(spelling, "~");
-    }
-  }
-  return out.replace(HOME_FOLDER, "~");
+  const shortened = value.replace(homeFolderPattern(), "~");
+  const own = home === undefined ? null : homePattern(home);
+  return own === null ? shortened : shortened.replace(own, "~");
 }
 
 /**

@@ -18,7 +18,7 @@
  *   RULES -->|"refused"| SAY["A notice: a plain sentence"]
  * ```
  */
-import { InvalidOperationError } from "@notorious/validation/errors";
+import { InvalidOperationError, shortenHome } from "@notorious/validation/errors";
 import { translate } from "./language.ts";
 import {
   mergeRecent,
@@ -205,11 +205,14 @@ function readSnapshot(): NavSnapshot {
 export const MAX_NOTICE = 200;
 
 /**
- * The sentence a refusal's notice says: the reason it carries, trimmed and cut to `MAX_NOTICE`,
+ * The sentence a refusal's notice says: the reason it carries, with any home folder written `~`,
+ * trimmed and cut to `MAX_NOTICE`,
  * or a plain sentence of the notice's own when it carries none (a bare value, an empty message).
  */
 export function noticeText(error: unknown): string {
-  const reason = (error instanceof Error ? error.message : "").trim();
+  // A path under the person's home folder is written `~`, as the log writes it, so no notice names
+  // the account.
+  const reason = shortenHome(error instanceof Error ? error.message : "").trim();
   // Cut by characters, so an emoji at the edge is never split into half a pair.
   return reason === "" ? translate("nav.notice.failed") : [...reason].slice(0, MAX_NOTICE).join("");
 }

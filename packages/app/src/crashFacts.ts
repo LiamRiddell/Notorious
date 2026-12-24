@@ -20,7 +20,7 @@
  *   FACTS --> ISSUE["issueAddress: the version only"]
  * ```
  */
-import { shortenHome } from "./homeFolder.ts";
+import { shortenHome } from "@notorious/validation/errors";
 import type { Translate } from "./language.ts";
 import type { MessageId } from "./messages/english.ts";
 import type { CrashLogRead } from "@notorious/protocol/crashLog";

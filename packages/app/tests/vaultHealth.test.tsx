@@ -55,6 +55,36 @@ Deno.test("health: the save banner shortens the home folder to a tilde", () => {
   assert(!(paths?.description ?? "").includes("Sam"));
 });
 
+Deno.test("health: the save banner writes every home folder as ~ whatever the system, slash or case (#3933)", () => {
+  const said = (problem: string): string =>
+    saveBanner({ ...FULL, diskFull: false, saveProblem: problem }, "Work")?.description ?? "";
+  const cases: readonly (readonly [string, string])[] = [
+    [
+      "Access is denied. (os error 5): C:\\Users\\Sam Lee\\Notes\\000004.chg",
+      "~\\Notes\\000004.chg",
+    ],
+    ["No room for c:/USERS/Sam Lee\\Notes/000004.chg", "~\\Notes/000004.chg"],
+    [
+      "Permission denied (os error 13): /Users/sam/Library/Notes/000004.chg",
+      "~/Library/Notes/000004.chg",
+    ],
+    [
+      "Permission denied (os error 13): /home/sam/.local/share/Notes/000004.chg",
+      "~/.local/share/Notes/000004.chg",
+    ],
+    ["Another person's folder, /home/alice/x, and /Users/Bo Lin/y", "~/x, and ~/y"],
+  ];
+  for (const [problem, shortened] of cases) {
+    assertStringIncludes(said(problem), shortened);
+    for (const name of ["Sam", "sam", "Lee", "alice", "Bo Lin"]) {
+      assert(!said(problem).includes(name), `${name} is named in ${said(problem)}`);
+    }
+  }
+  // A folder that only looks like a home folder is left as it was.
+  assertStringIncludes(said("Cannot write /srv/home/x"), "/srv/home/x");
+  assertStringIncludes(said("Cannot write /usr/home/x"), "/usr/home/x");
+});
+
 Deno.test("health: the banner offers Try again and no close, in both themes", () => {
   for (const theme of ["light", "dark"]) {
     const html = renderToStaticMarkup(

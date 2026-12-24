@@ -27,7 +27,7 @@ import {
   partName,
   technicalText,
 } from "../src/crashFacts.ts";
-import { shortenHome } from "../src/homeFolder.ts";
+import { shortenHome } from "@notorious/validation/errors";
 import { CrashDetails, openIssue, trackUnopened } from "../src/crashDetails.tsx";
 import { CrashLinkNotice } from "../src/crashLinkNotice.tsx";
 import { CrashScreen } from "../src/crashScreen.tsx";
