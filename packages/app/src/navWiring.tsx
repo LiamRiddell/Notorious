@@ -24,6 +24,7 @@ import { listenForNavKeys } from "./keyboard/navKeys.ts";
 import type { MenuEntry } from "./overlays.tsx";
 import { type RowMenuAnchor, useSwitcherRowMenu } from "./switcherMenu.tsx";
 import { useAppStore } from "./store/appStore.ts";
+import { useSetupShowing } from "./setupShowing.ts";
 import { holdFor, useToastHold } from "./toastHold.ts";
 import type { TreeEntry } from "./types.ts";
 
@@ -109,20 +110,23 @@ function useNavHost(wiring: NavWiring): void {
 
 /**
  * The refusal notice: what the last refused move or action says (`sayRefusal`), over whatever
- * screen is on, gone after a while or when dismissed.
+ * screen is on, gone after a while or when dismissed. One said during the first setup waits for its
+ * end, and only then starts its while (#4212).
  */
 export function NavNotice(): ReactNode {
   const t = useTranslate();
   const notice = useNavStore((state) => state.notice);
   const action = useNavStore((state) => state.noticeAction);
+  const setup = useSetupShowing();
+  const shown = notice !== null && !setup;
   // A notice that offers something stays twice as long, as the board's messages do.
   useToastHold(
-    notice !== null,
+    shown,
     action !== null,
     () => useNavStore.getState().setNotice(null),
     notice,
   );
-  if (notice === null) return null;
+  if (!shown) return null;
   return (
     <Nui.Toast
       tone="warning"

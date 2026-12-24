@@ -44,7 +44,6 @@ import {
   type BoardFrames,
   type BoardPanelProps,
   type CanvasInsets,
-  DockedPanel,
   type FrameRow,
   type MenuEntry,
   type PageCall,
@@ -130,7 +129,8 @@ export function OpenFramesPanel(
   const panel = useRef<HTMLElement>(null);
   useCanvasInset(props.insets, "frames", "right", panel, props.surface);
   return (
-    <DockedPanel
+    <Nui.DockedPanel
+      closeLabel={translateCore("u.close")}
       panelRef={panel}
       name="frames-panel"
       title={translate("frm.frames")}
@@ -162,7 +162,7 @@ export function OpenFramesPanel(
           )
           : <FrameRows rows={rows} run={run} source={source} />}
       </div>
-    </DockedPanel>
+    </Nui.DockedPanel>
   );
 }
 

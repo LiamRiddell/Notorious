@@ -26,7 +26,7 @@ const FLOATING_PARTS: readonly string[] = [
   "packages/app/src/readOnlyBanner.tsx",
   "packages/app/src/pluginLeftBanner.tsx",
   "packages/app/src/toastLayer.tsx",
-  "packages/app/src/dockedPanel.tsx",
+  "packages/ui/src/parts/dockedPanel.tsx",
   "packages/plugin-frames/src/framesPanel.tsx",
   "packages/plugin-layers/src/layersPanel.tsx",
   "packages/plugin-comments/src/commentsPanel.tsx",

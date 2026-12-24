@@ -15,7 +15,7 @@ const BLOCKS = 200;
 /**
  * Adds the benchmarks' steps to `steps`.
  */
-export function benchmarkSteps(steps: StepTable<World>): void {
+export function benchmarksSteps(steps: StepTable<World>): void {
   steps.defineStep("the live board never answers the agent", (world) => {
     world.historyBenchmark.neverAnswersTheAgent();
     return Promise.resolve();

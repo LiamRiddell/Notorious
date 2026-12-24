@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.49 (2026-12-24)
+
+### Fixed
+
+- The update notice now waits until you have finished setting up Notorious.
+
 ## 0.35.48 (2026-12-24)
 
 ### Fixed

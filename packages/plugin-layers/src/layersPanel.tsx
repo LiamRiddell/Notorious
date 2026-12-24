@@ -32,10 +32,10 @@ import { DEFAULT_LAYER_ID, type Layer } from "@notorious/protocol";
 import { Nui } from "@notorious/ui/kit";
 import {
   type BoardPanelProps,
-  DockedPanel,
   nextLayerName,
   type PageCall,
   sharedLayer,
+  translate as translateCore,
   useBoardStore,
   useCanvasInset,
   useRowMotion,
@@ -81,7 +81,8 @@ function OpenPanel(props: BoardPanelProps): ReactNode {
   const added = nextLayerName(layers);
   const run = props.run;
   return (
-    <DockedPanel
+    <Nui.DockedPanel
+      closeLabel={translateCore("u.close")}
       panelRef={panel}
       name="layers-panel"
       title={translate("lay.layers")}
@@ -101,7 +102,7 @@ function OpenPanel(props: BoardPanelProps): ReactNode {
       onClose={() => run({ command: "app.layers.toggle", input: { visible: false } })}
     >
       <LayerRows rows={rows} active={active} held={held} run={run} />
-    </DockedPanel>
+    </Nui.DockedPanel>
   );
 }
 

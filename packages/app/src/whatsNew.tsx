@@ -12,6 +12,7 @@ import { Nui } from "@notorious/ui/kit";
 import { rowActions } from "./buttonRow.tsx";
 import type { MenuEntry } from "./overlays.tsx";
 import type { UpdateStatus, WhatsNew } from "./types.ts";
+import type { AppState } from "./store/appStore.ts";
 import { ToastLayer } from "./toastLayer.tsx";
 import { type Translate, translate, useTranslate } from "./language.ts";
 import { inVaultMessages } from "./vaultMessages.tsx";
@@ -21,6 +22,18 @@ import { inVaultMessages } from "./vaultMessages.tsx";
  */
 export function whatsNewTitle(version: string, say: Translate = translate): string {
   return say("whatsNew.title", { version });
+}
+
+/**
+ * Whether the notes open by themselves: a version's first run, with a vault open. They wait for
+ * the first setup, and for the Settings the setup can end in, to be done (#4212).
+ */
+export function notesOpenThemselves(
+  state: Pick<AppState, "app" | "onboarding" | "settings">,
+): boolean {
+  const { app, onboarding, settings } = state;
+  return app?.whatsNew?.unseen === true && app.vault !== null && onboarding === null &&
+    settings === null;
 }
 
 /**

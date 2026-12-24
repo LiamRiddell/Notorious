@@ -37,17 +37,25 @@ export function sourceNote(version: string, now: Date): string {
   ].join("\n");
 }
 
+/**
+ * Copies a build from the folder `source` into the folder `kit`, applies the recorded patches and
+ * writes the note. It writes in `kit` only, so the parts made beside it in `src/parts/` stay
+ * (ADR-0686).
+ */
+export async function syncKit(source: string, version: string, kit: URL, now: Date): Promise<void> {
+  await Deno.mkdir(kit, { recursive: true });
+  for (const file of KIT_FILES) {
+    const text = await Deno.readTextFile(join(source, file));
+    await Deno.writeTextFile(new URL(file, kit), applyKitPatches(file, text));
+  }
+  await Deno.writeTextFile(new URL("SOURCE.md", kit), sourceNote(version, now));
+}
+
 if (import.meta.main) {
   const [source, version] = Deno.args;
   if (source === undefined || version === undefined) {
     printError("usage: deno task kit:sync <folder holding the build> <design system version>");
     Deno.exit(2);
   }
-  await Deno.mkdir(KIT, { recursive: true });
-  for (const file of KIT_FILES) await Deno.copyFile(join(source, file), new URL(file, KIT));
-  for (const file of ["bundle.js", "bundle.css", "index.d.ts"] as const) {
-    const bundle = new URL(file, KIT);
-    await Deno.writeTextFile(bundle, applyKitPatches(file, await Deno.readTextFile(bundle)));
-  }
-  await Deno.writeTextFile(new URL("SOURCE.md", KIT), sourceNote(version, new Date()));
+  await syncKit(source, version, KIT, new Date());
 }

@@ -9,7 +9,7 @@ import { eventually, present } from "#test-kit";
 import type { BlockView } from "@notorious/protocol";
 import { type StepTable, textAt } from "../runner/steps.ts";
 import type { World } from "../runner/world.ts";
-import { CHECKLIST } from "./richBoard.ts";
+import { CHECKLIST } from "../runner/richBoard.ts";
 
 /**
  * The agent's name, and how long it waits between two tries for a block Sam still holds.

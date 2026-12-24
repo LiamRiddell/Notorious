@@ -10,7 +10,14 @@ import { checkEscapeHatches, findEscapeHatches, findRuleSwitches } from "./escap
 import { checkFileName, namesAreChecked } from "./fileNames.ts";
 import { scanTypeScript } from "./scanner.ts";
 import { checkFileSize, fileSizeIsChecked, type Oversized, staleEntries } from "./fileSize.ts";
-import { checkJson, dictionary, number } from "@notorious/validation";
+import {
+  checkHandMade,
+  HAND_MADE_LIST,
+  type HandMade,
+  nuiPartsAreChecked,
+  staleHandMade,
+} from "./handMade.ts";
+import { checkJson, dictionary, number, object } from "@notorious/validation";
 import { checkTypeFloor, typeFloorIsChecked } from "./typeFloor.ts";
 import { checkDesign, planned } from "./designPlan.ts";
 import { checkTimerCleanup, timerCleanupIsChecked } from "./timerCleanup.ts";
@@ -128,6 +135,25 @@ export async function readOversized(root: string): Promise<Oversized> {
 }
 
 /**
+ * The hand-made controls and floating surfaces that are listed by file, read through a schema; a
+ * file that is missing, is not JSON or is not that shape lists nothing, so every one then fails.
+ */
+export async function readHandMade(root: string): Promise<HandMade> {
+  const text = await Deno.readTextFile(join(root, HAND_MADE_LIST)).catch((error) => {
+    // A missing list is an empty one: every hand-made part then breaks the rule.
+    if (error instanceof Deno.errors.NotFound) return "{}";
+    throw error;
+  });
+  const count = number({ min: 0, max: 1_000, whole: true });
+  const read = checkJson(
+    dictionary(object({ controls: count, surfaces: count }), { max: 1_000 }),
+    text,
+    "handMadeParts.json",
+  );
+  return read.ok ? read.value : {};
+}
+
+/**
  * Every rule broken by one file.
  */
 export function checkFile(path: string, text: string): Violation[] {
@@ -144,6 +170,8 @@ export async function checkRepository(root: string): Promise<Violation[]> {
   const out: Violation[] = [];
   const oversized = await readOversized(root);
   const sized = new Set<string>();
+  const handMade = await readHandMade(root);
+  const partsRead = new Set<string>();
   for (const path of await listFiles(root)) {
     out.push(...checkFile(path, await Deno.readTextFile(join(root, path))));
   }
@@ -157,6 +185,10 @@ export async function checkRepository(root: string): Promise<Violation[]> {
       sized.add(path);
       out.push(...checkFileSize(path, source, oversized));
     }
+    if (nuiPartsAreChecked(path)) {
+      partsRead.add(path);
+      out.push(...checkHandMade(path, source, handMade));
+    }
     if (typedErrorsAreChecked(path)) out.push(...checkSourceTypedErrors(path, source));
     if (typeRampIsChecked(path)) out.push(...checkTypeRamp(path, source));
     if (typeFloorIsChecked(path)) out.push(...checkTypeFloor(path, source));
@@ -164,6 +196,7 @@ export async function checkRepository(root: string): Promise<Violation[]> {
     if (timerCleanupIsChecked(path)) out.push(...planned(checkTimerCleanup(path, source)));
   }
   out.push(...staleEntries(oversized, sized));
+  out.push(...staleHandMade(handMade, partsRead));
   return out;
 }
 

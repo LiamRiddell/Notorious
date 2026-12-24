@@ -2698,6 +2698,17 @@
   },
   {
     "stories": [
+      "app-crashnoticeonwelcome--on-the-welcome-step",
+      "app-crashnoticeonwelcome--after-the-setup",
+      "app-crashnoticeonwelcome--update-during-setup",
+      "app-crashnoticeonwelcome--update-after-setup",
+      "app-recovery-banner--during-setup"
+    ],
+    "reason": "Notices wait for the first setup: the crash toast is gone from the welcome step; new stories show the crash and update toasts over Home once the setup is done, none during it, and no recovery banner during it; viewed in both themes",
+    "issue": 4212
+  },
+  {
+    "stories": [
       "board-record-panel--history-viewing"
     ],
     "reason": "The note over an earlier version says how to get blocks back (copy them, go back to now and paste) in place of saying that editing is off, on the same two lines; the picture also takes the selection blue (ADR-0624). Viewed in both themes",

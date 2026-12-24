@@ -28,11 +28,20 @@ import {
 import type { BoardMoment } from "./boardContents.ts";
 import { DevPageRun } from "./devPage.ts";
 import { ScenarioError } from "./gherkin.ts";
+import {
+  type CoreChange,
+  coreChangeOf,
+  type Evidence,
+  type HandsKind,
+  type HandsPlace,
+  keepsEach,
+  refusesOutside,
+  ScenarioHands,
+} from "./hands.ts";
 import { HistoryBenchmark } from "./historyBenchmark.ts";
-import { CorePerson, type Person } from "./person.ts";
+import { CorePerson, needsWindow, type Person } from "./person.ts";
 import { PersonsPage } from "./personsPage.ts";
 import type { RunKind, Theme } from "./select.ts";
-import { SlowProvider } from "./slowProvider.ts";
 import { PagePerson } from "./window.ts";
 
 /**
@@ -70,22 +79,22 @@ interface Ground {
   readonly root: string;
   readonly journalFolder: string;
   readonly appState: AppState;
-  readonly provider: SlowProvider;
 }
 
 /**
  * The core on `ground`'s folders, as the app composes it: the plugin packages' commands and the
- * app's board worker. No held back feature is opened.
+ * app's board worker, with `change` beside it. No held back feature is opened.
  */
-function startCore(ground: Ground): Promise<AppCore> {
+function startCore(ground: Ground, change: CoreChange = {}): Promise<AppCore> {
   return AppCore.start({
+    // The world's own come last, so no feature replaces them.
+    ...change,
     appState: ground.appState,
     person: "Sam",
     defaultLocation: join(ground.root, "Documents"),
     journalFolder: ground.journalFolder,
     pluginCommands: CORE_PLUGIN_PACKAGES,
     boardWorker: BOARD_WORKER_URL,
-    models: ground.provider,
   }, () => newId());
 }
 
@@ -120,6 +129,15 @@ export interface Exported {
 }
 
 /**
+ * The window that was `opening`, once it is open, or null when it did not open. Why it did not was
+ * told to whoever asked for it, and it closed what it had started.
+ */
+async function openedOf(opening: Promise<PagePerson> | null): Promise<PagePerson | null> {
+  const [outcome] = await Promise.allSettled([opening]);
+  return outcome.status === "fulfilled" ? outcome.value : null;
+}
+
+/**
  * One scenario's core, vault and agent.
  */
 export class World {
@@ -129,6 +147,7 @@ export class World {
   readonly dev: DevPageRun = new DevPageRun();
   readonly #ground: Ground;
   #core: AppCore;
+  #coreChange: CoreChange = {};
   #endpoint: McpEndpoint;
   #board: string | null = null;
   readonly #boards = new Map<string, MadeBoard>();
@@ -141,11 +160,19 @@ export class World {
   #nextId = 1;
   #boardName: string | null = null;
   #window: PagePerson | null = null;
+  /**
+   * Every window from the moment it starts to open, so one a failed step left opening is kept and
+   * closed like the rest, and which of them is the person's.
+   */
+  #windows: Promise<PagePerson>[] = [];
+  #persons: Promise<PagePerson> | null = null;
+  readonly #scripts: string[] = [];
   #page: PersonsPage | null = null;
   #hasQuit = false;
   readonly #kind: RunKind;
   readonly #theme: Theme;
   readonly #atCore: Person;
+  readonly #hands: ScenarioHands;
   /**
    * The history benchmark, which needs nothing of the core.
    */
@@ -162,6 +189,37 @@ export class World {
       () => this.page.bridge,
       () => this.newBlockId(),
     );
+    this.#hands = new ScenarioHands(this.#handsPlace());
+  }
+
+  /**
+   * The scenario's one `kind`, a class of hands a feature brings (`e2e/runner/hands.ts`): made when
+   * a step first asks for it, the same one until the scenario ends, and closed with it.
+   */
+  hands<Made extends object>(kind: HandsKind<Made>): Made {
+    return this.#hands.of(kind);
+  }
+
+  /**
+   * What hands reach of this world.
+   */
+  #handsPlace(): Omit<HandsPlace, "closes" | "keeps"> {
+    return {
+      world: this,
+      appState: this.#ground.appState,
+      kind: this.#kind,
+      theme: this.#theme,
+      core: () => this.#core,
+      coreStartsWith: (options) => this.#coreStartsWith(options),
+      window: () => this.#atWindow("This step"),
+      windowOpensWith: (script) => this.#windowOpensWith(script),
+      opensWindow: () => this.#opensWindowAgain(),
+      opensAnotherWindow: () => this.#opensAnotherWindow(),
+      isAbout: (board, name) => {
+        this.#board = board;
+        this.#boardName = name;
+      },
+    };
   }
 
   /**
@@ -176,7 +234,15 @@ export class World {
    * vault to open, and at the core in any other.
    */
   get person(): Person {
-    if (this.#kind === "core") return this.#atCore;
+    return this.#kind === "core" ? this.#atCore : this.#atWindow("This step");
+  }
+
+  /**
+   * The window the person is at. Throws `scenario.step.needs-window`, saying `what`, in a run that
+   * has none, and `scenario.invalid` before there is something to open it on.
+   */
+  #atWindow(what: string): PagePerson {
+    if (this.#kind === "core") throw needsWindow(what);
     if (this.#window === null) {
       throw new ScenarioError("scenario.invalid", "The scenario has no vault for a window yet");
     }
@@ -192,7 +258,7 @@ export class World {
     const appData = join(root, "app data");
     const appState = await KvAppState.open(appData);
     const journalFolder = join(appData, "journal");
-    const ground = { root, journalFolder, appState, provider: new SlowProvider() };
+    const ground = { root, journalFolder, appState };
     try {
       return new World(ground, await startCore(ground), kind, theme);
     } catch (error) {
@@ -200,13 +266,6 @@ export class World {
       await removeWithRetry(root);
       throw error;
     }
-  }
-
-  /**
-   * The model provider of the scenario, out of reach until a step turns it on.
-   */
-  get provider(): SlowProvider {
-    return this.#ground.provider;
   }
 
   /**
@@ -275,32 +334,106 @@ export class World {
    */
   async #opensWindow(): Promise<void> {
     if (this.#kind !== "window") return;
-    this.#window = await PagePerson.open({
+    this.#persons = this.#newWindow();
+    this.#window = await this.#persons;
+  }
+
+  /**
+   * One more window of the app, which the world knows of from now on. None starts to open once the
+   * app was quit, since nothing would close it.
+   */
+  #newWindow(): Promise<PagePerson> {
+    this.#refusesAfterQuit();
+    const opening = this.#opensPage();
+    this.#windows.push(opening);
+    return opening;
+  }
+
+  /**
+   * Opens a window over the core running now, on what there is to open.
+   */
+  async #opensPage(): Promise<PagePerson> {
+    return await PagePerson.open({
       root: ROOT,
       core: this.#core,
+      hasVault: await this.#hasVault(),
       board: this.#boardName,
       theme: this.#theme,
+      scripts: this.#scripts,
     });
   }
 
   /**
-   * Closes the window, if one is open.
+   * Whether the app has had a vault open, which it opens again when it starts.
    */
-  async #closesWindow(): Promise<void> {
-    const open = this.#window;
-    this.#window = null;
-    await open?.close();
+  async #hasVault(): Promise<boolean> {
+    return typeof await this.#ground.appState.getSetting("vault.last") === "string";
   }
 
   /**
-   * Keeps what shows why a `@window` run failed at the step `said`: the trace, a picture of the
-   * page and the scenario's words, in `folder`, which it answers. A run with no window open
-   * keeps nothing and answers null.
+   * Opens the app's window for a feature's hands, and closes the one that is open first.
+   */
+  async #opensWindowAgain(): Promise<void> {
+    if (this.#kind === "core") throw needsWindow("Opening the app");
+    this.#refusesAfterQuit();
+    await this.#closesWindow();
+    await this.#opensWindow();
+  }
+
+  /**
+   * Opens a window beside the person's, on the same core and board.
+   */
+  async #opensAnotherWindow(): Promise<PagePerson> {
+    this.#atWindow("Opening another window");
+    return await this.#newWindow();
+  }
+
+  /**
+   * Runs `script` before the app's own in every window from here on, one that is open included.
+   */
+  async #windowOpensWith(script: string): Promise<void> {
+    if (this.#kind === "core") throw needsWindow("This step");
+    this.#scripts.push(script);
+    if (this.#window !== null) await this.#opensWindowAgain();
+  }
+
+  /**
+   * Closes every window, the last opened first, each also when another did not close. One that is
+   * still opening is closed once it is open.
+   */
+  async #closesWindow(): Promise<void> {
+    const open = new AsyncDisposableStack();
+    for (const each of this.#windows) open.defer(async () => (await openedOf(each))?.close());
+    this.#window = null;
+    this.#persons = null;
+    this.#windows = [];
+    await open.disposeAsync();
+  }
+
+  /**
+   * Keeps what shows why a `@window` run failed at the step `said`, in `folder`, which it answers:
+   * the trace, a picture of the page and the scenario's words, and beside them what each other
+   * window and each feature's hands keep. A window still opening is kept once it is open. A run with
+   * none of these keeps nothing and answers null.
    */
   async keepsEvidence(folder: string, said: string): Promise<string | null> {
-    await this.#window?.keeps(folder, said);
-    const kept = await this.dev.keeps(folder, said);
-    return this.#window !== null || kept ? folder : null;
+    const others = this.#windows.filter((each) => each !== this.#persons);
+    const beside: Evidence[] = [
+      ...others.map((other) => ({
+        name: "another window",
+        keep: async (into: string, words: string) => await (await other).keeps(into, words),
+      })),
+      ...this.#hands.evidence,
+    ];
+    const persons = await openedOf(this.#persons);
+    try {
+      await persons?.keeps(folder, said);
+    } finally {
+      await keepsEach(beside, folder, said);
+    }
+    // The development page takes the place of the app's window in a scenario about it.
+    const dev = await this.dev.keeps(folder, said);
+    return persons !== null || beside.length > 0 || dev ? folder : null;
   }
 
   /**
@@ -496,17 +629,50 @@ export class World {
    * last and reads the board from its files alone. The agent's connection ends with the core.
    */
   async restartCore(): Promise<void> {
+    await this.#startsCoreAgain();
+    if (!(await this.#core.reopenLast())) {
+      throw new ScenarioError("scenario.invalid", "The vault did not open again");
+    }
+    await this.#opensWindow();
+  }
+
+  /**
+   * Closes everything that runs and starts a new core on the same folders, with what the feature's
+   * hands start it with. No vault and no window is open after it.
+   */
+  async #startsCoreAgain(): Promise<void> {
+    this.#refusesAfterQuit();
     await this.#closesWindow();
     this.#closesPage();
     await this.#endpoint.close();
     await this.#core.close();
     this.#agent = null;
-    this.#core = await startCore(this.#ground);
+    this.#core = await startCore(this.#ground, this.#coreChange);
     this.#endpoint = this.#endpointNow();
-    if (!(await this.#core.reopenLast())) {
-      throw new ScenarioError("scenario.invalid", "The vault did not open again");
-    }
-    await this.#opensWindow();
+  }
+
+  /**
+   * Starts the core again with `options` beside what it has, and opens again what was open.
+   */
+  async #coreStartsWith(options: CoreChange): Promise<void> {
+    this.#refusesAfterQuit();
+    // Taken once, so what is started is what was looked at.
+    const more = { ...options };
+    await refusesOutside(this.#ground.root, more);
+    const change = coreChangeOf(this.#coreChange, more);
+    if (Object.keys(change).length === Object.keys(this.#coreChange).length) return;
+    this.#coreChange = change;
+    if (await this.#hasVault()) return await this.restartCore();
+    const hadWindow = this.#window !== null;
+    await this.#startsCoreAgain();
+    if (hadWindow) await this.#opensWindow();
+  }
+
+  /**
+   * Throws `scenario.invalid` once a step quit the app: nothing of it runs after that.
+   */
+  #refusesAfterQuit(): void {
+    if (this.#hasQuit) throw new ScenarioError("scenario.invalid", "The app was quit by a step");
   }
 
   /**
@@ -544,14 +710,16 @@ export class World {
   }
 
   /**
-   * Quits the app, unless a step did, and removes the folder, which goes even when it does not quit.
+   * Closes what the feature's hands opened, quits the app, unless a step did, and removes the folder,
+   * in that order. Each is done even when the one before it failed.
    */
   async close(): Promise<void> {
-    try {
-      await this.quits();
-    } finally {
-      await removeWithRetry(this.#ground.root);
-    }
+    const ending = new AsyncDisposableStack();
+    // The last one given is done first.
+    ending.defer(() => removeWithRetry(this.#ground.root));
+    ending.defer(() => this.quits());
+    ending.defer(() => this.#hands.close());
+    await ending.disposeAsync();
   }
 
   /**

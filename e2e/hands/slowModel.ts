@@ -2,25 +2,27 @@
  * @module
  * A model provider that takes as long to answer as a scenario says (#4247). It stands where the
  * app's model worker does, so the core asks it as it asks a real one and nothing reaches a
- * network. Until a scenario turns it on, no model can be reached.
+ * network. No model can be reached until a scenario puts this one within reach.
  */
 import type { Discovery } from "@notorious/ai-providers/discovery";
 import { type DiscoverCall, type ModelSource, NO_MODEL_SOURCE } from "@notorious/core";
+import type { HandsPlace } from "../runner/hands.ts";
 
 /**
- * The provider, which a scenario turns on and lets answer.
+ * The provider, which a scenario puts within reach and lets answer.
  */
-export class SlowProvider implements ModelSource {
+export class SlowModel implements ModelSource {
+  readonly available = true;
   readonly complete = NO_MODEL_SOURCE.complete;
+  readonly #place: HandsPlace;
   readonly #answer = Promise.withResolvers<void>();
   readonly #keys: (string | null)[] = [];
-  #on = false;
 
   /**
-   * Whether a model can be reached: once a scenario has a provider.
+   * Makes the provider of the scenario at `place`, out of reach until `isWithinReach`.
    */
-  get available(): boolean {
-    return this.#on;
+  constructor(place: HandsPlace) {
+    this.#place = place;
   }
 
   /**
@@ -31,10 +33,10 @@ export class SlowProvider implements ModelSource {
   }
 
   /**
-   * Puts the provider within reach.
+   * Starts the core with this provider as the one it asks.
    */
-  turnsOn(): void {
-    this.#on = true;
+  async isWithinReach(): Promise<void> {
+    await this.#place.coreStartsWith({ models: this });
   }
 
   /**

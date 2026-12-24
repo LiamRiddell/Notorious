@@ -86,7 +86,6 @@ export { PopupMenu } from "./src/overlays.tsx";
 export { PICKABLE_EMOJI, type PickableEmoji } from "./src/blocks/reactionEmoji.ts";
 export { BannerSlot } from "./src/bannerSlot.tsx";
 export { LoadingRegion, type LoadingRegionProps } from "./src/loadingRegion.tsx";
-export { DockedPanel, type DockedPanelProps, type DockedPanelWidth } from "./src/dockedPanel.tsx";
 export { laneMiddle, useCanvasLane } from "./src/bannerLane.ts";
 export type { SnapshotSource } from "./src/transitionSnapshot.ts";
 // The board's record, which the history plugin's view reads and draws (ADR-0378).

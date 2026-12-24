@@ -1,0 +1,182 @@
+{
+  "packages/app/src/blocks/boardLink/card.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/blocks/linkCard/card.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/app/src/boardReader.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/app/src/boardScreen/boardImport.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/app/src/choiceGrid.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/commandPaletteView.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/dropCard.ts": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/edgeChips.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/fileDialog.ts": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/findBar.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/app/src/importFolderInput.ts": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/islandClasses.ts": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/linkField.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/loadingPill.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/minimapSwap.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/peopleBar.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/app/src/railBulk.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/railLibrary.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/app/src/railPenStrip.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/startGuard.ts": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/tileChoices.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/toolbarCells.tsx": {
+    "controls": 12,
+    "surfaces": 0
+  },
+  "packages/app/src/toolsOrderList.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/toolsPanel.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/app/src/zoomMenu.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/plugin-ai-agent/src/askControl.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/composer.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/contextChips.tsx": {
+    "controls": 5,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/modelChip.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/modelMenu.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/modelMenuRow.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-ai-agent/src/stepGroup.tsx": {
+    "controls": 2,
+    "surfaces": 0
+  },
+  "packages/plugin-comments/src/commentComposer.tsx": {
+    "controls": 2,
+    "surfaces": 2
+  },
+  "packages/plugin-comments/src/commentLayer.tsx": {
+    "controls": 1,
+    "surfaces": 2
+  },
+  "packages/plugin-comments/src/commentsPanel.tsx": {
+    "controls": 1,
+    "surfaces": 0
+  },
+  "packages/plugin-presence/src/chatBox.tsx": {
+    "controls": 1,
+    "surfaces": 1
+  },
+  "packages/plugin-presence/src/floatingEmojiLayer.tsx": {
+    "controls": 2,
+    "surfaces": 1
+  },
+  "packages/plugin-presentations/src/presentLayer.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/plugin-tables/src/tableCellLayer.tsx": {
+    "controls": 3,
+    "surfaces": 0
+  },
+  "packages/plugin-tables/src/tableFilesPanel.tsx": {
+    "controls": 1,
+    "surfaces": 1
+  },
+  "packages/plugin-tables/src/tablePanels.tsx": {
+    "controls": 3,
+    "surfaces": 1
+  },
+  "packages/plugin-tags/src/tagHighlightPill.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/plugin-timers/src/boardTimerCard.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/plugin-timers/src/timerSetup.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  },
+  "packages/plugin-voting/src/voteLayer.tsx": {
+    "controls": 0,
+    "surfaces": 1
+  }
+}

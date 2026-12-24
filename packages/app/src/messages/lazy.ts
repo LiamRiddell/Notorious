@@ -146,7 +146,6 @@ export const SLICE_OWNERS: Readonly<Record<SliceName, readonly string[]>> = {
     "peopleRoster.ts",
     "boardAccess.ts",
     "toolsPanel.tsx",
-    "dockedPanel.tsx",
     "findBar.tsx",
     "boardLinkActions.ts",
     "boardScreen/boardScreen.tsx",

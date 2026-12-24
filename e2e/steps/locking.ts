@@ -10,7 +10,7 @@ import { press, typeSlowly } from "../../tools/launchMedia/shotKit.ts";
 import { type BoardMoment, contentsOf } from "../runner/boardContents.ts";
 import { type StepTable, textAt } from "../runner/steps.ts";
 import type { World } from "../runner/world.ts";
-import { fitToScreen, pressBlock } from "./richBoard.ts";
+import { fitToScreen, pressBlock } from "../runner/richBoard.ts";
 
 /**
  * The locked lists, by the words a scenario calls them.

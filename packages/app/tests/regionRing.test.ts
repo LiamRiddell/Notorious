@@ -119,7 +119,7 @@ Deno.test("regions: every region of the order is drawn by a part of the window t
     people: "../src/boardChrome.tsx",
     board: "../src/boardStop.tsx",
     toolbar: "../src/contextToolbar.tsx",
-    panel: "../src/dockedPanel.tsx",
+    panel: "../../ui/src/parts/dockedPanel.tsx",
     chat: "../../plugin-presence/src/chatBox.tsx",
     view: "../src/boardChrome.tsx",
     toasts: "../src/toastLayer.tsx",

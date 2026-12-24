@@ -10,7 +10,7 @@ import { boxOfBlock } from "../../tools/launchMedia/featureKit.ts";
 import { landscapeSvg, launchBoardCommands } from "../../tools/launchMedia/launchBoard.ts";
 import { type MediaPage } from "../../tools/launchMedia/playwrightLoader.ts";
 import { isShowing, press, wait } from "../../tools/launchMedia/shotKit.ts";
-import type { World } from "../runner/world.ts";
+import type { World } from "./world.ts";
 
 /**
  * The rich board's picture.

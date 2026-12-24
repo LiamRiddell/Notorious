@@ -40,7 +40,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Nui } from "@notorious/ui/kit";
+import { Nui, useDockedPlace } from "@notorious/ui/kit";
 import { rowButtons } from "./buttonRow.tsx";
 import { translate, useTranslate } from "./language.ts";
 import type { Bridge } from "./bridge.ts";
@@ -63,7 +63,6 @@ import { type SidePanelView } from "./store/boardStoreTypes.ts";
 import { useBoardStore } from "./store/boardStore.ts";
 import type { CanvasInsets } from "./canvasInsets.ts";
 import { useCanvasInset } from "./canvasInsetHook.ts";
-import { useDockedPlace } from "./dockedPanel.tsx";
 import type { PageCall } from "./toolSlots.ts";
 import { useSidePanelView } from "./plugins/pageComposition.ts";
 import type { SidePanelViewProps } from "./plugins/pagePlugin.ts";

@@ -21,6 +21,7 @@
  */
 import { type ReactNode, useState } from "react";
 import { useAppStore } from "./store/appStore.ts";
+import { useSetupShowing } from "./setupShowing.ts";
 import type { Bridge } from "./bridge.ts";
 import { Nui } from "@notorious/ui/kit";
 import { translate } from "./language.ts";
@@ -115,16 +116,19 @@ function CoreFailureBody(props: CoreFailureProps): ReactNode {
 export const CoreRecovery = inVaultMessages(CoreRecoveryBody);
 
 /**
- * The recovery banner once the vault messages are in.
+ * The recovery banner once the vault messages are in. During the first setup it is quiet rather than
+ * gone, so a core left stopped still brings up the crash screen (#4212).
  */
-function CoreRecoveryBody(props: { readonly bridge: Bridge }): ReactNode {
+function CoreRecoveryBody(props: { readonly bridge: Pick<Bridge, "onRecovery"> }): ReactNode {
   const parts = useScreenParts();
   const words = useCrashWords();
+  const setup = useSetupShowing();
   if (parts === undefined || parts === null) return null;
   return (
     <parts.RecoveryBanner
       follow={(listener) => props.bridge.onRecovery(listener)}
       words={words}
+      quiet={setup}
       onStopped={() => useAppStore.getState().fail("core.stopped")}
       onBack={() => location.reload()}
     />

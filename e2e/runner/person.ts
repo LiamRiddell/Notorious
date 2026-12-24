@@ -110,7 +110,7 @@ const RUN_BLOCKS = 2_000;
  * The failure of a step that is done with the pointer or the keyboard, asked of a run that has
  * no window.
  */
-function needsWindow(what: string): ScenarioError {
+export function needsWindow(what: string): ScenarioError {
   return new ScenarioError(
     "scenario.step.needs-window",
     `${what} is done in the window. Tag the scenario @window.`,

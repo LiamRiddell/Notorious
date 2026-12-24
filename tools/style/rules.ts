@@ -59,7 +59,8 @@ export type RuleName =
   | "token-colors"
   | "token-opacity"
   | "token-scale"
-  | "file-size";
+  | "file-size"
+  | "nui-parts";
 
 /**
  * The limits that keep code from becoming walls: lines in a function (source and tests),

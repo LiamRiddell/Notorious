@@ -12,7 +12,7 @@ import type { ChatShape } from "./chatShape.ts";
 import { FULL_SCREEN_COLUMN, FULL_SCREEN_PADDING } from "./fullScreenView.ts";
 
 /**
- * The docked column's island, in the same shell as every docked panel (`dockedPanel.tsx`, design
+ * The docked column's island, in the same shell as every docked panel (`Nui.DockedPanel`, design
  * specification 4.7): the same radius, material, hairline edge and shadow, `chrome-inset` in from
  * the window's end and foot. The column stands the window's full height beside the title bar
  * (ADR-0631), so its top is the window's top: the island keeps `chrome-inset` from it as it does

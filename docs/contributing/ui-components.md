@@ -36,6 +36,7 @@ Right-to-left and mirrored layouts are not supported yet, so build and test noth
 | Typed token tables, generated | `packages/ui/src/tokens.ts`, `sizeTokens.ts`, `motionTokens.ts`, `colorTokens.ts`, `typeTokens.ts`. Run `deno task tokens:sync` after the data changes and never edit them by hand. |
 | The kit's components, as the design system builds them | `packages/ui/src/kit/`. Generated and never edited by hand; a fix the kit needs goes in as a request to the maintainers or as a recorded patch in `tools/kitPatches.ts`. |
 | shadcn/ui components, as its CLI writes them | `packages/ui/src/base/`. Never edited by hand, and the app imports the kit, never this folder or Radix. |
+| Parts the kit does not carry yet, made here | `packages/ui/src/parts/`, one file per part with its style beside it, reached as `Nui.<Part>` from `@notorious/ui/kit` like any kit part (ADR-0686) |
 | The kit's wrappers the app imports | `@notorious/ui/react` (Button, IconButton, TextField, Panel, Toolbar, ContextMenu, Dialog, Toast and more) |
 | Icons | `iconSvg({ name })` from `@notorious/ui`; the set is chosen in `packages/ui/icons/` and `deno task icons:sync` |
 | App screens and chrome | `packages/app/src` |
@@ -47,6 +48,42 @@ Right-to-left and mirrored layouts are not supported yet, so build and test noth
 The app draws the board's cards as kit components over a PixiJS canvas, so a change to how a block looks
 may be in the canvas package (`packages/canvas/src/blocks`), the app's view for the kind, or both. Read
 [architecture-tour.md](architecture-tour.md) first if you are not sure which.
+
+## Find, widen, add
+
+New interface is always built as a Nui part. The app and the plugins never make a control or a
+surface of their own, and `deno task style` refuses one (rule `nui-parts`). Work in this order and
+stop at the first step that does the job.
+
+1. **Find.** Look for the part on `Nui`: its props are in `packages/ui/src/kit/index.d.ts`, the made
+   parts are in `packages/ui/src/parts/`, and Storybook shows both. Most needs are a `Button`, an
+   `Input`, a `Textarea`, a `Select`, a `Menu`, a `Popover` or a `Surface` with the right props.
+2. **Widen.** When a part nearly fits, widen it. A made part is changed in `packages/ui/src/parts/`
+   in the same pull request, with its story and tests. A kit part is widened in the design system
+   and synced (`deno task kit:sync`), or carried as an amendment (ADR-0410) or a recorded patch in
+   `tools/kitPatches.ts` until the next sync. Do not copy a part to change it.
+3. **Add.** When no part does the job, add one to `packages/ui/src/parts/`:
+   - `<part>.tsx` holds the part. It imports the kit as `KIT` from `../kitLoaded.ts`, never from
+     `kit.ts` or `@notorious/ui/kit` (they import the made parts), and nothing from the app, so
+     every word a person reads is a prop.
+   - `<part>Css.ts` holds its style as one constant in kit tokens only, joined into
+     `KIT_AMENDMENTS_CSS` in `packages/ui/src/kitAmendments.ts` and listed in `MADE_PART_CSS` in
+     `packages/ui/tests/madeParts.test.ts`, which checks it.
+   - `parts/index.ts` lists it in `MADE_PARTS`, which puts it on `Nui`.
+   - Before anything uses it, it has every state, its keyboard, both themes, an enter and an exit if
+     it appears, its own stories and unit tests. The stories are in
+     `packages/ui/stories/<part>.stories.tsx`: at least `States` and `Keyboard`, each with a play
+     function that checks what it does, in both themes. The unit tests are in
+     `packages/ui/tests/<part>.test.tsx`. `storybook/tests/madePartStories.test.ts` fails for a part
+     in `MADE_PARTS` that lacks any of them.
+
+When a later kit sync brings a part of the same name, the kit's part is the one `Nui` gives, and
+`packages/ui/tests/madeParts.test.ts` fails until the made part and its style are deleted. A sync
+writes `packages/ui/src/kit/` only, so it never touches a made part.
+
+The hand-made controls and floating surfaces that stood when the rule arrived are counted by file in
+`tools/style/handMadeParts.json`. A count may only fall: lower it when you move a control onto a Nui
+part, remove the entry when the file is clean, and never add one.
 
 ## Writing a story
 

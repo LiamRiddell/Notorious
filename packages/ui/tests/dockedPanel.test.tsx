@@ -7,7 +7,13 @@
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
-import { bottomOf, DockedPanel, enterOf, holdsWords, SWAP_WINDOW_MS } from "../src/dockedPanel.tsx";
+import {
+  bottomOf,
+  DockedPanel,
+  enterOf,
+  holdsWords,
+  SWAP_WINDOW_MS,
+} from "../src/parts/dockedPanel.tsx";
 
 Deno.test("docked panel: one that opens as another leaves cross fades; others slide", () => {
   assertEquals(enterOf(1_000, 1_000), "swap");
@@ -31,7 +37,11 @@ Deno.test("docked panel: the bottom sits over the bottom end stack, whatever it 
 /**
  * The shell drawn with a title, an action, views and a body.
  */
-function drawn(title: string, width: "list" | "comments" | "inspector" = "list"): string {
+function drawn(
+  title: string,
+  width: "list" | "comments" | "inspector" = "list",
+  closeLabel = "Close",
+): string {
   return renderToStaticMarkup(
     <DockedPanel
       title={title}
@@ -40,6 +50,7 @@ function drawn(title: string, width: "list" | "comments" | "inspector" = "list")
       actions={<button type="button" data-action="">Present</button>}
       views={<div data-views="" />}
       onClose={() => {}}
+      closeLabel={closeLabel}
     >
       <ul data-rows="" />
     </DockedPanel>,
@@ -65,6 +76,13 @@ Deno.test("docked panel: a hostile title is text", () => {
   assert(!html.includes("<img"), "markup is escaped");
   assertStringIncludes(drawn("x".repeat(10_000)), "nui-docked-panel__title");
   assertStringIncludes(drawn("__proto__"), 'aria-label="__proto__"');
+});
+
+Deno.test("docked panel: the Close button is named by its host, and a hostile name is text", () => {
+  assertStringIncludes(drawn("Frames", "list", "Fermer"), "Fermer");
+  const html = drawn("Frames", "list", '"><img src=x onerror=alert(1)>\u202e');
+  assert(!html.includes("<img"), "markup is escaped");
+  assertStringIncludes(drawn("Frames", "list", "x".repeat(10_000)), "data-docked-close");
 });
 
 Deno.test("docked panel: a field with words in it keeps its own Escape", () => {

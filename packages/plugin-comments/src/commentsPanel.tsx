@@ -31,7 +31,6 @@ import { type CommentThread, excerptOf, unreadBadge } from "@notorious/protocol"
 import { Nui } from "@notorious/ui/kit";
 import {
   type CanvasInsets,
-  DockedPanel,
   initialsOf,
   type PageCall,
   rowButtons,
@@ -193,7 +192,8 @@ function OpenPanel(
   );
   const unread = unreadThreads(state.threads, state.reads, me);
   return (
-    <DockedPanel
+    <Nui.DockedPanel
+      closeLabel={translateCore("u.close")}
       panelRef={panel}
       name="comments-panel"
       title={translate("u.comments")}
@@ -213,7 +213,7 @@ function OpenPanel(
     >
       <Controls query={query} onChange={change} />
       <Rows comments={comments} threads={rows} total={state.threads.length} run={props.run} />
-    </DockedPanel>
+    </Nui.DockedPanel>
   );
 }
 

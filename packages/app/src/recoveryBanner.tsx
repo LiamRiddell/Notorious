@@ -36,12 +36,14 @@ export type RecoveryWord = "restarting" | "recovered" | "stopped";
 
 /**
  * What the banner is given: how to hear the watchdog's words (answering the function that stops
- * listening), the words it says, what to do once the core was left stopped (the crash screen),
- * and once it is back after that (the page starts over).
+ * listening), the words it says, whether to draw nothing while still listening, what to do once
+ * the core was left stopped (the crash screen), and once it is back after that (the page starts
+ * over).
  */
 export interface RecoveryBannerProps {
   readonly follow: (listener: (word: RecoveryWord) => void) => () => void;
   readonly words: CrashWords;
+  readonly quiet?: boolean | undefined;
   readonly onStopped?: (() => void) | undefined;
   readonly onBack?: (() => void) | undefined;
 }
@@ -76,12 +78,12 @@ function useRecovery(props: RecoveryBannerProps): "restarting" | "recovered" | n
 
 /**
  * The banner, centered at the top of the window, over whatever is shown; nothing while the
- * watchdog has nothing to say.
+ * watchdog has nothing to say or the banner is kept quiet.
  */
 export function RecoveryBanner(props: RecoveryBannerProps): ReactNode {
   const { say } = props.words;
   const state = useRecovery(props);
-  if (state === null) return null;
+  if (state === null || props.quiet === true) return null;
   return (
     <BannerSlot name="recovery">
       <Nui.Banner

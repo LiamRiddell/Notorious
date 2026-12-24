@@ -54,14 +54,15 @@ export const FOCUS_FRAMES = 60;
 /**
  * Onboarding's last step is gone from the page, so the keyboard would rest on nothing. Once the
  * next screen has drawn, it goes to that screen's first control. It waits a few frames for the
- * screen, and leaves the keyboard alone when the person already put it somewhere.
+ * screen, and leaves the keyboard alone when the person already put it somewhere, or a
+ * sheet that waited for the setup has it: behind an open sheet, Escape would not close it (#4212).
  */
 function keepFocusOnFirstControl(): void {
   if (typeof document === "undefined" || typeof requestAnimationFrame !== "function") return;
   let frames = 0;
   const attempt = () => {
     const resting = document.activeElement;
-    if (resting !== null && resting !== document.body && resting.closest("main") !== null) return;
+    if (resting !== null && resting.closest("main, [aria-modal='true']") !== null) return;
     frames += 1;
     if (!focusFirstControl(document) && frames < FOCUS_FRAMES) requestAnimationFrame(attempt);
   };

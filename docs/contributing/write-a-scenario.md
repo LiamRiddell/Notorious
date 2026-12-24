@@ -92,14 +92,36 @@ Scenario: Journal replay works
 
 ## Add a step
 
-The steps are in `e2e/steps/`, one file per area (`benchmarks.ts`, `board.ts`, `copying.ts`, `devPage.ts`, `exports.ts`, `history.ts`, `locking.ts`, `lookingBack.ts`, `settings.ts`, `typedLeftovers.ts`, `undoing.ts`), and `all.ts` puts them in one
-table. `richBoard.ts` holds a board with a block of each common kind, for a scenario that needs more than a sticky. Read them before writing a new one, since most scenarios need none. A step is a sentence with `{string}`, `{int}` and `{word}` in it and a function on the world:
+The steps are in `e2e/steps/`, one file per area. Read them before writing a new one, since most scenarios need
+none. A step is a sentence with `{string}`, `{int}` and `{word}` in it and a function on the world.
+`e2e/runner/richBoard.ts` makes a board with a block of each common kind, for a scenario that needs more than a
+sticky.
+
+A new feature brings a file of its own, and it is found by its name: `e2e/steps/<feature>.ts` exports the
+function `<feature>Steps`. There is no list to add it to.
 
 ```ts
-steps.defineStep("{word} adds a sticky {string}", async (world, args) => {
-  await world.person.addsSticky(textAt(args, 1));
-});
+// e2e/steps/tea.ts
+import { type StepTable, textAt } from "../runner/steps.ts";
+import type { World } from "../runner/world.ts";
+
+/**
+ * Adds to `steps` what a person does with tea.
+ */
+export function teaSteps(steps: StepTable<World>): void {
+  steps.defineStep("{word} asks for tea with {string}", async (world, args) => {
+    await world.person.addsSticky(`Tea with ${textAt(args, 1)}`);
+  });
+}
 ```
+
+Every run fails, and names the file, when one brings no such function or no step, does not load, tells a sentence
+another file tells already (both are named), or is anything but a file of steps. So nothing else goes in
+`e2e/steps/`.
+
+A scenario about someone building Notorious, not using it, has no board to look at. Its steps work in a
+`Workshop` (`e2e/runner/workshop.ts`): a small checkout in the scenario's own folder, where a step adds
+files and runs the real commands, and the real checkout is never touched. `e2e/steps/nuiParts.ts` shows how.
 
 The runner does not count the Whens, so a scenario already promised with none or two still runs. It does
 refuse a scenario with no steps, or with no Then of its own (a Then in the Background does not count).
@@ -130,14 +152,129 @@ The rules a step keeps:
   `e2e/runner/watch.ts`). The window draws a moment after an act, so one look would pass too early.
 - The world may do what no person can: stop a worker, restart the core. That is the fault the scenario is
   about, not the outcome.
-- What a person does is a method of `Person` in `e2e/runner/person.ts`, written twice: on the core in
-  `CorePerson`, and in the window in `PagePerson` (`e2e/runner/window.ts`), where it finds things by role
-  and name. A thing only the window can do throws `scenario.step.needs-window` in `CorePerson`. A step whose
-  words only a window can keep, such as a row of a menu or the clipboard, uses the page itself
-  (`world.person.page`) with the pointer and the keyboard, and never asks it for more than a person sees.
+- What a person does that the world has no verb for goes in hands of the feature's own, below. In the window
+  they find things by role and name. A step whose words only a window can keep, such as a row of a menu or the
+  clipboard, uses the page itself (`world.person.page`) with the pointer and the keyboard, and never asks it for more
+  than a person sees. In a run with no window that throws `scenario.step.needs-window`.
 - A Given that sets the stage runs the board's commands with `world.sets`, which waits until a window would
   be given the change. A Then about everything a board holds compares two moments of it (`world.keepsBoard`,
   `world.boardNow` and `contentsOf` in `e2e/runner/boardContents.ts`).
+
+## Bring hands of your own
+
+A feature does not change `e2e/runner/person.ts`, `window.ts` or `world.ts`, nor `e2e/steps/all.ts`. Features are
+built side by side, and a line of each in the same files is how they clash
+(ADR-0718). What your steps need
+beyond the world's verbs is a class in `e2e/hands/<feature>.ts`, made from the scenario's place:
+
+```ts
+// e2e/hands/panels.ts
+import { ScenarioError } from "../runner/gherkin.ts";
+import type { HandsPlace } from "../runner/hands.ts";
+import type { PagePerson } from "../runner/window.ts";
+
+/**
+ * What a person does with a panel, and what a second person sees of it.
+ */
+export class Panels {
+  readonly #place: HandsPlace;
+  #second: PagePerson | null = null;
+
+  constructor(place: HandsPlace) {
+    this.#place = place;
+  }
+
+  /**
+   * Opens the panel called `name` with its button.
+   */
+  async opens(name: string): Promise<void> {
+    await this.#place.window().page.getByRole("button", { name, exact: true }).click();
+  }
+
+  /**
+   * Has a second person open the same board in a window of their own.
+   */
+  async joinsAnotherPerson(): Promise<void> {
+    this.#second = await this.#place.opensAnotherWindow();
+  }
+
+  /**
+   * How many panels the second person sees.
+   */
+  async secondSees(): Promise<number> {
+    if (this.#second === null) throw new ScenarioError("scenario.invalid", "Nobody else is there");
+    return await this.#second.page.getByRole("complementary").count();
+  }
+}
+```
+
+A step asks the world for it by the class. It is made the first time and is the same one until the scenario ends;
+the next scenario gets its own.
+
+```ts
+// e2e/steps/panels.ts
+import { Panels } from "../hands/panels.ts";
+import { type StepTable, textAt } from "../runner/steps.ts";
+import type { World } from "../runner/world.ts";
+
+/**
+ * Adds to `steps` what a person does with the panels.
+ */
+export function panelsSteps(steps: StepTable<World>): void {
+  steps.defineStep("I open the panel {string}", async (world, args) => {
+    await world.hands(Panels).opens(textAt(args, 0));
+  });
+}
+```
+
+What the place (`HandsPlace` in `e2e/runner/hands.ts`) gives:
+
+| Asked of the place | What it is |
+| --- | --- |
+| `world` | Every verb a step has: `world.board`, `world.root` (the scenario's folder), `world.sets(commands)` to set the board up, `world.person`, the agent's calls |
+| `core()` | The core running now. Ask each time and never keep it, since a restart makes a new one |
+| `appState` | The app's state, which outlives a restart |
+| `window()` | The person's window: `window().page` is its page, `window().stillPicture()` a picture once nothing moves |
+| `opensAnotherWindow()` | A second window on the same core and board. The world closes it, and keeps its picture and trace when a step fails |
+| `opensWindow()` | Opens the app on what there is, which is the first setup when there is no vault. `isAbout(board, name)` first says which board, for a vault the hands brought. Every window that is open is closed first |
+| `windowOpensWith(script)` | Runs a script on the page before the app's own, in every window from here on. The person's window is opened again, if it is open |
+| `coreStartsWith(options)` | Starts the core with something of the feature's: a slow provider, an update that is ready. The options are `CoreChange` in `e2e/runner/hands.ts` |
+| `closes(close)` | Closes what the hands started themselves, such as a server, a program or a browser |
+| `keeps(name, keep)` | Adds to the evidence of a failing `@window` run, in a folder of its own |
+| `kind`, `theme` | Which run this is |
+
+- **Closing.** Say `closes` as soon as there is something to close. When the scenario ends, held or not, the last
+  one said is closed first, each also when another fails, and then the windows, the core and the folder go.
+- **The window.** Everything about it fails in a run that has none and tells you to tag the scenario `@window`.
+  A step does not check for it.
+- **Second windows.** `opensWindow`, `windowOpensWith` and a restart of the core close them too, so open a second
+  window after those.
+- **The core's options.** `coreStartsWith` restarts the core and keeps the options for every later start. Say it in
+  the first Given, before the board is made and an agent connects. The options are the fields of `CoreChange` in
+  `e2e/runner/hands.ts`. Take the type of one from there, such as `NonNullable<CoreChange["updates"]>`:
+  `@notorious/core` does not export all of them, and `deno task scenarios` does not check types, so a type that is
+  not there fails only in `deno task check`. `e2e/hands/slowModel.ts` is a whole example:
+
+  ```ts
+  export class SlowModel implements ModelSource {
+    // ...
+    async isWithinReach(): Promise<void> {
+      await this.#place.coreStartsWith({ models: this });
+    }
+  }
+  ```
+
+  Three things are refused: one option with two values, since two features cannot each give their own; a folder or
+  a file that is not under `world.root`, since the next scenario would find what is written there; and
+  `unreleasedPlugins`, since a held back feature is opened by the tag `@held:<feature id>` and nothing else, once
+  the runner takes that tag (a request).
+- **Release notes.** With `notes` of a version the app has not shown, What's new opens over Home and covers the
+  boards there, so `Sam has a board "Plan"` waits 30 seconds and fails. Start from an empty vault
+  (`world.makeVault()`) and close What's new. Then make the board with `world.makeBoardBeside(name)`, say `isAbout`
+  and open the app again with `opensWindow()`.
+
+Unit tests of the hands go in `e2e/hands/tests/`. If your hands need something the place does not give, that is a
+change to the runner: a pull request of its own, before the feature's.
 
 ## When one fails
 
@@ -145,6 +282,11 @@ The run prints the scenario, then the step that failed as `<file>:<line> <keywor
 an Outline the scenario's line is that of its Examples row. A failing window scenario also keeps
 `trace.zip`, `page.png` and `scenario.txt` in `.scenario-out/<feature>/<scenario>-<line>/` (with `-dark` on
 the end for a dark run), and the output names that folder; open the trace with `npx playwright show-trace`.
+Each other window, and each thing a feature's hands keep, has a folder of its own beside them, such as
+`1-another-window`; `not-kept.txt` in one says why it could not be kept.
+
+When something the hands opened does not close either, the scenario's error is that one, with no line of the feature
+file and no evidence folder in it. The step that failed is printed above it, and the evidence is where it always is.
 
 ## Prove it bites
 

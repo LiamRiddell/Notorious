@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "@std/assert";
-import { endOnboarding, focusFirstControl } from "../src/onboardingEnd.ts";
+import { endOnboarding, FOCUS_FRAMES, focusFirstControl } from "../src/onboardingEnd.ts";
 import { useAppStore } from "../src/store/appStore.ts";
 import type { AppSnapshot, TreeEntry } from "../src/types.ts";
 
@@ -121,4 +121,43 @@ Deno.test("after onboarding: a screen with no control yet, or a hostile find, ta
   assertEquals(focusFirstControl(pageWith("a string")), false);
   assertEquals(focusFirstControl(pageWith({ focus: "constructor" })), false);
   assertEquals(focusFirstControl(pageWith({})), false);
+});
+
+/**
+ * How often the end of the setup puts the keyboard on the screen's first control, when the
+ * keyboard rests on an element inside `holder`, or on the page itself.
+ */
+function focusesAfterSetup(holder: "main" | "[aria-modal='true']" | null): number {
+  let focused = 0;
+  let frames = 0;
+  const resting = {
+    closest: (selector: string) =>
+      holder !== null && selector.split(", ").includes(holder) ? {} : null,
+  };
+  const page = {
+    activeElement: resting,
+    querySelector: () => ({ focus: () => (focused += 1) }),
+  };
+  // The setup's end looks for a control on each frame, so draw every frame it may use at once, and
+  // put the real page back whatever happens.
+  const before = [globalThis.document, globalThis.requestAnimationFrame];
+  Reflect.set(globalThis, "document", page);
+  Reflect.set(globalThis, "requestAnimationFrame", (draw: () => void) => {
+    frames += 1;
+    if (frames <= FOCUS_FRAMES) draw();
+    return frames;
+  });
+  try {
+    onStepFour(() => endOnboarding(null));
+  } finally {
+    Reflect.set(globalThis, "document", before[0]);
+    Reflect.set(globalThis, "requestAnimationFrame", before[1]);
+  }
+  return focused;
+}
+
+Deno.test("after onboarding: the keyboard moves only when nothing on the next screen has it", () => {
+  assertEquals(focusesAfterSetup(null), 1);
+  assertEquals(focusesAfterSetup("main"), 0, "the person already put it somewhere");
+  assertEquals(focusesAfterSetup("[aria-modal='true']"), 0, "an open sheet has it (#4212)");
 });

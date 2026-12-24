@@ -21,6 +21,7 @@ import { InvalidOperationError } from "@notorious/validation/errors";
 import { BoardScreen } from "../boardScreen/boardScreen.tsx";
 import { sayRefusal } from "../navigation.ts";
 import { useAppStore } from "../store/appStore.ts";
+import { useSetupShowing } from "../setupShowing.ts";
 import { endOnboarding } from "../onboardingEnd.ts";
 import type { AppSnapshot, TreeEntry } from "../types.ts";
 import { exportCall } from "../vaultHome/homeHelpers.ts";
@@ -78,9 +79,9 @@ export function Screen(
     }), [tree]);
   // The first run, with no vault anywhere yet, is onboarding until it is finished or skipped.
   const onboarding = useAppStore((state) => state.onboarding);
+  const setup = useSetupShowing();
   const { setOnboarding } = useAppStore.getState();
-  const firstRun = app.vault === null && app.recent.length === 0;
-  if (onboarding !== null || firstRun) {
+  if (setup) {
     return (
       <Onboarding
         app={app}

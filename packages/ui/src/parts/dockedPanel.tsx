@@ -15,6 +15,10 @@
  * The keyboard goes to its first field, or its first row, as it opens; Escape closes it and gives
  * the keyboard back to what had it before.
  *
+ * The kit's build has no part for this (its `SidePanel` takes neither these widths nor a host's
+ * views), so it is made here and reached as `Nui.DockedPanel` (ADR-0686). It takes the kit from
+ * `kitLoaded.ts`, never from `kit.ts`, which imports this file.
+ *
  * ```mermaid
  * flowchart LR
  *   OPEN["A panel opens"] --> SWAP{"Another panel left in this commit?"}
@@ -24,9 +28,8 @@
  * ```
  */
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { Nui } from "@notorious/ui/kit";
-import { holdMenuExit } from "./menuExit.ts";
-import { useTranslate } from "./language.ts";
+import { KIT } from "../kitLoaded.ts";
+import { holdMenuExit } from "../menuExit.ts";
 
 /**
  * The panel's width group: lists of named rows, the comments, or the record and inspector.
@@ -156,6 +159,11 @@ export interface DockedPanelProps {
    */
   readonly onClose: () => void;
   /**
+   * The Close button's accessible name, in the reader's language. The host gives it, since the
+   * words live in the app's message catalog.
+   */
+  readonly closeLabel: string;
+  /**
    * The panel's root, for the canvas's insets.
    */
   readonly panelRef?: RefObject<HTMLElement | null>;
@@ -170,7 +178,6 @@ export interface DockedPanelProps {
  * The docked panel's shell.
  */
 export function DockedPanel(props: DockedPanelProps): ReactNode {
-  const translate = useTranslate();
   const own = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const place = useDockedPlace(own);
@@ -217,11 +224,11 @@ export function DockedPanel(props: DockedPanelProps): ReactNode {
             {props.titleExtra}
           </h2>
           {props.actions}
-          <Nui.Button
+          <KIT.Button
             variant="ghost"
             size="icon-sm"
             icon="x"
-            label={translate("u.close")}
+            label={props.closeLabel}
             data-docked-close=""
             onClick={close}
           />

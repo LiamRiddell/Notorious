@@ -25,7 +25,7 @@ import {
   PICTURE,
   pressBlock,
   selectBlocks,
-} from "./richBoard.ts";
+} from "../runner/richBoard.ts";
 
 /**
  * The note with tasks beside the checklist.

@@ -6,72 +6,28 @@
  * of `MENU_MOTION_CSS` over `duration-swap` on `ease-exit` and makes it inert, and the host's own
  * close runs when the beat is over. With reduced motion, or with no element to hold, the close
  * runs at once. PopupMenu, the zoom menu and the title bar's board menu all close through here.
+ *
+ * The hold itself (`holdMenuExit`, its clock and its attribute) lives in `@notorious/ui/motion`
+ * (ADR-0686) and is handed on from here; this file keeps the React hooks over it. A caller that
+ * is next changed takes the hold from `@notorious/ui/motion`.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DURATION } from "@notorious/ui/motion";
-import { prefersReducedMotion } from "./foldMotion.ts";
+import {
+  holdMenuExit,
+  MENU_EXIT_MS,
+  type MenuExitClock,
+  type MenuExitElement,
+  PAGE_MENU_CLOCK,
+} from "@notorious/ui/motion";
 
-/**
- * The attribute that runs a menu's exit.
- */
-export const MENU_CLOSING_ATTRIBUTE = "data-menu-closing";
-
-/**
- * How long a closing menu is held: its exit, `duration-swap`.
- */
-export const MENU_EXIT_MS: number = DURATION["duration-swap"];
-
-/**
- * The part of an element a hold uses: marking it closing and inert, and seeing it is already.
- */
-export interface MenuExitElement {
-  setAttribute(name: string, value: string): void;
-  hasAttribute(name: string): boolean;
-}
-
-/**
- * What a hold reads from the page: whether the reader asks for less motion, and a timer that can
- * be called off.
- */
-export interface MenuExitClock {
-  readonly reduced: () => boolean;
-  readonly later: (run: () => void, milliseconds: number) => () => void;
-}
-
-/**
- * The page's own clock: the shared motion policy and `setTimeout`.
- */
-export const PAGE_MENU_CLOCK: MenuExitClock = {
-  reduced: prefersReducedMotion,
-  later: (run, milliseconds) => {
-    const timer = setTimeout(run, milliseconds);
-    return () => clearTimeout(timer);
-  },
-};
-
-/**
- * Holds `element` closing for one beat, `milliseconds` long (a menu's `duration-swap` unless its
- * exit is longer), then runs `finish`; returns the function that calls the beat off without
- * finishing. With reduced motion, or with no element, `finish` runs at once.
- */
-export function holdMenuExit(
-  element: MenuExitElement | null,
-  finish: () => void,
-  clock: MenuExitClock = PAGE_MENU_CLOCK,
-  milliseconds: number = MENU_EXIT_MS,
-): () => void {
-  if (element === null || clock.reduced()) {
-    finish();
-    return () => {};
-  }
-  // A menu already leaving is closing once: a second close (a press outside on top of Escape)
-  // adds nothing.
-  if (element.hasAttribute(MENU_CLOSING_ATTRIBUTE)) return () => {};
-  element.setAttribute(MENU_CLOSING_ATTRIBUTE, "");
-  // Inert, so the menu takes no key or press while it leaves and gives up the keyboard.
-  element.setAttribute("inert", "");
-  return clock.later(finish, milliseconds);
-}
+export {
+  holdMenuExit,
+  MENU_CLOSING_ATTRIBUTE,
+  MENU_EXIT_MS,
+  type MenuExitClock,
+  type MenuExitElement,
+  PAGE_MENU_CLOCK,
+} from "@notorious/ui/motion";
 
 /**
  * A host's hold: one close at a time (a second close while the first is held is dropped), and a

@@ -32,6 +32,11 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx"];
 const INLINE_BLOCK_COMMENT = /\/\*.{0,400}?\*\//g;
 
 /**
+ * A block comment that starts its line, bare or in the braces JSX text needs around one.
+ */
+const BLOCK_COMMENT_START = /^\s*\{?\/\*/;
+
+/**
  * A line comment after code, with a space before it so a URL's `//` is never taken for one.
  */
 const TRAILING_LINE_COMMENT = /\s\/\/\s.*$/;
@@ -84,22 +89,27 @@ export function designCodeLines(path: string, text: string): string[] {
 }
 
 /**
- * The lines of a JSX source with its comment lines blanked: a line that starts a comment, the
- * lines inside a block comment, and a comment after code on a line.
+ * The lines of a JSX source with its comments blanked: a comment line, the lines inside a block
+ * comment, and a comment after code on a line. Code after the end of a comment is kept.
  */
 function jsxCodeLines(text: string): string[] {
   let inBlock = false;
   return text.split(/\r?\n/).map((line) => {
-    const trimmed = line.trim();
-    if (inBlock) {
-      inBlock = !trimmed.includes("*/");
-      return "";
+    let code = line;
+    // A line that starts with a star goes on with a comment that began after code.
+    let inComment = inBlock || code.trimStart().startsWith("*");
+    while (inComment || BLOCK_COMMENT_START.test(code)) {
+      const end = code.indexOf("*/", inComment ? 0 : code.indexOf("/*") + 2);
+      if (end === -1) {
+        // The next line is inside too, unless only this line's star said it was a comment.
+        inBlock ||= !inComment;
+        return "";
+      }
+      code = code.slice(end + 2);
+      inBlock = false;
+      inComment = false;
     }
-    if (trimmed.startsWith("/*") && !trimmed.includes("*/")) {
-      inBlock = true;
-      return "";
-    }
-    if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return "";
-    return line.replace(INLINE_BLOCK_COMMENT, "").replace(TRAILING_LINE_COMMENT, "");
+    if (code.trimStart().startsWith("//")) return "";
+    return code.replace(INLINE_BLOCK_COMMENT, "").replace(TRAILING_LINE_COMMENT, "");
   });
 }

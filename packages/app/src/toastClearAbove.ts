@@ -2,11 +2,12 @@
  * @module
  * Keeps a toast off the buttons of a screen that has no board (#3971). The toast stack rests at the
  * foot of the window (`toastRoom.ts` gives it a board's room only while a board publishes its
- * frame), and the welcome and onboarding screens put their only buttons in that same place, so a
- * toast after a crash covered "Open an existing vault" and "Get started". A screen that puts
- * controls low in the window calls `useToastClearAbove` with its root: the stack rises, through
- * `--toast-clear` on the stack itself (never on the page's root, #3169), only as far as the lowest
- * control it would cover, `chrome-gap` clear of it, and not at all when it covers none.
+ * frame), and the welcome screen puts its only buttons in that same place, so a toast after a crash
+ * covered them. The first setup needs no such rise: no toast shows over it (`setupShowing.ts`,
+ * #4212). A screen that puts controls low in the window calls `useToastClearAbove` with its root:
+ * the stack rises, through `--toast-clear` on the stack itself (never on the page's root, #3169),
+ * only as far as the lowest control it would cover, `chrome-gap` clear of it, and not at all when
+ * it covers none.
  *
  * ```mermaid
  * flowchart LR

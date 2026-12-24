@@ -54,7 +54,7 @@ const EVIDENCE_FOLDER = ".scenario-out";
  * A folder name made of `words`: lowercase letters and digits joined by hyphens, so no name in a
  * feature file can point outside the evidence folder.
  */
-function folderName(words: string): string {
+export function folderName(words: string): string {
   const name = words.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 80).replace(/^-|-$/g, "");
   return name === "" ? "unnamed" : name;
 }
@@ -153,13 +153,16 @@ async function servePage(core: AppCore): Promise<ServedApp> {
 
 /**
  * What a window is opened on: the vault `core` has open, and the board of it called `board`, or
- * Home when that is null.
+ * Home when that is null. Without `hasVault` it is the first setup, as on a new computer. `scripts`
+ * run on the page before the app's own.
  */
 export interface WindowPlace {
   readonly root: string;
   readonly core: AppCore;
+  readonly hasVault: boolean;
   readonly board: string | null;
   readonly theme: Theme;
+  readonly scripts: readonly string[];
 }
 
 /**
@@ -208,8 +211,9 @@ export class PagePerson implements Person {
         colorScheme: place.theme,
       });
       await context.tracing.start({ screenshots: true, snapshots: true });
+      for (const script of place.scripts) await context.addInitScript(script);
       const person = new PagePerson(app, browser, context, await context.newPage());
-      await person.#opensHome(place.theme);
+      await person.#opensHome(place);
       if (place.board !== null) await person.#opensBoard(place.board);
       return person;
     } catch (error) {
@@ -220,15 +224,18 @@ export class PagePerson implements Person {
   }
 
   /**
-   * Loads the page, waits for Home and checks it took the theme.
+   * Loads the page, waits for Home, or for the first setup, and checks it took the theme.
    */
-  async #opensHome(theme: Theme): Promise<void> {
+  async #opensHome({ theme, hasVault }: WindowPlace): Promise<void> {
     const page = this.#page;
     await page.goto(this.#app.origin, { waitUntil: "load" });
     await page.waitForFunction(
       "window.bindings && typeof window.bindings.notoriousRequest === 'function'",
     );
-    await this.#settingsButton().waitFor({ state: "visible", timeout: SHOWN_MS });
+    const first = hasVault
+      ? this.#settingsButton()
+      : page.getByRole("button", { name: "Get started", exact: true });
+    await first.waitFor({ state: "visible", timeout: SHOWN_MS });
     const dark = await page.evaluate<boolean>(
       "document.documentElement.getAttribute('data-theme') !== 'light' && " +
         "matchMedia('(prefers-color-scheme: dark)').matches",
@@ -364,7 +371,7 @@ export class PagePerson implements Person {
    * A picture of the window once it is still: two pictures in a row are the same, so nothing is
    * read while it fades or slides in.
    */
-  async #stillPicture(): Promise<Picture> {
+  async stillPicture(): Promise<Picture> {
     let last = new Uint8Array();
     const still = await eventually(
       async () => {
@@ -417,7 +424,7 @@ export class PagePerson implements Person {
   async presses(name: string): Promise<void> {
     const button = this.#page.getByRole("button", { name, exact: true });
     await button.waitFor({ state: "visible", timeout: SHOWN_MS });
-    this.#beforePress = await this.#stillPicture();
+    this.#beforePress = await this.stillPicture();
     await button.click({ timeout: SHOWN_MS });
   }
 
@@ -429,7 +436,7 @@ export class PagePerson implements Person {
     if (this.#beforePress === null) {
       throw new ScenarioError("scenario.invalid", "Nothing was pressed that could dim the page");
     }
-    const after = await this.#stillPicture();
+    const after = await this.stillPicture();
     const card = await this.#page.locator(PAGE_CARD).boundingBox();
     if (card === null) throw new ScenarioError("scenario.invalid", "The page shows no card");
     return undimmedRowsOf(this.#beforePress, after, card);

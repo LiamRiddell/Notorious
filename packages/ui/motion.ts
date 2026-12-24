@@ -37,6 +37,14 @@ export {
 } from "./src/motionKinds.ts";
 export { DURATION, EASING, OPACITY, SCALE } from "./src/motionTokens.ts";
 export {
+  holdMenuExit,
+  MENU_CLOSING_ATTRIBUTE,
+  MENU_EXIT_MS,
+  type MenuExitClock,
+  type MenuExitElement,
+  PAGE_MENU_CLOCK,
+} from "./src/menuExit.ts";
+export {
   type ContrastEnvironment,
   ContrastPolicy,
   contrastPolicy,

@@ -7,6 +7,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { eventually } from "#test-kit";
+import { SlowModel } from "../hands/slowModel.ts";
 import type { StepTable } from "../runner/steps.ts";
 import { firstSeen } from "../runner/watch.ts";
 import type { World } from "../runner/world.ts";
@@ -61,21 +62,19 @@ export async function filesHolding(files: readonly string[], text: string): Prom
 function typedKeySteps(steps: StepTable<World>): void {
   steps.defineStep(
     "Notorious on Windows and a provider that takes a long time to answer",
-    (world) => {
-      // The person's page keeps session storage as the web view on Windows does.
-      world.provider.turnsOn();
-      return Promise.resolve();
-    },
+    // The person's page keeps session storage as the web view on Windows does.
+    (world) => world.hands(SlowModel).isWithinReach(),
   );
   steps.defineStep(
     "the person types a key and presses Test, and then quits",
     async (world) => {
+      const model = world.hands(SlowModel);
       const tested = world.person.testsModel("https://slow.example.com/v1", TYPED_KEY);
       await eventually(
-        () => Promise.resolve(world.provider.keys.includes(TYPED_KEY)),
+        () => Promise.resolve(model.keys.includes(TYPED_KEY)),
         "the provider being asked with the typed key",
       );
-      world.provider.answers();
+      model.answers();
       assertEquals(await tested, 1, "The test did not find the provider's one model");
       await world.quits();
     },

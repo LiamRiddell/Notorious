@@ -7,8 +7,7 @@
  * are made. An agent connects with its own key, so no address is given out here. Finishing opens
  * the new board, or Home when the project was skipped.
  */
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { useToastClearAbove } from "./toastClearAbove.ts";
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { Nui, type NuiAction } from "@notorious/ui/kit";
 import { type RowActionInput, rowActions } from "./buttonRow.tsx";
 import type { AppSnapshot } from "./types.ts";
@@ -117,13 +116,9 @@ function OnboardingScreen(props: OnboardingProps): ReactNode {
         actions={actions}
       />
     );
-  // A toast after a crash stands above the step's buttons, never over them (#3971).
-  const screen = useRef<HTMLElement>(null);
-  useToastClearAbove(screen);
   return (
     <div className="nui-workspace">
       <main
-        ref={screen}
         className="nui-lifted flex min-h-0 flex-1 flex-col p-[var(--page-padding)]"
         aria-label={translate("welcome.getStarted")}
       >

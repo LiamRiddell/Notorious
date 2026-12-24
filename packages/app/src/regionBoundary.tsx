@@ -30,6 +30,7 @@ import { useCrashWords, useScreenParts } from "./crashParts.tsx";
 import { watchReport } from "./pageWatch.ts";
 import { CoreFailure } from "./coreFailure.tsx";
 import { useAppStore } from "./store/appStore.ts";
+import { useSetupShowing } from "./setupShowing.ts";
 
 /**
  * Where a boundary reports: the watchdog's hold, or a stand-in in tests and stories.
@@ -107,9 +108,12 @@ const ScreenPart = inVaultMessages(
 
 /**
  * "Notorious recovered. Your work is safe." once, after the host reloaded the page to recover it:
- * the second script's notice follows the watchdog.
+ * the second script's notice follows the watchdog. The first setup is over before it is said
+ * (#4212); asked here, as the second script has no store to ask.
  */
 export function RecoveredNotice(): ReactNode {
+  const setup = useSetupShowing();
+  if (setup) return null;
   return <ScreenPart draw={(parts, words) => <parts.RecoveredNotice words={words} />} />;
 }
 

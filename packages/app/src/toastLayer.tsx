@@ -3,10 +3,12 @@
  * Where toasts float, and how they step aside for a dialog. A toast sits above the page, so an
  * open dialog or sheet (the kit marks both `aria-modal`) would have a toast over its buttons,
  * taking their clicks (#483). While one is open, toasts are shelved: not drawn, and whatever
- * timer would take them away waits, so they come back as they were when the dialog closes.
+ * timer would take them away waits, so they come back as they were when the dialog closes. The
+ * first setup shelves them the same way until it is done (#4212).
  */
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSetupShowing } from "./setupShowing.ts";
 import { holdStack } from "./toastHold.ts";
 import { watchStackEmptied, watchStackEscape } from "./toastKeys.ts";
 import { leaveInPlace, watchStackGlide } from "./toastMotion.ts";
@@ -89,18 +91,19 @@ export function toastStack(): HTMLElement | null {
 }
 
 /**
- * Toasts in the one stack at the bottom of the window, shelved while a modal is open. Only the
- * toasts take the pointer, never the band around them.
+ * Toasts in the one stack at the bottom of the window, shelved while a modal is open or the
+ * first setup shows. Only the toasts take the pointer, never the band around them.
  */
 export function ToastLayer(
   props: { readonly children: ReactNode; readonly role?: "status" },
 ): ReactNode {
-  const shelved = useModalOpen();
-  return <ToastBand shelved={shelved} {...props} />;
+  const modal = useModalOpen();
+  const setup = useSetupShowing();
+  return <ToastBand shelved={modal || setup} {...props} />;
 }
 
 /**
- * The band itself, given whether a modal has shelved it.
+ * The band itself, given whether a modal or the first setup has shelved it.
  */
 export function ToastBand(
   props: { readonly shelved: boolean; readonly children: ReactNode; readonly role?: "status" },

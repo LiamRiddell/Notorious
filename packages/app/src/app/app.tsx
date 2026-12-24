@@ -42,7 +42,13 @@ import { bridgeRecipes, withRecipes } from "../recipePalette.ts";
 import { LaunchScreen } from "../launchScreen.tsx";
 import { CrashNotice } from "../crashNotice.tsx";
 import { RecoveredNotice, RegionBoundary } from "../regionBoundary.tsx";
-import { ReloadToast, updateMenuEntries, UpdateToast, WhatsNewSheet } from "../whatsNew.tsx";
+import {
+  notesOpenThemselves,
+  ReloadToast,
+  updateMenuEntries,
+  UpdateToast,
+  WhatsNewSheet,
+} from "../whatsNew.tsx";
 import { CloseConfirm, closeWarning } from "../closeConfirm.tsx";
 import { SkippedToast } from "../vaultHealth.tsx";
 import { PopupMenu } from "../overlays.tsx";
@@ -153,7 +159,8 @@ export function App(props: { readonly bridge: Bridge }): ReactNode {
   // What's new: open from the main menu, or by itself once after a new version first runs.
   const [notesOpen, setNotesOpen] = useState(false);
   const notes = app?.whatsNew ?? null;
-  const showNotes = notesOpen || (notes?.unseen === true && app?.vault !== null);
+  const notesDue = useAppStore(notesOpenThemselves);
+  const showNotes = notesOpen || notesDue;
   const runApp = (command: string) =>
     void bridge.command(command, {}, APP_SNAPSHOT).then(
       (snapshot) => useAppStore.getState().setApp(snapshot),

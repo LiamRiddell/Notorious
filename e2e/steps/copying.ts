@@ -9,7 +9,14 @@ import { eventually } from "#test-kit";
 import { type BoardMoment, contentsOf, difference, type Places } from "../runner/boardContents.ts";
 import { type StepTable } from "../runner/steps.ts";
 import type { World } from "../runner/world.ts";
-import { FAQ, fitToScreen, makeRichBoard, PICTURE, pressBlock, selectBlocks } from "./richBoard.ts";
+import {
+  FAQ,
+  fitToScreen,
+  makeRichBoard,
+  PICTURE,
+  pressBlock,
+  selectBlocks,
+} from "../runner/richBoard.ts";
 
 /**
  * The blocks `ids` of `moment` and none of its lines.

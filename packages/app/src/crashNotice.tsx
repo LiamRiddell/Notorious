@@ -31,7 +31,7 @@ export interface CrashReport {
  * The toast's words: the restart's when Windows started Notorious again, the crash's otherwise.
  * "Your work was saved" is said only when there is a vault, which keeps every change before it
  * counts: with none (the welcome screens) there is no work, and the words say only what happened
- * (#3971).
+ * (#3971). A vault made after the crash changes nothing: the words are of the moment it was told.
  */
 export function crashNoticeTitle(
   crash: CrashReport,
@@ -67,8 +67,8 @@ interface CrashNoticeProps {
   readonly crash: CrashReport | null | undefined;
   readonly version: string;
   /**
-   * Whether a vault is open, which decides whether the words say the work was saved. Taken as
-   * open when left out.
+   * Whether a vault is open, which decides, when the crash is first told, whether the words say the
+   * work was saved. Taken as open when left out.
    */
   readonly hasVault?: boolean | undefined;
   /**
@@ -93,6 +93,10 @@ function CrashNoticeBody(props: CrashNoticeProps): ReactNode {
   // What Details shows, kept while its dialog is open, after the toast has gone.
   const [details, setDetails] = useState<CrashFacts | null>(null);
   const crash = props.crash ?? null;
+  // Whether there was a vault when the crash was first told: the notice waits for the first setup,
+  // which makes one, and that vault had no work to save (#4212).
+  const [hadVault, setHadVault] = useState<boolean | null>(null);
+  if (crash !== null && hadVault === null) setHadVault(props.hasVault !== false);
   // Details and the close button both take the toast away, and the core forgets the crash. With
   // Details open, it forgets once Details closes: marked seen first, the crash log would have
   // nothing since the last seen left for Details to show (#1272).
@@ -104,7 +108,7 @@ function CrashNoticeBody(props: CrashNoticeProps): ReactNode {
     <ToastLayer>
       <Nui.Toast
         tone="neutral"
-        title={say(crashNoticeTitle(crash, props.hasVault !== false))}
+        title={say(crashNoticeTitle(crash, hadVault === true))}
         action={say("vaultHealth.details")}
         onAction={() => {
           setDetails(crashFacts(crash, props.version));
