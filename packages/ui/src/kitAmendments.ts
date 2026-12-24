@@ -683,8 +683,9 @@ export const TITLE_STRIP_CSS: string = [
  */
 export const DIALOG_CSS: string = [
   ":root .nui-overlay.nui-scrim:has(.nui-dialog, .nui-sheet)::before { background: var(--scrim-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }",
-  // The workspace already starts under the title bar row, and the app makes it the overlay's
-  // positioned ancestor (the narrow drawer needs that), so the scope's own `topbar-height` offset
+  // The workspace already starts under the title bar row, and the overlay's positioned ancestor is
+  // inside it: the page's card for a dialog drawn in a page (Settings), the workspace itself
+  // otherwise (vault home; the narrow drawer needs that). The scope's own `topbar-height` offset
   // would count the strip twice and leave the panel's top 40 undimmed (#3879).
   ':root .nui-workspace .nui-overlay[data-scope="workspace"]:not([data-position="fixed"]) { top: 0; }',
   ':root .nui-dialog[data-dialog-width="lg"] { --nui-dialog-width: var(--dialog-width-lg); }',

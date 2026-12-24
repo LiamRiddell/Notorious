@@ -441,11 +441,14 @@ Deno.test("site: every page is complete and none holds a leftover placeholder", 
 const PENDING_MEDIA = /^media\/(hero|clip[123])\.(webm|mp4)$/;
 
 /**
- * The outside documentation a blog post may link to as the source of a claim about somebody else's
- * tool. Every other page links to our own addresses alone.
+ * The outside pages a blog post may link to as the source of a claim about somebody else's tool:
+ * its documentation, and what its own makers announced about it. Every other page links to our own
+ * addresses alone.
  */
 const POST_SOURCES = [
   "https://docs.deno.com/",
+  "https://deno.com/blog/",
+  "https://github.com/denoland/deno/issues/37030",
   "https://www.electronjs.org/docs/",
   "https://v2.tauri.app/",
   "https://jsoncanvas.org/",

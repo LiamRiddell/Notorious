@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.41 (2026-12-24)
+
+### Changed
+
+- The post on building a Deno desktop app now says the Deno team is joining Cloudflare, maintains the runtime until October 2027 and plans no new features, and that we haven't decided what that means for Notorious.
+
 ## 0.35.40 (2026-12-24)
 
 ### Fixed

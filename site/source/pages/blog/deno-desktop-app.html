@@ -2,6 +2,7 @@
 <!-- description: A real deno desktop app on Windows, macOS and Linux: its layout, permissions, builds and installers, and when to pick Electron or Tauri instead. -->
 <!-- nav: blog -->
 <!-- published: 2026-12-23 -->
+<!-- updated: 2026-12-24 -->
 <style>
 .prose .prose-block h3 {
   font-size: clamp(calc(var(--space-unit) * 5), 1.6vw, calc(var(--space-unit) * 6));
@@ -94,6 +95,11 @@
 
         <div class="prose-block">
           <p>We have. Notorious, a local first canvas where people and agents work on the same board, is a deno desktop app in public alpha. Windows is the system we test by hand. The Linux packages were started under WSL, and an automated check has started the app on a Mac, but no person has used the Mac downloads yet. Here is what it looks like inside, what broke, and where we would send you elsewhere.</p>
+        </div>
+
+        <div class="prose-block">
+          <p>One thing to know before you pick it. On October 9, 2026 the Deno team <a href="https://deno.com/blog/cloudflare">said they're joining Cloudflare</a>. They plan to <a href="https://github.com/denoland/deno/issues/37030">maintain the runtime until October 2027</a>, with monthly releases of bug fixes and security updates and no new features, and then they'll end their development of it. Deno stays open source, and they welcome anyone who wants to continue it. On October 21 they said they're <a href="https://github.com/denoland/deno/issues/37030#issuecomment-6310897867">working on getting Deno into a foundation</a>, with no news to share yet.</p>
+          <p>None of that mentions <code>deno desktop</code>. Someone asked them about it on October 19, and as of December 24 we haven't found an answer, so we don't know what happens to it. We build on it today and we haven't decided what we'll do about that.</p>
         </div>
 
         <div class="prose-block">
