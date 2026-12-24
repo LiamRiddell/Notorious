@@ -26,6 +26,7 @@ import { commitsAsked } from "../scripts/affectedReplay.ts";
 import { runOptions } from "../scripts/screenshotFiles.ts";
 import { parseRunArguments } from "../scripts/interactionTests.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * Runs git in a folder and answers its output.
  */
@@ -86,7 +87,7 @@ async function withRepository(
     const root = new URL(`file:///${folder.replaceAll("\\", "/")}/`);
     await body(folder, root, base);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 
@@ -139,7 +140,7 @@ Deno.test("affected run: a folder that is no git repository gives every story", 
     const answer = await affectedSince(new URL(`file:///${folder.replaceAll("\\", "/")}/`), "HEAD");
     assertEquals(answer.mode, "full");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

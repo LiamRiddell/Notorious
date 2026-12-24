@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   ArgumentError,
   InvalidOperationError,
@@ -195,7 +195,7 @@ Deno.test("checkAppImageTool: a missing file and a file that is not the pinned r
     await Deno.writeTextFile(fake, "not the tool");
     await assertRejects(() => checkAppImageTool(fake), InvalidOperationError, "checksum differs");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -285,7 +285,7 @@ Deno.test("buildLinuxInstallers: dpkg-deb packs the staged tree and the AppImage
       "notorious-0.35.3-linux-x64.deb.sha256",
     ]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -321,7 +321,7 @@ Deno.test("buildLinuxInstallers: a failing dpkg-deb leaves no half file or stagi
       "menu entry",
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   const empty = await fakeRepository(false);
   try {
@@ -331,7 +331,7 @@ Deno.test("buildLinuxInstallers: a failing dpkg-deb leaves no half file or stagi
       "run deno task package:linux first",
     );
   } finally {
-    await Deno.remove(empty, { recursive: true });
+    await removeWithRetry(empty);
   }
 });
 
@@ -342,6 +342,6 @@ Deno.test("buildLinuxInstallers: off Linux, with the real tools, it refuses befo
     await assertRejects(() => buildLinuxInstallers(root), InvalidOperationError, "on Linux");
     assertEquals(await names(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -6,6 +6,7 @@ import { startFeedbackServer } from "../server.ts";
 import { VariationStore } from "../variationStore.ts";
 import { capture } from "./fixtures.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ORIGIN = "http://127.0.0.1:47400";
 
 type Call = (
@@ -36,7 +37,7 @@ async function withServer(
     await run({ call, variations: new VariationStore(root), root });
   } finally {
     await server.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

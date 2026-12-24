@@ -27,6 +27,7 @@ import { jsonNames } from "../files.ts";
 import { FeedbackStore } from "../store.ts";
 import { git, snapshotTree } from "../../devLoop/snapshot.ts";
 
+import { removeWithRetry } from "#test-kit";
 const PASSING: CheckRunner = () =>
   Promise.resolve([{ name: "format", passed: true, output: "" }, {
     name: "lint",
@@ -102,7 +103,7 @@ async function withRepository(test: (fixture: Fixture) => Promise<void>): Promis
       message: async () => await git(root, ["log", "-1", "--format=%B"]),
     });
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -725,7 +726,7 @@ Deno.test("the change store: openFiles names the files of open records and skips
     await Deno.writeTextFile(join(root, "changes", "fb-abcdef12-ffffff.json"), "{ not json");
     assertEquals([...await store.openFiles()].sort(), ["dir/y.ts", "x.ts"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -785,7 +786,7 @@ Deno.test("the change store: runs extend an open record, hand edits are skipped,
     assertEquals(hostile.files, ["__proto__", "constructor"]);
     assertEquals(Object.hasOwn({}, "files"), false);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -800,7 +801,7 @@ Deno.test("git runs with literal paths and answers plain words when it cannot st
       Error,
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -940,7 +941,7 @@ Deno.test("jsonNames: a missing folder, and a path below a file, each hold no na
     assertEquals(await jsonNames(join(root, "file", "below")), []);
     assertEquals(await jsonNames(root), ["kept.json"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -955,10 +956,56 @@ Deno.test("git: a command that quits early is a result, and one that runs too lo
       TimeoutError,
       "too long",
     );
-    // The stopped git's own child still holds the folder until its sleep ends.
-    await new Promise((done) => setTimeout(done, 2_500));
+    // What git started (the alias's shell and its sleep) is not git and goes on for a moment; the
+    // folder is let go when they end, so the removal tries again for a bounded time.
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
+  }
+});
+
+/**
+ * Starts `run` with every process it starts through `Deno.Command` watched, and hands it a
+ * function that says whether the first of them has ended yet.
+ */
+async function watchingFirstProcess<Result>(
+  run: (firstEnded: () => boolean) => Promise<Result>,
+): Promise<Result> {
+  const original = Deno.Command.prototype.spawn;
+  let ended = false;
+  let watched = false;
+  const watching = function (this: Deno.Command): Deno.ChildProcess {
+    const child = original.call(this);
+    if (!watched) {
+      watched = true;
+      child.status.then(() => ended = true, () => ended = true);
+    }
+    return child;
+  };
+  Reflect.set(Deno.Command.prototype, "spawn", watching);
+  try {
+    return await run(() => ended);
+  } finally {
+    Reflect.set(Deno.Command.prototype, "spawn", original);
+  }
+}
+
+Deno.test("git: a run that is too long is refused once git itself has ended, so its folder is let go (#4008)", async () => {
+  const root = await Deno.makeTempDir({ prefix: "devfeedback-git-" });
+  try {
+    await git(root, ["init", "-q"]);
+    await watchingFirstProcess(async (firstEnded) => {
+      let refusal: unknown = null;
+      try {
+        await runGit(root, ["-c", "alias.slow=!sleep 2", "slow"], { timeoutMs: 300 });
+      } catch (error) {
+        refusal = error;
+      }
+      // Read as the refusal reaches the caller: git is still running then if it was not waited for.
+      assertInstanceOf(refusal, TimeoutError);
+      assert(firstEnded(), "the refusal was told while git was still running");
+    });
+  } finally {
+    await removeWithRetry(root);
   }
 });
 

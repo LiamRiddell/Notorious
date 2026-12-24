@@ -53,6 +53,7 @@ export {
   cardMapLook,
   drawBoxBorder,
   drawCardShape,
+  markMapLook,
   type OwnLook,
   plainName,
   type ScenePicture,

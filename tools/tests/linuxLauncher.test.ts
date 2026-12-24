@@ -7,7 +7,7 @@
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { ArgumentError } from "@notorious/validation/errors";
 import {
   appRunScript,
@@ -95,7 +95,7 @@ async function runLauncher(script: string, inherited?: string): Promise<string> 
     }).output();
     return new TextDecoder().decode(output.stdout).trim();
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 
@@ -166,7 +166,7 @@ async function runLibraryCheck(
       dialogs,
     };
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

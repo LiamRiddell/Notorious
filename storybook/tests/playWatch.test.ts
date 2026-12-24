@@ -6,7 +6,7 @@
  * channel; the job is driven with stand-in pages, so no browser is needed.
  */
 import { assert, assertEquals } from "@std/assert";
-import { NUMERIC_EDGES, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { NUMERIC_EDGES, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   PLAY_RECORD,
   PLAY_RESULT,
@@ -301,6 +301,6 @@ Deno.test("screenshots: --update writes no baseline of a story whose play failed
     assertEquals(played.written, true);
     assertEquals(await baselineFiles(), ["b--two.light.png"]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

@@ -14,6 +14,7 @@ import { readStreamLine } from "../claudeStream.ts";
 import { fixNote, promptFor } from "../prompts.ts";
 import { git, isSafePath, restoreFiles, snapshotTree, touchedBetween } from "../snapshot.ts";
 
+import { removeWithRetry } from "#test-kit";
 async function repository(): Promise<string> {
   const root = await Deno.makeTempDir({ prefix: "devloop-test-" });
   await git(root, ["init", "-q"]);
@@ -128,7 +129,7 @@ Deno.test("snapshots: a change is found whatever made it, undo puts it back, a l
     assertEquals(await Deno.readTextFile(join(root, "a.txt")), "mine\n");
     assert(!(await Deno.stat(join(root, "new.txt")).then(() => true, () => false)));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -149,7 +150,7 @@ Deno.test("snapshots: with autocrlf on and CRLF files, as on a hosted Windows ru
     assertEquals(await Deno.readTextFile(join(root, "crlf.txt")), "one\r\n");
     assertEquals((await git(root, ["status", "--porcelain"])).trim(), "");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -211,8 +212,8 @@ Deno.test("loop: a message is claimed, worked, reported and fixed, then Undo put
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -251,8 +252,8 @@ Deno.test("loop: a run that fails or crashes is reported and the item stays with
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -290,7 +291,7 @@ Deno.test("undo: a file the owner edited after the run is skipped and named, whe
       assertEquals(await Deno.readTextFile(join(root, name)), "owner\n");
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -339,8 +340,8 @@ Deno.test("loop: a file the owner changes during a run is not the agent's, so Un
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -418,8 +419,8 @@ Deno.test("loop: the owner's incident, a lint tidy in an unrelated test, is put 
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -485,8 +486,8 @@ Deno.test("loop: Stop ends the run, closes its steps, keeps the files and sets t
     stop.abort();
     await loop;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -533,7 +534,7 @@ Deno.test("loop: a crash in the middle of a run ends its open step as failed", a
     stop.abort();
     await loop;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });

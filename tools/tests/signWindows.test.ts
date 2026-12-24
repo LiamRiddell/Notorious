@@ -18,7 +18,7 @@ import {
 } from "@std/assert";
 import { join } from "@std/path";
 import { join as joinWindows } from "@std/path/windows";
-import { PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { check, fieldsOf, list, text } from "@notorious/validation";
 import { BUILD_FOLDER, PACKAGE_FILES, packageWindows } from "../packageWindows.ts";
 import { zipArchive } from "../zipArchive.ts";
@@ -435,7 +435,7 @@ Deno.test("signBuild: signs the launcher and the library, then verifies them, wi
     assert(!icon.endsWith(MARK), "the icon is not code and is left alone");
     assertEquals(await namesIn(join(root, "dist")), ["notorious"], "the PFX folder is gone");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -461,7 +461,7 @@ Deno.test("signBuild: a failed signing is refused, the password is hidden and th
     assertEquals(calls.map((call) => call.args[0]), ["sign"], "nothing is verified");
     assertEquals(await namesIn(join(root, "dist")), ["notorious"], "the PFX folder is gone");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -483,7 +483,7 @@ Deno.test("signBuild: a signature that does not verify is refused", async () => 
     );
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -503,7 +503,7 @@ Deno.test("signBuild: a missing signtool is refused before a certificate is writ
     );
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -529,7 +529,7 @@ Deno.test("packageWindows: a signed build is zipped from the signed files, byte 
     const exe = entries.find((entry) => entry.name === "notorious.exe");
     assert(new TextDecoder().decode(exe?.content).endsWith(MARK), "the zip holds the signed exe");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -541,7 +541,7 @@ Deno.test("packageWindows: without signing settings the build is packed unsigned
     const exe = await Deno.readTextFile(join(root, BUILD_FOLDER, "notorious.exe"));
     assert(!exe.endsWith(MARK));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -564,7 +564,7 @@ Deno.test("packageWindows: a build that cannot be signed writes no zip and no ch
     );
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -586,7 +586,7 @@ Deno.test("packageWindows: an unknown file in the build is refused before anythi
     );
     assertEquals(calls, [], "signtool was never run");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -669,8 +669,8 @@ Deno.test("signing with a real process: paths with spaces reach signtool whole, 
       [],
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
-    await Deno.remove(tool.folder, { recursive: true });
+    await removeWithRetry(root);
+    await removeWithRetry(tool.folder);
   }
 });
 
@@ -697,8 +697,8 @@ Deno.test("signing with a real process: a wrong password ends the build with not
     const exe = await Deno.readTextFile(join(root, BUILD_FOLDER, "notorious.exe"));
     assert(!exe.includes("SIGNED"), "a failed signing leaves the file as it was");
   } finally {
-    await Deno.remove(root, { recursive: true });
-    await Deno.remove(tool.folder, { recursive: true });
+    await removeWithRetry(root);
+    await removeWithRetry(tool.folder);
   }
 });
 
@@ -720,8 +720,8 @@ Deno.test("signing with a real process: a timestamp server that cannot be reache
     }, { FAKE_SIGNTOOL_NO_TIMESTAMP: "1" });
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
-    await Deno.remove(tool.folder, { recursive: true });
+    await removeWithRetry(root);
+    await removeWithRetry(tool.folder);
   }
 });
 
@@ -745,7 +745,7 @@ Deno.test("signing with a real process: a tool named but missing is refused, and
     );
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

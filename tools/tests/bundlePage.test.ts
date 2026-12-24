@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join, toFileUrl } from "@std/path";
-import { PATH_ESCAPES } from "#test-kit";
+import { PATH_ESCAPES, removeWithRetry } from "#test-kit";
 import {
   BUNDLED_LICENSES,
   ensureFolder,
@@ -52,7 +52,7 @@ Deno.test("bundlePage: the generated folder is made when missing and kept when t
     await ensureFolder(folder);
     assert((await Deno.readTextFile(join(folder, "page.js"))) === "kept", "nothing in it is lost");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -65,7 +65,7 @@ Deno.test("bundlePage: a scratch file never written is passed over; one written 
     await removeScratch(scratch);
     await assertRejects(() => Deno.stat(scratch), Deno.errors.NotFound);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -107,7 +107,7 @@ Deno.test("bundlePage: a file reached by a spelling in other cases is named as t
     else assertThrows(() => onDisk(other), Deno.errors.NotFound);
     assertEquals(onDisk(toFileUrl(file)), Deno.realPathSync(file));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

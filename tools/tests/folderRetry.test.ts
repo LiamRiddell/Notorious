@@ -3,6 +3,7 @@
  * folderRetry.ts): a refusal that passes is tried again within a limit; nothing else is.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
+import { toFileUrl } from "@std/path";
 import {
   isTransientRemoval,
   isTransientRename,
@@ -206,4 +207,11 @@ Deno.test("the test kit gives tests the same removal and move", async () => {
   const kit = await import("#test-kit");
   assertEquals(kit.removeWithRetry, removeWithRetry);
   assertEquals(kit.renameWithRetry, renameWithRetry);
+});
+
+Deno.test("removeWithRetry: a folder given as a URL is removed too", async () => {
+  const folder = await Deno.makeTempDir({ prefix: "folder-retry-url-" });
+  await Deno.writeTextFile(`${folder}/file.txt`, "x");
+  await removeWithRetry(toFileUrl(`${folder}/`));
+  await assertRejects(() => Deno.stat(folder), Deno.errors.NotFound);
 });

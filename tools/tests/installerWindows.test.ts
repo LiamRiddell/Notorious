@@ -31,6 +31,7 @@ import {
 } from "../installerWindows.ts";
 import { PACKAGE_FILES } from "../packageWindows.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ROOT = "C:\\work\\notorious";
 
 Deno.test("windowsSetupName: named for the version and refused for a hostile one", () => {
@@ -238,7 +239,7 @@ Deno.test({
         "notorious-0.35.3-windows-x64-setup.exe.sha256",
       ]);
     } finally {
-      await Deno.remove(root, { recursive: true });
+      await removeWithRetry(root);
     }
   },
 });
@@ -281,7 +282,7 @@ Deno.test({
       for await (const entry of Deno.readDir(join(root, "dist"))) left.push(entry.name);
       assertEquals(left, ["notorious"]);
     } finally {
-      await Deno.remove(root, { recursive: true });
+      await removeWithRetry(root);
     }
     const empty = await fakeRepository("0.35.3", false);
     try {
@@ -291,7 +292,7 @@ Deno.test({
         "incomplete",
       );
     } finally {
-      await Deno.remove(empty, { recursive: true });
+      await removeWithRetry(empty);
     }
   },
 });

@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.37 (2026-12-23)
+
+### Fixed
+
+- The minimap no longer draws a pen drawing or a block of text as a solid black block. Each is now a light outline of its box, so a sticky you circled with the pen can still be seen on the map.
+
 ## 0.35.36 (2026-12-23)
 
 ### Fixed

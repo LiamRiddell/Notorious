@@ -12,6 +12,7 @@ import {
 import { printError } from "../terminal.ts";
 import { PAGE_LAYER_ORDER } from "../kitPatches.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * Why Tailwind's command line cannot run from this repository's folder, or null when it can: a
  * test that needs it is skipped with this said, not failed (#1372).
@@ -116,7 +117,7 @@ async function compileProbe(classes: string): Promise<string> {
     assert(output.success, new TextDecoder().decode(output.stderr));
     return await Deno.readTextFile(`${folder}/output.css`);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

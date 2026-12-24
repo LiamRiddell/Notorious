@@ -6,6 +6,7 @@ import {
   PATH_ESCAPES,
   present,
   PROTOTYPE_WORDS,
+  removeWithRetry,
   TEXT_EDGES,
   VALUE_EDGES,
 } from "#test-kit";
@@ -335,7 +336,7 @@ Deno.test("static server: serves files from its folder on 127.0.0.1 only", async
       await server.close();
     }
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

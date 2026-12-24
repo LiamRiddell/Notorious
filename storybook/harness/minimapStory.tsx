@@ -9,7 +9,8 @@
 import { STICKY } from "@notorious/plugin-stickies/model";
 import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import type { MinimapBlock } from "@notorious/canvas";
-import { FRAME, NOTE } from "@notorious/model/blocks";
+import { FRAME, NOTE, TEXT } from "@notorious/model/blocks";
+import { STROKE } from "@notorious/plugin-drawings/model";
 import { SHAPE } from "@notorious/plugin-shapes/model";
 import { BoardMinimap, type MinimapSource } from "../../packages/app/src/boardMinimap.tsx";
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
@@ -22,6 +23,11 @@ export interface MinimapStoryArgs {
    * How many blocks the board holds.
    */
   readonly blocks: number;
+  /**
+   * Whether the first frame's sticky is circled with the pen and a block of text sits under its
+   * note (#4115): the two blocks the map draws as light outlines over the others.
+   */
+  readonly annotated?: boolean;
 }
 
 /**
@@ -61,14 +67,26 @@ export function minimapBoard(count: number): MinimapBlock[] {
 }
 
 /**
+ * The pen circle round the first sticky and a block of text under the first note, which the map
+ * must show without hiding the sticky or the note (#4115).
+ */
+export const ANNOTATIONS: readonly MinimapBlock[] = Object.freeze([
+  { kind: STROKE.kind, x: -20, y: 20, w: 300, h: 300, style: {} },
+  { kind: TEXT.kind, x: 320, y: 400, w: 400, h: 60, style: {} },
+]);
+
+/**
  * The minimap over an empty board area, reading `blocks` blocks.
  */
 export function MinimapStory(args: MinimapStoryArgs): ReactNode {
   const surface = useRef<HTMLDivElement>(null);
   const source = useMemo((): MinimapSource => {
-    const board = minimapBoard(args.blocks);
+    const board = [
+      ...minimapBoard(args.blocks),
+      ...(args.annotated === true ? ANNOTATIONS : []),
+    ];
     return { drawnBlocks: () => board };
-  }, [args.blocks]);
+  }, [args.blocks, args.annotated]);
   useLayoutEffect(() => {
     useBoardStore.getState().setCamera(MINIMAP_STORY_CAMERA);
   }, []);

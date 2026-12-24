@@ -355,3 +355,51 @@ async function minimapWheelAndKeys(map: HTMLElement): Promise<void> {
   await cameraSettled();
   expectTrue(cameraNow().x > keyed.x, "ArrowRight moved the view right");
 }
+
+/**
+ * The color of the pixel under a map point, in CSS pixels, as red, green and blue and its alpha.
+ */
+function pixelAt(x: number, y: number): readonly number[] {
+  const canvas = mapCanvas();
+  const context = canvas.getContext("2d");
+  if (context === null) throw new StoryCheckError("the map has no 2D context");
+  const ratio = canvas.width / MAP_SIZE.width;
+  return [...context.getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data];
+}
+
+/**
+ * A color token of the page as red, green and blue.
+ */
+function tokenChannels(token: string): readonly number[] {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const probe = document.createElement("canvas").getContext("2d");
+  if (probe === null) throw new StoryCheckError("no 2D context to read a token with");
+  probe.fillStyle = value;
+  probe.fillRect(0, 0, 1, 1);
+  return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+
+/**
+ * A sticky circled with the pen is still on the map (#4115): the pixel at the middle of the circled
+ * sticky is the sticky's paper, which a filled box of the circle's size drew over in the pen's ink.
+ * The map's ring says where the board is on the map (its camera and size are the story's), so the
+ * middle of the sticky is found from it.
+ */
+export async function minimapCircledSticky(): Promise<void> {
+  await mapReady();
+  const [x = 0, y = 0, w = 0] = ring();
+  const view = { w: 1280 / MINIMAP_STORY_CAMERA.zoom };
+  const scale = w / view.w;
+  // The first sticky: 220 square at (40, 60) in the first frame, which sits at the board's origin.
+  const middle = {
+    x: x + (40 + 110 - MINIMAP_STORY_CAMERA.x) * scale,
+    y: y + (60 + 110 - MINIMAP_STORY_CAMERA.y) * scale,
+  };
+  const paper = tokenChannels("--board-sticky-light-yellow");
+  const found = pixelAt(middle.x, middle.y);
+  const gap = [0, 1, 2].reduce((sum, at) => sum + Math.abs((found[at] ?? 0) - (paper[at] ?? 0)), 0);
+  expectTrue(
+    gap <= 12 && found[3] === 255,
+    `the circled sticky shows its paper (${found.join(" ")}, wanted ${paper.join(" ")})`,
+  );
+}

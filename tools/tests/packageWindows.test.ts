@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { present, PROTOTYPE_WORDS } from "#test-kit";
+import { present, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { FEEDBACK_MARKER } from "../devFeedback/marker.ts";
 import {
   BUILD_FOLDER,
@@ -83,7 +83,7 @@ Deno.test("packageWindows: the zip holds exactly the packed files, with its chec
     assertEquals(checksum, await checksumText(archive, "notorious-0.7.0-windows-x64.zip"));
     assertMatch(checksum, /^[0-9a-f]{64} {2}notorious-0\.7\.0-windows-x64\.zip\n$/);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -105,7 +105,7 @@ Deno.test("packageWindows: WebView2 profiles and the build's markers are never p
     assertEquals(names.length, PACKAGE_FILES.length, "only the listed files are packed");
     assert(!names.some((name) => /webview2|EBWebView|Local State|^\./i.test(name)));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -122,7 +122,7 @@ Deno.test("packageWindows: an unknown file in the build is refused and nothing i
     assert(error.message.includes("trick.exe.WebView2 in"), "a file named like a profile is named");
     assertEquals(await namesIn(join(root, "dist")), ["notorious"], "no zip or checksum");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -140,20 +140,20 @@ Deno.test("packageWindows: a missing launcher or the license missing is refused"
     );
     assertEquals(await namesIn(join(root, "dist")), ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
 Deno.test("packageWindows: no build folder at all names every file the build should have made", async () => {
   const root = await fakeRepository();
   try {
-    await Deno.remove(join(root, BUILD_FOLDER), { recursive: true });
+    await removeWithRetry(join(root, BUILD_FOLDER));
     const error = await assertRejects(() => packageWindows(root), Error, "cannot be packed");
     for (const name of ["notorious.exe", "notorious.dll", "AppIcon.ico"]) {
       assert(error.message.includes(`${name} is missing`), `${name} is named`);
     }
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -167,19 +167,19 @@ Deno.test("packageWindows: a version that does not match, or 0.0.0, is refused",
     );
     assertEquals(await desktopVersion(root, "0.7.0"), "0.7.0");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   const unreleased = await fakeRepository("0.0.0");
   try {
     await assertRejects(() => packageWindows(unreleased), Error, "names no release");
   } finally {
-    await Deno.remove(unreleased, { recursive: true });
+    await removeWithRetry(unreleased);
   }
   const malformed = await fakeRepository("0.7.0-beta");
   try {
     await assertRejects(() => packageWindows(malformed), Error, "not a version");
   } finally {
-    await Deno.remove(malformed, { recursive: true });
+    await removeWithRetry(malformed);
   }
 });
 
@@ -291,6 +291,6 @@ Deno.test("packageWindows: hostile: a build that holds the dev feedback marker i
     await assertRejects(() => packageWindows(root), Error, "dev feedback marker");
     assertEquals(await namesIn(join(root, "dist")), ["notorious"], "no zip or checksum");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

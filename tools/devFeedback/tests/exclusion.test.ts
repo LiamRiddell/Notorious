@@ -17,6 +17,7 @@ import {
 } from "../exclusion.ts";
 import { FEEDBACK_MARKER } from "../marker.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ROOT = fromFileUrl(new URL("../../../", import.meta.url));
 
 Deno.test("exclusion: no file under packages or apps names the tool, its marker or its store", async () => {
@@ -42,7 +43,7 @@ Deno.test("exclusion: the check does find a source that imports the tool", async
     );
     assertEquals(await shippedSourcesNamingTheTool(root), ["packages/app/src/bad.ts"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -67,7 +68,7 @@ Deno.test("exclusion: a marker is found in text and across the seam of two reads
     );
     await refuseMarkerInBuild([path]);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -101,7 +102,7 @@ Deno.test("exclusion: the production page bundle holds no overlay, marker, store
       }
     }
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -114,7 +115,7 @@ Deno.test("exclusion: the boundary check reports a shipped source that names the
     const found = await feedbackToolViolations(root);
     assertEquals(found.map((violation) => violation.file), ["apps/desktop/main.ts"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -139,7 +140,7 @@ Deno.test("exclusion: a built folder is checked file by file, and the scan reads
       ["a.css", "b.html", "c.mjs"],
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -181,6 +182,6 @@ Deno.test("exclusion: shipped code importing any overlay file, the docked panel 
     const found = await shippedSourcesNamingTheTool(root);
     assertEquals(found.length, names.length);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

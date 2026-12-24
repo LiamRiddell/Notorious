@@ -5,6 +5,7 @@ import { cachedPlugin, newPluginCache } from "../cachedPlugin.ts";
 import { readingOfErrors, samePath } from "../incrementalBuild.ts";
 import { changesScripts } from "../../pageLive.ts";
 
+import { removeWithRetry } from "#test-kit";
 Deno.test("incremental build: a rebuild sees an edited file, keeps the rest cached, and a broken file is an error reading", async () => {
   const folder = await Deno.makeTempDir({ prefix: "devlive-build-" });
   try {
@@ -56,7 +57,7 @@ Deno.test("incremental build: a rebuild sees an edited file, keeps the rest cach
     await context.dispose();
   } finally {
     await esbuild.stop();
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

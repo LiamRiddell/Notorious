@@ -8,6 +8,7 @@ import {
 } from "../../../storybook/scripts/storybookPackages.ts";
 import { FEEDBACK_MARKER } from "../marker.ts";
 
+import { removeWithRetry } from "#test-kit";
 const REPOSITORY = fromFileUrl(new URL("../../../", import.meta.url));
 
 /**
@@ -87,7 +88,7 @@ async function servePage(): Promise<{ url: string; stop: () => Promise<void>; fo
     folder,
     stop: async () => {
       await server.shutdown();
-      await Deno.remove(folder, { recursive: true });
+      await removeWithRetry(folder);
     },
   };
 }

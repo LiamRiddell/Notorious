@@ -29,6 +29,7 @@
  *   Stage -->|ok| Outcome[Write the outcome, note the thread]
  * ```
  */
+import { endedWithin } from "./processEnd.ts";
 import { join, relative, resolve } from "@std/path";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import {
@@ -340,10 +341,14 @@ export async function runGit(
       timer = setTimeout(() => {
         child.kill();
         finished.catch((error: unknown) => loggedFallback(error, undefined, "process"));
-        reject(
-          new TimeoutError({
-            message: "Git took too long and was stopped. Nothing was committed or changed by it.",
-          }),
+        // The refusal is told once git itself has ended, for a moment at most: until then it still
+        // holds the folder it ran in, and on Windows that folder cannot be removed or moved.
+        endedWithin(child, GIT_STOP_WAIT_MS).then(() =>
+          reject(
+            new TimeoutError({
+              message: "Git took too long and was stopped. Nothing was committed or changed by it.",
+            }),
+          )
         );
       }, options.timeoutMs ?? GIT_TIMEOUT_MS);
     });
@@ -373,6 +378,11 @@ export async function runGit(
     clearTimeout(timer);
   }
 }
+
+/**
+ * The longest a stopped git is waited for, in milliseconds, before the refusal is told.
+ */
+export const GIT_STOP_WAIT_MS = 5_000;
 
 /**
  * Writes `input` to a child's standard input and closes it. A git that exited before reading it

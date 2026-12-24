@@ -162,10 +162,19 @@ Deno.test("stroke drawing: its gesture rules are a card's, touched, kept to its 
   );
   assertEquals([rules.clickEdits, rules.addDrag], [false, "ink"]);
   assertEquals(STROKE_DRAWING.kind, STROKE.kind);
+  // On the minimap a pen drawing is the light outline of its box, drawn over the cards, never a
+  // solid block of its ink (#4115).
   assertEquals(STROKE_DRAWING.mapLook(drawing(), FALLBACK_THEME), {
-    color: FALLBACK_THEME.cardForeground,
-    outline: false,
+    color: FALLBACK_THEME.border,
+    outline: true,
+    over: true,
   });
+  for (
+    const style of [{ pen: "highlighter" as const }, { fill: "red" }, { fill: "__proto__" }, {}]
+  ) {
+    const look = STROKE_DRAWING.mapLook({ style: { ...style } }, FALLBACK_THEME);
+    assertEquals([look.outline, look.over, look.color], [true, true, FALLBACK_THEME.border]);
+  }
 });
 
 Deno.test("stroke drawing: its selection line sits outside its edge, as the reference whiteboard draws it (ADR-0418)", () => {

@@ -36,6 +36,7 @@ import {
   VIEW_RING,
 } from "../src/minimap.ts";
 import { BLOCK_DRAWINGS } from "../src/blocks/registry.ts";
+import { cssColor } from "../src/overlay/overlayShapes.ts";
 import { readSceneTheme } from "../src/sceneTheme.ts";
 
 const THEME = readSceneTheme(() => "");
@@ -306,14 +307,82 @@ Deno.test("minimap painter: the picture covers the map at the layout it was draw
   assertAlmostEquals(back.y, 0);
 });
 
-Deno.test("minimap looks: every kind gives a color, and only a frame is an outline", () => {
+Deno.test("minimap items: text and pen drawings are outlines drawn after the cards, hiding nothing (#4115)", () => {
+  const circle = block(-20, -20, 300, 300, "textBlock");
+  const { items } = minimapItems([
+    circle,
+    block(0, 0, 200, 200, "sticky"),
+    block(-100, -100, 600, 600, "frame"),
+    block(300, 0, 100, 100, "note"),
+  ], THEME);
+  // The frame, then the cards, then the outline over them, whatever order the board listed them in.
+  assertEquals(items.map((item) => [item.frame, item.over === true]), [
+    [true, false],
+    [false, false],
+    [false, false],
+    [true, true],
+  ]);
+  assertEquals(items.at(-1)?.color, THEME.border, "the light gray, never the ink");
+  // Its box still counts toward the board's extent, so the map fits what it covers.
+  assertEquals(minimapItems([circle], THEME).extent, { x: -20, y: -20, w: 300, h: 300 });
+});
+
+Deno.test("minimap drawing: an outline over a sticky is a line, the sticky's tile is not covered", () => {
+  const { items, extent } = minimapItems([
+    block(0, 0, 200, 200, "sticky"),
+    block(-100, -100, 400, 400, "textBlock"),
+  ], THEME);
+  const layout = minimapLayout(extent, { width: 200, height: 200 });
+  withCanvases(() => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (context === null || !(canvas instanceof FakeCanvas)) throw new Error("no context");
+    drawItems(context, items, layout, 1);
+    const names = canvas.calls.map((call) => call.name);
+    assertEquals(names.filter((name) => name === "fillRect").length, 1, "the sticky's tile only");
+    assertEquals(names.filter((name) => name === "strokeRect").length, 1, "the box as a line");
+    // The line comes last, so nothing it surrounds is under a fill.
+    assertEquals(names.lastIndexOf("strokeRect") > names.lastIndexOf("fillRect"), true);
+  });
+});
+
+Deno.test("minimap drawing: a text or pen box under a few pixels is a small mark, never a block of ink", () => {
+  const { items, extent } = minimapItems([
+    block(0, 0, 10_000, 10_000, "sticky"),
+    block(100, 100, 40, 12, "textBlock"),
+  ], THEME);
+  const layout = minimapLayout(extent, { width: 200, height: 100 });
+  withCanvases(() => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (context === null || !(canvas instanceof FakeCanvas)) throw new Error("no context");
+    drawItems(context, items, layout, 1);
+    const fills = canvas.calls.filter((call) => call.name === "set fillStyle").map((call) =>
+      call.values[0]
+    );
+    assertEquals(fills.length, 2);
+    assertEquals(fills.at(-1), cssColor(THEME.border), "the border gray, not the text's ink");
+  });
+});
+
+Deno.test("minimap looks: hostile styles on text never reach the look", () => {
+  for (const fill of [...PROTOTYPE_WORDS, "", "#12345g", "red"]) {
+    const look = minimapLook({ ...block(0, 0, 10, 10, "textBlock"), style: { fill } }, THEME);
+    assertEquals(look, { color: THEME.border, outline: true, over: true });
+  }
+});
+
+Deno.test("minimap looks: every kind gives a color, and only a frame is an outline under the cards", () => {
   const styles: object[] = [{}, { fill: "none" }, { fill: "__proto__" }, { fill: 7 }];
   const cases = Object.entries(BLOCK_DRAWINGS).flatMap(([kind, drawing]) =>
     styles.map((style) => ({ kind, look: drawing.mapLook({ style: { ...style } }, THEME) }))
   );
   for (const { kind, look } of cases) {
     assert(Number.isInteger(look.color) && look.color >= 0, kind);
-    assertEquals(look.outline, kind === "frame", kind);
+    // A frame is an outline under the cards; text and a pen drawing are outlines over them.
+    const mark = kind === "textBlock" || kind === "stroke";
+    assertEquals(look.outline, kind === "frame" || mark, kind);
+    assertEquals(look.over === true, mark, kind);
   }
 });
 

@@ -18,6 +18,7 @@ import {
   treeHash,
 } from "../scripts/buildStamp.ts";
 
+import { removeWithRetry } from "#test-kit";
 Deno.test("picture chunks: a chunk text is read, and anything else is refused with words", () => {
   assertEquals(parseChunk("1/1"), { index: 1, count: 1 });
   assertEquals(parseChunk("3/8"), { index: 3, count: 8 });
@@ -166,7 +167,7 @@ Deno.test("build stamp: a changed, a new and a deleted file change the hash, and
     await Deno.writeTextFile(new URL("storybook/baselines/a.light.png", root), "p");
     assertEquals(await treeHash(root), start);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -190,7 +191,7 @@ Deno.test("build stamp: a missing, stale, corrupt or foreign stamp is refused by
     }
     await assertRejects(() => finishStamp(pending, build), Error, "no record");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

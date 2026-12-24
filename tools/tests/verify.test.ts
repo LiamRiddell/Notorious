@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { assertFasterThan, present } from "#test-kit";
+import { assertFasterThan, present, removeWithRetry } from "#test-kit";
 import {
   resultLine,
   runStep,
@@ -136,7 +136,7 @@ Deno.test("hostile: a test run that reads node_modules refuses by name until the
     assert(after.ok, after.output);
     assert(after.output.includes("reads"), after.output);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -285,7 +285,7 @@ Deno.test("an unformatted file fails the format gate and names the file", async 
     assert(result.output.includes("messy.ts"), result.output);
     assert(summarize([result]).includes("FAIL  format"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -298,7 +298,7 @@ Deno.test("a failing test fails the test gate and names the test", async () => {
     assert(!result.ok);
     assert(result.output.includes("adds") && result.output.includes("wrong sum"), result.output);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -335,7 +335,7 @@ Deno.test("a wrong import fails the boundary gate and names the import", async (
       result.output,
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

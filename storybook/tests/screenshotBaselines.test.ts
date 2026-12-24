@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { PATH_ESCAPES, present, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PATH_ESCAPES, present, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   type BaselineInputs,
   baselineProblems,
@@ -352,6 +352,6 @@ Deno.test("screenshot baselines: a repository with no baselines folder names eve
     assertEquals(problems.length, 2);
     assert(problems.every((problem) => problem.includes("app-screens--home")));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

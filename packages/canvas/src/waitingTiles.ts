@@ -69,11 +69,14 @@ export function tileRuns(
   for (const block of blocks) {
     if (!drawableBlock(block) || isGroupKind(block.kind)) continue;
     const look = minimapLook(block, theme);
-    const key = `${look.outline ? "frame" : "card"}:${look.color}`;
+    // An outline drawn over the cards on the map (a pen drawing, text) is a plain tile here, where
+    // nothing is drawn yet that it could hide.
+    const frame = look.outline && look.over !== true;
+    const key = `${frame ? "frame" : "card"}:${look.color}`;
     const tile = { x: block.x, y: block.y, w: block.w, h: block.h, color: look.color };
     const run = runs.get(key);
-    if (run === undefined) runs.set(key, [{ ...tile, frame: look.outline }]);
-    else run.push({ ...tile, frame: look.outline });
+    if (run === undefined) runs.set(key, [{ ...tile, frame }]);
+    else run.push({ ...tile, frame });
   }
   return runs;
 }

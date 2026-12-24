@@ -1,5 +1,10 @@
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
-import { expectPrototypeUntouched, NUMERIC_EDGES, PROTOTYPE_WORDS } from "#test-kit";
+import {
+  expectPrototypeUntouched,
+  NUMERIC_EDGES,
+  PROTOTYPE_WORDS,
+  removeWithRetry,
+} from "#test-kit";
 import * as state from "@codemirror/state";
 import { HANDOFF_KEY } from "../../packages/app/src/codemirror/secondScriptLoader.ts";
 import { LAZY_MESSAGES } from "../../packages/app/src/messages/lazy.ts";
@@ -408,7 +413,7 @@ Deno.test("the built scripts, when bundled, hold the split's promise and the sec
     // And no import of the first script's graph reaches anything of the second.
     assertEquals(await firstScriptChains(), []);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -445,7 +450,7 @@ Deno.test({
       // had kept in (about 13,700 bytes).
       assertFalse(firstText.includes("json-schema.org"), "the JSON Schema writer stayed in");
     } finally {
-      await Deno.remove(folder, { recursive: true });
+      await removeWithRetry(folder);
     }
   },
 });

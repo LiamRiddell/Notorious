@@ -70,8 +70,9 @@ export const SLICE_BLOCKS = 8_000;
 export type MinimapBlock = Pick<SceneBlock, "kind" | "x" | "y" | "w" | "h" | "style">;
 
 /**
- * One block as the minimap draws it: its rectangle, its color, and whether it is a frame,
- * drawn as an outline.
+ * One block as the minimap draws it: its rectangle, its color, whether it is drawn as an outline
+ * (`frame`, a frame or a block with no body of its own), and whether that outline is drawn over
+ * the cards instead of under them (`over`, #4115).
  */
 export interface MinimapItem {
   readonly x: number;
@@ -80,10 +81,12 @@ export interface MinimapItem {
   readonly h: number;
   readonly color: number;
   readonly frame: boolean;
+  readonly over?: boolean;
 }
 
 /**
- * The blocks to draw, frames first, and the board rectangle they cover (null for none).
+ * The blocks to draw, frames first, then the cards, then the outlines drawn over them, and the
+ * board rectangle they cover (null for none).
  */
 export interface MinimapItems {
   readonly items: readonly MinimapItem[];
@@ -128,7 +131,8 @@ export function minimapLook(block: MinimapBlock, theme: SceneTheme): MapLook {
 
 /**
  * The blocks the minimap draws from the board's blocks: the ones that can be drawn, frames
- * first so cards sit over them, and the rectangle they cover.
+ * first so cards sit over them, the outlines of pen drawings and text last so they hide nothing
+ * (#4115), and the rectangle they cover.
  */
 export function minimapItems(
   blocks: Iterable<MinimapBlock>,
@@ -136,22 +140,26 @@ export function minimapItems(
 ): MinimapItems {
   const frames: MinimapItem[] = [];
   const cards: MinimapItem[] = [];
+  const marks: MinimapItem[] = [];
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   for (const block of blocks) {
     // A group draws nothing; its members show on the map (ADR-0126).
     if (!drawableBlock(block) || isGroupKind(block.kind)) continue;
     const look = minimapLook(block, theme);
     const item = { x: block.x, y: block.y, w: block.w, h: block.h, frame: look.outline };
-    (look.outline ? frames : cards).push({ ...item, color: look.color });
+    const over = look.outline && look.over === true;
+    (over ? marks : look.outline ? frames : cards).push(
+      over ? { ...item, color: look.color, over } : { ...item, color: look.color },
+    );
     left = Math.min(left, block.x);
     top = Math.min(top, block.y);
     right = Math.max(right, block.x + block.w);
     bottom = Math.max(bottom, block.y + block.h);
   }
-  const extent = frames.length + cards.length === 0
+  const extent = frames.length + cards.length + marks.length === 0
     ? null
     : { x: left, y: top, w: right - left, h: bottom - top };
-  return { items: [...frames, ...cards], extent };
+  return { items: [...frames, ...cards, ...marks], extent };
 }
 
 /**

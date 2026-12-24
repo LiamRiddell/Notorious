@@ -6,6 +6,7 @@ import { startFeedbackServer } from "../server.ts";
 import { capture } from "./fixtures.ts";
 import { jpegBytes, pngBytes, textBytes } from "./imageFixtures.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ORIGIN = "http://127.0.0.1:47400";
 
 type Call = (
@@ -27,7 +28,7 @@ async function withServer(run: (call: Call, root: string) => Promise<void>): Pro
     await run(call, root);
   } finally {
     await server.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 

@@ -18,6 +18,7 @@ import { startCoreParts } from "../src/coreParts.ts";
 import { NO_FOLDER_DIALOG } from "../src/folderDialogPort.ts";
 import { AGENT_PORT_FILE, FALLBACK_SPAN } from "../src/agentPort.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * A free port of this computer, found by listening on port 0 and letting go of it.
  */
@@ -104,7 +105,7 @@ async function inFolder(body: (folder: string) => Promise<void>): Promise<void> 
   try {
     await body(folder);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 }
 

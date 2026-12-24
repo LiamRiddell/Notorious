@@ -86,8 +86,8 @@ async function retrying(step: () => Promise<void>, how: Retrying): Promise<void>
  * thrown at once, as is the last transient one. `remove` is `Deno.remove` unless a test stands in.
  */
 export async function removeWithRetry(
-  folder: string,
-  remove: (path: string, options: { recursive: boolean }) => Promise<void> = Deno.remove,
+  folder: string | URL,
+  remove: (path: string | URL, options: { recursive: boolean }) => Promise<void> = Deno.remove,
   attempts: number = FOLDER_ATTEMPTS,
   pauseMs: number = FOLDER_PAUSE_MS,
 ): Promise<void> {

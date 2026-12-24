@@ -18,6 +18,7 @@ import {
 import { baseCommit, baseKnownDifferences } from "../scripts/baselineChanges.ts";
 import { countLine, pictureFailed, reportLine } from "../scripts/screenshots.ts";
 
+import { removeWithRetry } from "#test-kit";
 const NAME = "app-screens--home.light.png";
 
 const differs = (differentPixels: number) => ({
@@ -191,6 +192,6 @@ Deno.test("known differences: a missing or malformed list stops the run with a t
     );
     assertEquals((await loadKnownDifferences(place("good.json"))).pictures[NAME], 3);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

@@ -27,6 +27,7 @@ import { loadContext } from "../scripts/affectedRun.ts";
 import { readByBuild } from "../scripts/affectedStories.ts";
 import { InvalidOperationError } from "@notorious/validation/errors";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * A git repository with a package file, a root config and an empty build folder.
  */
@@ -62,7 +63,7 @@ Deno.test("build reuse: a whole, stamped build of this tree is reused", async ()
     const output = await build(root);
     assertEquals(await staleReason(root, output), undefined);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -86,7 +87,7 @@ Deno.test("build reuse: an edit, a new file or a missing build file makes it sta
     }
     assertEquals(await staleReason(root, output), undefined);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -106,7 +107,7 @@ Deno.test("build reuse: a corrupt, foreign or empty stamp and an empty folder ar
     // A folder that is not there at all is stale too.
     assert((await staleReason(root, new URL("dist/nothing/", root))) !== undefined);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -162,7 +163,7 @@ Deno.test("build reuse: a build made with a switch on is never taken for a plain
     }
     assertEquals(await staleReason(root, output), undefined);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -229,7 +230,7 @@ Deno.test("build reuse: a build that began and did not finish is not reused, and
     await beginStamp(root, pending, output);
     await unlockBuild(pending);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -252,7 +253,7 @@ Deno.test("build reuse: the guarded build stamps on success and leaves no stamp 
     await assertRejects(() => guardedBuild(root, output, pending, ["no-such-command-here"]));
     assert((await staleReason(root, output)) !== undefined);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -266,7 +267,7 @@ Deno.test("build reuse: the refusal of a build of another tree is a message, not
     assert(refusal?.includes("run `deno task storybook:build` again"));
     assert((await freshBuildRefusal(root, new URL("dist/nothing/", root)))?.includes("no stamp"));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
 import { join, toFileUrl } from "@std/path";
-import { expectPrototypeUntouched, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import { ownField } from "@notorious/validation";
 import {
   isPlainCss,
@@ -244,7 +244,7 @@ Deno.test("tokens tool: a generated module is valid TypeScript with the values i
     assertEquals(generatedColors.COLOR_TOKENS["ink-alias"], "{ink}");
     assert(Object.isFrozen(generatedColors.COLOR_TOKENS.ink));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

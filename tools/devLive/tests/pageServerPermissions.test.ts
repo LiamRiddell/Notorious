@@ -2,6 +2,7 @@ import { assert, assertEquals, assertFalse, assertNotEquals } from "@std/assert"
 import { fromFileUrl, join } from "@std/path";
 import { PAGE_SERVER_PERMISSIONS } from "../../pageLive.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * The permission flags of the page server's tasks: ADR-0532 gives the chat's stream worker one
  * system reading, `hostname`, which a worker can only hold if its parent does, so the server that
@@ -64,7 +65,7 @@ Deno.test("page server: a process with these flags can read the host name for a 
     args: ["run", "--no-prompt", ...sysFlags, script],
     stdout: "piped",
     stderr: "piped",
-  }).output().finally(() => Deno.remove(folder, { recursive: true }));
+  }).output().finally(() => removeWithRetry(folder));
   assertEquals(output.code, 0, new TextDecoder().decode(output.stderr));
   const states: unknown = JSON.parse(new TextDecoder().decode(output.stdout));
   assertEquals(Reflect.get(Object(states), "hostname"), "granted");

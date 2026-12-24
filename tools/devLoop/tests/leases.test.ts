@@ -14,6 +14,7 @@ import { formatTargets, guardSettings, writtenFile, writtenFiles } from "../safe
 import { formattedFiles } from "../claudeStream.ts";
 import { DEFAULT_THREAD_CAP, threadCap, ThreadScheduler } from "../threadScheduler.ts";
 
+import { removeWithRetry } from "#test-kit";
 Deno.test("leaseKey: one key for one file, whatever the case or slashes; none for a path no lease can name", () => {
   assertEquals(leaseKey("Packages\\App\\A.tsx"), "packages/app/a.tsx");
   assertEquals(leaseKey("packages/app/a.tsx"), "packages/app/a.tsx");
@@ -194,7 +195,7 @@ Deno.test("LeaseMirror: writes whole files in order, and a write that fails does
     await mirror.write(table);
     assertEquals(readLeaseFile(await Deno.readTextFile(path))?.leases.length, 2);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -366,7 +367,7 @@ Deno.test("LeaseMirror: a write that fails once is tried again, and one that kee
     await broken.write(table);
     assertEquals(always, 2);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

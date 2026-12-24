@@ -12,6 +12,7 @@ import {
   colorNumber,
   drawTextFarBars,
   type MapLook,
+  markMapLook,
   type OwnLook,
   type SceneBlock,
   type ShapePen,
@@ -66,10 +67,7 @@ export const TEXT_DRAWING: BlockDrawing = Object.freeze({
     const widthMode = resolveStyle(TEXT, styleFor(TEXT, block.style)).widthMode ?? "auto";
     drawTextFarBars(card, block, look, widthMode);
   },
-  mapLook: (block: Pick<SceneBlock, "style">, theme: SceneTheme): MapLook => ({
-    color: textStyle(TEXT, block.style, theme, ownLook(theme)).color,
-    outline: false,
-  }),
+  mapLook: (_block: Pick<SceneBlock, "style">, theme: SceneTheme): MapLook => markMapLook(theme),
   textLook(block: SceneBlock, theme: SceneTheme): TextLook {
     const style = textStyle(TEXT, block.style, theme, ownLook(theme));
     const widthMode = resolveStyle(TEXT, styleFor(TEXT, block.style)).widthMode ?? "auto";

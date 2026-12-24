@@ -11,7 +11,7 @@
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PATH_ESCAPES, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PATH_ESCAPES, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   ArgumentError,
   FormatError,
@@ -152,7 +152,7 @@ Deno.test("packageMac: one notorious.app with every file and its mode, the notic
       [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join(""),
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -164,7 +164,7 @@ Deno.test("packageMac: the same bundle makes the same bytes, and Intel and Apple
     assertEquals(first.archive, join(root, "dist", "notorious-0.15.0-macos-x64.zip"));
     assertEquals(await Deno.readFile(first.archive), await Deno.readFile(second.archive));
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -195,7 +195,7 @@ Deno.test("packageMac: the ad-hoc signature is made and verified before the zip,
       entries.some((entry) => entry.name === "notorious.app/Contents/_CodeSignature/CodeResources"),
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -218,7 +218,7 @@ Deno.test("signAdHoc: a codesign that fails stops the package with an IOError an
     assertEquals(await names(join(root, "dist")), ["notorious.app"]);
     await assertRejects(() => signAdHoc("x", () => Promise.resolve(70)), IOError, "70");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -248,7 +248,7 @@ Deno.test("packageMac refuses a missing launcher, plist or wrong build, writing 
     );
     assertEquals(await names(join(root, "dist")), ["notorious.app"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -266,14 +266,14 @@ Deno.test("packageMac refuses a folder with no bundle, a missing notice, a wrong
       NotFoundError,
       "THIRD_PARTY_NOTICES.md",
     );
-    await Deno.remove(join(root, MAC_BUILD_FOLDER), { recursive: true });
+    await removeWithRetry(join(root, MAC_BUILD_FOLDER));
     await assertRejects(
       () => packageMac(root, { architecture: "arm64", adHocSign: false }),
       InvalidOperationError,
       "Contents/Info.plist is missing",
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   const unreleased = await fakeRepository("0.0.0");
   try {
@@ -283,7 +283,7 @@ Deno.test("packageMac refuses a folder with no bundle, a missing notice, a wrong
       "0.0.0",
     );
   } finally {
-    await Deno.remove(unreleased, { recursive: true });
+    await removeWithRetry(unreleased);
   }
 });
 
@@ -301,7 +301,7 @@ Deno.test("packageMac: hostile: a bundle that holds the dev feedback marker is r
     );
     assertEquals(await names(join(root, "dist")), ["notorious.app"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -316,7 +316,7 @@ Deno.test("packageMac: hostile: a plist whose launcher is a path is refused, not
       "CFBundleExecutable",
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -428,7 +428,7 @@ Deno.test("walkBundle: files and folders at every depth, sorted, and a missing f
     ]);
     assertEquals(await walkBundle(join(root, "no", "such", "folder")), []);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -453,7 +453,7 @@ Deno.test("walkBundle: a link in the bundle is listed as other, so the package r
       "a link or special file",
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -536,7 +536,7 @@ Deno.test("packageMac: LSMinimumSystemVersion is the highest minimum the bundle'
       /<key>LSMinimumSystemVersion<\/key>\s*<string>12\.0<\/string>/,
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -550,7 +550,7 @@ Deno.test("packageMac: a binary that says a higher minimum than the runtime libr
     const entry = entries.find((one) => one.name === "notorious.app/Contents/Info.plist");
     assertMatch(new TextDecoder().decode(entry?.content), /<string>14\.2<\/string>/);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -573,7 +573,7 @@ Deno.test("packageMac: hostile: a damaged binary, or none that states a minimum,
     );
     assertEquals(await names(join(root, "dist")).catch(() => []), ["notorious.app"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 

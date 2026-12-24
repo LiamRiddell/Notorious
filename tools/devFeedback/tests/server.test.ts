@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { readSession, serverIsUp, TOKEN_HEADER } from "../access.ts";
 import { FEEDBACK_MARKER } from "../marker.ts";
 import { STOP_NOTE } from "../schema.ts";
@@ -25,7 +25,7 @@ async function withServer(
     await run(server, call);
   } finally {
     await server.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 }
 
@@ -256,7 +256,7 @@ Deno.test("server: health needs no token, the overlay is a calm 404 when not bun
     assertEquals(second.token, first.token);
     await second.close();
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -272,7 +272,7 @@ Deno.test("server: a killed writer leaves a store the next server reads", async 
     assertEquals((await (await fetch(`${second.url}/health`)).json()).ok, true);
     await second.close();
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });
 
@@ -302,6 +302,6 @@ Deno.test("server: closing with a page's stream open ends the stream and returns
       assert(ended);
     }
   } finally {
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });

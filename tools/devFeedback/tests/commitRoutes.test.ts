@@ -12,6 +12,7 @@ import type { ClaudeRunner } from "../../devLoop/agent.ts";
 import { git, snapshotTree } from "../../devLoop/snapshot.ts";
 import { ChangeActions, type CheckRunner } from "../commit.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ORIGIN = "http://127.0.0.1:47400";
 
 const PASSING: CheckRunner = () => Promise.resolve([{ name: "format", passed: true, output: "" }]);
@@ -48,7 +49,7 @@ async function withServer(
     await run(call, server.handler.store, root);
   } finally {
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 }
 
@@ -186,7 +187,7 @@ Deno.test("the agent loop records each run's files so Done and Revert can find t
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -238,7 +239,7 @@ Deno.test("the overlay's transport reads the change, commits and reports a refus
   } finally {
     globalThis.fetch = realFetch;
     await server.close();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -301,7 +302,7 @@ Deno.test("the loop marks a thread running during a run, and Undo of a later run
     assertEquals(reverted.restored, ["a.ts"]);
     assertEquals(await Deno.readTextFile(join(root, "a.ts")), "export const a = 1;\n");
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -362,6 +363,6 @@ Deno.test("Undo pressed the moment a thread is fixed undoes it, though the run i
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

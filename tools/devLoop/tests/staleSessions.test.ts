@@ -4,6 +4,7 @@ import { StaleSessions } from "../staleSessions.ts";
 import { WarmSessionPool } from "../warmSession.ts";
 import { FakeSession } from "./fakeSession.ts";
 
+import { removeWithRetry } from "#test-kit";
 const RESULT = JSON.stringify({ type: "result", subtype: "success", result: "Done." });
 const ID = "fb-abcdef12-0a1b2c";
 const TREES = ["a", "b"].map((letter) => letter.repeat(40));
@@ -49,7 +50,7 @@ Deno.test("stale sessions: a Revert or a Done ends the thread's session, and not
       await stale.sweep();
     } finally {
       pool.closeAll();
-      await Deno.remove(root, { recursive: true });
+      await removeWithRetry(root);
     }
   }
 });
@@ -73,6 +74,6 @@ Deno.test("stale sessions: an outcome already seen does not end the next session
     assert(pool.isWarm(ID));
   } finally {
     pool.closeAll();
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

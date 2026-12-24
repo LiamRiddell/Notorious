@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   ArgumentError,
   InvalidOperationError,
@@ -117,7 +117,7 @@ Deno.test("refuseWrongBundle: a missing bundle and another version are refused",
       NotFoundError,
     );
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -160,7 +160,7 @@ Deno.test("buildMacInstaller: copies the app, links Applications, makes and veri
       "notorious.app",
     ]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -196,7 +196,7 @@ Deno.test("buildMacInstaller: a failing hdiutil removes the staging folder and t
     for await (const entry of Deno.readDir(join(root, "dist"))) left.push(entry.name);
     assertEquals(left, ["notorious.app"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   const stale = await fakeRepository("0.35.2");
   try {
@@ -205,7 +205,7 @@ Deno.test("buildMacInstaller: a failing hdiutil removes the staging folder and t
       InvalidOperationError,
     );
   } finally {
-    await Deno.remove(stale, { recursive: true });
+    await removeWithRetry(stale);
   }
 });
 
@@ -222,6 +222,6 @@ Deno.test("buildMacInstaller: off a Mac, with the real tools, it refuses before 
     for await (const entry of Deno.readDir(join(root, "dist"))) left.push(entry.name);
     assertEquals(left, ["notorious.app"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

@@ -11,6 +11,7 @@ import { SpeculativeGates } from "../speculativeGates.ts";
 import { STANDING_PROMPT } from "../standingPrompt.ts";
 import { appendTiming, markGates, RunTimer, timingGaps } from "../timing.ts";
 
+import { removeWithRetry } from "#test-kit";
 Deno.test("timing: marks keep their order, a once mark keeps its first time, and a foreign clock is read against the start", () => {
   let now = 1_000;
   const timer = new RunTimer(() => now, () => 50_000);
@@ -43,7 +44,7 @@ Deno.test("timing: one line is appended for each run, and an unwritable log neve
     await Deno.mkdir(join(folder, "blocked.jsonl"));
     await appendTiming(join(folder, "blocked.jsonl"), record);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -149,7 +150,7 @@ Deno.test("follow-up: only the owner's last reply is sent, quoted as data, and a
     assert(reopened.includes("reopened it without adding words"));
     assertFalse(reopened.includes(hostile));
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -173,7 +174,7 @@ Deno.test("build wait: it answers when the build finished, and a missing or old 
     stop.abort();
     assertEquals((await waiting).state, "timeout");
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

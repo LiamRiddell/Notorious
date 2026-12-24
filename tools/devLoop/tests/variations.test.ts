@@ -25,6 +25,7 @@ import { WarmSessionPool } from "../warmSession.ts";
 import { FakeSession } from "./fakeSession.ts";
 import { capture } from "../../devFeedback/tests/fixtures.ts";
 
+import { removeWithRetry } from "#test-kit";
 const COMPONENT = "packages/app/src/Save.tsx";
 
 /**
@@ -144,8 +145,8 @@ async function withLoop(
   } finally {
     stop.abort();
     await running;
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 }
 
@@ -524,8 +525,8 @@ Deno.test("design: a round runs cold and read only, and cannot write even when t
   } finally {
     stop.abort();
     await running;
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -601,8 +602,8 @@ Deno.test("design: a Pick on a thread with a warm session sends the pick lines i
   } finally {
     stop.abort();
     await running;
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -1137,7 +1138,7 @@ Deno.test("pickContext: the file around the element is quoted as numbered data, 
     assert(!text.includes("const row1 ="), "not the whole file");
     assert(!text.includes("const row200 ="), "not the whole file");
   } finally {
-    await Deno.remove(repo, { recursive: true });
+    await removeWithRetry(repo);
   }
 });
 
@@ -1158,7 +1159,7 @@ Deno.test("pickContext: no source, a missing file, a path out of the repository 
     // A line past the end of the file is still safe.
     assert((await pickContext(repo, viewAt(COMPONENT, 99_999_999))).length >= 0);
   } finally {
-    await Deno.remove(repo, { recursive: true });
+    await removeWithRetry(repo);
   }
 });
 
@@ -1179,7 +1180,7 @@ Deno.test("pickContext: a place a kit component's wrapper holds is said to be th
     assertStringIncludes(text, "need a glob or a type");
     assertStringIncludes(text, "Do not search for conventions");
   } finally {
-    await Deno.remove(repo, { recursive: true });
+    await removeWithRetry(repo);
   }
 });
 

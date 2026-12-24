@@ -14,6 +14,7 @@ import {
 } from "../safety.ts";
 import { dirtyFiles, git } from "../snapshot.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ROOT = Deno.build.os === "windows" ? "C:\\work\\repo" : "/work/repo";
 const tool = (tool_name: string, tool_input: unknown) => ({ tool_name, tool_input });
 
@@ -179,8 +180,8 @@ Deno.test("loop: a dirty checkout is not touched until the owner replies Run any
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 
@@ -233,8 +234,8 @@ Deno.test("loop: a reply that is not the confirmation is not mistaken for it whe
     stop.abort();
     await running;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 });
 

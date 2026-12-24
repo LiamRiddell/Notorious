@@ -9,7 +9,7 @@
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import { FEEDBACK_MARKER } from "../devFeedback/marker.ts";
 import { ArgumentError, InvalidOperationError, NotFoundError } from "@notorious/validation/errors";
 import { BUILD_FOLDER, BUILD_MARKERS } from "../packageWindows.ts";
@@ -99,7 +99,7 @@ Deno.test("packageLinux: one folder of exactly the packed files, modes set, chec
     const checksum = await Deno.readTextFile(result.checksum);
     assertMatch(checksum, /^[0-9a-f]{64} {2}notorious-0\.15\.0-linux-x64\.tar\.gz\n$/);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -115,7 +115,7 @@ Deno.test("packageLinux refuses a Windows build or a missing launcher, writing n
     for await (const entry of Deno.readDir(join(root, "dist"))) written.push(entry.name);
     assertEquals(written, ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -126,13 +126,13 @@ Deno.test("packageLinux refuses a repository file that is missing, and a wrong o
     await assertRejects(() => packageLinux(root), NotFoundError, "install.sh");
     await assertRejects(() => packageLinux(root, "0.14.0"), ArgumentError);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
   const unreleased = await fakeRepository("0.0.0");
   try {
     await assertRejects(() => packageLinux(unreleased), InvalidOperationError, "0.0.0");
   } finally {
-    await Deno.remove(unreleased, { recursive: true });
+    await removeWithRetry(unreleased);
   }
 });
 
@@ -193,6 +193,6 @@ Deno.test("packageLinux: hostile: a build that holds the dev feedback marker is 
     for await (const entry of Deno.readDir(join(root, "dist"))) written.push(entry.name);
     assertEquals(written, ["notorious"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

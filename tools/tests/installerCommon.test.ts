@@ -8,7 +8,7 @@
  */
 import { assert, assertEquals, assertMatch, assertRejects, assertThrows } from "@std/assert";
 import { join } from "@std/path";
-import { PROTOTYPE_WORDS } from "#test-kit";
+import { PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
 import {
   ArgumentError,
   InvalidOperationError,
@@ -126,7 +126,7 @@ Deno.test("writeStagingTree: writes folders, copied files and text, and replaces
       assertEquals((await Deno.stat(join(destination, "usr", "program"))).mode, 0o100755);
     }
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -149,7 +149,7 @@ Deno.test("writeStagingTree: a hostile plan writes nothing, and a missing source
       "missing",
     );
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -182,7 +182,7 @@ Deno.test("writeInstallerChecksum: the hash is the file's own, in sha256sum's fo
     await Deno.writeFile(installer, new Uint8Array());
     await assertRejects(() => writeInstallerChecksum(installer, "setup.exe"), IOError);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

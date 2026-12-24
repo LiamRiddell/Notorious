@@ -11,7 +11,7 @@ import { FEEDBACK_MARKER } from "../marker.ts";
 import { type FeedbackServer, startFeedbackServer } from "../server.ts";
 import { capture as fixtureCapture } from "./fixtures.ts";
 import type { FeedbackCapture } from "../schema.ts";
-import { assertFasterThan } from "#test-kit";
+import { assertFasterThan, removeWithRetry } from "#test-kit";
 
 /**
  * A fixture capture of the page's element: a pin is shown only on an element its words confirm
@@ -183,7 +183,7 @@ async function openPage(shape: Partial<PageShape> = {}): Promise<{
     await context?.close();
     await server.close();
     await pageServer.shutdown();
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   };
   try {
     const first = capture("Make the target blue", "#target");

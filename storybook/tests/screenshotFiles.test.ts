@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { storyAnswer } from "./storyAnswer.ts";
-import { PATH_ESCAPES, present, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
+import { PATH_ESCAPES, present, PROTOTYPE_WORDS, removeWithRetry, TEXT_EDGES } from "#test-kit";
 import {
   expectedPictureNames,
   folderFileNames,
@@ -99,7 +99,7 @@ async function withFolder(use: (folder: URL) => Promise<void>): Promise<void> {
     );
     await use(folder);
   } finally {
-    await Deno.remove(path, { recursive: true });
+    await removeWithRetry(path);
   }
 }
 

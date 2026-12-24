@@ -15,6 +15,7 @@ import {
 } from "../scripts/baselineRetakes.ts";
 import { baseCommit, baseRetakes, changedBaselineNames } from "../scripts/baselineChanges.ts";
 
+import { removeWithRetry } from "#test-kit";
 const ROW = {
   stories: ["app-screens--settings-about"],
   reason: "the Find a setting field",
@@ -139,7 +140,7 @@ Deno.test("retakes: a repository with no base branch is refused by name, not rea
       "origin/develop",
     );
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 
@@ -163,7 +164,7 @@ Deno.test("retakes: a repository with only origin/main, as the public one, reads
     await run("commit", "-q", "--allow-empty", "-m", "y");
     assertEquals(await baseCommit(new URL(`file:///${folder.replaceAll("\\", "/")}/`)), head);
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });
 

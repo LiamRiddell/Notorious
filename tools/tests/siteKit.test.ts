@@ -27,6 +27,7 @@ import { siteTokensCss } from "../site/siteStyles.ts";
 import { posterSvg, themeTokens, tokenValue } from "../site/posters.ts";
 import { buildSiteFiles } from "../site/build.ts";
 
+import { removeWithRetry } from "#test-kit";
 const siteFolder = fromFileUrl(new URL("../../site", import.meta.url));
 const kitFolder = fromFileUrl(new URL("../../packages/ui", import.meta.url));
 const render = { sanitizeOps: false, sanitizeResources: false } as const;
@@ -333,7 +334,7 @@ Deno.test("backdrops: the job list skips dark copies, the arguments scale small,
     assertEquals((await backdropJobs(join(site, "none"))).length, 0);
     assertStringIncludes(backdropArguments(first).join(" "), `scale=${BACKDROP_WIDTH}:-2`);
   } finally {
-    await Deno.remove(site, { recursive: true });
+    await removeWithRetry(site);
   }
 });
 
@@ -466,7 +467,7 @@ Deno.test("readVideos: finds a clip only when both videos and the poster are the
       hasBackdrop: false,
     });
   } finally {
-    await Deno.remove(site, { recursive: true });
+    await removeWithRetry(site);
   }
 });
 
@@ -518,7 +519,7 @@ Deno.test("readVideos: reads features.json and checks every clip against its fil
       hasBackdrop: false,
     });
   } finally {
-    await Deno.remove(site, { recursive: true });
+    await removeWithRetry(site);
   }
 });
 
@@ -542,7 +543,7 @@ Deno.test("readVideos: refuses a features.json that disagrees with the files or 
       await writeListedClip(site, entry);
       await assertRejects(() => readVideos(site), Error, message);
     } finally {
-      await Deno.remove(site, { recursive: true });
+      await removeWithRetry(site);
     }
   }
 });
@@ -566,7 +567,7 @@ Deno.test("readVideos: refuses a clip that is listed but missing, listed twice, 
     await Deno.remove(join(folder, "ask.mp4"));
     await assertRejects(() => readVideos(site), Error, "ask.mp4");
   } finally {
-    await Deno.remove(site, { recursive: true });
+    await removeWithRetry(site);
   }
 });
 

@@ -4,6 +4,7 @@ import { ensureFeedback, ensureFeedbackSafely, feedbackIsOff } from "../ensure.t
 import { FEEDBACK_SWITCH_VARIABLE } from "../marker.ts";
 import { startFeedbackServer } from "../server.ts";
 
+import { removeWithRetry } from "#test-kit";
 Deno.test("ensure: a failure to start the tool is logged and the caller carries on without it", async () => {
   // Fault injection: the starter throws a typed error, a disk error and a non-error.
   for (
@@ -45,6 +46,6 @@ Deno.test("ensure: a server another process runs is reused, and one in an unwrit
     );
   } finally {
     await running.close();
-    await Deno.remove(base, { recursive: true });
+    await removeWithRetry(base);
   }
 });

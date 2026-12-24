@@ -70,6 +70,13 @@ Deno.test("waiting tiles: frames are kept apart from cards and equal colors shar
   assertEquals(cards[0]?.[1].length, 2);
 });
 
+Deno.test("waiting tiles: a text block is a plain pale tile, not a wash and not a dark bar (#4115)", () => {
+  const runs = tileRuns([block("t", "textBlock", 0, 0, 200, 40)], FALLBACK_THEME);
+  const [key] = [...runs.keys()];
+  assertEquals(key, `card:${FALLBACK_THEME.border}`);
+  assertEquals([...runs.values()].flat()[0]?.frame, false);
+});
+
 Deno.test("waiting tiles: a block that cannot be drawn has no tile", () => {
   const broken = [
     block("nan", "sticky", Number.NaN),

@@ -493,11 +493,26 @@ export interface BlockDrawing {
 }
 
 /**
- * How a block shows on the minimap: a tile in `color`, or an outline in it.
+ * How a block shows on the minimap: a tile in `color`, or an outline in it. An outline is drawn
+ * under the cards, as a frame is, unless `over` is set: a block with no body of its own, a pen
+ * drawing or a block of text, is a light outline of its box drawn over the cards, so it never
+ * hides what it is drawn on (#4115).
  */
 export interface MapLook {
   readonly color: number;
   readonly outline: boolean;
+  readonly over?: boolean;
+}
+
+/**
+ * How a block with no body of its own shows on the minimap (#4115): a pen drawing is mostly the
+ * empty space inside its box, and a block of text is a few lines of ink, so neither is a tile. Each
+ * is the outline of its box in the border gray, drawn over the cards, which holds its place and
+ * size and covers nothing, in light and in dark. A box under a few pixels is a small mark in the
+ * same gray.
+ */
+export function markMapLook(theme: SceneTheme): MapLook {
+  return { color: theme.border, outline: true, over: true };
 }
 
 /**

@@ -10,6 +10,7 @@ import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { git, snapshotTree, touchedBetween } from "../snapshot.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * A repository whose file `a.txt` was committed with a modification time five seconds back, and
  * whose index file carries that same time, as an index written in the second the file was.
@@ -44,7 +45,7 @@ Deno.test("snapshots: a same-size edit in the second the file was committed is f
     const files = await touchedBetween(root, before, after);
     assertEquals(files.map((file) => `${file.change}:${file.path}`), ["modified:a.txt"]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -55,6 +56,6 @@ Deno.test("snapshots: the real index is left as it was, time included", async ()
     const index = await Deno.stat(join(root, ".git", "index"));
     assertEquals(index.mtime?.getTime(), time.getTime());
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });

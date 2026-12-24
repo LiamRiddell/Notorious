@@ -6,7 +6,7 @@
  * never passes.
  */
 import { assert, assertEquals } from "@std/assert";
-import { NUMERIC_EDGES } from "#test-kit";
+import { NUMERIC_EDGES, removeWithRetry } from "#test-kit";
 import {
   ALIGN_BLOCKS,
   ALIGN_STORY,
@@ -112,9 +112,7 @@ Deno.test("align probe: a missing budget never passes, and a report with no read
 
 Deno.test("align probe: a report goes under the repository's root, making a folder that is not there", async () => {
   const folder = new URL("../../dist/performance/alignProbeTest/", import.meta.url);
-  await Deno.remove(folder, { recursive: true }).catch((error: unknown) => {
-    if (!(error instanceof Deno.errors.NotFound)) throw error;
-  });
+  await removeWithRetry(folder);
   try {
     await writeAlignReport("dist/performance/alignProbeTest/nested/reading.json", { align: 1 });
     const written: unknown = JSON.parse(
@@ -122,6 +120,6 @@ Deno.test("align probe: a report goes under the repository's root, making a fold
     );
     assertEquals(written, { align: 1 });
   } finally {
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   }
 });

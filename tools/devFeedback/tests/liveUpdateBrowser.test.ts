@@ -8,6 +8,7 @@ import {
 import { FEEDBACK_MARKER } from "../marker.ts";
 import { type FeedbackServer, startFeedbackServer } from "../server.ts";
 
+import { removeWithRetry } from "#test-kit";
 /**
  * The thread-update test (owner feedback 11): the real server, the real overlay bundle, a real
  * browser page that marks itself as a live page (`notoriousDevLive`) and a stand-in for the agent
@@ -112,7 +113,7 @@ async function openThread(): Promise<{
     await context?.close();
     await server.close();
     await pageServer.shutdown();
-    await Deno.remove(folder, { recursive: true });
+    await removeWithRetry(folder);
   };
   try {
     const item = await server.handler.store.addMessage("Move the title bar items after Search");

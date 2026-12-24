@@ -9,6 +9,7 @@ import { type TimingRecord } from "../timing.ts";
 import { RECOVERY_NOTICE, RECOVERY_WORDS } from "../warmSession.ts";
 import { FakeSession } from "./fakeSession.ts";
 
+import { removeWithRetry } from "#test-kit";
 async function repository(): Promise<string> {
   const root = await Deno.makeTempDir({ prefix: "devloop-warm-" });
   await git(root, ["init", "-q"]);
@@ -96,8 +97,8 @@ async function inWorld(
     stop.abort();
     await loop;
   } finally {
-    await Deno.remove(repo, { recursive: true });
-    await Deno.remove(storeRoot, { recursive: true });
+    await removeWithRetry(repo);
+    await removeWithRetry(storeRoot);
   }
 }
 

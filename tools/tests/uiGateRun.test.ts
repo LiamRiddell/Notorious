@@ -18,6 +18,7 @@ import {
 } from "../uiGateRun.ts";
 import { NOTE_PREFIX, notesOf, resultLine } from "../verify.ts";
 
+import { removeWithRetry } from "#test-kit";
 async function git(root: string, ...args: string[]): Promise<void> {
   const result = await new Deno.Command("git", {
     args: ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args],
@@ -82,7 +83,7 @@ Deno.test("changedFiles lists committed, edited and new files, once each, names 
       "packages/app/src/it's.tsx",
     ]);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -95,7 +96,7 @@ Deno.test("a base that cannot be found is null, and the gate fails closed", asyn
     // Even the skip variable does not turn a missing base into a pass.
     assertEquals(await withSkipVariable("1", () => main([], root)), 1);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -104,7 +105,7 @@ Deno.test("a branch from main, as in the public repository, finds its base", asy
   try {
     assert((await baseCommit(root)) !== null);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -115,7 +116,7 @@ Deno.test("a change with no UI file does not run the check, and the skip variabl
     assertEquals(await withSkipVariable(null, () => main(["--no-build"], root)), 0);
     assertEquals(await withSkipVariable("1", () => main(["--no-build"], root)), 0);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -135,7 +136,7 @@ Deno.test("a baseline that grew fails before the no UI file return and before th
     await Deno.writeTextFile(join(root, "tools/uiBaseline.json"), empty);
     assertEquals(await withSkipVariable(null, () => main(["--no-build"], root)), 0);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
@@ -152,7 +153,7 @@ Deno.test("an unreadable baseline file is an error, not an empty baseline", asyn
     }
     assert(thrown);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await removeWithRetry(root);
   }
 });
 
