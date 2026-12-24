@@ -5,7 +5,9 @@
  * and reads what a window is given. A scenario tagged `@window` has the one in `window.ts`, who
  * uses the pointer and the keyboard on the app's page. The steps never know which they have.
  */
+import type { Bridge } from "@notorious/app/coreClient";
 import type { AppCore } from "@notorious/core";
+import { PROVIDER_TEST } from "@notorious/protocol/providers";
 import { join } from "@std/path";
 import { ScenarioError } from "./gherkin.ts";
 
@@ -64,6 +66,11 @@ export interface Person {
    */
   presses(name: string): Promise<void>;
   /**
+   * Types `key` for a model at `address` and presses Test, which asks the provider for its
+   * models. Answers how many it has, once the provider has answered.
+   */
+  testsModel(address: string, key: string): Promise<number>;
+  /**
    * Whether a dialog is open in front of everything else.
    */
   seesDialog(): Promise<boolean>;
@@ -104,13 +111,15 @@ function needsWindow(what: string): ScenarioError {
  */
 export class CorePerson implements Person {
   readonly #place: () => PersonsPlace;
+  readonly #page: () => Bridge;
   readonly #newBlockId: () => string;
 
   /**
-   * Makes the person at `place`.
+   * Makes the person at `place`, whose page speaks to the core through `page`.
    */
-  constructor(place: () => PersonsPlace, newBlockId: () => string) {
+  constructor(place: () => PersonsPlace, page: () => Bridge, newBlockId: () => string) {
     this.#place = place;
+    this.#page = page;
     this.#newBlockId = newBlockId;
   }
 
@@ -195,6 +204,14 @@ export class CorePerson implements Person {
    */
   presses(): Promise<void> {
     return Promise.reject(needsWindow("Pressing a button"));
+  }
+
+  /**
+   * Sends the command the Test button sends, from the page.
+   */
+  async testsModel(address: string, key: string): Promise<number> {
+    const typed = { kind: "hosted", address, key };
+    return (await this.#page().command("app.provider.try", typed, PROVIDER_TEST)).test.models;
   }
 
   /**

@@ -18,9 +18,10 @@
  *   far back.
  * - The shell host's watchdog says in an events answer when the core restarts, is back (every
  *   topic is then followed again, as above) or was left stopped (#1273); `onRecovery` hears it.
- * - A request that changes something is kept until it is answered (pendingRequests.ts), and a
- *   page reloaded before the answer sends it again with the same id; the core answers it once.
- *   Ids start from a random number on each load, so a new page never reuses an old page's id.
+ * - A request is kept nowhere, since what the page keeps the web view can write to the disk in
+ *   plain text (ADR-0703). It is with the host as soon as it is sent, so an edit under way when
+ *   the page reloads is still made, once. Ids start from a random number on each load, so a new
+ *   page never reuses an old page's id.
  *
  * ```mermaid
  * sequenceDiagram
@@ -40,7 +41,6 @@
 import { delay } from "@notorious/common";
 import {
   CORE_METHOD_TABLE,
-  CORE_METHODS,
   CORE_SERVER_SCHEMAS,
   type CoreMethodName,
   type CoreMethodReply,
@@ -48,7 +48,6 @@ import {
   readPageEvents,
 } from "@notorious/protocol";
 import { boundFunction } from "./pageBindings.ts";
-import { PendingRequests, sessionRequestStore } from "./pendingRequests.ts";
 import { check, type Schema } from "@notorious/validation";
 import {
   fallbackWhenExpected,
@@ -83,7 +82,7 @@ export class BridgeError extends IOError {
    */
   readonly facts: Readonly<Record<string, number>>;
   /**
-   * True when the core answered: a refusal is an answer, and the request is not sent again.
+   * True when the core answered, a refusal included; false when the request never reached it.
    */
   readonly reached: boolean;
 
@@ -201,10 +200,9 @@ export function firstRequestId(random: () => number = Math.random): number {
 }
 
 /**
- * Where the page keeps its unanswered requests, and its first request id; tests give their own.
+ * The page's first request id and how long it waits for events; tests give their own.
  */
 export interface BridgeOptions {
-  readonly pending?: PendingRequests;
   readonly firstId?: number;
   /**
    * How long an events call may go unanswered before it is made again, in milliseconds; the
@@ -225,7 +223,6 @@ export class Bridge {
    * dropped and a topic followed again resumes after it.
    */
   readonly #lastSeq = new Map<string, number>();
-  readonly #pending: PendingRequests;
   #running = false;
   #nextId: number;
   /**
@@ -244,7 +241,6 @@ export class Bridge {
   constructor(bindings: PageBindings, options: BridgeOptions = {}) {
     this.#bindings = bindings;
     this.#answerMs = options.answerMs ?? EVENTS_ANSWER_MS;
-    this.#pending = options.pending ?? new PendingRequests(null);
     this.#nextId = options.firstId ?? firstRequestId();
     this.#ready = new Promise<void>((resolve) => this.#markReady = resolve);
   }
@@ -259,7 +255,7 @@ export class Bridge {
     return new Bridge({
       notoriousRequest: (message) => Promise.resolve(request(message)),
       notoriousEvents: (cursor) => Promise.resolve(events(cursor)),
-    }, { pending: new PendingRequests(sessionRequestStore(scope)) });
+    });
   }
 
   /**
@@ -305,38 +301,8 @@ export class Bridge {
   /**
    * Runs a method and answers its value unread, or throws a BridgeError with the core's reason.
    */
-  async #run(method: string, params: Record<string, unknown>): Promise<unknown> {
-    const id = this.#nextId++;
-    // A request that changes something is kept until answered, so a reload sends it again.
-    const kept = CORE_METHODS.get(method)?.remembered === true;
-    if (kept) this.#pending.keep({ id, method, params });
-    try {
-      const value = await this.#send({ type: "request", id, method, params });
-      if (kept) this.#pending.forget(id);
-      return value;
-    } catch (error) {
-      // Refused is an answer; a request that never reached the core (the page unloading as it
-      // was sent) stays kept for the next load.
-      if (kept && error instanceof BridgeError && error.reached) this.#pending.forget(id);
-      throw error;
-    }
-  }
-
-  /**
-   * Sends again each request an earlier load of the page sent and never heard back about,
-   * with its own id, so the core answers it once; each is forgotten once answered.
-   */
-  async resend(): Promise<void> {
-    for (const request of this.#pending.waiting) {
-      try {
-        await this.#send({ type: "request", ...request });
-        this.#pending.forget(request.id);
-      } catch (error) {
-        // A refusal is the answer; a request still unanswered stays for the next load.
-        if (!(error instanceof BridgeError)) throw error;
-        if (error.reached) this.#pending.forget(request.id);
-      }
-    }
+  #run(method: string, params: Record<string, unknown>): Promise<unknown> {
+    return this.#send({ type: "request", id: this.#nextId++, method, params });
   }
 
   /**

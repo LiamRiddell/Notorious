@@ -9,10 +9,11 @@ source of truth for how a change is made. Read [docs/README.md](docs/README.md) 
    the display's full refresh rate and never below 60 fps at 10,000 blocks, keystroke
    under 16 ms, change to every client under 50 ms with 15 writers, search results under
    30 ms at 100,000 blocks). A change that misses a budget does not merge.
-2. Security. The core reads and writes only the app data folder and the vault folders
-   the user chose, each vault through its own worker fenced to that folder. The webview
-   has no privileges. Every input from the UI, an agent or a file is validated. No new
-   Deno permission without a maintainer's recorded decision.
+2. Security. The core reads and writes only the app data folder, the vault folders the
+   user chose and the folders they export to, each vault through its own worker fenced to
+   that vault and its crash journal. The webview has no privileges. Every input from the
+   UI, an agent or a file is validated. No new Deno permission without a maintainer's
+   recorded decision.
 3. The vault format. Synced files are written once and never changed; each change folder
    has one writer. Any format change is versioned and ships a migration.
 4. Export, never lock-in. Every block type ships with its export (Markdown, CSV,
@@ -51,7 +52,8 @@ A failure is caught and handled, never left to stop the app.
   screen never claims a reload or a retry that is not happening.
 - Recovery that needs nothing from the person shows a short banner and carries on; the crash
   screen appears only when the person has to act, with one way forward (Reload) and the details
-  one press away. Every recovery writes the local crash log, and nothing is sent anywhere.
+  one press away. Every recovery writes the local crash log, and nothing from it is
+  sent anywhere.
 - A change that adds a part that can fail adds its handling and a fault-injection test that
   breaks it, in the same change.
 

@@ -12,7 +12,7 @@ import { present, removeWithRetry } from "#test-kit";
 import { toolName } from "@notorious/commands";
 import { agentRunners, AppCore, composeWorkerEntries, startAgentEndpoint } from "@notorious/core";
 import type { McpEndpoint } from "@notorious/mcp-gateway";
-import { MemoryAppState, newId } from "@notorious/vault";
+import { type AppState, KvAppState, newId } from "@notorious/vault";
 import { BOARD_WORKER_URL } from "../../apps/desktop/plugins/boardWorkerUrl.ts";
 import { CORE_PLUGIN_PACKAGES } from "../../apps/desktop/plugins/core.ts";
 import { APP_WORKER_ENTRIES } from "../../apps/desktop/workers/workerUrls.ts";
@@ -25,7 +25,9 @@ import {
 } from "./agent.ts";
 import { ScenarioError } from "./gherkin.ts";
 import { CorePerson, type Person } from "./person.ts";
+import { PersonsPage } from "./personsPage.ts";
 import type { RunKind, Theme } from "./select.ts";
+import { SlowProvider } from "./slowProvider.ts";
 import { PagePerson } from "./window.ts";
 
 /**
@@ -55,7 +57,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 interface Ground {
   readonly root: string;
   readonly journalFolder: string;
-  readonly appState: MemoryAppState;
+  readonly appState: AppState;
+  readonly provider: SlowProvider;
 }
 
 /**
@@ -70,6 +73,7 @@ function startCore(ground: Ground): Promise<AppCore> {
     journalFolder: ground.journalFolder,
     pluginCommands: CORE_PLUGIN_PACKAGES,
     boardWorker: BOARD_WORKER_URL,
+    models: ground.provider,
   }, () => newId());
 }
 
@@ -120,6 +124,8 @@ export class World {
   #nextId = 1;
   #boardName: string | null = null;
   #window: PagePerson | null = null;
+  #page: PersonsPage | null = null;
+  #hasQuit = false;
   readonly #kind: RunKind;
   readonly #theme: Theme;
   readonly #atCore: Person;
@@ -132,6 +138,7 @@ export class World {
     this.#endpoint = this.#endpointNow();
     this.#atCore = new CorePerson(
       () => ({ core: this.#core, board: this.board }),
+      () => this.page.bridge,
       () => this.newBlockId(),
     );
   }
@@ -161,17 +168,32 @@ export class World {
    */
   static async start(kind: RunKind = "core", theme: Theme = "light"): Promise<World> {
     const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-scenario-" }));
-    const ground = {
-      root,
-      journalFolder: join(root, "app data", "journal"),
-      appState: new MemoryAppState(),
-    };
+    const appData = join(root, "app data");
+    const appState = await KvAppState.open(appData);
+    const journalFolder = join(appData, "journal");
+    const ground = { root, journalFolder, appState, provider: new SlowProvider() };
     try {
       return new World(ground, await startCore(ground), kind, theme);
     } catch (error) {
+      appState.close();
       await removeWithRetry(root);
       throw error;
     }
+  }
+
+  /**
+   * The model provider of the scenario, out of reach until a step turns it on.
+   */
+  get provider(): SlowProvider {
+    return this.#ground.provider;
+  }
+
+  /**
+   * The page of the person with no browser, opened when it is first asked for.
+   */
+  get page(): PersonsPage {
+    const storage = join(this.#ground.root, "web view", "session storage");
+    return this.#page ??= new PersonsPage(this.#core, storage);
   }
 
   /**
@@ -392,6 +414,7 @@ export class World {
    */
   async restartCore(): Promise<void> {
     await this.#closesWindow();
+    this.#closesPage();
     await this.#endpoint.close();
     await this.#core.close();
     this.#agent = null;
@@ -404,25 +427,48 @@ export class World {
   }
 
   /**
-   * Closes the window and the core and removes the folder, which goes even when they do not close.
+   * Closes the page of the person with no browser, if it is open.
    */
-  async close(): Promise<void> {
+  #closesPage(): void {
+    this.#page?.close();
+    this.#page = null;
+  }
+
+  /**
+   * Quits the app as a person does: the window, the endpoint and the core close, and every file
+   * they wrote stays. Nothing of the app runs after it, and quitting again does nothing.
+   */
+  async quits(): Promise<void> {
+    if (this.#hasQuit) return;
+    this.#hasQuit = true;
     try {
       await this.#closesWindow();
+      this.#closesPage();
     } finally {
       await this.#closeCore();
     }
   }
 
   /**
-   * Closes the endpoint and the core, and removes the folder even when they do not close.
+   * Quits the app, unless a step did, and removes the folder, which goes even when it does not quit.
+   */
+  async close(): Promise<void> {
+    try {
+      await this.quits();
+    } finally {
+      await removeWithRetry(this.#ground.root);
+    }
+  }
+
+  /**
+   * Closes the endpoint and the core, and the app's state even when they do not close.
    */
   async #closeCore(): Promise<void> {
     try {
       await this.#endpoint.close();
       await this.#core.close();
     } finally {
-      await removeWithRetry(this.#ground.root);
+      this.#ground.appState.close();
     }
   }
 }

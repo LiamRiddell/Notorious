@@ -8,10 +8,11 @@ import { CorePerson } from "../person.ts";
 
 Deno.test("person: what only a window can do fails without one, and never asks the core", async () => {
   let asked = 0;
-  const person = new CorePerson(() => {
+  const refuses = () => {
     asked++;
     throw new ScenarioError("scenario.invalid", "asked for a place");
-  }, () => "one");
+  };
+  const person = new CorePerson(refuses, refuses, () => "one");
   const acts = [
     () => person.opensSticky(),
     () => person.types(),

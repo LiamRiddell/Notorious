@@ -19,8 +19,10 @@ the file format in vault-format.md.
   the search index is encrypted so far. Other things kept there, such as small pictures of boards, some
   of their words and the names of deleted boards, are not. On Windows the web view's own folder,
   `notorious.exe.WebView2` beside the program, keeps some of what you type in plain text, such as the
-  names of the vault, its projects and boards, or a comment. Somebody who has the whole computer or its
-  drive can read those.
+  names of the vault, its projects and boards, or a comment. Earlier versions could also leave a vault's
+  key or a passphrase there. Notorious no longer does, but what an earlier version left is still there
+  after you update. To remove it, close Notorious and delete that folder, and only that. Somebody who has
+  the whole computer or its drive can read what is in it.
 - **The key is the one way in.** If every device that holds the key is lost and you have not copied it
   somewhere safe, nobody can read the vault, you included. Export is always free: Markdown, CSV and
   JSON Canvas keep your work readable anywhere.

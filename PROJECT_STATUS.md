@@ -10,11 +10,11 @@ canvas, through the same commands, on files the person owns.
 
 - **The board.** Notes and text, stickies, the nine basic shapes, lines and connectors, frames, pen
   drawings with shape recognition, images, groups, link cards, board links and sub boards, comments, and
-  the cursors and follow mode of the people on the board. Pan, zoom, select, drag, resize, undo and redo,
+  your agents' cursors, with a follow mode. Pan, zoom, select, drag, resize, undo and redo,
   and search.
 - **Vaults and boards as files.** A vault is a folder you choose. Each vault is opened by its own
-  worker, fenced to that folder. Every edit goes through the collaboration server, even on your own
-  machine.
+  worker, fenced to that folder and the vault's crash journal. Every edit goes through the collaboration
+  server, even on your own machine.
 - **The agent chat.** Beside the board, with streaming replies, steps that point at the blocks they
   touched, approvals before edits (allow once, allow for this chat, decline), an Edit automatically
   choice, and undo of a whole turn as one step. You supply the provider and the model: your own key, or a
@@ -23,9 +23,8 @@ canvas, through the same commands, on files the person owns.
   Claude Desktop or any MCP client connects with an agent key you create, with the permissions you name.
 - **Export.** Markdown, CSV and JSON Canvas, PNG, JPG and SVG pictures, and PDF, for a board, a selection,
   a frame or an area. A whole vault exports as JSON Canvas files. Export is never a paid feature.
-- **Fast on large boards.** Pan and zoom stay smooth on boards of thousands of blocks, and every change is
-  measured against the performance budgets in [benchmarks/budgets.json](benchmarks/budgets.json) before it
-  merges.
+- **Fast on large boards.** Pan and zoom stay smooth on boards of thousands of blocks. The budgets we hold
+  the app to are in [benchmarks/budgets.json](benchmarks/budgets.json).
 - **Windows, macOS and Linux.** Each has an installer and an archive: a setup for Windows, a disk image
   for each kind of Mac, and a .deb and an AppImage for Linux. The Windows setup was
   installed and started by hand on Windows 11, and both Linux packages under WSL.
@@ -33,9 +32,9 @@ canvas, through the same commands, on files the person owns.
 ## What is held back
 
 Some features in the code are held back until they are good enough to ship. Held back is not deleted:
-everything you already made is kept, drawn, exported and synced as it was stored. The controls for a
-held feature are gone, and an agent that asks for one is told it is held back until a later release.
-They return one release at a time, each when it is ready.
+everything you already made is kept, drawn and exported as it was stored. The controls for a held
+feature are gone, and an agent that asks for one is told it is held back until a later release. Most
+return one release at a time, each when it is ready. Tables don't, we have dropped them.
 
 ## What is not proven
 

@@ -82,9 +82,13 @@ The system's web view, which draws the window, and Deno itself are not held by a
 outside those folders. The web view keeps a cache: `notorious.exe.WebView2` beside the program on Windows, the
 Library folder on macOS and `~/.cache/notorious` on Linux. On Windows that folder also keeps, in plain text,
 some of what a person types in the app, such as the names of boards, projects and vaults, an encrypted
-vault's too, or a comment. Now and then it keeps something the window had just sent and was waiting on, such
-as a question or a model key under test. Deno keeps a compiled copy of the app's own code in the system's
-temporary folder.
+vault's too, or a comment. Deno keeps a compiled copy of the app's own code in the system's temporary folder.
+
+Earlier versions could also leave a request the window was waiting on in `notorious.exe.WebView2`, in plain
+text: a model key being tested, a passphrase, a vault's key, a storage password or secret key, or the text of
+an edit. Notorious no longer keeps those requests. What an earlier version left is still in the folder after
+you update. To remove it, close Notorious and delete `notorious.exe.WebView2`, and only that. Nothing in it is
+needed.
 
 The web view also reaches the network by itself. On Windows, WebView2 contacts Microsoft for its settings and
 its own updates while the app runs. A YouTube, Vimeo or Loom video that is played on a board loads from

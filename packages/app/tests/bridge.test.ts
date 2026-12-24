@@ -18,22 +18,7 @@ import {
   readEventData,
   unlessCoreFailed,
 } from "../src/bridge.ts";
-import { PendingRequests, type RequestStore } from "../src/pendingRequests.ts";
 import { fakeCore, settle } from "./fakeCore.ts";
-
-/**
- * Session storage in memory.
- */
-function memoryStore(): RequestStore & { value: string | null } {
-  const store: RequestStore & { value: string | null } = {
-    value: null,
-    read: () => store.value,
-    write: (value) => {
-      store.value = value;
-    },
-  };
-  return store;
-}
 
 const BOARD = "01JB8Q00000000000000000BRD";
 
@@ -327,42 +312,69 @@ Deno.test("firstRequestId: a whole number from 1 below 2^51, whatever the random
   assertNotEquals(firstRequestId(), firstRequestId());
 });
 
-Deno.test("bridge: a request that changes something is kept until answered, then forgotten", async () => {
-  const store = memoryStore();
-  let answer: (value: unknown) => void = () => {};
-  const core = fakeCore({ answer: () => new Promise((resolve) => (answer = resolve)) });
-  const bridge = new Bridge(core.bindings, { pending: new PendingRequests(store), firstId: 40 });
-  const running = bridge.call("board.run", { board: BOARD, commands: [] });
-  assertEquals(new PendingRequests(store).waiting.map((request) => request.id), [40]);
-  answer({ ok: true, seq: null });
-  await running;
-  assertEquals(new PendingRequests(store).waiting, []);
-  // A read is never kept.
-  const reading = bridge.call("board.presence");
-  assertEquals(store.value, null);
-  answer(null);
-  await reading;
+/**
+ * A window whose core is `request`, and every touch of its session storage: what was asked of
+ * it, or that the storage itself was read.
+ */
+function watchedWindow(request: (message: unknown) => Promise<unknown>) {
+  const touched: string[] = [];
+  const scope = {
+    bindings: { notoriousRequest: request, notoriousEvents: () => new Promise(() => {}) },
+    get sessionStorage(): never {
+      touched.push("sessionStorage");
+      throw new DOMException("storage is blocked", "SecurityError");
+    },
+  };
+  return { scope, touched };
+}
+
+Deno.test("bridge: hostile: no request reaches session storage, answered, refused, lost or waiting (ADR-0703)", async () => {
+  const ways: Record<string, (message: unknown) => Promise<unknown>> = {
+    answered: fakeCore({ answer: () => Promise.resolve({ ok: true, seq: 1 }) }).bindings
+      .notoriousRequest,
+    refused: fakeCore({ answer: () => Promise.reject(new Error("locked")) }).bindings
+      .notoriousRequest,
+    lost: () => Promise.reject(new TypeError("the page is unloading")),
+    waiting: () => new Promise(() => {}),
+  };
+  for (const [way, request] of Object.entries(ways)) {
+    const sent: unknown[] = [];
+    const { scope, touched } = watchedWindow((message) => {
+      sent.push(message);
+      return request(message);
+    });
+    const bridge = Bridge.fromWindow(scope);
+    assert(bridge !== undefined);
+    const secret = { kind: "hosted", address: "https://a.example", key: "sk-secret" };
+    const calls = [
+      bridge.call("command.run", { command: "app.provider.try", input: secret }),
+      bridge.call("board.run", { board: BOARD, commands: [] }),
+      bridge.call("thread.post", { board: BOARD, text: "typed words" }),
+    ].map((call) => call.catch((error) => assert(error instanceof BridgeError, String(error))));
+    // The requests that wait are never answered, so only the rest are waited for.
+    if (way !== "waiting") await Promise.all(calls);
+    assertEquals([sent.length, touched], [3, []], way);
+  }
 });
 
-Deno.test("bridge: a refused request is forgotten; one that never reached the core is kept", async () => {
-  const store = memoryStore();
-  const refusing = fakeCore({ answer: () => Promise.reject(new Error("locked")) });
-  const bridge = new Bridge(refusing.bindings, { pending: new PendingRequests(store) });
-  await assertRejects(() => bridge.call("board.run", { board: BOARD }), BridgeError);
-  assertEquals(new PendingRequests(store).waiting, []);
+Deno.test("bridge: a request that never reached the core says so, with why, and is sent once", async () => {
+  let sent = 0;
   const unloading = new Bridge({
-    notoriousRequest: () => Promise.reject(new TypeError("the page is unloading")),
+    notoriousRequest: () => {
+      sent++;
+      return Promise.reject(new TypeError("the page is unloading"));
+    },
     notoriousEvents: () => new Promise(() => {}),
-  }, { pending: new PendingRequests(store), firstId: 9 });
+  });
   // A request that never reached the core is a BridgeError too (ADR-0326), unanswered, with the
-  // binding's own failure as its cause, and it stays kept.
+  // binding's own failure as its cause.
   const unanswered = await assertRejects(
     () => unloading.call("board.run", { board: BOARD }),
     BridgeError,
   );
   assertEquals([unanswered.code, unanswered.reached], ["bridge.unanswered", false]);
   assert(unanswered.cause instanceof TypeError);
-  assertEquals(new PendingRequests(store).waiting.map((request) => request.id), [9]);
+  assertEquals(sent, 1);
 });
 
 Deno.test("bridge: every failed call is a BridgeError, and only a core failure is passed over", async () => {
@@ -424,24 +436,6 @@ Deno.test("bridge: a listener that throws is reported to the watchdog, not count
   assertEquals(reported.slice(0, LOST_AFTER + 1), Array(LOST_AFTER + 1).fill(broken));
   assertEquals(heard, []);
   assert(bridge.connected);
-});
-
-Deno.test("bridge: resend sends each kept request again with its own id, and forgets it once answered", async () => {
-  const store = memoryStore();
-  const earlier = new PendingRequests(store);
-  earlier.keep({ id: 77, method: "board.run", params: { board: BOARD } });
-  earlier.keep({ id: 78, method: "command.run", params: { command: "a.b" } });
-  const core = fakeCore({
-    answer: (method) =>
-      method === "command.run" ? Promise.reject(new Error("no")) : Promise.resolve(1),
-  });
-  const bridge = new Bridge(core.bindings, { pending: new PendingRequests(store) });
-  await bridge.resend();
-  assertEquals(
-    core.sent.map((message) => Reflect.get(Object(message), "id")),
-    [77, 78],
-  );
-  assertEquals(new PendingRequests(store).waiting, [], "answered or refused, both are done");
 });
 
 Deno.test("bridge: the core counts as stopped after failed events calls, and back once one answers (#237)", async () => {

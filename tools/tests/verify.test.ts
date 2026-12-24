@@ -36,6 +36,7 @@ Deno.test("verify runs every gate the plan names", () => {
     "budgets",
     "migrations",
     "doc links",
+    "release counts",
     "style",
     "licenses",
     "tests",
@@ -66,6 +67,21 @@ Deno.test("the licenses step reaches only the registries and writes only its cac
     !licenses.command.some((part) => /^--allow-(?:run|env|all)|^-A$|^--allow-write$/.test(part)),
   );
   assert(licenses.alone !== true, "the license check only reads, so it runs beside the others");
+});
+
+Deno.test("the release counts step checks the plan page and may not write it", async () => {
+  const counts = present(STEPS.find((step) => step.name === "release counts"), "counts step");
+  assertEquals(counts.command.slice(1), [
+    "run",
+    "--allow-read",
+    "tools/releaseCounts.ts",
+    "--check",
+  ]);
+  assert(counts.alone !== true, "it only reads, so it runs beside the others");
+  // The public tree drops a task that names a page it leaves out, and its pages list this one.
+  const task = await taskWords("releases:count");
+  assert(task.includes("tools/releaseCounts.ts"), task.join(" "));
+  assert(!task.some((word) => word.includes("releases.md")), task.join(" "));
 });
 
 /**

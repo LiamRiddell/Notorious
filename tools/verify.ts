@@ -69,6 +69,11 @@ export const STEPS: readonly Step[] = [
     command: [DENO, "run", "--allow-read", "--allow-env", "tools/migrationCheck.ts"],
   },
   { name: "doc links", command: [DENO, "run", "--allow-read", "tools/documentLinks.ts"] },
+  {
+    // The goal counts of the plan page are what its goal tables say (ADR-0716).
+    name: "release counts",
+    command: [DENO, "run", "--allow-read", "tools/releaseCounts.ts", "--check"],
+  },
   { name: "style", command: [DENO, "run", "--allow-read", "tools/style/main.ts", "--summary"] },
   {
     // Every locked package's license is compatible with AGPL-3.0. The answers are kept in

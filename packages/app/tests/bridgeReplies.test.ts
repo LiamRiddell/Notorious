@@ -12,7 +12,6 @@ import { BOARD_REOPENED, EXPORT_RESULT, MAX_PAGE_EVENTS, TREE_CHANGE } from "@no
 import { BoardController } from "../src/boardController.ts";
 import type { BoardChromeEvents } from "../src/boardChromeEvents.ts";
 import { Bridge, BridgeError, type PageBindings } from "../src/bridge.ts";
-import { PendingRequests } from "../src/pendingRequests.ts";
 import type { TreeEntry } from "../src/types.ts";
 import { fakeCore, settle } from "./fakeCore.ts";
 
@@ -21,9 +20,9 @@ const BOARD = "01JB8Q00000000000000000BRD";
 /**
  * A bridge over a fake core whose every request is answered with `value`.
  */
-function answering(value: unknown, pending = new PendingRequests(null)): Bridge {
+function answering(value: unknown): Bridge {
   const core = fakeCore({ answer: () => Promise.resolve(value) });
-  return new Bridge(core.bindings, { pending, firstId: 1 });
+  return new Bridge(core.bindings, { firstId: 1 });
 }
 
 Deno.test("call: a reply that fits its method's schema is read as that method's value", async () => {
@@ -47,10 +46,9 @@ Deno.test("call: a reply that does not fit is refused by method and field", asyn
   );
   assert(error.message.startsWith("the core answered board.run with something unreadable"));
   assert(error.message.includes("seq"), error.message);
-  // An unreadable answer is still an answer: a kept request is not sent again on reload.
-  const pending = new PendingRequests(null);
-  await assertRejects(() => answering("odd", pending).call("board.run", {}), BridgeError);
-  assertEquals(pending.waiting, []);
+  // An unreadable answer is still an answer.
+  const odd = await assertRejects(() => answering("odd").call("board.run", {}), BridgeError);
+  assertEquals(odd.reached, true);
 });
 
 Deno.test("call: hostile: no reply value reaches a screen unread or throws another error", async () => {

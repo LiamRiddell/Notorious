@@ -46,9 +46,6 @@ export function startPage(plugins: readonly PagePlugin[]): void {
     root.textContent = "Notorious must be opened as the desktop app.";
     return;
   }
-  // An edit the last load of this window sent but never heard back about is sent again with
-  // its own id; the core makes it once.
-  void bridge.resend();
   // A window layer reaches the core through one port, from every screen (agent chat step 7).
   setWindowCommands(windowPortOf(bridge));
   // The core sends a minimized window's board only who is here, and a snapshot on return.

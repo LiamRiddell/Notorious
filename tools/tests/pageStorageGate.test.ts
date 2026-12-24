@@ -76,6 +76,21 @@ Deno.test("page storage: a file that uses it is a finding, an allow-listed file 
   }
 });
 
+Deno.test("page storage: a file that keeps the page's requests is a finding (ADR-0703)", async () => {
+  const root = await Deno.makeTempDir();
+  try {
+    const src = join(root, "packages", "app", "src");
+    await Deno.mkdir(src, { recursive: true });
+    for (const name of ["pendingRequests.ts", "bridge.ts"]) {
+      await Deno.writeTextFile(join(src, name), "export const x = globalThis.sessionStorage;\n");
+    }
+    const found = (await checkPageStorage(root)).map((finding) => finding.file).sort();
+    assertEquals(found, ["packages/app/src/bridge.ts", "packages/app/src/pendingRequests.ts"]);
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
 Deno.test("page storage: the allow-list names each file and a reason", () => {
   for (const [file, reason] of Object.entries(ALLOWED)) {
     assertEquals(file.startsWith("packages/"), true, file);

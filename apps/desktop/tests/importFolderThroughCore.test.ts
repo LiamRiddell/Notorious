@@ -9,7 +9,7 @@ import { allowSlowThreadStart } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { Bridge, PendingRequests } from "@notorious/app/coreClient";
+import { Bridge } from "@notorious/app/coreClient";
 import {
   assetsNeeded,
   base64ToBytes,
@@ -111,7 +111,7 @@ Deno.test("import folder through the core: a 0.16.0 export's board, picture and 
   const bridge = new Bridge({
     notoriousRequest: (message) => page.receive(message),
     notoriousEvents: (cursor) => page.next(cursor),
-  }, { pending: new PendingRequests({ read: () => null, write: () => {} }) });
+  });
   try {
     await core.runCommand("app.vault.create", { name: "New vault", location: root });
     const files = await folderFiles(fromFileUrl(FOLDER));

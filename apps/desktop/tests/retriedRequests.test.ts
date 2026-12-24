@@ -2,15 +2,15 @@
  * @module
  * A retry never applies twice, and a page that follows a topic again resumes after the last
  * event it saw (#269, core.md, Resilient by design), through the real core: a window reloaded
- * in the middle of a `board.run` sends it again and the note is added once; an id sent again
- * with other content is refused; hostile ids, ten thousand ids and a sequence number from the
+ * in the middle of a `board.run` sends nothing again and the note is added once; an id sent
+ * again with other content is refused; hostile ids, ten thousand ids and a sequence number from the
  * future are each answered honestly.
  */
 import { runBoardCommand } from "./projectKit.ts";
 import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { eventually, expectPrototypeUntouched, PROTOTYPE_WORDS, removeWithRetry } from "#test-kit";
-import { Bridge, PendingRequests, type RequestStore } from "@notorious/app/coreClient";
+import { Bridge } from "@notorious/app/coreClient";
 import { type CoreEvent, type CoreReply } from "@notorious/protocol";
 import { MemoryAppState, newId } from "@notorious/vault";
 import { AppCore, PageBridge, RESUMABLE_EVENTS } from "@notorious/core";
@@ -74,14 +74,6 @@ async function blocksOf(core: AppCore, board: string): Promise<string[]> {
 }
 
 /**
- * Session storage in memory, shared by two loads of the page.
- */
-function memoryStore(): RequestStore {
-  let value: string | null = null;
-  return { read: () => value, write: (next) => void (value = next) };
-}
-
-/**
  * The events the page has been sent on `topic` after `cursor`.
  */
 async function eventsOn(bridge: PageBridge, topic: string, cursor: number): Promise<CoreEvent[]> {
@@ -108,7 +100,6 @@ Deno.test("retry: the same board.run sent twice adds one note and answers the sa
 
 Deno.test("retry: a window reloaded in the middle of a board.run makes the change once", async () => {
   await withBoard(async (core, bridge, board) => {
-    const store = memoryStore();
     // The first load sends the edit; the core makes it, but the window reloads before the
     // reply reaches the page.
     let reached: Promise<CoreReply> | null = null;
@@ -118,18 +109,21 @@ Deno.test("retry: a window reloaded in the middle of a board.run makes the chang
         return new Promise(() => {});
       },
       notoriousEvents: () => new Promise(() => {}),
-    }, { pending: new PendingRequests(store) });
+    });
     void first.call("board.run", addNote(0, board, "once").params);
     assert(reached !== null);
     await reached;
-    assertEquals(new PendingRequests(store).waiting.length, 1);
-    // The reloaded page sends it again with its id; the core answers it once.
+    // The reloaded page asks for what it shows, and says nothing of the edit it never heard of.
+    const sent: unknown[] = [];
     const reloaded = new Bridge({
-      notoriousRequest: (message) => bridge.receive(message),
+      notoriousRequest: (message) => {
+        sent.push(message);
+        return bridge.receive(message);
+      },
       notoriousEvents: (cursor) => bridge.next(cursor),
-    }, { pending: new PendingRequests(store) });
-    await reloaded.resend();
-    assertEquals(new PendingRequests(store).waiting, []);
+    });
+    await reloaded.call("board.open", { board });
+    assertEquals(sent.length, 1);
     assertEquals(await blocksOf(core, board), ["once"]);
     reloaded.stop();
   });

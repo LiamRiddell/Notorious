@@ -5,8 +5,7 @@
  * screen. Two tabs on one bridge shared all three, so a tab in the background saying it was hidden
  * stopped every board change reaching the tab the person was working in, which went on drawing
  * blocks the board no longer held. Each tab names itself on every call (`?tab=`) with an id it
- * keeps for its lifetime, reloads included, so a request a reloaded tab sends again reaches the
- * bridge that may already have answered it.
+ * keeps for its lifetime, reloads included, so a reloaded tab is still one page to the core.
  *
  * ```mermaid
  * flowchart LR

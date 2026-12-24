@@ -253,8 +253,9 @@ flowchart TB
 - **The web view and Deno** keep files of their own that none of these fences hold: the web view's cache
   (`notorious.exe.WebView2` beside the program on Windows) and Deno's compiled copy of the app's code in the
   temporary folder. On Windows the web view's folder also keeps, in plain text, some of what a person types in
-  the app, such as the names of boards, projects and vaults, and now and then a request the page was still
-  waiting on.
+  the app, such as the names of boards, projects and vaults. The page keeps no copy of a request there
+  (ADR-0703), but one an earlier version left stays until
+  a request clears it.
   The web view reaches the network by itself too. On Windows it contacts Microsoft for its settings and its
   own updates, and a video played on a board loads from its site.
 - **Code Mode** runs an agent's script in QuickJS compiled to WebAssembly, inside a separate process that

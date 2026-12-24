@@ -15,14 +15,6 @@ export {
   type TopicListener,
 } from "./src/bridge.ts";
 export {
-  MAX_PENDING_REQUESTS,
-  PENDING_KEY,
-  type PendingRequest,
-  PendingRequests,
-  type RequestStore,
-  sessionRequestStore,
-} from "./src/pendingRequests.ts";
-export {
   type BuildDocument,
   type BuildHost,
   BuildWatch,

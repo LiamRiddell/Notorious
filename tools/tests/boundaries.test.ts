@@ -165,7 +165,8 @@ Deno.test("the tools' file readers are test tooling too: tests may check against
   // document and its fixtures (#1662), the vault's device ledger (#2000) and the arranging plugin's
   // registry, which Code Mode's layout commands are tested against (#1773), and the cores a test
   // starts with the arranging, frames and images plugins' commands to check what a held feature
-  // keeps out (#1787), and the list of other products no shipped word names (ADR-0656).
+  // keeps out (#1787), the list of other products no shipped word names (ADR-0656), and the reader
+  // of a plan page's tables (ADR-0716).
   assertEquals(Object.keys(map).sort(), [
     "#arranging-core",
     "#arranging-registry",
@@ -180,6 +181,7 @@ Deno.test("the tools' file readers are test tooling too: tests may check against
     "#icon-specification",
     "#images-core",
     "#later-version-board",
+    "#markdown-tables",
     "#other-products",
     "#plugin-port",
     "#plugin-words",

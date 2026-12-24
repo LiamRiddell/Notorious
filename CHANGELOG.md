@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.46 (2026-12-24)
+
+### Security
+
+- On Windows, a model key being tested, a passphrase, a vault key, a storage password or secret key, or an edit could stay in plain text in a folder beside the program. Notorious no longer keeps that copy. To remove what an earlier version left, close Notorious and delete only `notorious.exe.WebView2`.
+
 ## 0.35.45 (2026-12-24)
 
 ### Fixed

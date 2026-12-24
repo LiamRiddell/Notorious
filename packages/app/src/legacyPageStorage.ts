@@ -6,8 +6,8 @@
  * values were lost whenever the port changed. A page whose origin still holds some (a build run
  * on a fixed port, a browser tab) hands them to the core the first time it starts, and the old
  * value is taken out. Nothing else reads or writes page storage: `tools/pageStorageGate.ts` fails
- * the build when anything else does, other than the window's session storage for unanswered
- * requests (`pendingRequests.ts`).
+ * the build when anything else does, other than the window's session storage for what a recovery
+ * reload opens with (`pageKeepPart.ts`).
  */
 import { ignoreExpected } from "@notorious/validation/errors";
 

@@ -5,7 +5,7 @@
  * picks at each start, so anything kept there is lost at every real start. Device state goes to
  * the core (`app.device.keep`); this gate fails when source code reaches for page storage again.
  *
- * Three files are allowed, each for a reason that is written beside it. Everything else, strings
+ * Two files are allowed, each for a reason that is written beside it. Everything else, strings
  * included (`Reflect.get(globalThis, "localStorage")`), is a finding; comments are not. The gate
  * reads names, so a name built at run time ("local" + "Storage") is beyond it, and review is the
  * second line.
@@ -27,8 +27,6 @@ import { printError, printLine } from "./terminal.ts";
 export const ALLOWED: Readonly<Record<string, string>> = Object.freeze({
   "packages/app/src/legacyPageStorage.ts":
     "reads old local storage once to bring values to the core, then removes them",
-  "packages/app/src/pendingRequests.ts":
-    "the window's session storage holds unanswered requests for a reload of this window only",
   "packages/app/src/pageKeepPart.ts":
     "the window's session storage holds the selection and panel a recovery reload of this window opens with (ADR-0324)",
 });

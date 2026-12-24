@@ -52,13 +52,14 @@ to fix. In order:
 7. Budgets: `tools/budgets.ts`
 8. Migrations: `tools/migrationCheck.ts`
 9. Document links: `tools/documentLinks.ts`
-10. Style: `tools/style/main.ts`
-11. Licenses: `tools/licenses.ts`
-12. Tests: `deno test --parallel` over the whole workspace
-13. The UI check: `tools/uiGateRun.ts`, which builds Storybook and draws the stories of the UI files your
+10. Release counts: `tools/releaseCounts.ts --check`
+11. Style: `tools/style/main.ts`
+12. Licenses: `tools/licenses.ts`
+13. Tests: `deno test --parallel` over the whole workspace
+14. The UI check: `tools/uiGateRun.ts`, which builds Storybook and draws the stories of the UI files your
     change touches. It runs only when such a file changed. `NOTORIOUS_SKIP_UI_CHECK=1` skips it, loudly,
     on a machine with no browser.
-14. Bundle size: `tools/bundleSize.ts`, which bundles the page and holds it to its limits
+15. Bundle size: `tools/bundleSize.ts`, which bundles the page and holds it to its limits
 
 The gates that only read run side by side. The install, the tests and the bundle size run alone.
 
@@ -69,6 +70,7 @@ The gates that only read run side by side. The install, the tests and the bundle
 | Boundaries | `deno task boundaries` | Packages import only the packages below them, each third-party library is imported only by its adapter package, and a plugin imports only the interfaces a plugin may ([architecture-tour.md](architecture-tour.md)). |
 | Budgets | `deno task budgets` | `benchmarks/budgets.json` is well formed: unique ids, a unit, a limit and whether a measurement must stay under it (`max`) or above it (`min`). |
 | Document links | `deno task doc-links` | Every relative link in every Markdown file points at a file that exists. |
+| Release counts | `deno task releases:count --check` | The goal counts in the maintainers' release plan are what its goal tables say, and every goal has a state and every release a row. A copy of the repository with no release plan has nothing to count. |
 | Migrations | `deno task migration:check` | Every board format step is chained, tested and idempotent, and every format version derives from one object. |
 | Licenses | `deno task licenses` | Every package in `deno.lock` has a license compatible with AGPL-3.0. |
 | Style | `deno task style` | The checks in [docs/style-guide.md](../style-guide.md). |
@@ -97,6 +99,7 @@ generated file by hand.
 | `THIRD_PARTY_NOTICES.md` | `deno task licenses:notices` | `deno.lock`. Run it in any change that adds, removes or updates a dependency. |
 | `packages/model/tests/fixtures/` golden files | `deno task migration:golden` | The migration steps |
 | `packages/mcp-code-mode/src/isolate/generated`, `src/checker/generated` | `deno task code-mode:wasm`, `deno task code-mode:library` | Code Mode's engine and the declaration library |
+| The goal counts in the maintainers' release plan | `deno task releases:count` (`--check` to verify) | The goal tables of the same page. After a merge that clashed in a count, keep either side of the row and run it. |
 | `site/*.html` | `deno task site:build` (`deno task site:check` to verify) | `site/source/` |
 | `apps/desktop/ui/generated/` | `deno task bundle` | The page's source. Never committed. |
 

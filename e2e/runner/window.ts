@@ -407,6 +407,13 @@ export class PagePerson implements Person {
     return Promise.reject(notInWindow("Exporting"));
   }
 
+  /**
+   * Always throws `scenario.invalid`: no `@window` scenario tests a model yet.
+   */
+  testsModel(): Promise<number> {
+    return Promise.reject(notInWindow("Testing a model"));
+  }
+
   async presses(name: string): Promise<void> {
     const button = this.#page.getByRole("button", { name, exact: true });
     await button.waitFor({ state: "visible", timeout: SHOWN_MS });

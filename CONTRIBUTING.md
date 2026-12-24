@@ -19,6 +19,7 @@ The rest of the guide, by task:
 | Run, test or check something | [commands.md](docs/contributing/commands.md) |
 | Add a command, which is also an MCP tool | [add-a-command.md](docs/contributing/add-a-command.md) |
 | Add a feature or a block kind | [add-a-plugin.md](docs/contributing/add-a-plugin.md) |
+| Write a feature as scenarios that run | [write-a-scenario.md](docs/contributing/write-a-scenario.md) |
 | Change what a person sees | [ui-components.md](docs/contributing/ui-components.md) |
 | Make a design decision | [decisions.md](docs/contributing/decisions.md) |
 | Cut a release (maintainers) | [releasing.md](docs/contributing/releasing.md) |

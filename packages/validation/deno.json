@@ -1,6 +1,6 @@
 {
   "name": "@notorious/validation",
-  "version": "0.35.45",
+  "version": "0.35.46",
   "exports": {
     ".": "./module.ts",
     "./errors": "./errors.ts",

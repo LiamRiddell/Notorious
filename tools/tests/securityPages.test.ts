@@ -75,6 +75,17 @@ const SECURITY_PAGE = await readOptionalText(join(ROOT, "docs/architecture/secur
 const LAUNCH_FACTS = await readOptionalText(join(ROOT, "docs/launch/content/facts.json"));
 
 /**
+ * The pages the public tree gets from a template and not from the page of that name here. The
+ * public tree has the pages and not the templates.
+ */
+const PUBLIC_TEMPLATES: readonly string[] = [
+  "agents",
+  "contributing",
+  "docsReadme",
+  "projectStatus",
+];
+
+/**
  * The app's own source and the pages a person reads, each read once for every test below.
  */
 const [APP_SOURCE, PAGES] = await Promise.all([appSource(), pagesPeopleRead()]);
@@ -447,13 +458,19 @@ async function pagesPeopleRead(): Promise<Map<string, string>> {
     ...await pagesUnder(join(ROOT, "docs/contributing"), [".md"]),
     ...await pagesUnder(join(ROOT, "docs/features"), [".md"]),
     ...await pagesUnder(join(ROOT, "site/source/pages"), [".html"]),
-    ...["README.md", "SECURITY.md", "PROJECT_STATUS.md", "docs/code-signing-policy.md"]
+    ...["AGENTS.md", "README.md", "SECURITY.md", "PROJECT_STATUS.md", "docs/code-signing-policy.md"]
       .map((name) => join(ROOT, name)),
   ];
   assert(paths.length > 20, "the pages are found");
   const pages = new Map<string, string>();
   for (const path of paths) {
     pages.set(relative(ROOT, path).replaceAll("\\", "/"), await Deno.readTextFile(path));
+  }
+  // The public tree's own copies of some pages, which people read and which are nowhere else here.
+  for (const name of PUBLIC_TEMPLATES) {
+    const path = `tools/publicExport/templates/${name}.md.template`;
+    const text = await readOptionalText(join(ROOT, path));
+    if (text !== null) pages.set(path, text);
   }
   return pages;
 }
@@ -692,6 +709,14 @@ Deno.test("the pages that name the web view's folder all say it keeps what a per
     const page = present(ALL_PAGES.get(path), path).replace(/\s+/g, " ");
     assert(/some of what (?:you type|a person types)\b/.test(page), `${path}: what is typed`);
     assert(/\bin plain text\b/.test(page), `${path}: in plain text`);
+  }
+});
+
+Deno.test("the pages that name the web view's folder all say what an earlier version left is still there", () => {
+  // The page keeps no request since ADR-0703, but an update clears nothing. #4284 changes them.
+  for (const path of [...WEB_VIEW_PAGES, ...SECURITY_PATHS]) {
+    const page = present(ALL_PAGES.get(path), path).replace(/\s+/g, " ");
+    assert(/\ban earlier version left (?:is still|stays)\b/.test(page), path);
   }
 });
 
