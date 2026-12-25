@@ -38,7 +38,9 @@ import { gateFloating } from "./floatingGate.ts";
 import { REFUSED_VOTE, stepOf, writeCommitMessage } from "./commitMessage.ts";
 import { storedLockReason } from "./editLease.ts";
 import { AGENT_IDLE_MS, LockTable } from "./locks.ts";
+import { connectorKey } from "./blockWriters.ts";
 import { commitOf, OWN_SESSION } from "./commits.ts";
+import { blocksTouchedBy, isTyping, takeInUpdate, type Touched } from "./lackedChanges.ts";
 import { runVote } from "./voteActions.ts";
 import {
   type Member,
@@ -415,6 +417,7 @@ export class BoardActor extends BoardActorChanges {
       }
     }
     if (this.internalLocks.expire(now)) this.scheduleFlush();
+    this.takeInLacked();
     // A run whose gateway stopped without ending it lets go of its working copy (ADR-0413).
     this.transactions.sweep(now);
     // A change the board could not follow (a large import) has it read its handles again; a board
@@ -567,17 +570,55 @@ export class BoardActor extends BoardActorChanges {
   }
 
   /**
-   * Makes a change of the board's own, a plugin's migration (#1562), as one batch every member
-   * hears and the vault keeps, as an edit is; `write` edits the board and says whether it did.
+   * Makes a change of the board's own, a plugin's migration (#1562) or what it lacked (`takeIn`), as
+   * one batch every member hears and the vault keeps, as an edit is; `write` edits the board and
+   * answers what it touched, or null when it changed nothing.
    */
-  writeOwn(write: (board: Board) => boolean, step = false): void {
-    if (this.closed || !write(this.board)) return;
-    this.internalSeq++;
-    if (step) this.steppedAt = this.internalSeq;
-    this.textLog.append(this.internalSeq, [], OWN_SESSION, null);
-    this.commits.push(commitOf(OWN_SESSION, 0, this.internalSeq, [], null, []));
+  writeOwn(write: (board: Board) => Touched | null, step = false): void {
+    const touched = this.closed ? null : write(this.board);
+    if (touched === null) return;
+    const { blocks, connectors, comments, counts } = touched;
+    const seq = ++this.internalSeq;
+    if (step) this.steppedAt = seq;
+    this.textLog.untold(seq, blocks);
+    const writer = { session: OWN_SESSION, name: null, seq };
+    this.writers.wrote([...blocks, ...connectors.map(connectorKey)], writer);
+    const commit = commitOf(OWN_SESSION, 0, seq, blocks, null, []);
+    this.commits.push(comments ? { ...commit, comments } : commit);
+    if (blocks.length > 0) {
+      this.record({ author: null, thread: null, note: null, blocks, counts, at: this.clock.now() });
+    }
     this.persistNow();
     this.scheduleFlush();
+  }
+
+  /**
+   * Takes in what the vault worker holds of this board and the board lacks (#4342), as a change of
+   * the board's own, and calls `taken` once it did. What the board holds already changes nothing. One
+   * that changes a block a person is typing in waits whole until they are done, and is tried again
+   * about once a second: their editor sends a keystroke as a place in the text it shows, and text that
+   * came in under it would put that keystroke in the wrong place. The vault worker keeps it either
+   * way. An agent's lock holds nothing back, since it can last for minutes.
+   */
+  takeIn(update: Uint8Array, taken: () => void = () => {}): void {
+    this.lacked.push({ update, taken, blocks: null });
+    this.takeInLacked();
+  }
+
+  /**
+   * Takes in what waits, the oldest first, up to one a person is typing in.
+   */
+  protected takeInLacked(): void {
+    for (let next = this.lacked[0]; next !== undefined; next = this.lacked[0]) {
+      if (this.internalLocks.list().some(isTyping)) {
+        next.blocks ??= blocksTouchedBy(this.board, next.update);
+        if (this.internalLocks.blocking(OWN_SESSION, next.blocks).some(isTyping)) return;
+      }
+      this.lacked.shift();
+      const { update, taken } = next;
+      this.writeOwn((board) => takeInUpdate(board, update));
+      taken();
+    }
   }
 
   /**

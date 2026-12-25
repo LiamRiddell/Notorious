@@ -105,6 +105,10 @@ export class VaultService extends VaultServiceBoards {
     if (service.treeStore.refusal === null) await service.fileTopLevelBoards();
     // A new vault makes its asset registry (ADR-0435) behind the answer (ADR-0434 §19).
     if (create) service.assets().catch((error: unknown) => logFailure(error, "vault-worker"));
+    // What a crash left half written beside a thread's journal goes; one the disk refuses stays.
+    await service.threadJournal?.prune().catch((error) =>
+      loggedFallback(error, undefined, "vault-worker", ...FILE_SYSTEM_ERRORS)
+    );
     if (service.journal !== null) {
       // A journal for a board removed since is left from before; it is cleared. The thread
       // journals' folder is not a board's journal, and pruning leaves folders alone.
@@ -113,10 +117,13 @@ export class VaultService extends VaultServiceBoards {
       );
       // A content document is in no tree: its journal is kept while its folder is there.
       const documents = await documentFolders(opened.storage);
-      // A journals folder the disk refuses is left as it is; anything else is logged.
-      await service.journal.prune(new Set([...boards, ...documents])).catch((error) =>
-        loggedFallback(error, undefined, "vault-worker", ...FILE_SYSTEM_ERRORS)
-      );
+      // With the folders not known, nothing says which journals are left from before: all stay.
+      if (documents !== null) {
+        // A journals folder the disk refuses is left as it is; anything else is logged.
+        await service.journal.prune(new Set([...boards, ...documents])).catch((error) =>
+          loggedFallback(error, undefined, "vault-worker", ...FILE_SYSTEM_ERRORS)
+        );
+      }
     }
     return service;
   }
@@ -217,9 +224,9 @@ export class VaultService extends VaultServiceBoards {
     // A journal that cannot be written leaves the half second before each save unprotected,
     // though the chunks still save (#480, and #829 for the threads' journal).
     const journal = this.journal?.problem ?? this.threadJournal?.problem ?? null;
-    const problem = [...this.failing.values()][0] ?? this.threads.saveProblem ??
-      this.messages.saveProblem ??
-      journalProblem(journal);
+    const refusedSave = [...this.failing.values()][0] ?? this.threads.saveProblem ??
+      this.messages.saveProblem ?? null;
+    const problem = refusedSave ?? journalProblem(journal);
     const stores = [this.treeStore, ...[...this.boards.values()].map((loaded) => loaded.store)];
     const loaded = [...this.boards];
     const skipped = [
@@ -243,9 +250,15 @@ export class VaultService extends VaultServiceBoards {
       ...this.replaced.values(),
       ...(trustOf(this.storage)?.ledger.problems ?? []),
     ];
-    const denied = problem !== null && isAccessDenied(problem);
+    // Only a save the vault's folder refused says the vault is refused. A journal is in the app's own
+    // folder, and another program holding that file is answered in the same words. Taking edits stops
+    // where a vault is refused, and with no edit nothing would ever write the journal again.
+    const denied = refusedSave !== null && isAccessDenied(refusedSave);
     const newerThreads = this.messages.newerThreads;
     const trust = trustOf(this.storage);
+    const gaps = [this.journal?.gaps, this.threadJournal?.gaps];
+    const unread = this.lackingPorts.size > 0 ||
+      gaps.some((each) => (each?.unreadNames.length ?? 0) > 0);
     return {
       ...(trust !== null && !trust.admitted ? { waitingForAdmission: true } : {}),
       saveProblem: problem,
@@ -257,6 +270,7 @@ export class VaultService extends VaultServiceBoards {
       // Named only while true, so a vault with nothing wrong reads as it always did.
       ...(this.treeStore.refusal !== null ? { newerTree: true } : {}),
       ...(this.newer ? { newerVault: true } : {}),
+      ...(unread ? { journalUnread: true } : {}),
       ...(this.threads.newer ? { newerThreadIndex: true } : {}),
       ...(newerThreads.length > 0 ? { newerThreads } : {}),
     };
@@ -270,8 +284,19 @@ export class VaultService extends VaultServiceBoards {
     if (this.reach === "ok") {
       await this.watchBoards();
       await this.watchDocuments();
+      await this.readJournalsAgain();
     }
     return this.health();
+  }
+
+  /**
+   * Reads again each crash journal that could not be read as its board or content document opened,
+   * and has each open board take in what was read. A content document has it the next time it opens
+   * (#4392), since this worker keeps no copy of one.
+   */
+  protected async readJournalsAgain(): Promise<void> {
+    for (const name of this.journal?.gaps.unreadNames ?? []) await this.journal?.readAgain(name);
+    for (const name of this.journal?.gaps.lateNames ?? []) this.takeInLate(name);
   }
 
   /**
@@ -489,9 +514,11 @@ export class VaultService extends VaultServiceBoards {
    * Saves the thread index's, the threads' and every board's pending changes, lets the boards
    * go, and compacts each of them and the tree before it answers. Every save is tried on its
    * own, whatever the ones before it did: a failed one is kept in the vault's health, and
-   * `close` rejects with the list only after trying them all (#1117).
+   * `close` rejects with the list only after trying them all (#1117). A board still opening is not
+   * waited for, however slow its drive, and is not opened (`load`).
    */
   async close(): Promise<void> {
+    this.closes++;
     const failures: string[] = [];
     const attempt = async (what: string, run: () => Promise<unknown>) => {
       try {
@@ -515,13 +542,14 @@ export class VaultService extends VaultServiceBoards {
     });
     // Step 2: every board, with no timer left to fire after the vault has closed.
     for (const [board, loaded] of this.boards) {
-      if (loaded.timer !== null) clearTimeout(loaded.timer);
-      loaded.timer = null;
+      this.stopTimer(loaded);
       await attempt(`board ${board}`, async () => {
         await this.save(board, loaded);
+        this.stopTimer(loaded);
         // Saved: let it go and compact it. A board that failed stays loaded with its changes,
         // so the health, `unsaved` and `retrySaves` still see them.
         this.boards.delete(board);
+        void this.journal?.release(board);
         this.reopen.delete(board);
         this.compaction.queue(loaded.store, this.retention(), true);
       });

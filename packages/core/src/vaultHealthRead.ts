@@ -72,6 +72,7 @@ export function readHealth(value: unknown): VaultHealth {
     ...(ownField(value, "newerTree") === true ? { newerTree: true } : {}),
     ...(ownField(value, "newerVault") === true ? { newerVault: true } : {}),
     ...(ownField(value, "newerThreadIndex") === true ? { newerThreadIndex: true } : {}),
+    ...(ownField(value, "journalUnread") === true ? { journalUnread: true } : {}),
     ...(threads.length > 0 ? { newerThreads: threads } : {}),
     skipped: (Array.isArray(skipped) ? skipped : []).slice(0, MAX_SHOWN_SKIPPED).flatMap((item) => {
       const path = ownField(item, "path");

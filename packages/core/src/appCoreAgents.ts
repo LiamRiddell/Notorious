@@ -27,6 +27,7 @@ import { AttachedVault } from "./attachedVault.ts";
 import type { AgentScope } from "./agentReach.ts";
 import { agentTransport } from "./agentConnection.ts";
 import { type BoardSnapshot, BoardView } from "./boardView.ts";
+import { openedView } from "./openedViews.ts";
 import { VaultRestarted, VaultThread } from "./vaultThread.ts";
 import type { RunnerScope } from "@notorious/mcp-gateway";
 import {
@@ -336,9 +337,11 @@ export abstract class AppCoreAgents extends AppCoreExports {
   /**
    * Why board `board` can't be written now, or null when it can (#237): its vault's folder
    * refuses writes, or can't be reached. A board no attached vault holds is not read-only here;
-   * opening it fails on its own.
+   * opening it fails on its own. One shut for a newer schema stays shut until it was let go to open
+   * afresh, or an edit could be on its way as its connections close and be answered as refused.
    */
   readOnlyReason(board: string): BoardReadOnly | null {
+    if (this.reopening.has(board)) return "newer_format";
     const health = this.vaultOfBoard(board)?.health;
     // A vault a newer build wrote comes first, then a newer board, then a vault whose tree a newer
     // build updated: no fix opens any of them, only an update (ADR-0308, ADR-0408).
@@ -356,17 +359,36 @@ export abstract class AppCoreAgents extends AppCoreExports {
    * (ADR-0304), so the next use opens them afresh from the files: the other devices' changes come
    * in and the board is migrated again. The person's view is told to load the board again, and
    * agents connected to it reconnect, as after a board worker restart. A board that cannot be
-   * saved first stays as it is and is tried again at the next health check.
+   * saved first stays as it is and is tried again at the next health check. Until it was let go the
+   * board takes no edit (`readOnlyReason`), so none is on its way when its connections close.
    */
   protected override reopenReturned(vault: AttachedVault, boards: readonly string[]): void {
     for (const board of boards) {
       if (this.reopening.has(board) || !vault.boards.has(board)) continue;
-      this.reopening.add(board);
-      void this.unloadBoard(board, () => true).then((done) => {
+      const letGo = this.letGoToReopen(board).then((done) => {
+        this.reopening.delete(board);
         if (!done) return;
         this.emit({ type: "board.reloaded", board });
         this.search.readAgain(vault.id, board);
-      }).catch((error) => logFailure(error)).finally(() => this.reopening.delete(board));
+      }).catch((error) => {
+        this.reopening.delete(board);
+        logFailure(error);
+      });
+      this.reopening.set(board, letGo);
+    }
+  }
+
+  /**
+   * Saves a board and lets it go, once no view of it is opening: the letting go waits for the view
+   * that is there to close, and a view asked for after it waits for the letting go (`ensureOpen`), so
+   * one in between would have each wait for the other. Answers whether the board was let go.
+   */
+  private async letGoToReopen(board: string): Promise<boolean> {
+    for (;;) {
+      const opening = this.viewsOpening.get(board);
+      if (opening !== undefined) await openedView(opening);
+      if (await this.unloadBoard(board, () => !this.viewsOpening.has(board))) return true;
+      if (!this.viewsOpening.has(board)) return false;
     }
   }
 
@@ -380,8 +402,12 @@ export abstract class AppCoreAgents extends AppCoreExports {
    * Makes sure a board is open on its board worker, loading it from the vault the first time.
    */
   protected override async ensureOpen(board: string): Promise<void> {
-    // A board unloading finishes first, so it loads again from what it saved.
+    // A board unloading finishes first, so it loads again from what it saved: loaded before the
+    // vault worker let it go, it would be the board as it was, and let go under its new port.
     await this.internalResidency.unloading(board);
+    // One being let go to open afresh is still open while it saves, and an open made then is waited
+    // for before it closes, so only one asked for after that waits here.
+    if (this.vaultOfBoard(board)?.boards.has(board) !== true) await this.reopening.get(board);
     if (this.internalBoards.isOpen(board)) return;
     // Opens asked for at once (several agents reconnecting) share one.
     let opening = this.boardsOpening.get(board);
@@ -477,6 +503,10 @@ export abstract class AppCoreAgents extends AppCoreExports {
       throw error;
     });
     this.views.set(board, opening);
+    this.viewsOpening.set(board, opening);
+    void openedView(opening).then(() => {
+      if (this.viewsOpening.get(board) === opening) this.viewsOpening.delete(board);
+    });
     return opening;
   }
 
@@ -534,10 +564,20 @@ export abstract class AppCoreAgents extends AppCoreExports {
   }
 
   /**
-   * Opens a board for the person and answers the whole board.
+   * Opens a board for the person and answers the whole board. A view closed while it was read, as
+   * when the board is let go to open afresh (`reopenReturned`), has nothing to answer: the board is
+   * read from the view that takes its place.
    */
   override async openBoard(board: string): Promise<BoardSnapshot> {
-    return await this.person.snapshotOf(board, await (await this.view(board)).snapshot());
+    for (;;) {
+      const opening = this.view(board);
+      const view = await opening;
+      try {
+        return this.person.snapshotOf(board, await view.snapshot());
+      } catch (error) {
+        if (this.views.get(board) === opening) throw error;
+      }
+    }
   }
 
   /**

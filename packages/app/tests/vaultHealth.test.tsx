@@ -1,6 +1,8 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  editsWaiting,
+  EditsWaitingBanner,
   HealthList,
   heldBoards,
   ReachBanner,
@@ -100,6 +102,33 @@ Deno.test("health: the banner offers Try again and no close, in both themes", ()
     renderToStaticMarkup(<SaveBanner health={HEALTHY} vault="My vault" onRetry={() => {}} />),
     "",
   );
+});
+
+Deno.test("health: last edits that wait for their file are said calmly, never as a failed save (#4342)", () => {
+  const waiting: VaultHealth = { ...HEALTHY, journalUnread: true };
+  assertEquals([editsWaiting(undefined), editsWaiting(HEALTHY)], [false, false]);
+  assertEquals([editsWaiting(waiting), saveBanner(waiting, "My vault")], [true, null]);
+  // A save that fails, or a vault that can't be reached, is the one thing said while it lasts.
+  assertEquals(editsWaiting({ ...FULL, journalUnread: true }), false);
+  assertEquals(editsWaiting({ ...waiting, reach: "moved" }), false);
+  for (const theme of ["light", "dark"]) {
+    const html = renderToStaticMarkup(
+      <div data-theme={theme}>
+        <EditsWaitingBanner health={waiting} />
+      </div>,
+    );
+    // The app can't know what is in a file it can't open: a chunk may hold all of it already.
+    assertStringIncludes(
+      html,
+      "Your work is safe, but some of your last edits may not be showing yet",
+    );
+    assertStringIncludes(html, "everything you do now is saved");
+    assert(!html.includes("can&#x27;t save"), "nothing says that saving fails");
+    assert(!html.includes("Try again"), "nothing has to be pressed");
+    assertStringIncludes(html, 'aria-label="Close"');
+    assertStringIncludes(html, 'role="status"');
+  }
+  assertEquals(renderToStaticMarkup(<EditsWaitingBanner health={HEALTHY} />), "");
 });
 
 Deno.test("health: a hostile vault name or problem shows as text", () => {

@@ -106,7 +106,7 @@ function windowOf(applied: readonly TextOperation[]): TextWindow {
 /**
  * The blocks whose text an entry's edits insert, delete, mark or set as a list.
  */
-function textBlocks(operations: readonly BoardOperation[]): Set<string> {
+export function textBlocksIn(operations: readonly BoardOperation[]): Set<string> {
   const blocks = new Set<string>();
   for (const operation of operations) {
     if (isTextOperation(operation) || isRunOperation(operation)) blocks.add(operation.id);
@@ -200,7 +200,7 @@ export function rebaseOperations(
   applied: readonly TextOperation[] | TextWindow,
 ): BoardOperation[] | null {
   const window = "since" in applied ? applied : windowOf(applied);
-  const blocks = textBlocks(operations);
+  const blocks = textBlocksIn(operations);
   if (blocks.size === 0) return [...operations];
   try {
     const sequences = sequencesOf(blocks, window, new Work(MAX_REBASE_STEPS));

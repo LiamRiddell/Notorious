@@ -189,9 +189,15 @@ export abstract class AppCoreState {
   protected readonly boardsOpening = new Map<string, Promise<void>>();
 
   /**
-   * Boards being let go to open afresh after a newer schema turned out to have gone (ADR-0304).
+   * The person's views still opening, by board, each until it opened or failed to.
    */
-  protected readonly reopening = new Set<string>();
+  protected readonly viewsOpening = new Map<string, Promise<BoardView>>();
+
+  /**
+   * Boards being let go to open afresh after a newer schema turned out to have gone (ADR-0304),
+   * which an open of one waits for, as it does for an idle board being unloaded.
+   */
+  protected readonly reopening = new Map<string, Promise<void>>();
 
   /**
    * The port each open board's summaries arrive on from its board worker.

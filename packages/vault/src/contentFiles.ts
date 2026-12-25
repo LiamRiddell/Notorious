@@ -25,7 +25,6 @@ import {
   type ContentTypePart,
   contentValueEntries,
   contentVersion,
-  CrdtDocument,
   createContentDocument,
   freeInTurn,
   MAX_COPIED_ENTRIES,
@@ -33,7 +32,7 @@ import {
 import { yieldToEventLoop } from "@notorious/common";
 import { type VaultStorage } from "@notorious/storage";
 import { ArgumentError, LimitExceededError, NotFoundError } from "@notorious/validation/errors";
-import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
+import { loggedFallback } from "@notorious/validation/errorReports";
 import { FILE_SYSTEM_ERRORS } from "./fileFailures.ts";
 import { ID_PATTERN, newId } from "./ids.ts";
 import { ChunkAppender } from "./chunkAppender.ts";
@@ -43,6 +42,7 @@ import type { CompactionQueue } from "./compaction.ts";
 import { put as putSnapshot } from "./compactionFiles.ts";
 import { snapshotHolds } from "./snapshotHolds.ts";
 import type { BoardJournal } from "./journal.ts";
+import { type JournalRead, NOTHING_READ, takeInRecords } from "./journalGaps.ts";
 
 /**
  * Lets the worker's queue run (its pings, its other requests) before a large copy goes on.
@@ -88,10 +88,21 @@ function parsedValue(json: string): Readonly<Record<string, unknown>> {
 }
 
 /**
+ * One load of a content document, told from another load of the same document by being another
+ * object: a port keeps the one it was made for.
+ */
+export interface ContentLoad {
+  /**
+   * How many batches this load has taken in.
+   */
+  readonly received: number;
+}
+
+/**
  * A content document as the vault worker holds it once loaded: where it writes next, and how many
  * batches its port carried.
  */
-interface LoadedContent {
+interface LoadedContent extends ContentLoad {
   readonly appender: ChunkAppender;
   received: number;
   kept: Promise<boolean>;
@@ -145,9 +156,13 @@ export class ContentFiles {
     const before = this.#loaded.get(document);
     // Appends still on their way from the last load land first, so the files are whole.
     await before?.appender.settled();
+    const journaled = await this.#readJournal(document);
     const store = await this.#openContent(document, folder);
     const saved = store.document.version();
-    await this.#replay(document, store.document);
+    // What the document lacks of its journal is in no chunk a save here writes, so it is noted, and
+    // the next load reads it again.
+    const lacking = takeInRecords(store.document, journaled.records);
+    this.#journal?.gaps.opened(document, journaled, lacking);
     this.#loaded.set(document, {
       appender: new ChunkAppender(
         this.#storage,
@@ -173,8 +188,9 @@ export class ContentFiles {
    * go. Refused by name, as a load is, for an id that is not a content document's.
    */
   async read(document: string): Promise<Uint8Array> {
+    const journaled = await this.#readJournal(document);
     const store = await this.#openContent(document, boardFolder(document));
-    await this.#replay(document, store.document);
+    takeInRecords(store.document, journaled.records);
     const state = store.document.exportSnapshot();
     freeInTurn(store.document);
     return state;
@@ -306,6 +322,7 @@ export class ContentFiles {
     readonly value: Readonly<Record<string, unknown>>;
     readonly entries: number;
   }> {
+    const journaled = await this.#readJournal(source);
     const read = await this.#openContent(source, boardFolder(source));
     const joined = contentTypeOf(read.manifest.type ?? "");
     if (joined === undefined) {
@@ -319,7 +336,7 @@ export class ContentFiles {
     let value: Readonly<Record<string, unknown>>;
     let version: number;
     try {
-      await this.#replay(source, read.document);
+      takeInRecords(read.document, journaled.records);
       version = contentVersion(read.document);
       value = contentPlainValue(read.document, joined.part);
     } finally {
@@ -463,6 +480,15 @@ export class ContentFiles {
   }
 
   /**
+   * Which load of a document is the one in use, or null when it is not loaded. A port remembers the
+   * one it was made for, so what a failed content worker still had on its way is never counted as
+   * the next one's.
+   */
+  loadOf(document: string): ContentLoad | null {
+    return this.#loaded.get(document) ?? null;
+  }
+
+  /**
    * Takes in one batch of a loaded document's changes, into the crash journal; answers false for a
    * document not loaded. The batch is not read: the content actor holds the document.
    */
@@ -483,18 +509,22 @@ export class ContentFiles {
 
   /**
    * Appends the chunks the content actor cut, which hold every batch up to the `through`-th of its
-   * port; once they are written and no batch came after, the journal is cleared.
+   * port; once they are written and no batch came after, the journal is cleared. The count is of the
+   * batches of `load`, the one in use when left out, so a document loaded again since keeps its
+   * journal: the chunks say nothing about the new load's batches.
    */
   async write(
     document: string,
     chunks: readonly Uint8Array[],
     through: number,
     snapshot?: Uint8Array,
+    load: ContentLoad | null = this.loadOf(document),
   ): Promise<void> {
     const loaded = this.#loaded.get(document);
     if (loaded === undefined) return;
     await loaded.appender.append(chunks);
-    if (loaded.received === through) await this.#journal?.clear(document);
+    const current = this.loadOf(document) === load;
+    if (current && loaded.received === through) await this.#journal?.clear(document);
     if (snapshot !== undefined) await this.#keepSnapshot(loaded, chunks, snapshot);
   }
 
@@ -536,39 +566,30 @@ export class ContentFiles {
     await loaded.appender.settled();
     if (this.#loaded.get(document) !== loaded) return;
     this.#loaded.delete(document);
+    void this.#journal?.release(document);
     this.#compaction?.queueFiles(this.#storage, boardFolder(document), this.#replica);
   }
 
   /**
-   * Imports the document's crash journal into the copy being loaded. A journal that cannot be read
-   * leaves only the chunks, and a record that does not import is skipped; each is logged.
+   * What a document's crash journal holds. Read before the document's chunks, always: a save moves a
+   * batch from the journal to a chunk, so read after them it could be found in neither (journal.ts).
    */
-  async #replay(document: string, copy: CrdtDocument): Promise<void> {
-    let records: Uint8Array[] = [];
-    try {
-      records = (await this.#journal?.read(document)) ?? [];
-    } catch (error) {
-      logFailure(error, "vault-worker");
-    }
-    for (const record of records) {
-      try {
-        copy.import(record);
-      } catch (error) {
-        logFailure(error, "vault-worker");
-      }
-    }
+  async #readJournal(document: string): Promise<JournalRead> {
+    return await this.#journal?.tryRead(document) ?? NOTHING_READ;
   }
 }
 
 /**
  * The id of every document folder under `docs/`, boards and content documents alike, so a crash
- * journal of a content document, which is in no tree, is kept while its folder is there. None when
- * the folder cannot be listed, which is logged unless it is a file system's refusal.
+ * journal of a content document, which is in no tree, is kept while its folder is there. Null when
+ * the folder cannot be listed, which is logged unless it is a file system's refusal: that is not the
+ * same as no folders, and must never read as leave to remove their journals.
  */
-export async function documentFolders(storage: VaultStorage): Promise<string[]> {
+export async function documentFolders(storage: VaultStorage): Promise<string[] | null> {
   const entries = await storage.list("docs").catch((error) =>
-    loggedFallback(error, [], "vault-worker", ...FILE_SYSTEM_ERRORS)
+    loggedFallback(error, null, "vault-worker", ...FILE_SYSTEM_ERRORS)
   );
+  if (entries === null) return null;
   return entries.flatMap((entry) =>
     entry.isFolder && ID_PATTERN.test(entry.name) ? [entry.name] : []
   );

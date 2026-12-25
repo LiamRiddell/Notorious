@@ -8,20 +8,22 @@
  * save. Records and decisions are saved after a short pause, together with any that follow,
  * as boards are, so a busy agent writes one chunk every half second at most. Until then the
  * index's unsaved changes wait in its crash journal (threadJournal.ts, #829), which the next
- * opening reads back, so a worker or app that ends inside the pause loses none of them.
+ * opening reads back, so a worker or app that ends inside the pause loses none of them. While that
+ * journal can't be written they are saved before they are answered instead (#4342).
  */
 import { InvalidOperationError } from "@notorious/validation/errors";
 import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
 import {
   type ThreadDecision,
   ThreadIndex,
-  ThreadIndexError,
   type ThreadRecord,
   type ThreadSummary,
 } from "@notorious/model";
+import { stopRequested } from "@notorious/protocol";
 import { DocumentStore, type SkippedFile, THREADS_FOLDER } from "./document.ts";
 import { LOOK_BEFORE_WRITE_MS, SchemaLook } from "./schemaLook.ts";
-import { importRecovered, THREAD_INDEX_JOURNAL, type ThreadJournal } from "./threadJournal.ts";
+import { NOTHING_READ, takeInReadable } from "./journalGaps.ts";
+import { THREAD_INDEX_JOURNAL, type ThreadJournal } from "./threadJournal.ts";
 import { hasFile, type VaultStorage } from "@notorious/storage";
 import { FILE_SYSTEM_ERRORS, isFileSystemError } from "./fileFailures.ts";
 
@@ -46,31 +48,23 @@ interface OpenIndex {
 /**
  * Opens the thread index when its folder exists, or with `create`, makes the folder first,
  * taking in `recovered`, the changes its crash journal kept, before the index is read. A
- * journal the index cannot be read with (one from another document) is left out. Answers null
- * for a vault with no index yet that is only being read.
+ * record the index cannot be read with (one from another document, or from a newer build) is left
+ * out. Answers the records left out or not placed as `lacking`, and null for a vault with no index
+ * yet that is only being read.
  */
 export async function openThreads(
   storage: VaultStorage,
   replica: string,
   create: boolean,
   recovered: readonly Uint8Array[] = [],
-): Promise<{ store: DocumentStore; index: ThreadIndex } | null> {
+): Promise<{ store: DocumentStore; index: ThreadIndex; lacking: Uint8Array[] } | null> {
   if (!(await hasFile(storage, `${THREADS_FOLDER}/doc.json`))) {
     if (!create) return null;
     await DocumentStore.create(storage, THREADS_FOLDER, "threads");
   }
   const store = await DocumentStore.open(storage, THREADS_FOLDER, replica);
-  if (importRecovered(store.document, recovered) === 0) {
-    return { store, index: ThreadIndex.open(store.document) };
-  }
-  try {
-    return { store, index: ThreadIndex.open(store.document) };
-  } catch (error) {
-    // The recovered records left an index this build cannot read, so it opens again as saved,
-    // without them. Anything else is a fault and goes on.
-    if (!(error instanceof ThreadIndexError)) throw error;
-    return await openThreads(storage, replica, create);
-  }
+  const lacking = takeInReadable(store.document, recovered, (copy) => ThreadIndex.open(copy));
+  return { store, index: ThreadIndex.open(store.document), lacking };
 }
 
 /**
@@ -93,11 +87,6 @@ export class VaultThreads {
    * Where the index's unsaved changes wait for its save, or null when nothing is journaled.
    */
   readonly #journal: ThreadJournal | null;
-  /**
-   * How many changes the index has taken, so a save clears the journal only when none came in
-   * while it was writing.
-   */
-  #changes = 0;
   /**
    * The looks at the other devices' files of the open index (ADR-0308).
    */
@@ -132,13 +121,30 @@ export class VaultThreads {
   /**
    * Looks at the other devices' files of the open index, unless a look no older than `maxAgeMs`
    * was made (ADR-0308). An index nobody has asked for is not open and is read, and refused if
-   * newer, when it is. Records kept while the index was shut are saved once it is readable again.
+   * newer, when it is. Records kept while the index was shut are saved once it is readable again,
+   * and a crash journal that could not be read as the index opened is taken in once it can be.
    */
   async check(maxAgeMs: number = 0): Promise<void> {
     const opened = await this.#openedOrNull();
     if (opened === null || opened === undefined) return;
+    await this.#takeInLate(opened.store);
     const found = await this.#look.look(opened.store, maxAgeMs);
     if (found === "returned" && opened.store.dirty) this.#changed(opened.store);
+  }
+
+  /**
+   * Takes in what the crash journal held when it could be read only after the index opened (another
+   * program held it), so a decision made before a crash shows again, and saves it soon.
+   */
+  async #takeInLate(store: DocumentStore): Promise<void> {
+    const taken = await this.#journal?.takeInLate(
+      THREAD_INDEX_JOURNAL,
+      store.document,
+      (copy) => ThreadIndex.open(copy),
+    );
+    if (taken !== true) return;
+    this.#changed(store);
+    await this.#journaled(store);
   }
 
   /**
@@ -174,13 +180,12 @@ export class VaultThreads {
    * ended before saving, and saves that soon.
    */
   async #openFromDisk(create: boolean): Promise<OpenIndex | null> {
-    // A journal that cannot be read leaves only the chunks; why is logged.
-    const recovered =
-      await this.#journal?.read(THREAD_INDEX_JOURNAL).catch((error) =>
-        loggedFallback(error, [], "vault-worker")
-      ) ?? [];
-    const opened = await openThreads(this.#storage, this.#replica, create, recovered);
-    if (opened === null || recovered.length === 0) return opened;
+    // A journal that cannot be read leaves only the chunks for now, and stays as it is.
+    const read = await this.#journal?.tryRead(THREAD_INDEX_JOURNAL) ?? NOTHING_READ;
+    const opened = await openThreads(this.#storage, this.#replica, create, read.records);
+    if (opened === null) return null;
+    this.#journal?.gaps.opened(THREAD_INDEX_JOURNAL, read, opened.lacking);
+    if (read.records.length === 0) return opened;
     if (opened.store.dirty) this.#changed(opened.store);
     // A journal whose changes the chunks already hold is left from before; it is cleared.
     else await this.#journal?.clear(THREAD_INDEX_JOURNAL);
@@ -188,20 +193,39 @@ export class VaultThreads {
   }
 
   /**
-   * Counts a change to the index and saves it after a short pause, with any that follow.
+   * Saves the index after a short pause, with any change that follows.
    */
   #changed(store: DocumentStore): void {
-    this.#changes++;
     if (this.#timer === null) this.#schedule(store, THREAD_SAVE_DELAY_MS);
   }
 
   /**
-   * Writes the index's unsaved changes to its crash journal, which the answer waits for: no
-   * other worker holds them until they are saved. A journal that cannot be written is
-   * reported in the vault's health, never refused.
+   * Has the index's crash journal hold what is unsaved now. Answers whether it does; a vault with no
+   * journal has nothing better than memory.
    */
-  async #journaled(store: DocumentStore): Promise<void> {
-    await this.#journal?.write(THREAD_INDEX_JOURNAL, () => store.unsaved());
+  async #journaled(store: DocumentStore): Promise<boolean> {
+    return await this.#journal?.write(THREAD_INDEX_JOURNAL, () => store.unsaved()) ?? true;
+  }
+
+  /**
+   * Settles once the index's unsaved changes are where the end of this worker can't lose them, which
+   * the answer waits for since no other worker holds them (ADR-0317): in its crash journal, or in a
+   * chunk while the journal can't be written. A disk that refuses both is told in the vault's health,
+   * never refused, and the save is tried again. Nobody hears a worker asked to stop, so it saves
+   * nothing more for an answer.
+   */
+  async #kept(store: DocumentStore): Promise<void> {
+    if (await this.#journaled(store) || stopRequested()) return;
+    this.#stopTimer();
+    await this.#saveOrRetry(store);
+  }
+
+  /**
+   * Stops a save that is waiting its turn.
+   */
+  #stopTimer(): void {
+    if (this.#timer !== null) clearTimeout(this.#timer);
+    this.#timer = null;
   }
 
   /**
@@ -216,7 +240,7 @@ export class VaultThreads {
     await this.check(LOOK_BEFORE_WRITE_MS);
     opened.index.record(records);
     this.#changed(opened.store);
-    await this.#journaled(opened.store);
+    await this.#kept(opened.store);
   }
 
   /**
@@ -233,7 +257,7 @@ export class VaultThreads {
     if (opened.store.refusal !== null) throw opened.store.refusal;
     const summary = opened.index.decide(thread, decision, at);
     this.#changed(opened.store);
-    await this.#journaled(opened.store);
+    await this.#kept(opened.store);
     return summary;
   }
 
@@ -245,27 +269,34 @@ export class VaultThreads {
       this.#timer = null;
       // A shut index writes nothing; the journal keeps what it holds.
       if (store.refusal !== null) return;
-      void this.#save(store).catch((error) => {
-        // A disk that refuses the save is kept as the index's save problem; anything else is
-        // logged as well.
-        if (!isFileSystemError(error)) logFailure(error, "vault-worker");
-        this.#schedule(store, THREAD_SAVE_RETRY_MS);
-      });
+      void this.#saveOrRetry(store);
     }, delay);
   }
 
   /**
+   * Saves the index now, and again after a while when that fails. A disk that refuses the save is
+   * kept as the index's save problem; anything else is logged as well.
+   */
+  async #saveOrRetry(store: DocumentStore): Promise<void> {
+    try {
+      await this.#save(store);
+    } catch (error) {
+      if (!isFileSystemError(error)) logFailure(error, "vault-worker");
+      if (this.#timer === null) this.#schedule(store, THREAD_SAVE_RETRY_MS);
+    }
+  }
+
+  /**
    * Saves the index's pending records, keeping why it failed until a save goes through. The
-   * journal is cleared once its changes are in a chunk, unless more came in meanwhile; those
-   * stay journaled until the next save.
+   * journal then holds what is unsaved still: nothing, and it is removed, unless more came in
+   * meanwhile.
    */
   async #save(store: DocumentStore): Promise<void> {
     if (store.refusal !== null) return;
-    const before = this.#changes;
     try {
       await store.save();
       this.#failing = null;
-      if (this.#changes === before) await this.#journal?.clear(THREAD_INDEX_JOURNAL);
+      await this.#journaled(store);
     } catch (error) {
       this.#failing = error instanceof Error ? error.message : String(error);
       throw error;
@@ -299,8 +330,7 @@ export class VaultThreads {
    * Saves pending records now.
    */
   async flush(): Promise<void> {
-    if (this.#timer !== null) clearTimeout(this.#timer);
-    this.#timer = null;
+    this.#stopTimer();
     const opened = await this.#openedOrNull();
     if (opened !== null) await this.#save(opened.store);
   }

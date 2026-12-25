@@ -49,6 +49,7 @@ import {
 } from "@notorious/protocol";
 import type { NoteWorkedOut, SolvePriority } from "@notorious/solve-engine";
 import { yieldToEventLoop } from "@notorious/common";
+import { InvalidOperationError } from "@notorious/validation/errors";
 import { logFailure } from "./failureLog.ts";
 import type { BoardEvent, BoardPatch, NoteResults } from "./boardEvents.ts";
 import { WorkedNotes } from "./workedNotes.ts";
@@ -614,10 +615,14 @@ export class BoardView {
 
   /**
    * The whole board, for the page to start from: its blocks read a slice at a time, then the rest
-   * of it in the same turn as the last slice, so the blocks and the sequence number agree.
+   * of it in the same turn as the last slice, so the blocks and the sequence number agree. A view
+   * closed meanwhile read no blocks, which is no board to answer with.
    */
   async snapshot(): Promise<BoardSnapshot> {
     let blocks = await this.#readWhole();
+    if (this.#closed) {
+      throw new InvalidOperationError({ message: "the board's view closed while it was read" });
+    }
     // A change that landed as the read finished is read now, in this turn, with the rest.
     if (this.#wholeBlocks?.version !== this.#versionText()) blocks = this.#blocks();
     return {

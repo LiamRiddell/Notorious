@@ -5,7 +5,7 @@
  * and every agent's edit, undo included, with `not_allowed` and the same fixed words, the page's
  * snapshot names the board in the vault's health, an agent holding a lock can still let it go and
  * read, nothing is written to the board in the meantime, and a board that is readable again is
- * let go and opened afresh, which migrates it again.
+ * let go and opened afresh, which migrates it again, whenever it is asked for or read meanwhile.
  */
 import { runBoardCommand } from "./projectKit.ts";
 import { admittedDevice, coreDevice, testDevice } from "#vault-devices";
@@ -16,9 +16,11 @@ import { BOARD_MIGRATIONS, BOARD_SCHEMA, migrateBoard } from "@notorious/model";
 import { boardFolder, DocumentStore, MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
 import { type AppEvent } from "../src/appCoreTypes.ts";
+import { BoardView } from "../src/boardView.ts";
+import { VaultThread } from "../src/vaultThread.ts";
 import { READ_ONLY_MESSAGES } from "../src/boardReadOnly.ts";
 import { recordOf } from "../testing.ts";
-import { removeWithRetry } from "#test-kit";
+import { eventually, removeWithRetry } from "#test-kit";
 
 const OTHER = "01JB8Q00000000000000000BBB";
 
@@ -223,6 +225,146 @@ Deno.test("newer board: once the newer chunk is gone the board reloads, takes ed
       if (blocks.length < 2) await new Promise((done) => setTimeout(done, 25));
     }
     assertEquals(blocks, ["after", "before"]);
+  });
+});
+
+/**
+ * Has a board that was shut opened afresh, with an agent on it and no window showing it, and asks for
+ * it once as `VaultThread`'s `step` for it was asked for or, with `after`, in the turn its answer
+ * reached the core. Answers what the window was shown.
+ */
+async function askedDuringReopening(
+  core: AppCore,
+  path: string,
+  board: string,
+  step: "flushBoard" | "unloadBoard",
+  after: boolean,
+): Promise<string[]> {
+  const chunk = await migratePastUs(path, board);
+  assert(await until(core, () => core.readOnlyReason(board) === "newer_format"));
+  const real = VaultThread.prototype[step];
+  let asked = false;
+  let shown: string[] | null = null;
+  let failure: unknown = null;
+  const ask = () => {
+    asked = true;
+    core.openBoard(board).then(
+      ({ blocks }) => shown = blocks.map((block) => block.id),
+      (error: unknown) => failure = error,
+    );
+  };
+  VaultThread.prototype[step] = function (this: VaultThread, id: string) {
+    if (id !== board) return real.call(this, id);
+    VaultThread.prototype[step] = real;
+    if (!after) ask();
+    const answer = real.call(this, id);
+    if (after) void answer.then(ask);
+    return answer;
+  };
+  try {
+    await Deno.remove(chunk);
+    assert(await until(core, () => asked), "the board is let go");
+    // It never came when the letting go and the opening waited for each other.
+    return await eventually(() => {
+      if (failure !== null) throw failure;
+      return shown;
+    }, "the board to open");
+  } finally {
+    VaultThread.prototype[step] = real;
+  }
+}
+
+for (
+  const [step, after] of [["flushBoard", false], ["flushBoard", true], [
+    "unloadBoard",
+    false,
+  ]] as const
+) {
+  const moment = after ? `just as ${step} is answered` : `at the ${step}`;
+  Deno.test(`newer board: a board asked for ${moment} of its reopening opens whole and takes edits`, async () => {
+    await withBoard(async (core, path, board) => {
+      assertEquals((await core.run(board, [note("before")], null)).ok, true);
+      await untilBlocks(core, board, ["before"]);
+      await core.runCommand("app.vault.save", {});
+      // The window's view goes with the board worker, and only an agent opens the board again.
+      await core.crashBoardWorkerOf(board);
+      const agent = new CollaborationClient(await core.connectAgent(board));
+      try {
+        assertEquals(await askedDuringReopening(core, path, board, step, after), ["before"]);
+        // It is opened again in the end, and an edit after that is told done and kept.
+        assert(await until(core, () => core.readOnlyReason(board) === null), "writable again");
+        assertEquals((await core.run(board, [note("after")], null)).ok, true);
+        await untilBlocks(core, board, ["after", "before"]);
+      } finally {
+        agent.close();
+      }
+    });
+  });
+}
+
+Deno.test("newer board: every edit sent while a board is opened afresh is told the truth", async () => {
+  await withBoard(async (core, path, board) => {
+    assertEquals((await core.run(board, [note("before")], null)).ok, true);
+    await untilBlocks(core, board, ["before"]);
+    await core.runCommand("app.vault.save", {});
+    const chunk = await migratePastUs(path, board);
+    assert(await until(core, () => core.readOnlyReason(board) === "newer_format"));
+    // Somebody writes without waiting, through every step of the letting go and past its end.
+    const events: AppEvent["type"][] = [];
+    const stop = core.listen((event) => events.push(event.type));
+    const sent: Promise<string | null>[] = [];
+    const send = () => {
+      const id = `n${sent.length}`;
+      sent.push(core.run(board, [note(id)], null).then((answer) => answer.ok ? id : null));
+    };
+    await Deno.remove(chunk);
+    const writing = setInterval(send, 1);
+    try {
+      assert(await until(core, () => events.includes("board.reloaded")), "opened afresh");
+      send();
+    } finally {
+      clearInterval(writing);
+      stop();
+    }
+    const told = (await Promise.all(sent)).filter((id) => id !== null);
+    assert(told.length > 0, "it takes edits again");
+    await untilBlocks(core, board, told);
+    const shown = (await core.openBoard(board)).blocks.map((block) => block.id);
+    assertEquals(shown.sort(), ["before", ...told].sort(), "refused means that it is not there");
+  });
+});
+
+Deno.test("newer board: a board read as it is let go is read again, never answered empty or with an error", async () => {
+  await withBoard(async (core, path, board) => {
+    assertEquals((await core.run(board, [note("before")], null)).ok, true);
+    await untilBlocks(core, board, ["before"]);
+    await core.runCommand("app.vault.save", {});
+    const chunk = await migratePastUs(path, board);
+    assert(await until(core, () => core.readOnlyReason(board) === "newer_format"));
+    // The read is under way as the view closes, and goes on once the board was let go.
+    const { snapshot, close } = BoardView.prototype;
+    const [reading, closed] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+    BoardView.prototype.snapshot = async function (this: BoardView) {
+      BoardView.prototype.snapshot = snapshot;
+      reading.resolve();
+      await closed.promise;
+      return await snapshot.call(this);
+    };
+    BoardView.prototype.close = function (this: BoardView) {
+      close.call(this);
+      closed.resolve();
+    };
+    try {
+      const opened = core.openBoard(board);
+      await reading.promise;
+      await Deno.remove(chunk);
+      assert(await until(core, () => core.readOnlyReason(board) === null), "writable again");
+      await closed.promise;
+      assertEquals((await opened).blocks.map((block) => block.id), ["before"]);
+    } finally {
+      BoardView.prototype.snapshot = snapshot;
+      BoardView.prototype.close = close;
+    }
   });
 });
 

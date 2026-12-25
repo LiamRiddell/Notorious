@@ -1,9 +1,12 @@
 import "#sticky-kind";
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
 import { present, removeWithRetry } from "#test-kit";
+import { Board, CrdtDocument, CrdtError } from "@notorious/model";
+import { routeErrorLog } from "@notorious/validation/errorReports";
 import {
   boardFolder,
+  BoardJournal,
   compactDocument,
   createBoard,
   createVault,
@@ -12,6 +15,7 @@ import {
   openVault,
   supersededHere,
   trustOf,
+  VaultService,
   type VaultStorage,
 } from "../module.ts";
 import {
@@ -89,7 +93,12 @@ async function withTwoDevices(run: (laptop: Device, phone: Device) => Promise<vo
  * away the whole time. The phone, still on what it copied, adds a note and the laptop's files
  * reach it, none removed. Returns the board's id and the phone's old chunk of the laptop.
  */
-async function awayAndThinned(laptop: Device, phone: Device): Promise<string> {
+async function awayAndThinned(
+  laptop: Device,
+  phone: Device,
+  late: (onPhone: Awaited<ReturnType<typeof openBoard>>) => Promise<void> = async (onPhone) =>
+    void await noteAt(onPhone.store, onPhone.board, "late", START + 41 * DAY),
+): Promise<string> {
   const { id, store, board } = await at(START, () => createBoard(laptop.storage, REPLICA_A));
   await noteAt(store, board, "h1", START + HOUR);
   await syncFolder(laptop.folder, phone.folder, boardFolder(id));
@@ -97,7 +106,7 @@ async function awayAndThinned(laptop: Device, phone: Device): Promise<string> {
   await noteAt(store, board, "h2", START + 2 * HOUR);
   await noteAt(store, board, "recent", START + 200 * DAY);
   await compactDocument((await openBoard(laptop.storage, id, REPLICA_A)).store, 32, "7d");
-  await noteAt(onPhone.store, onPhone.board, "late", START + 41 * DAY);
+  await late(onPhone);
   await syncFolder(laptop.folder, phone.folder, boardFolder(id));
   return id;
 }
@@ -165,5 +174,55 @@ Deno.test("trimmed rebase: a quit before the trimmed file is removed leaves a bo
       filesIn(phone.folder, `${boardFolder(id)}/changes/${REPLICA_C}`),
       ["000001.chg", "000002.chg"],
     );
+  });
+});
+
+Deno.test("trimmed rebase: an edit left in the crash journal alone stays there while it can't be placed (#4349)", async () => {
+  await withTwoDevices(async (laptop, phone) => {
+    const journalFolder = join(phone.folder, "..", "phone app data");
+    // The phone stopped before the save, so its note is in the journal and in no chunk.
+    const id = await awayAndThinned(laptop, phone, async ({ store, board }) => {
+      const before = store.document.version();
+      board.addBlock({ id: "late", kind: "sticky", x: 0, y: 0, w: 100, h: 100 });
+      board.commit();
+      await new BoardJournal(journalFolder).append(
+        store.folder.slice(-26),
+        present(store.document.exportSince(before)),
+      );
+    });
+    const logged: string[] = [];
+    const restoreLog = routeErrorLog((line) => logged.push(line));
+    const start = (journal: string | null) =>
+      VaultService.start(phone.folder, REPLICA_C, false, journal, null, null, PHONE);
+    // The kit makes the board alone; its vault lists it, or its journal would go at the start.
+    const listing = await start(null);
+    await listing.restore(
+      [{ key: id, parent: null, kind: "board", name: "Budget", documentId: id }],
+      null,
+    );
+    await listing.close();
+    const vault = await start(journalFolder);
+    try {
+      await vault.loadBoard(id);
+      const board = CrdtDocument.create(REPLICA_C);
+      board.import((await vault.boardHistory(id)).state);
+      const shown = Board.open(board);
+      assertEquals([shown.hasBlock("recent"), shown.hasBlock("late")], [true, false]);
+      const before = board.version();
+      shown.addBlock({ id: "new", kind: "sticky", x: 0, y: 0, w: 100, h: 100 });
+      shown.commit();
+      assert(vault.append(id, board.exportSince(before)));
+      assert(await vault.whenKept(id));
+    } finally {
+      await vault.close();
+      restoreLog();
+    }
+    // Every save went through, and the journal still has the note, alone.
+    const [kept, ...more] = await new BoardJournal(journalFolder).read(id);
+    assertEquals(more, []);
+    const old = CrdtDocument.create();
+    old.import((await openBoard(laptop.storage, id, REPLICA_A)).store.document.exportSnapshot());
+    assertThrows(() => old.import(present(kept)), CrdtError, "thinned away");
+    assert(logged.some((line) => line.includes("thinned away")), logged.join("\n"));
   });
 });

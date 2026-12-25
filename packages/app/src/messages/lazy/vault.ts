@@ -340,6 +340,11 @@ export const VAULT_MESSAGES = {
   "vaultHealth.diskFullDescription": "Your changes are kept and will save when there's room.",
   "vaultHealth.saveFailedTitle": "Notorious can't save {vault}",
   "vaultHealth.saveFailedDescription": "Your changes are kept and saving tries again. {problem}",
+  "vaultHealth.editsWaitingTitle":
+    "Your work is safe, but some of your last edits may not be showing yet",
+  "vaultHealth.editsWaitingDescription":
+    "They're in a file on this computer that another program may be using. They show here once it opens and nobody is typing in a note they change, and everything you do now is saved.",
+  "vaultHealth.editsWaitingClose": "Close",
   "vaultHealth.unreachableTitle": "Can't reach {vault}",
   "vaultHealth.unreachableDescription":
     "It may have been moved or its drive disconnected. Your recent changes are kept.",

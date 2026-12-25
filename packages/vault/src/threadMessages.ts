@@ -6,7 +6,8 @@
  * saved after a short pause, together with any that follow, as the thread index is, and the
  * latest few threads stay open. Until then a thread's unsaved messages wait in its crash
  * journal (threadJournal.ts, #829), which the thread's next opening reads back, so a worker or
- * app that ends inside the pause loses none of them.
+ * app that ends inside the pause loses none of them. While that journal can't be written a message
+ * is saved before it is answered instead (#4342).
  *
  * ```mermaid
  * flowchart LR
@@ -14,6 +15,7 @@
  *   OPEN --> KEEP["ThreadMessages.post"]
  *   KEEP --> JOURNAL["crash journal, before the answer"]
  *   KEEP --> SAVE["saved after 500 ms"]
+ *   JOURNAL -->|"can't be written"| NOW["saved before the answer"]
  *   READ["read"] --> OPEN
  *   JOURNAL -.->|"next opening"| OPEN
  * ```
@@ -22,13 +24,14 @@
  * by it; the core gives every agent session such an id (ADR-0053). A folder under that name
  * that holds another kind of document (a board) is refused, never read as a thread.
  */
-import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
-import type { ThreadMessageView, ThreadPageView } from "@notorious/protocol";
-import { ThreadMessages, ThreadMessagesError } from "@notorious/model";
+import { logFailure } from "@notorious/validation/errorReports";
+import { stopRequested, type ThreadMessageView, type ThreadPageView } from "@notorious/protocol";
+import { type CrdtDocument, ThreadMessages, ThreadMessagesError } from "@notorious/model";
 import { boardFolder, DocumentStore, type SkippedFile } from "./document.ts";
 import { LOOK_BEFORE_WRITE_MS, SchemaLook } from "./schemaLook.ts";
 import { ID_PATTERN } from "./ids.ts";
-import { importRecovered, type ThreadJournal } from "./threadJournal.ts";
+import { NOTHING_READ, takeInReadable } from "./journalGaps.ts";
+import type { ThreadJournal } from "./threadJournal.ts";
 import { hasFile, type VaultStorage } from "@notorious/storage";
 import { isFileSystemError } from "./fileFailures.ts";
 
@@ -55,11 +58,6 @@ interface OpenThread {
   readonly messages: ThreadMessages;
   timer: ReturnType<typeof setTimeout> | null;
   /**
-   * How many changes the thread has taken, so a save clears its journal only when none came in
-   * while it was writing.
-   */
-  changes: number;
-  /**
    * The looks at the other devices' files of this thread (ADR-0308).
    */
   readonly look: SchemaLook;
@@ -78,8 +76,9 @@ export function threadFolder(thread: string): string {
 /**
  * Opens thread `thread`'s messages when its folder exists, or with `create`, makes the folder
  * first, taking in `recovered`, the changes its crash journal kept, before the messages are
- * read. A journal the thread cannot be read with (one from another thread) is left out.
- * Answers null for a thread with no messages that is only being read.
+ * read. A record the thread cannot be read with (one from another thread, or from a newer build) is
+ * left out. Answers the records left out or not placed as `lacking`, and null for a thread with no
+ * messages that is only being read.
  */
 export async function openThreadMessages(
   storage: VaultStorage,
@@ -87,7 +86,7 @@ export async function openThreadMessages(
   thread: string,
   create: boolean,
   recovered: readonly Uint8Array[] = [],
-): Promise<{ store: DocumentStore; messages: ThreadMessages } | null> {
+): Promise<{ store: DocumentStore; messages: ThreadMessages; lacking: Uint8Array[] } | null> {
   const folder = threadFolder(thread);
   if (!(await hasFile(storage, `${folder}/doc.json`))) {
     if (!create) return null;
@@ -97,17 +96,9 @@ export async function openThreadMessages(
   if (store.manifest.kind !== "thread") {
     throw new ThreadMessagesError("not_a_thread", "that id names a document that is not a thread");
   }
-  if (importRecovered(store.document, recovered) === 0) {
-    return { store, messages: ThreadMessages.open(thread, store.document) };
-  }
-  try {
-    return { store, messages: ThreadMessages.open(thread, store.document) };
-  } catch (error) {
-    // The recovered records left a thread this build cannot read, so it opens again as saved,
-    // without them. Anything else is a fault and goes on.
-    if (!(error instanceof ThreadMessagesError)) throw error;
-    return await openThreadMessages(storage, replica, thread, create);
-  }
+  const opens = (document: CrdtDocument) => ThreadMessages.open(thread, document);
+  const lacking = takeInReadable(store.document, recovered, opens);
+  return { store, messages: opens(store.document), lacking };
 }
 
 /**
@@ -182,10 +173,49 @@ export class VaultThreadMessages {
   /**
    * Looks at the other devices' files of every open thread, one after the other, unless a look
    * no older than `maxAgeMs` was made (ADR-0308). A thread that is not open is read, and refused
-   * if newer, when it is opened.
+   * if newer, when it is opened. A crash journal that could not be read as its thread opened is
+   * taken in once it can be.
    */
   async check(maxAgeMs: number = 0): Promise<void> {
-    for (const opened of [...this.#ready.values()]) await this.#watch(opened, maxAgeMs);
+    for (const [thread, opened] of [...this.#ready]) {
+      await this.#takeInLate(thread, opened);
+      await this.#watch(opened, maxAgeMs);
+    }
+  }
+
+  /**
+   * Takes in what a thread's crash journal held when it could be read only after the thread opened
+   * (another program held it), and saves it soon.
+   */
+  async #takeInLate(thread: string, opened: OpenThread): Promise<void> {
+    const taken = await this.#journal?.takeInLate(
+      thread,
+      opened.store.document,
+      (copy) => ThreadMessages.open(thread, copy),
+    );
+    if (taken !== true) return;
+    this.#changed(thread, opened);
+    await this.#journaled(thread, opened);
+  }
+
+  /**
+   * Has a thread's crash journal hold what is unsaved now, which is nothing right after a save.
+   * Answers whether it does; a vault with no journal has nothing better than memory.
+   */
+  async #journaled(thread: string, opened: OpenThread): Promise<boolean> {
+    return await this.#journal?.write(thread, () => opened.store.unsaved()) ?? true;
+  }
+
+  /**
+   * Settles once what was just kept in a thread is where the end of this worker can't lose it
+   * (ADR-0317): in its crash journal, or in a chunk while the journal can't be written. A disk that
+   * refuses both is told in the vault's health, and the save is tried again. Nobody hears a worker
+   * asked to stop, so it saves nothing more for an answer.
+   */
+  async #kept(thread: string, opened: OpenThread): Promise<void> {
+    if (await this.#journaled(thread, opened) || stopRequested()) return;
+    this.#stopTimer(opened);
+    await this.#saveOrRetry(thread, opened);
   }
 
   /**
@@ -199,9 +229,9 @@ export class VaultThreadMessages {
 
   /**
    * Keeps `message` in thread `thread`, making the thread's folder when it has none, and
-   * answers the message as kept once its crash journal holds it, since no other worker does
-   * until it is saved after a short pause. A journal that cannot be written is reported in the
-   * vault's health, never refused.
+   * answers the message as kept once its crash journal or a chunk holds it, since no other worker
+   * does until it is saved after a short pause. A disk that refuses both is reported in the vault's
+   * health, never refused.
    */
   async post(thread: string, message: ThreadMessageView): Promise<ThreadMessageView> {
     // A thread let go while its opening was answered is opened once more.
@@ -214,7 +244,7 @@ export class VaultThreadMessages {
       const kept = opened.messages.post(message);
       this.#changed(thread, opened);
       this.#letGo();
-      await this.#journal?.write(thread, () => opened.store.unsaved());
+      await this.#kept(thread, opened);
       return kept;
     }
     throw new ThreadMessagesError("not_a_thread", "the thread could not be opened");
@@ -235,10 +265,17 @@ export class VaultThreadMessages {
    */
   async flush(): Promise<void> {
     for (const [thread, opened] of [...this.#ready]) {
-      if (opened.timer !== null) clearTimeout(opened.timer);
-      opened.timer = null;
+      this.#stopTimer(opened);
       await this.#save(thread, opened);
     }
+  }
+
+  /**
+   * Stops a thread's save that is waiting its turn.
+   */
+  #stopTimer(opened: OpenThread): void {
+    if (opened.timer !== null) clearTimeout(opened.timer);
+    opened.timer = null;
   }
 
   /**
@@ -272,24 +309,23 @@ export class VaultThreadMessages {
    * crash journal kept from a worker or app that ended before saving, which is saved soon.
    */
   async #start(thread: string, create: boolean): Promise<OpenThread | null> {
-    // A journal that cannot be read leaves only the chunks; why is logged.
-    const recovered =
-      await this.#journal?.read(thread).catch((error) =>
-        loggedFallback(error, [], "vault-worker")
-      ) ?? [];
+    // A journal that cannot be read leaves only the chunks for now, and stays as it is.
+    const read = await this.#journal?.tryRead(thread) ?? NOTHING_READ;
     const found = await openThreadMessages(
       this.#storage,
       this.#replica,
       thread,
       create,
-      recovered,
+      read.records,
     );
     if (found === null) return null;
+    this.#journal?.gaps.opened(thread, read, found.lacking);
     this.#skipped.set(thread, found.store.skipped);
     const look = new SchemaLook(this.#storage, this.#replica);
-    const opened: OpenThread = { ...found, timer: null, changes: 0, look };
+    const { store, messages } = found;
+    const opened: OpenThread = { store, messages, timer: null, look };
     this.#ready.set(thread, opened);
-    if (recovered.length === 0) return opened;
+    if (read.records.length === 0) return opened;
     if (found.store.dirty) this.#changed(thread, opened);
     // A journal whose changes the chunks already hold is left from before; it is cleared.
     else await this.#journal?.clear(thread);
@@ -297,10 +333,9 @@ export class VaultThreadMessages {
   }
 
   /**
-   * Counts a change to a thread and saves it after a short pause, with any that follow.
+   * Saves a thread after a short pause, with any change that follows.
    */
   #changed(thread: string, opened: OpenThread): void {
-    opened.changes++;
     if (opened.timer === null) this.#schedule(thread, opened, MESSAGE_SAVE_DELAY_MS);
   }
 
@@ -316,6 +351,7 @@ export class VaultThreadMessages {
       if (opened.store.unsaved() !== null) continue;
       this.#ready.delete(thread);
       this.#openings.delete(thread);
+      void this.#journal?.release(thread);
     }
   }
 
@@ -327,27 +363,34 @@ export class VaultThreadMessages {
       opened.timer = null;
       // A shut thread writes nothing; the journal keeps what it holds.
       if (opened.store.refusal !== null) return;
-      void this.#save(thread, opened).catch((error) => {
-        // A disk that refuses the save is kept as the thread's save problem; anything else is
-        // logged as well.
-        if (!isFileSystemError(error)) logFailure(error, "vault-worker");
-        this.#schedule(thread, opened, MESSAGE_SAVE_RETRY_MS);
-      });
+      void this.#saveOrRetry(thread, opened);
     }, delay);
   }
 
   /**
+   * Saves a thread now, and again after a while when that fails. A disk that refuses the save is kept
+   * as the thread's save problem; anything else is logged as well.
+   */
+  async #saveOrRetry(thread: string, opened: OpenThread): Promise<void> {
+    try {
+      await this.#save(thread, opened);
+    } catch (error) {
+      if (!isFileSystemError(error)) logFailure(error, "vault-worker");
+      if (opened.timer === null) this.#schedule(thread, opened, MESSAGE_SAVE_RETRY_MS);
+    }
+  }
+
+  /**
    * Saves a thread's pending messages, keeping why it failed until a save goes through. The
-   * journal is cleared once its messages are in a chunk, unless more came in meanwhile; those
-   * stay journaled until the next save.
+   * journal then holds what is unsaved still: nothing, and it is removed, unless more came in
+   * meanwhile.
    */
   async #save(thread: string, opened: OpenThread): Promise<void> {
     if (opened.store.refusal !== null) return;
-    const before = opened.changes;
     try {
       await opened.store.save();
       this.#failing.delete(thread);
-      if (opened.changes === before) await this.#journal?.clear(thread);
+      await this.#journaled(thread, opened);
     } catch (error) {
       this.#failing.set(thread, error instanceof Error ? error.message : String(error));
       throw error;

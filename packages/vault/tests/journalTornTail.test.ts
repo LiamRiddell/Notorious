@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { present, removeWithRetry } from "#test-kit";
 import { Board, CrdtDocument } from "@notorious/model";
+import { adoptWorkerLife, forgetWorkerLife, lifeMessage, newWorkerLife } from "@notorious/protocol";
 import {
   BoardJournal,
   decodeRecords,
@@ -147,6 +148,43 @@ Deno.test("journal torn tail: a journal that cannot be cleaned refuses the batch
     await Deno.mkdir(journal.pathOf(board));
     assertEquals(await journal.append(board, new Uint8Array([1])), false);
     assert(journal.problem !== null);
+  });
+});
+
+Deno.test("journal torn tail: a worker asked to stop cuts nothing off what its replacement wrote (#4342)", async () => {
+  await withFolder(async (folder) => {
+    const board = newId();
+    await tearJournal(new BoardJournal(folder), board, RECORD_HEADER + 1);
+    const { readFile } = Deno;
+    const [read, goOn] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+    const life = newWorkerLife();
+    adoptWorkerLife(lifeMessage(life));
+    const old = new BoardJournal(folder);
+    Deno.readFile = async (path, options) => {
+      const bytes = await readFile(path, options);
+      read.resolve();
+      await goOn.promise;
+      return bytes;
+    };
+    try {
+      // The old worker has read the journal and is held up before it cuts the tail off.
+      const late = old.append(board, new Uint8Array([3, 3]));
+      await read.promise;
+      Deno.readFile = readFile;
+      // The new one cuts it and writes its own record (slot 1 is the stop flag, and in the running
+      // app each worker has one of its own).
+      assertEquals(await new BoardJournal(folder).append(board, new Uint8Array([7, 7])), true);
+      Atomics.store(life, 1, 1);
+      goOn.resolve();
+      assertEquals(await late, false, "nothing is told kept by a worker asked to stop");
+      // Asked again, with the tail looked at, it adds nothing either.
+      assertEquals(await old.append(board, new Uint8Array([4])), false);
+    } finally {
+      Deno.readFile = readFile;
+      forgetWorkerLife();
+    }
+    const left = (await new BoardJournal(folder).read(board)).map((record) => [...record]);
+    assertEquals(left, [[1, 1, 1], [7, 7]]);
   });
 });
 

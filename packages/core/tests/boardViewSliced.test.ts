@@ -5,11 +5,12 @@
  * lands while the blocks are read is in it too. Hostile: ids named like inherited properties, a
  * board that keeps changing while it is read, and a view closed mid-read.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { assertFasterThan, PROTOTYPE_WORDS } from "#test-kit";
 import { Board } from "@notorious/model";
 import type { CommandCall } from "@notorious/protocol";
 import type { NoteWorkedOut } from "@notorious/solve-engine";
+import { InvalidOperationError } from "@notorious/validation/errors";
 import {
   CollaborationClient,
   CollaborationServer,
@@ -151,6 +152,14 @@ Deno.test("sliced read: ids named like inherited properties are blocks like any 
   await withBoard(words, async (view) => {
     const ids = (await view.snapshot()).blocks.map((block) => block.id).sort();
     assertEquals(ids, [...words].sort());
+  });
+});
+
+Deno.test("sliced read: a view closed while it is read never answers an empty board (#4342)", async () => {
+  await withBoard(idsOf(800), async (view) => {
+    const reading = view.snapshot();
+    view.close();
+    await assertRejects(() => reading, InvalidOperationError, "closed while it was read");
   });
 });
 

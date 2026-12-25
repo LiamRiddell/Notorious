@@ -179,6 +179,7 @@ Deno.test("app snapshot: a field the contract does not describe is refused by it
     [{ health: { ...HEALTH, reach: "far" } }, "value.health.reach"],
     [{ health: { ...HEALTH, newerBoards: ["__proto__"] } }, "value.health.newerBoards[0]"],
     [{ health: { ...HEALTH, newerBoards: "all" } }, "value.health.newerBoards"],
+    [{ health: { ...HEALTH, journalUnread: "yes" } }, "value.health.journalUnread"],
     [{ working: ["x"] }, "value.working[0]"],
     [{ extra: true }, "value"],
   ];
@@ -283,6 +284,7 @@ Deno.test("core events: every app and vault event is described, none as an open 
     ["vault.summary", { board: BOARD, summary: SUMMARY }],
     ["vault.removed", { removed: [] }],
     ["vault.health", { health: HEALTH }],
+    ["vault.health", { health: { ...HEALTH, journalUnread: true } }],
     ["boards.working", { boards: [BOARD] }],
   ];
   for (const [name, data] of events) {

@@ -123,15 +123,24 @@ export {
   JOURNAL_SUFFIX,
   MAX_JOURNAL_BYTES,
   RECORD_HEADER,
+  replaceJournal,
   wholeLength,
+  WRITING_SUFFIX,
 } from "./src/journal.ts";
 export {
+  JournalGaps,
+  type JournalRead,
+  NOTHING_READ,
+  recordsLackedBy,
+  takeInReadable,
+  takeInRecords,
+  tryRead,
+} from "./src/journalGaps.ts";
+export {
   encodeThreadJournal,
-  importRecovered,
   THREAD_INDEX_JOURNAL,
   THREAD_JOURNAL_FOLDER,
   ThreadJournal,
-  WRITING_SUFFIX,
 } from "./src/threadJournal.ts";
 export {
   CHUNK_FORMAT,
@@ -410,6 +419,7 @@ export { snapshotHolds } from "./src/snapshotHolds.ts";
 export {
   chunkSetName,
   ContentFiles,
+  type ContentLoad,
   documentFolders,
   type LoadedContentState,
   MAX_CARRIED_ENTRIES,

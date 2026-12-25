@@ -36,6 +36,13 @@ export interface VaultHealth {
    */
   readonly reopen?: readonly string[];
   /**
+   * True while a document is open without its crash journal, because another program holds the file
+   * (#4342), or while an open board has not taken in yet what was read of it later: the last edits
+   * from before Notorious stopped are safe and not shown yet. Saves go through all the same, so this
+   * is never a `saveProblem`. Absent means that nothing waits so.
+   */
+  readonly journalUnread?: boolean;
+  /**
    * True while another device has updated the vault tree past what this build reads (ADR-0308):
    * no edit of the tree is written, every board of the vault is shown read-only, and the person
    * is told to update. Absent means the tree is writable.

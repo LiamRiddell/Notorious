@@ -4,7 +4,7 @@
  * about. The files are read as they are, never through the worker that wrote them, and a read
  * that cannot be made is answered, not thrown.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import { AppCore } from "@notorious/core";
 import { Board } from "@notorious/model";
@@ -83,6 +83,66 @@ async function withBoardOnDisk(
 }
 
 /**
+ * The board's document as its files hold it, opened from the one vault under `root`.
+ */
+async function storeOf(root: string, board: string): Promise<DocumentStore> {
+  const vault = (await Array.fromAsync(Deno.readDir(root))).find((entry) =>
+    entry.isDirectory && entry.name !== "app data" && entry.name !== "Documents"
+  );
+  assert(vault !== undefined, "the vault folder is there");
+  const storage = await LocalFolderStorage.open(join(root, vault.name));
+  return await DocumentStore.open(storage, boardFolder(board), newId());
+}
+
+/**
+ * Moves the notes in the board's journal to a chunk as the vault worker does: the chunk is written
+ * first, and the journal emptied after.
+ */
+async function saveJournal(root: string, journalFolder: string, board: string): Promise<void> {
+  const journal = new BoardJournal(join(journalFolder, "vault"));
+  const store = await storeOf(root, board);
+  for (const record of await journal.read(board)) store.document.import(record);
+  assert(await store.save() !== null, "the chunk is written");
+  await journal.clear(board);
+}
+
+/**
+ * Reads the board's files with `move` run once between the two reads, whichever of them comes
+ * first: right before the journal at `journal` is read when a chunk was read already, and right
+ * after it when none was.
+ */
+async function readWhile(
+  journal: string,
+  move: () => Promise<void>,
+  read: () => Promise<BoardFiles>,
+): Promise<BoardFiles> {
+  const { open, readFile } = Deno;
+  let chunkRead = false;
+  const restore = () => {
+    Deno.open = open;
+    Deno.readFile = readFile;
+  };
+  Deno.open = (path, options) => {
+    if (String(path).endsWith(".chg")) chunkRead = true;
+    return open(path, options);
+  };
+  Deno.readFile = async (path, options) => {
+    if (path !== journal) return await readFile(path, options);
+    // The move itself reads the files too, so nothing is watched any more.
+    restore();
+    if (chunkRead) await move();
+    const bytes = await readFile(path, options);
+    if (!chunkRead) await move();
+    return bytes;
+  };
+  try {
+    return await read();
+  } finally {
+    restore();
+  }
+}
+
+/**
  * Writes a crash journal record for a note `id` added to the board's files, as the vault worker
  * does when it takes a batch in, without saving it to a chunk.
  */
@@ -92,12 +152,7 @@ async function journalNote(
   board: string,
   id: string,
 ): Promise<string> {
-  const vault = (await Array.fromAsync(Deno.readDir(root))).find((entry) =>
-    entry.isDirectory && entry.name !== "app data" && entry.name !== "Documents"
-  );
-  assert(vault !== undefined, "the vault folder is there");
-  const storage = await LocalFolderStorage.open(join(root, vault.name));
-  const store = await DocumentStore.open(storage, boardFolder(board), newId());
+  const store = await storeOf(root, board);
   const before = store.document.version();
   const edited = Board.open(store.document);
   edited.addBlock({ id, kind: "note", x: 0, y: 0, w: 200, h: 100 });
@@ -123,6 +178,54 @@ Deno.test("whereabouts: a note in a chunk, one only in the journal, and one in n
     const torn = await readBoardFiles(root, journalFolder, board);
     assertEquals([...torn.journal], ["journaled"]);
     assertEquals(torn.tornBytes, 3);
+  });
+});
+
+Deno.test("whereabouts: a note the vault worker moves to a chunk between the two reads is found (#4343)", async () => {
+  await withBoardOnDisk(async (root, journalFolder, board) => {
+    const path = await journalNote(root, journalFolder, board, "moving");
+    const files = await readWhile(
+      path,
+      () => saveJournal(root, journalFolder, board),
+      () => readBoardFiles(root, journalFolder, board),
+    );
+    assertEquals(files.unreadable, null);
+    assert(
+      files.chunks.has("moving") || files.journal.has("moving"),
+      "a note that only moved is never in neither",
+    );
+    // The move did happen: the journal is gone, and the note is in a chunk.
+    await assertRejects(() => Deno.stat(path), Deno.errors.NotFound);
+    const after = await readBoardFiles(root, journalFolder, board);
+    assertEquals([after.chunks.has("moving"), after.journal.size], [true, 0]);
+  });
+});
+
+Deno.test("whereabouts: a note that is really nowhere is still reported, while another moves (#4343)", async () => {
+  await withBoardOnDisk(async (root, journalFolder, board) => {
+    // The loss this reader is there to find: the journal emptied with no chunk written.
+    await journalNote(root, journalFolder, board, "lost");
+    await new BoardJournal(join(journalFolder, "vault")).clear(board);
+    const path = await journalNote(root, journalFolder, board, "moving");
+    const files = await readWhile(
+      path,
+      () => saveJournal(root, journalFolder, board),
+      () => readBoardFiles(root, journalFolder, board),
+    );
+    assertEquals(files.unreadable, null);
+    assert(files.chunks.has("moving") || files.journal.has("moving"));
+    assert(!files.chunks.has("lost") && !files.journal.has("lost"), "it is in neither");
+  });
+});
+
+Deno.test("whereabouts: a journal that is there and cannot be read is said to be, never read as empty (#4343)", async () => {
+  await withBoardOnDisk(async (root, journalFolder, board) => {
+    // A folder where the journal file goes cannot be read as one, on any system.
+    await Deno.mkdir(join(journalFolder, "vault", `${board}.journal`), { recursive: true });
+    await quietly(async () => {
+      const files = await readBoardFiles(root, journalFolder, board);
+      assert(files.unreadable !== null, "nothing is said about where a note is");
+    });
   });
 });
 

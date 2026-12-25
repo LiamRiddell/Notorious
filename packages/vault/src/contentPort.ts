@@ -8,13 +8,15 @@
  * `{ saved: through, chunked: number }` (`saved` left out when the save held no batch of this
  * port), with the document's snapshot when one is cut with them (`FIRST_SNAPSHOT_BYTES`,
  * ADR-0441); the end marker lets the document go once every append is on disk. Anything else on the
- * port is passed over.
+ * port is passed over. A port counts for the load it was made for: once the document is loaded again
+ * (its content worker failed), what still arrives on the old port is kept, and never empties the
+ * journal or lets the document go, since both are the new load's.
  */
 import { BOARD_END } from "@notorious/protocol";
 import { bytes, check, list, number, object, optional } from "@notorious/validation";
 import { ArgumentError, NotFoundError } from "@notorious/validation/errors";
 import { logFailure } from "@notorious/validation/errorReports";
-import type { ContentFiles } from "./contentFiles.ts";
+import type { ContentFiles, ContentLoad } from "./contentFiles.ts";
 import type { VaultService } from "./vaultService.ts";
 import type { VaultAssets } from "./vaultAssets.ts";
 import { MAX_CHUNK_PAYLOAD, MAX_SNAPSHOT_BYTES } from "./files.ts";
@@ -50,9 +52,11 @@ const SAVE = object({
 });
 
 /**
- * The port's books: how many batches it carried, its keeper, and its appends in order.
+ * The port's books: the load it was made for, how many batches it carried, its keeper, and its
+ * appends in order.
  */
 interface PortBooks {
+  readonly load: ContentLoad | null;
   handed: number;
   readonly keep: Keeper;
   chain: Promise<void>;
@@ -83,7 +87,8 @@ export async function loadContent(
  * Connects a loaded content document's port.
  */
 export function connectContent(files: ContentFiles, document: string, port: MessagePort): void {
-  const books: PortBooks = { handed: 0, keep: keeper(port), chain: Promise.resolve() };
+  const load = files.loadOf(document);
+  const books: PortBooks = { load, handed: 0, keep: keeper(port), chain: Promise.resolve() };
   port.onmessage = (event: MessageEvent) => {
     const data: unknown = event.data;
     if (data instanceof Uint8Array) {
@@ -94,10 +99,11 @@ export function connectContent(files: ContentFiles, document: string, port: Mess
     }
     if (data === BOARD_END) {
       port.onmessage = null;
-      // The document is let go once its appends are on disk; the port closes either way.
-      void books.chain.then(() => files.unload(document)).catch((error: unknown) =>
-        logFailure(error, "vault-worker")
-      ).finally(() => port.close());
+      // The document is let go once its appends are on disk, unless it was loaded again meanwhile;
+      // the port closes either way.
+      void books.chain.then(() =>
+        files.loadOf(document) === books.load ? files.unload(document) : undefined
+      ).catch((error: unknown) => logFailure(error, "vault-worker")).finally(() => port.close());
       return;
     }
     const save = check(SAVE, data, "save");
@@ -124,7 +130,7 @@ function saved(
   const through = Math.min(save.through, books.handed);
   books.chain = books.chain.then(async () => {
     try {
-      await files.write(document, save.chunks, through, save.snapshot);
+      await files.write(document, save.chunks, through, save.snapshot, books.load);
     } catch (error) {
       if (!isFileSystemError(error)) logFailure(error, "vault-worker");
       return;

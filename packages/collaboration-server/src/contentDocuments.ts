@@ -421,15 +421,18 @@ export class ContentDocuments {
   }
 
   /**
-   * Sends what an outcome committed to the vault worker and answers once it keeps it.
+   * Sends what an outcome committed to the vault worker and answers once it keeps it: in its crash
+   * journal, or in a chunk when the journal takes nothing (another program holds it, a full disk).
+   * The save is asked for before the answer is waited for, since it may be what the answer waits on.
    */
   async #kept(hosted: Hosted, outcome: ContentOutcome): Promise<ContentOutcome> {
     if (!outcome.ok || outcome.edits === 0) return outcome;
     const document = hosted.actor.document;
     const update = document.exportSince(hosted.sent);
     hosted.sent = document.version();
-    await hosted.persist?.send(update);
+    const kept = hosted.persist?.send(update);
     hosted.saver?.changed();
+    await kept;
     return outcome;
   }
 }

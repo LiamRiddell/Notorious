@@ -3,8 +3,9 @@
  * thread's vault id or the index's name, each write replaces the one before with the
  * document's unsaved changes, writes asked for at once share one, a clear runs after the
  * writes before it, a journal cut short or damaged reads as none, a half-written file is never
- * read, a folder that cannot be written is remembered rather than thrown, and the records are
- * taken into a document skipping any that are not Loro updates.
+ * read and goes at the next start, a folder that cannot be written is remembered rather than
+ * thrown, what the open document lacks of its journal follows its unsaved changes, and a worker
+ * asked to stop leaves every journal to the one that takes its place.
  */
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { join } from "@std/path";
@@ -15,10 +16,11 @@ import {
   removeWithRetry,
 } from "#test-kit";
 import { CrdtDocument, ThreadIndex } from "@notorious/model";
+import { adoptWorkerLife, forgetWorkerLife, lifeMessage, newWorkerLife } from "@notorious/protocol";
+import { routeErrorLog } from "@notorious/validation/errorReports";
 import {
   encodeRecord,
   encodeThreadJournal,
-  importRecovered,
   JOURNAL_SUFFIX,
   MAX_JOURNAL_BYTES,
   newId,
@@ -132,7 +134,7 @@ Deno.test("thread journal: writes asked for at once share one, which reads the l
       reads++;
       return new Uint8Array([latest]);
     };
-    const writes: Promise<void>[] = [];
+    const writes: Promise<boolean>[] = [];
     for (let index = 1; index <= 200; index++) {
       latest = index;
       writes.push(journal.write(thread, unsaved));
@@ -202,18 +204,23 @@ Deno.test("thread journal: a journal moved under another document's name reads a
   });
 });
 
-Deno.test("thread journal: a half-written file is never read, and the next write replaces it", async () => {
+Deno.test("thread journal: a half-written file is never read, and is gone at the next start", async () => {
   await withFolder(async (folder) => {
     const journal = new ThreadJournal(folder);
     const thread = newId();
     await journal.write(thread, () => new Uint8Array([1]));
     // A crash between writing the new journal and moving it into place leaves the old one.
-    const writing = `${journal.pathOf(thread)}${WRITING_SUFFIX}`;
+    const writing = `${journal.pathOf(thread)}.${newId()}${WRITING_SUFFIX}`;
     await Deno.writeFile(writing, encodeThreadJournal(thread, new Uint8Array([2])).subarray(0, 5));
+    await Deno.writeTextFile(join(folder, "stray.txt"), "not a journal");
     assertEquals(await journal.read(thread), [new Uint8Array([1])]);
     await journal.write(thread, () => new Uint8Array([3]));
     assertEquals(await journal.read(thread), [new Uint8Array([3])]);
-    assertEquals(filesIn(folder), [`${thread}${JOURNAL_SUFFIX}`]);
+    await new ThreadJournal(folder).prune();
+    assertEquals(filesIn(folder), [`${thread}${JOURNAL_SUFFIX}`, "stray.txt"]);
+    assertEquals(await journal.read(thread), [new Uint8Array([3])]);
+    // A vault with no thread journal has nothing to remove.
+    await new ThreadJournal(join(folder, "none")).prune();
   });
 });
 
@@ -225,17 +232,52 @@ Deno.test("thread journal: a folder that cannot be written is remembered, never 
     const journal = new ThreadJournal(folder);
     const thread = newId();
     await journal.write(thread, () => new Uint8Array([1]));
-    assert(journal.problem !== null);
-    assertEquals(await journal.read(thread).catch(() => []), []);
-    // A clear of a journal that cannot be reached never throws. Linux reports the path as not a
-    // folder and the clear is remembered; Windows reports it as not found, which is a journal
-    // already removed, so nothing is remembered. Either is right, so only the call is held.
+    const problem = journal.problem;
+    assert(problem !== null);
+    assertEquals(await journal.read(thread), []);
+    // Linux reports the path as not a folder and Windows as not found. Either way no journal is
+    // there, so a clear has nothing to fail at, and proves nothing about the next write either.
     await journal.clear(thread);
+    assertEquals(journal.problem, problem);
     // Once the folder can be made, the next write goes through and the problem is gone.
     await Deno.remove(folder);
     await journal.write(thread, () => new Uint8Array([2]));
     assertEquals(journal.problem, null);
     assertEquals(await journal.read(thread), [new Uint8Array([2])]);
+  });
+});
+
+Deno.test("thread journal: a file where its folder should be is no journal, so a write says it failed (#4524)", async () => {
+  await withFolder(async (folder) => {
+    await Deno.mkdir(join(folder, ".."), { recursive: true });
+    await Deno.writeTextFile(folder, "in the way");
+    const journal = new ThreadJournal(folder);
+    const thread = newId();
+    const { readFile } = Deno;
+    // As Linux and macOS answer it, on every system these tests run on.
+    Deno.readFile = () => Promise.reject(new Deno.errors.NotADirectory("os error 20"));
+    try {
+      const read = await journal.tryRead(thread);
+      assertEquals(read, { records: [], unread: null });
+      journal.gaps.opened(thread, read, []);
+      assertEquals(await journal.write(thread, () => new Uint8Array([1])), false);
+      assert(journal.problem !== null);
+      assertEquals(journal.gaps.unreadNames, []);
+    } finally {
+      Deno.readFile = readFile;
+    }
+  });
+});
+
+Deno.test("thread journal: a removal that goes through ends the problem of the write before it", async () => {
+  await withFolder(async (folder) => {
+    const journal = new ThreadJournal(folder);
+    const thread = newId();
+    await journal.write(thread, () => new Uint8Array([1]));
+    await journal.write(thread, () => new Uint8Array(MAX_JOURNAL_BYTES + 1));
+    assert(journal.problem !== null);
+    await journal.clear(thread);
+    assertEquals([journal.problem, await journal.read(thread)], [null, []]);
   });
 });
 
@@ -249,15 +291,106 @@ Deno.test("thread journal: changes past the limit are refused by name and the la
   });
 });
 
-Deno.test("thread journal: records are taken into a document, skipping any that is not an update", () => {
-  const first = recordOf("t1", 1);
-  const second = recordOf("t2", 2);
-  const document = CrdtDocument.create();
-  assertEquals(importRecovered(document, []), 0);
-  assertEquals(importRecovered(document, [first, new Uint8Array([1, 2, 3]), second]), 2);
-  const index = ThreadIndex.open(document);
-  assertEquals(index.list(null).map((thread) => thread.id).sort(), ["t1", "t2"]);
-  // Records the document already holds go in again harmlessly.
-  assertEquals(importRecovered(document, [first]), 1);
-  assertEquals(importRecovered(document, [new Uint8Array(0)]), 0);
+Deno.test("thread journal: what the open document lacks stays behind its changes, whatever is saved", async () => {
+  await withFolder(async (folder) => {
+    const journal = new ThreadJournal(folder);
+    const thread = newId();
+    const [changes, lacked] = [new Uint8Array([1]), new Uint8Array([2])];
+    journal.gaps.lacks(thread, [lacked]);
+    await journal.write(thread, () => changes);
+    assertEquals(await journal.read(thread), [changes, lacked]);
+    // Its name, the changes, then what is lacked: an earlier build reads the first two.
+    assertEquals(
+      await Deno.readFile(journal.pathOf(thread)),
+      encodeThreadJournal(thread, changes, lacked),
+    );
+    await journal.write(thread, () => null);
+    assertEquals(await journal.read(thread), [lacked]);
+    // The thread is let go while a clear waits its turn: the clear keeps it all the same.
+    await Promise.all([journal.clear(thread), journal.release(thread)]);
+    assertEquals(await journal.read(thread), [lacked]);
+    assertEquals([journal.gaps.kept(thread), journal.problem], [[], null]);
+  });
+});
+
+Deno.test("thread journal: a journal that can't be read is left as it is, then taken in", async () => {
+  await withFolder(async (folder) => {
+    const [kept, more] = [recordOf("t1", 1), recordOf("t2", 2)];
+    const before = new ThreadJournal(folder);
+    await before.write(THREAD_INDEX_JOURNAL, () => kept);
+    const journal = new ThreadJournal(folder);
+    const document = CrdtDocument.create();
+    document.import(more);
+    const { readFile } = Deno;
+    const restoreLog = routeErrorLog(() => {});
+    const opens = (copy: CrdtDocument) => ThreadIndex.open(copy);
+    Deno.readFile = () => Promise.reject(new Deno.errors.PermissionDenied("in use"));
+    try {
+      const read = await journal.tryRead(THREAD_INDEX_JOURNAL);
+      journal.gaps.opened(THREAD_INDEX_JOURNAL, read, []);
+      // Neither a write nor a clear touches it, and neither is a save that failed.
+      await journal.write(THREAD_INDEX_JOURNAL, () => more);
+      await journal.clear(THREAD_INDEX_JOURNAL);
+      assertEquals(await journal.takeInLate(THREAD_INDEX_JOURNAL, document, opens), false);
+      assertEquals([journal.problem, journal.gaps.unreadNames], [null, [THREAD_INDEX_JOURNAL]]);
+    } finally {
+      Deno.readFile = readFile;
+      restoreLog();
+    }
+    assertEquals(await journal.read(THREAD_INDEX_JOURNAL), [kept]);
+    // Let go of: the next write keeps it beside the changes, and the open index takes it in.
+    await journal.write(THREAD_INDEX_JOURNAL, () => more);
+    assertEquals(await journal.read(THREAD_INDEX_JOURNAL), [more, kept]);
+    assertEquals(await journal.takeInLate(THREAD_INDEX_JOURNAL, document, opens), true);
+    assertEquals(ThreadIndex.open(document).list(null).map((one) => one.id).sort(), ["t1", "t2"]);
+    assertEquals(journal.gaps.kept(THREAD_INDEX_JOURNAL), [], "the index lacks nothing now");
+    assertEquals(await journal.takeInLate(THREAD_INDEX_JOURNAL, document, opens), false);
+  });
+});
+
+Deno.test("thread journal: adversarial: late changes the document can't be read with stay in the file", async () => {
+  await withFolder(async (folder) => {
+    const kept = recordOf("t1", 1);
+    await new ThreadJournal(folder).write(THREAD_INDEX_JOURNAL, () => kept);
+    const journal = new ThreadJournal(folder);
+    journal.gaps.opened(THREAD_INDEX_JOURNAL, { records: [], unread: "in use" }, []);
+    const document = CrdtDocument.create();
+    const restoreLog = routeErrorLog(() => {});
+    try {
+      const refuses = () => {
+        throw new Error("a schema this build can't read");
+      };
+      assertEquals(await journal.takeInLate(THREAD_INDEX_JOURNAL, document, refuses), false);
+    } finally {
+      restoreLog();
+    }
+    assertEquals(ThreadIndex.open(document).list(null), [], "the open document is as it was");
+    await journal.clear(THREAD_INDEX_JOURNAL);
+    assertEquals(await journal.read(THREAD_INDEX_JOURNAL), [kept]);
+  });
+});
+
+Deno.test("thread journal: a worker asked to stop replaces and removes nothing (#4342)", async () => {
+  await withFolder(async (folder) => {
+    const [old, fresh] = [new ThreadJournal(folder), new ThreadJournal(folder)];
+    const thread = newId();
+    const told = new Uint8Array([7]);
+    await old.write(thread, () => new Uint8Array([1]));
+    // The worker that takes its place has written there, and the old one still runs.
+    await fresh.write(thread, () => told);
+    const life = newWorkerLife();
+    adoptWorkerLife(lifeMessage(life));
+    try {
+      Atomics.store(life, 1, 1);
+      await old.write(thread, () => new Uint8Array([2]));
+      assertEquals(await fresh.read(thread), [told], "after a write");
+      await old.write(thread, () => null);
+      assertEquals(await fresh.read(thread), [told], "after a save");
+      await old.clear(thread);
+      assertEquals(await fresh.read(thread), [told], "after a clear");
+    } finally {
+      forgetWorkerLife();
+    }
+    assertEquals(filesIn(folder), [`${thread}${JOURNAL_SUFFIX}`]);
+  });
 });

@@ -14,11 +14,12 @@
  */
 
 /**
- * A writer who changed a block: their session, their name then, and the change.
+ * A writer who changed a block: their session, their name then, or null for a change the board made
+ * of its own, and the change.
  */
 export interface BlockWriter {
   readonly session: string;
-  readonly name: string;
+  readonly name: string | null;
   readonly seq: number;
 }
 

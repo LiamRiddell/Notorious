@@ -74,7 +74,12 @@ export abstract class VaultServiceTree extends VaultServiceState {
     }
     const { id, store } = await createBoard(this.storage, this.replica);
     // Nothing of the other devices is seen yet, so the first look reads the schema once.
-    this.boards.set(id, { store, timer: null, seen: "", looked: performance.now() });
+    this.boards.set(id, {
+      store,
+      timer: null,
+      seen: "",
+      looked: performance.now(),
+    });
     return await this.saveTree(this.tree.createBoard(name, id, parent), id);
   }
 

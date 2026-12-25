@@ -13,6 +13,11 @@
  * up to its base, and back to the first change any later undo put text back from, so the text
  * those put back has its place: a writer who typed "abc", then "Z" after the "a", and undid
  * both, gets "aZbc" from redoing both, not "Zabc".
+ *
+ * A change the board made of its own may change text in a way nobody told as edits: what a crash
+ * left in the journal, taken in while the board is open (#4342). The log keeps the latest such
+ * change of each block, so an undo of typing from before it is refused rather than put in the wrong
+ * place.
  */
 import type { BoardOperation } from "@notorious/protocol";
 import {
@@ -49,6 +54,10 @@ export class TextLog {
    * it, and none from before.
    */
   #complete = 0;
+  /**
+   * The latest change of each block's text that was not told as edits.
+   */
+  readonly #untold = new Map<string, number>();
 
   /**
    * A log of at most `limit` edits; tests pass a small one.
@@ -78,6 +87,22 @@ export class TextLog {
       this.#size -= oldest.operations.length;
       this.#complete = oldest.seq;
     }
+  }
+
+  /**
+   * Notes that change `seq` may have changed the text of `blocks`, with no edits to say how.
+   */
+  untold(seq: number, blocks: Iterable<string>): void {
+    for (const block of blocks) this.#untold.set(block, seq);
+  }
+
+  /**
+   * Whether every change of the text of `blocks` since change `base` was told as edits, so what was
+   * written against `base` can be moved past them.
+   */
+  knows(blocks: Iterable<string>, base: number): boolean {
+    for (const block of blocks) if ((this.#untold.get(block) ?? base) > base) return false;
+    return true;
   }
 
   /**

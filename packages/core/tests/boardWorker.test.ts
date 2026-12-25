@@ -283,6 +283,55 @@ Deno.test("the board worker sends a new vault port every change past the state i
   });
 });
 
+Deno.test("the board worker takes in what a new vault worker loaded and the open board lacks (#4342)", async () => {
+  await withBoardWorker(async (worker, post) => {
+    const first = new MessageChannel();
+    const opened = reply(worker, "collaboration.opened");
+    const saved = Board.create();
+    saved.addBlock({ id: "n1", kind: "note", x: 0, y: 0, w: 100, h: 50 });
+    saved.commit();
+    const state = saved.document.exportSnapshot();
+    post({ type: "collaboration.open", id: 1, board: BOARD, state }, [first.port2]);
+    assertEquals((await opened)["type"], "collaboration.opened");
+    const channel = new MessageChannel();
+    post({ type: "collaboration.connect" }, [channel.port2]);
+    const agent = new CollaborationClient(portTransport(channel.port1));
+    await agent.hello({ kind: "agent", name: "Agent" });
+    await agent.subscribe(BOARD);
+    // The vault worker read the journal late, saved it and failed before the board worker read what
+    // it was handed: the one that takes its place has the note from a chunk, and its journal is empty.
+    saved.addBlock({ id: "last", kind: "note", x: 0, y: 100, w: 100, h: 50 });
+    saved.commit();
+    const loaded = saved.document.exportSnapshot();
+    const second = new MessageChannel();
+    const told: unknown[] = [];
+    second.port1.onmessage = (event) => {
+      if (!(event.data instanceof Uint8Array)) told.push(event.data);
+    };
+    const attach = async (id: number, port: MessagePort) => {
+      const reattached = reply(worker, "collaboration.reattached");
+      post({ type: "collaboration.reattach", id, board: BOARD, state: loaded }, [port]);
+      assertEquals((await reattached)["type"], "collaboration.reattached");
+    };
+    await attach(2, second.port2);
+    await eventually(() => agent.replica(BOARD)?.hasBlock("last"), "the open board to show it");
+    await eventually(() => told.length > 0, "the vault worker to be told");
+    assertEquals(told, [{ lacking: false }]);
+    // The next one holds nothing the board lacks, so the board makes no change of its own.
+    const before = agent.replica(BOARD)?.document.version();
+    const third = new MessageChannel();
+    const heard: unknown[] = [];
+    third.port1.onmessage = (event) => heard.push(event.data);
+    await attach(3, third.port2);
+    third.port1.postMessage({ fence: 1 });
+    await eventually(() => heard.length > 1, "the fence to be answered");
+    assertEquals(heard.slice(1), [{ fenced: 1 }], "after the batch it always sends");
+    assertEquals(agent.replica(BOARD)?.document.version(), before);
+    agent.close();
+    for (const each of [first, second, third]) each.port1.close();
+  });
+});
+
 Deno.test("the board worker refuses a reattach with no state, or for a board not open", async () => {
   await withBoardWorker(async (worker, post) => {
     for (

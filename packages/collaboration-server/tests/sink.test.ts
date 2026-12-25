@@ -98,6 +98,54 @@ Deno.test("sink: a fence is answered on its port after every batch sent before i
   assertEquals(sink.unconfirmed, 2);
 });
 
+Deno.test("sink: what the vault worker holds and the board lacks is handed on, from the port in use alone", () => {
+  const taken: Uint8Array[] = [];
+  const first = new FakePort();
+  const sink = new BoardSink(first, null, (update) => taken.push(update));
+  sink.send(batch(1));
+  first.answer({ lacked: batch(7) });
+  assertEquals(taken, [batch(7)]);
+  assertEquals(sink.unconfirmed, 1, "it confirms nothing");
+  for (const junk of [{ lacked: "7" }, { lacked: null }, { lacked: [7] }, { lacked: 7 }]) {
+    first.answer(junk);
+  }
+  first.answer(JSON.parse('{"__proto__": {"lacked": [7]}}'));
+  sink.attach(new FakePort());
+  first.answer({ lacked: batch(8) });
+  assertEquals(taken, [batch(7)]);
+  // A content worker's sink takes nothing in, and says nothing.
+  const other = new FakePort();
+  new BoardSink(other);
+  other.answer({ lacked: batch(9) });
+  assertEquals(other.sent, []);
+});
+
+Deno.test("sink: the vault worker is told while the board still lacks what it was handed", () => {
+  const waiting: (() => void)[] = [];
+  let typing = false;
+  const first = new FakePort();
+  const sink = new BoardSink(first, null, (_update, taken) => {
+    if (typing) waiting.push(taken);
+    else taken();
+  });
+  first.answer({ lacked: batch(1) });
+  assertEquals(first.sent, [{ lacking: false }], "taken in at once");
+  // The board waits with two of them, for the person who is typing.
+  typing = true;
+  first.answer({ lacked: batch(2) });
+  first.answer({ lacked: batch(3) });
+  assertEquals(first.sent.slice(1), [{ lacking: true }, { lacking: true }]);
+  waiting.shift()?.();
+  assertEquals(first.sent.length, 3, "one still waits");
+  // A new vault worker holds something the board lacks too, and hears it from now on.
+  const second = new FakePort();
+  sink.attach(second);
+  sink.takeIn(batch(4));
+  assertEquals(second.sent, [{ lacking: true }]);
+  for (const taken of waiting.splice(0)) taken();
+  assertEquals([first.sent.length, second.sent], [3, [{ lacking: true }, { lacking: false }]]);
+});
+
 Deno.test("sink: hostile: a fence that is no whole number above zero is not answered", () => {
   const port = new FakePort();
   const sink = new BoardSink(port);

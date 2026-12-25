@@ -13,7 +13,7 @@ import type { TreeKind } from "../../packages/app/tests/navFixtures.ts";
 import { type BoardMenuDoers, useBoardMenu } from "../../packages/app/src/boardMenuWiring.ts";
 import { PopupMenu } from "../../packages/app/src/overlays.tsx";
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
-import { AppTitleBar } from "../../packages/app/src/titleBar.tsx";
+import { AppTitleBar, followBarEnd } from "../../packages/app/src/titleBar.tsx";
 import { BoardIslandContext } from "../../packages/app/src/boardIsland.tsx";
 import type { PresenceEntry } from "../../packages/app/src/types.ts";
 import { Nui } from "@notorious/ui/kit";
@@ -278,6 +278,12 @@ export function StoryMainMenu(props: { readonly onClose: () => void }): ReactNod
  */
 export function StoryMinimalTitleBar(): ReactNode {
   const [mainMenu, setMainMenu] = useState(false);
+  // The app's own bar tells the page where it ends, so a dialog dims only what is below it and the
+  // window's buttons stay free (ADR-0690). This one stands in its place, so it tells the page too.
+  useLayoutEffect(() => {
+    const bar = document.getElementById("titlebar");
+    return bar === null ? undefined : followBarEnd(bar, document.documentElement);
+  }, []);
   return (
     <>
       <Nui.TitleBar

@@ -11,11 +11,33 @@
  * batch's Loro update bytes. Reading stops at the first record that is cut short or does not
  * match its checksum, so a journal cut off by a crash in the middle of a write gives back every
  * whole record before it.
+ *
+ * Three rules keep a batch from being in neither place (#4342):
+ *
+ * - **A batch moves one way: the chunk is written first and the journal emptied after.** Whoever
+ *   reads both reads the journal first and the chunks after it. A batch that has left the journal by
+ *   then is in a chunk, and the chunks are not read yet. The other way round, a batch moved between
+ *   the two reads is found in neither.
+ * - **What the open document lacks stays in the journal.** A save writes what the document holds, so
+ *   a batch the document could not take in, or a whole journal that could not be read as it opened,
+ *   is in no chunk after it. Those are noted (`journalGaps.ts`), and `clear` leaves them.
+ * - **A worker asked to stop changes no journal any more.** A busy worker runs on for a while after
+ *   it is ended (ADR-0451), and the one that replaces it writes to the same journal. The board worker
+ *   sends the new one every change it lacks, so what the old one leaves out is not missed.
+ *
+ * ```mermaid
+ * flowchart LR
+ *   BATCH["a batch arrives"] --> APPEND["journal record"] --> DONE["the writer is told done"]
+ *   APPEND --> CHUNK["chunk written and flushed"] --> CLEAR["emptied, but for what is lacked"]
+ *   OPEN["the board opens"] --> FIRST["1. read the journal"] --> SECOND["2. read the chunks"]
+ * ```
  */
+import { stopRequested } from "@notorious/protocol";
 import { ArgumentError } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { join } from "@std/path";
-import { ID_PATTERN } from "./ids.ts";
+import { ID_PATTERN, newId } from "./ids.ts";
+import { JournalGaps, type JournalRead, tryRead } from "./journalGaps.ts";
 
 /**
  * The bytes before each record's update: its length and its checksum.
@@ -37,6 +59,11 @@ export const JOURNAL_SUFFIX = ".journal";
  * What the vault's health says while a board's journal is full.
  */
 export const JOURNAL_FULL = "the crash journal is full";
+
+/**
+ * The ending of a journal being written, before it is moved over the journal it replaces.
+ */
+export const WRITING_SUFFIX = ".writing";
 
 /**
  * How the vault's health words a crash journal's problem: a full journal says so, anything else
@@ -125,12 +152,52 @@ function joined(records: readonly Uint8Array[]): Uint8Array {
 }
 
 /**
+ * Replaces the journal at `path` with `bytes`, written beside it and then moved over it, so a crash
+ * in the middle of a write leaves the previous journal whole. The file beside it is named by
+ * `worker`, so a vault worker that was replaced while it wrote never writes into the one of the
+ * worker that took its place, and a worker asked to stop meanwhile moves nothing.
+ */
+export async function replaceJournal(
+  path: string,
+  bytes: Uint8Array,
+  worker: string,
+): Promise<void> {
+  const writing = `${path}.${worker}${WRITING_SUFFIX}`;
+  await Deno.writeFile(writing, bytes);
+  if (stopRequested()) await Deno.remove(writing);
+  else await Deno.rename(writing, path);
+}
+
+/**
  * Batches of one board waiting to be written together, and whether that write went through.
  */
 interface JournalGroup {
   readonly records: Uint8Array[];
   cost: number;
   written: Promise<boolean>;
+}
+
+/**
+ * Whether `error` says that no journal is there: the file is missing, or a file stands where its
+ * folder should be, in which case there can't be one. Windows calls both a missing file, Linux and
+ * macOS tell them apart. Neither is a journal that is there and can't be read (journalGaps.ts):
+ * taken for one, it would keep back every write, and the vault's health would never say that the
+ * journal can't be written (#4524).
+ */
+export function isJournalAbsent(error: unknown): boolean {
+  return error instanceof Deno.errors.NotFound || error instanceof Deno.errors.NotADirectory;
+}
+
+/**
+ * Every whole record in the journal at `path`, or none when there is no file.
+ */
+async function wholeRecords(path: string): Promise<Uint8Array[]> {
+  try {
+    return decodeRecords(await Deno.readFile(path));
+  } catch (error) {
+    if (isJournalAbsent(error)) return [];
+    throw error;
+  }
 }
 
 /**
@@ -156,8 +223,8 @@ export class BoardJournal {
    */
   readonly #full = new Set<string>();
   /**
-   * Why the last append (or a later clear) failed, a full disk say, or null once an append
-   * goes through.
+   * Why the last append (or a later clear) failed, a full disk say, or null once an append or a
+   * removal goes through.
    */
   #failure: string | null = null;
   readonly #appendBytes: AppendBytes;
@@ -167,6 +234,14 @@ export class BoardJournal {
    * reading stops at the first one that is cut short (#3934).
    */
   readonly #whole = new Set<string>();
+  /**
+   * Names the files this worker writes beside a journal, so no other worker writes to them.
+   */
+  readonly #worker = newId();
+  /**
+   * What the open documents lack of their journals, which `clear` leaves in the files.
+   */
+  readonly gaps: JournalGaps = new JournalGaps();
 
   /**
    * Why the journal is not protecting every batch: a write that failed (a full disk say), or
@@ -208,7 +283,8 @@ export class BoardJournal {
    * remembered and the next one tries again; the chunk saves either way. A batch that would
    * take the journal past its cap is refused honestly: the journal says it is full until a
    * save clears it, and the vault's health shows that (#1122). Answers true once the record is
-   * in the file, and false for a batch that was refused or could not be written (ADR-0317).
+   * in the file, and false for a batch that was refused or could not be written, and in a worker
+   * asked to stop (ADR-0317).
    *
    * Batches that arrive while a write is under way go out together in the next write, one
    * file append for the group, so a writer's answer, which waits for its record, stays quick
@@ -243,6 +319,7 @@ export class BoardJournal {
       if (!this.#folderMade) await Deno.mkdir(this.folder, { recursive: true });
       this.#folderMade = true;
       await this.#cutOffTail(board, path);
+      if (stopRequested()) return false;
       await this.#appendBytes(path, joined(group.records));
       this.#failure = null;
       return true;
@@ -252,7 +329,10 @@ export class BoardJournal {
       this.#whole.delete(board);
       // Bytes that were never written do not count toward the cap.
       this.#sizes.set(board, Math.max(0, (this.#sizes.get(board) ?? 0) - group.cost));
-      this.#failure = error instanceof Error ? error.message : String(error);
+      // A journal another program holds is known already, as one the document opened without.
+      if (!this.gaps.isUnread(board)) {
+        this.#failure = error instanceof Error ? error.message : String(error);
+      }
       return false;
     });
     this.#writes.set(board, group.written.then(() => {}));
@@ -262,7 +342,8 @@ export class BoardJournal {
   /**
    * Cuts a record that a crash or a full disk left half written off the end of a board's journal,
    * once for each board and again after a failed append, so a record written after it is never
-   * hidden behind it. The whole records before it are not touched.
+   * hidden behind it. The whole records before it are not touched. A worker asked to stop cuts
+   * nothing: what it read may be the journal from before its replacement wrote to it.
    */
   async #cutOffTail(board: string, path: string): Promise<void> {
     if (this.#whole.has(board)) return;
@@ -271,11 +352,12 @@ export class BoardJournal {
       bytes = await Deno.readFile(path);
     } catch (error) {
       // No journal yet: nothing to cut off.
-      if (!(error instanceof Deno.errors.NotFound)) throw error;
+      if (!isJournalAbsent(error)) throw error;
       this.#whole.add(board);
       return;
     }
     const whole = wholeLength(bytes);
+    if (stopRequested()) return;
     if (whole < bytes.byteLength) await Deno.truncate(path, whole);
     this.#whole.add(board);
   }
@@ -285,12 +367,34 @@ export class BoardJournal {
    */
   async read(board: string): Promise<Uint8Array[]> {
     await this.#writes.get(board);
-    try {
-      return decodeRecords(await Deno.readFile(this.pathOf(board)));
-    } catch (error) {
-      if (error instanceof Deno.errors.NotFound) return [];
-      throw error;
-    }
+    return await wholeRecords(this.pathOf(board));
+  }
+
+  /**
+   * What a board's journal holds as the board opens, or why it can't be read, which is logged.
+   */
+  tryRead(board: string): Promise<JournalRead> {
+    return tryRead(() => this.read(board));
+  }
+
+  /**
+   * Reads a journal again that could not be read as its document opened. What it holds is noted as
+   * read late (`gaps`), for an open board to take in.
+   */
+  readAgain(board: string): Promise<void> {
+    const path = this.pathOf(board);
+    return this.#inTurn(board, () => this.gaps.readAgain(board, () => wholeRecords(path)));
+  }
+
+  /**
+   * Notes that `board` closed, once every write and clear asked for is done: what it lacked of its
+   * journal is in the file, and is read when it next opens.
+   */
+  release(board: string): Promise<void> {
+    return this.#inTurn(board, () => {
+      this.gaps.close(board);
+      return Promise.resolve();
+    });
   }
 
   /**
@@ -299,7 +403,9 @@ export class BoardJournal {
    * removal and is never deleted with the batches it was not saved with (#1120); the caller
    * clears only when no batch came in after the save began. A journal that cannot be removed is
    * remembered like a failed append, never a failed save: its batches are in the chunk, and
-   * reading them back again changes nothing.
+   * reading them back again changes nothing. What the open board lacks of its journal is in no
+   * chunk, so it stays: a journal that could not be read as it is, and one that was read with the
+   * records the board could not take in.
    */
   clear(board: string): Promise<void> {
     const path = this.pathOf(board);
@@ -307,13 +413,27 @@ export class BoardJournal {
     this.#groups.delete(board);
     this.#sizes.delete(board);
     this.#full.delete(board);
-    const previous = this.#writes.get(board) ?? Promise.resolve();
-    const next = previous.then(() =>
-      Deno.remove(path).catch((error) => {
-        if (error instanceof Deno.errors.NotFound) return;
+    return this.#inTurn(board, async () => {
+      // The worker that takes this one's place may have written to the journal already. Left as it
+      // is, it is read back the next time the board opens, which changes nothing.
+      if (stopRequested() || this.gaps.isUnread(board)) return;
+      const kept = this.gaps.kept(board);
+      try {
+        if (kept.length === 0) await Deno.remove(path);
+        else await replaceJournal(path, joined(kept.map(encodeRecord)), this.#worker);
+        this.#failure = null;
+      } catch (error) {
+        if (kept.length === 0 && isJournalAbsent(error)) return;
         this.#failure = error instanceof Error ? error.message : String(error);
-      })
-    );
+      }
+    });
+  }
+
+  /**
+   * Runs `step` after every write, clear and reading asked for before it on `board`'s journal.
+   */
+  #inTurn(board: string, step: () => Promise<void>): Promise<void> {
+    const next = (this.#writes.get(board) ?? Promise.resolve()).then(step);
     this.#writes.set(board, next);
     return next;
   }

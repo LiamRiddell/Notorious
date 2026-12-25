@@ -32,6 +32,12 @@
  * Before copying the board's history, the vault worker asks `{ fence: n }` on the port; the sink
  * answers `{ fenced: n }` on the same port, so it arrives after every batch sent before
  * (`boardFence.ts` in `@notorious/vault`).
+ *
+ * What the vault worker holds of the board and the board lacks comes the other way, as
+ * `{ lacked: update }`: what its crash journal held, when another program let go of the file only
+ * after the board opened (#4342). The board takes it in as a change of its own. It can have to wait
+ * with that, so the sink says `{ lacking: true }` while it does and `{ lacking: false }` once the
+ * board has everything it was handed, and the person is told of edits that wait until then.
  */
 import { BOARD_END, type PortLike } from "@notorious/protocol";
 import { ownField } from "@notorious/validation";
@@ -50,6 +56,12 @@ export interface SinkPort extends Pick<PortLike, "postMessage"> {
  * as one batch; throws when it cannot, and the batches still waiting are sent instead.
  */
 export type CatchUp = (version: Uint8Array) => Uint8Array;
+
+/**
+ * Takes in an update the vault worker holds and the board lacks, now or later, and calls `taken` once
+ * the board has it.
+ */
+export type TakeIn = (update: Uint8Array, taken: () => void) => void;
 
 /**
  * One batch the sink sent: its bytes, and its place among every batch the sink was handed.
@@ -87,6 +99,11 @@ export class BoardSink {
   #port: SinkPort;
   #pending: Sent[] = [];
   readonly #catchUp: CatchUp | null;
+  readonly #board: TakeIn | null;
+  /**
+   * How many updates the board was handed and has not taken in yet.
+   */
+  #lacking = 0;
   #counts: PortCounts = { sequences: [], base: 0, saved: 0, kept: 0 };
   /**
    * How many batches the sink was handed, and every one up to `#kept` is kept.
@@ -101,9 +118,10 @@ export class BoardSink {
   #saves: { readonly number: number; readonly resolve: (saved: boolean) => void }[] = [];
   #saveNumber = 0;
 
-  constructor(port: SinkPort, catchUp: CatchUp | null = null) {
+  constructor(port: SinkPort, catchUp: CatchUp | null = null, takeIn: TakeIn | null = null) {
     this.#port = port;
     this.#catchUp = catchUp;
+    this.#board = takeIn;
     this.#listen(port);
   }
 
@@ -135,6 +153,20 @@ export class BoardSink {
     // One batch with every change the vault worker lacks stands for each batch sent so far.
     if (update !== null) this.#pending = [{ update, sequence: this.#sequence }];
     for (const sent of this.#pending) this.#post(sent);
+  }
+
+  /**
+   * Hands the board what a vault worker holds of it and it lacks, and tells the vault worker whether
+   * the board has all of that now. A sink made with no way to take anything in does nothing.
+   */
+  takeIn(update: Uint8Array): void {
+    if (this.#board === null) return;
+    this.#lacking += 1;
+    this.#board(update, () => {
+      this.#lacking -= 1;
+      if (this.#lacking === 0) this.#port.postMessage({ lacking: false });
+    });
+    if (this.#lacking > 0) this.#port.postMessage({ lacking: true });
   }
 
   /**
@@ -203,9 +235,15 @@ export class BoardSink {
 
   /**
    * Answers a fence on the port it came on, after every batch sent before it, so the vault worker
-   * knows they are all in before it copies the board's history; anything else is a confirmation.
+   * knows they are all in before it copies the board's history, and hands on what the board lacks;
+   * anything else is a confirmation.
    */
   #heard(port: SinkPort, data: unknown): void {
+    const lacked = ownField(data, "lacked");
+    if (lacked instanceof Uint8Array) {
+      this.takeIn(lacked);
+      return;
+    }
     const fence = ownField(data, "fence");
     if (fence === undefined) {
       this.#confirm(data);

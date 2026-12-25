@@ -35,7 +35,8 @@
  * - `{ type: "collaboration.reattach", id, board, state }` with a MessagePort: a new vault
  *   worker's port for a board, after the last one failed, and the board's state as that worker
  *   loaded it. Every change the board holds past that state's version is sent on it, as one
- *   batch (ADR-0317); a state that cannot be read sends every batch not yet confirmed instead.
+ *   batch (ADR-0317); a state that cannot be read sends every batch not yet confirmed instead. What
+ *   the state holds and the board lacks comes into the board the other way (#4342).
  *
  * Started from this module, the worker plans the commands the shared packages declare. The app
  * starts its own entry instead (`apps/desktop/plugins/workers/boardWorker.ts`), which imports this
@@ -62,6 +63,7 @@ import { connectionsMessage } from "./connectionsReport.ts";
 import { relationshipsMessage } from "./relationshipsReport.ts";
 import { CollaborationServer } from "./server.ts";
 import { BoardSink } from "./sink.ts";
+import { hasAll } from "./lackedChanges.ts";
 import { SummaryWatcher } from "./summaryWatcher.ts";
 import { leftReports, migrateDocumentPlugins, readPluginNames } from "./pluginMigrations.ts";
 import { markOutdated, readKindFloors, useKindFloors, useKindPlugins } from "./kindGate.ts";
@@ -251,9 +253,11 @@ function persistence(
 ): Persist | undefined {
   const port = ports[0];
   // A fresh vault worker is sent every change past the version it loaded (ADR-0317).
-  const sink = port === undefined
-    ? undefined
-    : new BoardSink(port, (version) => document.exportSince(version));
+  const sink = port === undefined ? undefined : new BoardSink(
+    port,
+    (version) => document.exportSince(version),
+    (update, taken) => server.board(board)?.takeIn(update, taken),
+  );
   if (sink !== undefined) sinks.set(board, sink);
   const watcher = watch(board, opened, ports[1]);
   if (sink === undefined && watcher === undefined) return undefined;
@@ -311,7 +315,9 @@ function close(data: Record<string, unknown>): void {
 
 /**
  * Gives a board a new vault worker's port, and sends it every change it lacks: those past the
- * version of the state it loaded.
+ * version of the state it loaded. What that state holds and the board lacks, the board takes in: the
+ * journal the last vault worker could not read, or what it read and could not hand over before it
+ * failed (#4342).
  */
 function reattach(data: Record<string, unknown>, ports: readonly MessagePort[]): void {
   const id = readId(data["id"]);
@@ -319,9 +325,10 @@ function reattach(data: Record<string, unknown>, ports: readonly MessagePort[]):
   const state = data["state"];
   const port = ports[0];
   const sink = typeof board === "string" ? sinks.get(board) : undefined;
+  const opened = typeof board === "string" ? openBoards.get(board) : undefined;
   if (
     id === null || port === undefined || ports.length !== 1 || sink === undefined ||
-    !(state instanceof Uint8Array)
+    opened === undefined || !(state instanceof Uint8Array)
   ) {
     self.postMessage(
       errorReply(
@@ -334,6 +341,7 @@ function reattach(data: Record<string, unknown>, ports: readonly MessagePort[]):
   }
   // The version is read from the state's header, never by importing a whole board.
   sink.attach(port, CrdtDocument.versionOf(state));
+  if (!hasAll(opened, state)) sink.takeIn(state);
   self.postMessage({ type: "collaboration.reattached", id, board });
 }
 

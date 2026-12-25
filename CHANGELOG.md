@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.58 (2026-12-25)
+
+### Fixed
+
+- Notes added just before Notorious stopped without warning are kept when you quit while their board is still opening, or when another program holds the recovery file. Before, they could be lost for good. While that file can't be opened Notorious says so, and the notes show by themselves after.
+
 ## 0.35.57 (2026-12-25)
 
 ### Fixed

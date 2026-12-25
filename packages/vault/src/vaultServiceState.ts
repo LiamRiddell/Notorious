@@ -110,6 +110,12 @@ export abstract class VaultServiceState {
   protected reach: StorageReach = "ok";
 
   /**
+   * How many times the vault was closed, so a board still opening then is told from one opened
+   * after a close that failed.
+   */
+  protected closes = 0;
+
+  /**
    * Boards being loaded, so loads asked for at once share one.
    */
   protected readonly loading = new Map<string, Promise<LoadedBoard>>();
@@ -152,6 +158,13 @@ export abstract class VaultServiceState {
   protected readonly replaced = new Map<string, SkippedFile>();
 
   protected readonly savedListeners = new Set<(board: string, through: number) => void>();
+
+  protected readonly takenInListeners = new Set<(board: string, update: Uint8Array) => void>();
+
+  /**
+   * The ports whose board worker still lacks something of a crash journal it was handed (#4342).
+   */
+  protected readonly lackingPorts = new Set<MessagePort>();
 
   /**
    * The compactions queued so far, each in a compaction worker of its own (compaction.ts).

@@ -31,7 +31,13 @@ import { FolderChooserContext, FolderField, SaveChooserContext } from "../src/fo
 import { LaunchScreen } from "../src/launchScreen.tsx";
 import { Onboarding } from "../src/onboarding.tsx";
 import { SETTINGS_SECTIONS, SettingsScreen, type SettingsSection } from "../src/settingsScreen.tsx";
-import { HealthList, ReachDialog, SaveBanner, SkippedToast } from "../src/vaultHealth.tsx";
+import {
+  EditsWaitingBanner,
+  HealthList,
+  ReachDialog,
+  SaveBanner,
+  SkippedToast,
+} from "../src/vaultHealth.tsx";
 import { ExplorerContext } from "../src/explorer.tsx";
 import { CloseConfirm, closeWarning } from "../src/closeConfirm.tsx";
 import { CrashNotice } from "../src/crashNotice.tsx";
@@ -116,6 +122,7 @@ type Screen =
   | "core-failure"
   | "refusal-on-home"
   | "disk-full"
+  | "edits-waiting"
   | "recovered"
   | "unreachable"
   | "close-confirm"
@@ -177,6 +184,17 @@ const DISK_FULL: VaultHealth = {
   diskFull: true,
   skipped: [],
   reach: "ok",
+};
+
+/**
+ * A vault whose last edits before a crash wait in a file another program holds (#4342).
+ */
+const EDITS_WAITING: VaultHealth = {
+  saveProblem: null,
+  diskFull: false,
+  skipped: [],
+  reach: "ok",
+  journalUnread: true,
 };
 
 /**
@@ -879,10 +897,10 @@ function otherScreens(screen: Screen): ReactNode {
       );
     case "export-picture-short":
       // The same dialog in a window 600 high, as a laptop with a bar of panels has: it scrolls,
-      // its body says so, and the footer stays reachable. The overlay is positioned inside the
-      // box, so the box is the window.
+      // its body says so, and the footer stays reachable. A dialog covers the whole window
+      // (ADR-0690), and `contain: layout` makes this box the window of what is fixed inside it.
       return (
-        <div className="relative h-[600px] overflow-hidden" data-short-window="">
+        <div className="h-[600px] overflow-hidden contain-layout" data-short-window="">
           <SaveChooserContext.Provider value={() => Promise.resolve(null)}>
             <ExportDialog
               name="Trip budget"
@@ -1051,6 +1069,8 @@ function otherScreens(screen: Screen): ReactNode {
       );
     case "disk-full":
       return <SaveBanner health={DISK_FULL} vault="My vault" onRetry={nothing} />;
+    case "edits-waiting":
+      return <EditsWaitingBanner health={EDITS_WAITING} />;
     case "crash":
       return (
         <CrashNotice
@@ -2571,6 +2591,10 @@ export const RefusalOnHome = shows("refusal-on-home", "A refused row action, Hom
 export const DiskFull = shows("disk-full", "Can't save, the drive is full", [
   "Notorious can't save: the drive with My vault is full",
   "Try again",
+]);
+export const EditsWaiting = shows("edits-waiting", "Last edits wait for their file", [
+  "Your work is safe, but some of your last edits may not be showing yet",
+  "everything you do now is saved",
 ]);
 export const RecoveredFiles = shows("recovered", "Files skipped as damaged", [
   "Some changes couldn't be read and were skipped",

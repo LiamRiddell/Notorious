@@ -6,11 +6,11 @@
 import {
   ArgumentError,
   ConflictError,
+  InvalidOperationError,
   NotFoundError,
-  toNotoriousError,
 } from "@notorious/validation/errors";
-import { logError, logFailure, loggedFallback } from "@notorious/validation/errorReports";
-import { type Board, CrdtError, readLook } from "@notorious/model";
+import { logFailure, loggedFallback } from "@notorious/validation/errorReports";
+import { Board, CrdtError, readLook } from "@notorious/model";
 import { type ReplayArchive } from "@notorious/protocol";
 import { archiveFilesTo } from "./archive.ts";
 import { openBoard, type RestoreEntry, type TreeChange } from "./boards.ts";
@@ -19,6 +19,7 @@ import { boardFolder, DocumentStore } from "./document.ts";
 import { ID_PATTERN } from "./ids.ts";
 import { otherDevices } from "./seen.ts";
 import { FILE_SYSTEM_ERRORS, isFileSystemError } from "./fileFailures.ts";
+import { NOTHING_READ, takeInRecords } from "./journalGaps.ts";
 import { type VaultHealth } from "./vaultHealth.ts";
 import {
   type LoadedBoard,
@@ -102,9 +103,14 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   /**
    * Loads a board for the board worker: its whole state as a snapshot, history included, which an
    * empty document can read whether or not the board's history was thinned (ADR-0064). As update
-   * bytes the same board costs many times more to write here and to read there (ADR-0712).
+   * bytes the same board costs many times more to write here and to read there (ADR-0712). `connect`
+   * is called in the same turn as the state is copied, so what the board takes in after the copy
+   * (`onTakenIn`) is heard by whoever connects there, and nothing falls between the two. What the
+   * journal gave as the board was loaded is in the state: a board worker that had the board open
+   * already, from a vault worker that could not read the journal, takes in what it lacks of the state
+   * (#4342).
    */
-  async loadBoard(board: string): Promise<Uint8Array> {
+  async loadBoard(board: string, connect: () => void = () => {}): Promise<Uint8Array> {
     this.assertBoard(board);
     // Loads asked for at once share one, so a board never has two stores writing chunks.
     let loading = this.loading.get(board);
@@ -113,14 +119,17 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
       this.loading.set(board, loading);
     }
     const loaded = await loading;
-    return loaded.store.document.exportSnapshot();
+    const state = loaded.store.document.exportSnapshot();
+    connect();
+    return state;
   }
 
   /**
-   * A copy of a board's whole history, for a replay (ADR-0040): the loaded board's, with every
-   * batch it has taken in, or one read from its files for a board not loaded, which stays
-   * unloaded and is never written to. For a thinned board (ADR-0064) it comes with the archive
-   * of the history before the cut, the pieces leading to where its kept history starts.
+   * A copy of a board's whole history, for a replay (ADR-0040) or the search index: the loaded
+   * board's, with every batch it has taken in, or one read from its files for a board not loaded,
+   * which stays unloaded and is never written to. Its files are its chunks and what a crash left in
+   * its journal, read in the order `load` reads them. For a thinned board (ADR-0064) it comes with
+   * the archive of the history before the cut, the pieces leading to where its kept history starts.
    */
   async boardHistory(board: string): Promise<{ state: Uint8Array; archive: ReplayArchive }> {
     this.assertBoard(board);
@@ -128,8 +137,10 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
     let document = loaded?.store.document;
     if (document === undefined) {
       await this.compaction.settled();
+      const journaled = await this.journal?.tryRead(board) ?? NOTHING_READ;
       const store = await DocumentStore.open(this.storage, boardFolder(board), this.replica);
       document = store.document;
+      takeInRecords(document, journaled.records);
     }
     // The state is copied before the archive is read, and pieces are never removed under a
     // replay's cut, so the two always match.
@@ -158,12 +169,20 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   }
 
   /**
-   * The board as loaded, opening it from its chunks and its journal the first time.
+   * The board as loaded, opening it from its journal and its chunks the first time. The journal is
+   * read before the chunks, since a batch only ever moves from the one to the other: a vault worker
+   * being replaced may still move one meanwhile, and it is then in the journal as read here or in
+   * the chunks read after (journal.ts). The board counts as loaded only once the journal's batches
+   * are in it, so a flush or the vault closing meanwhile never empties a journal nobody took in. A
+   * board still opening as the vault closes is not opened: nobody will look at it, and what a crash
+   * left in its journal is as safe there as it was.
    */
   protected async load(board: string): Promise<LoadedBoard> {
     const known = this.boards.get(board);
     if (known !== undefined) return known;
+    const closes = this.closes;
     await this.compaction.settled();
+    const journaled = await this.journal?.tryRead(board) ?? NOTHING_READ;
     // The stamp comes first: a file that arrives while the board opens is seen at the next look.
     // A folder the disk refuses to list gives no stamp, so the next look reads it; anything else
     // is logged.
@@ -181,14 +200,50 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
       seen,
       looked: performance.now(),
     };
+    this.assertStillOpen(closes);
     // Tell the devices that wrote what was just read that it arrived (#943); a failure to write
     // the mark never stops the board opening.
     await opened.store.markSeen().catch((error) =>
       loggedFallback(error, false, "vault-worker", ...FILE_SYSTEM_ERRORS)
     );
+    this.assertStillOpen(closes);
+    // Nothing is waited for from here on: the board is known with its journal in it, and what it
+    // lacks of it is noted, so that no save empties the journal of that.
+    const lacking = takeInRecords(loaded.store.document, journaled.records);
+    this.journal?.gaps.opened(board, journaled, lacking);
+    if (journaled.records.length > 0) this.schedule(board, loaded, SAVE_DELAY_MS);
     this.boards.set(board, loaded);
-    await this.replay(board, loaded);
     return loaded;
+  }
+
+  /**
+   * Has an open board take in what its crash journal held, read only now because another program held
+   * the file as the board opened (#4342), and hands it to the board worker, whose copy lacks it too.
+   * It counts as a batch that came in: a save already under way holds none of it, so the journal
+   * keeps it until the next one does. A board being let go meanwhile has it the next time it opens.
+   */
+  protected takeInLate(board: string): void {
+    const loaded = this.boards.get(board);
+    if (loaded === undefined || this.unloading.has(board)) return;
+    const { document } = loaded.store;
+    const before = document.version();
+    // A copy is read as a board first, so a newer build's journal never shuts an open one.
+    const taken = this.journal?.gaps.takeInLate(board, document, (copy) => Board.open(copy));
+    if (taken !== true) return;
+    this.received.set(board, (this.received.get(board) ?? 0) + 1);
+    if (loaded.timer === null && loaded.store.refusal === null) {
+      this.schedule(board, loaded, SAVE_DELAY_MS);
+    }
+    const update = document.exportSince(before);
+    for (const listener of this.takenInListeners) listener(board, update);
+  }
+
+  /**
+   * Throws when the vault was closed since it had been closed `closes` times.
+   */
+  private assertStillOpen(closes: number): void {
+    if (this.closes === closes) return;
+    throw new InvalidOperationError({ message: "the vault closed while the board was opening" });
   }
 
   /**
@@ -225,6 +280,14 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
       loaded.timer = null;
       void this.save(board, loaded).catch((error) => this.saveFailed(board, loaded, error));
     }, delay);
+  }
+
+  /**
+   * Stops a board's save that is waiting its turn.
+   */
+  protected stopTimer(loaded: LoadedBoard): void {
+    if (loaded.timer !== null) clearTimeout(loaded.timer);
+    loaded.timer = null;
   }
 
   /**
@@ -265,7 +328,10 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
       this.failing.delete(board);
       // The journal is cleared once its batches are in a chunk, unless more came in meanwhile;
       // those stay journaled until the next save.
-      if ((this.received.get(board) ?? 0) === before) await this.journal?.clear(board);
+      if ((this.received.get(board) ?? 0) === before) {
+        this.journal?.gaps.settle(board, loaded.store.document);
+        await this.journal?.clear(board);
+      }
       for (const listener of this.savedListeners) listener(board, before);
     } catch (error) {
       this.failing.set(board, error instanceof Error ? error.message : String(error));
@@ -301,26 +367,23 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   }
 
   /**
-   * Reads back a board's journal, from a session that ended before its batches were saved,
-   * and saves them soon.
+   * Notes whether the board worker at the other end of `port` still lacks something it was handed
+   * (`onTakenIn`): a person is typing in a note that changes, or it has not read the message yet. The
+   * health tells the person so until it has everything (`journalUnread`).
    */
-  protected async replay(board: string, loaded: LoadedBoard): Promise<void> {
-    // A journal that cannot be read leaves only the chunks; why is logged.
-    const records =
-      await this.journal?.read(board).catch((error) => loggedFallback(error, [], "vault-worker")) ??
-        [];
-    for (const record of records) {
-      try {
-        loaded.store.document.import(record);
-      } catch (error) {
-        // A record that is not a Loro update for this board is skipped; the rest still count,
-        // and the skipped one is logged.
-        logError(toNotoriousError(error, "vault-worker"));
-      }
-    }
-    if (records.length > 0 && loaded.timer === null) {
-      this.schedule(board, loaded, SAVE_DELAY_MS);
-    }
+  boardLacks(port: MessagePort, lacking: boolean): void {
+    if (lacking) this.lackingPorts.add(port);
+    else this.lackingPorts.delete(port);
+  }
+
+  /**
+   * Tells `listener` what a board took in that did not come from its board worker, as one update: what
+   * its crash journal held, read only after the board was loaded (`takeInLate`). Answers a function
+   * that stops it.
+   */
+  onTakenIn(listener: (board: string, update: Uint8Array) => void): () => void {
+    this.takenInListeners.add(listener);
+    return () => this.takenInListeners.delete(listener);
   }
 
   /**
@@ -330,8 +393,7 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   async flush(board: string): Promise<void> {
     const loaded = this.boards.get(board);
     if (loaded === undefined) return;
-    if (loaded.timer !== null) clearTimeout(loaded.timer);
-    loaded.timer = null;
+    this.stopTimer(loaded);
     try {
       await this.save(board, loaded);
     } catch (error) {
@@ -363,7 +425,9 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
           });
         }
       }
+      this.stopTimer(loaded);
       this.boards.delete(board);
+      void this.journal?.release(board);
       this.kept.delete(board);
       this.reopen.delete(board);
       // Every change is saved and nothing writes to this store again: compacted next, then freed.
@@ -390,8 +454,7 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
         this.failing.delete(board);
         continue;
       }
-      if (loaded.timer !== null) clearTimeout(loaded.timer);
-      loaded.timer = null;
+      this.stopTimer(loaded);
       await this.save(board, loaded).catch((error) => this.saveFailed(board, loaded, error));
     }
     return await this.check();

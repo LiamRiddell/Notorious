@@ -2,7 +2,8 @@
  * The documents a content worker hosts (#1666, ADR-0436): one actor per document id however many
  * boards show it, so edits from two boards keep one order; an edit token is scoped to one writer,
  * one document and one board, and is refused by name for another document, after its board let go,
- * after the document closed, and when forged; a writer is told done only once its change is kept.
+ * after the document closed, and when forged; a writer is told done only once its change is kept, by
+ * the journal or, when that takes nothing, by the save.
  */
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 import {
@@ -178,6 +179,35 @@ Deno.test("content documents: a writer is answered only once its change is kept"
   keep();
   await edit;
   assert(answered);
+});
+
+Deno.test("content documents: a writer is answered once a chunk holds its change when the journal takes none (#4342)", async () => {
+  const documents = new ContentDocuments();
+  // The journal is held by another program: a change is kept only by the save that holds it.
+  let unkept: (() => void)[] = [];
+  const saves: number[] = [];
+  const answered: string[] = [];
+  documents.open(
+    { document: DOCUMENT, type: FIXTURE_CARDS.type, state: freshState(), installed: 1, floor: 0 },
+    {
+      send: () => new Promise<void>((resolve) => unkept.push(resolve)),
+      save: () => {
+        assertEquals(answered, saves.map((_, at) => `v${at}`), "nobody is answered before it");
+        saves.push(unkept.length);
+        for (const keep of unkept.splice(0)) keep();
+        unkept = [];
+        return Promise.resolve(true);
+      },
+    },
+  );
+  const token = documents.grant(DOCUMENT, BOARD_A, PERSON);
+  for (const value of ["v0", "v1"]) {
+    const outcome = await documents.edit(token, DOCUMENT, "timers", cell("k", value));
+    assert(outcome.ok);
+    answered.push(value);
+  }
+  assertEquals(saves, [1, 1], "each edit is saved by itself, with no other to wait for");
+  documents.close(DOCUMENT);
 });
 
 Deno.test("content documents: a floor raised while open shuts the document to writes", async () => {

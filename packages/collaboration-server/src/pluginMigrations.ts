@@ -31,6 +31,7 @@ import {
 import { FormatError } from "@notorious/validation/errors";
 import { logError } from "@notorious/validation/errorReports";
 import type { BoardActor } from "./boardActor.ts";
+import { NOTHING_TOUCHED } from "./lackedChanges.ts";
 
 /**
  * The most plugin names one message may carry: more than every plugin there is, so a list is
@@ -118,7 +119,7 @@ export function migrateOpenBoard(
   // A step's change is a restore point, and no undo planned before it applies after it.
   actor.writeOwn((board) => {
     result = migrateDocumentPlugins(actor.id, board.document, enabled, options);
-    return result.migrated.length > 0;
+    return result.migrated.length > 0 ? NOTHING_TOUCHED : null;
   }, true);
   return result;
 }

@@ -219,7 +219,9 @@ export const REMOVED = list(REMOVAL_LISTING, { max: 100 });
 
 /**
  * How a vault is keeping: why saving fails (null while every save goes through), whether that
- * is a full disk, the files skipped as damaged, and whether its folder can be reached.
+ * is a full disk, the files skipped as damaged, whether its folder can be reached, and whether the
+ * last edits from before Notorious stopped wait: for a file another program holds, or for the person
+ * typing in a note they change (#4342).
  */
 export const VAULT_HEALTH = object({
   saveProblem: nullable(LINE),
@@ -230,6 +232,7 @@ export const VAULT_HEALTH = object({
   ...{ newerTree: optional(boolean()), newerVault: optional(boolean()) },
   newerThreadIndex: optional(boolean()),
   newerThreads: optional(list(ID, { max: MAX_TREE_ENTRIES })),
+  journalUnread: optional(boolean()),
 });
 
 /**

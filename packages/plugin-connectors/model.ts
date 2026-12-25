@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const CONNECTORS_MODEL: ModelPart = Object.freeze({
   plugin: "connectors",
-  release: "0.35.57",
+  release: "0.35.58",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

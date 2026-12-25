@@ -50,6 +50,14 @@ import { APP_WORKER_ENTRIES } from "../apps/desktop/workers/workerUrls.ts";
 export const PAGE_DEV_PORT = 47400;
 
 /**
+ * Whether `error` means that a port can't be listened on: another program holds it, or the system
+ * keeps it back. Windows reserves ranges for WSL and Docker and answers access denied for them.
+ */
+export function portIsHeld(error: unknown): boolean {
+  return error instanceof Deno.errors.AddrInUse || error instanceof Deno.errors.PermissionDenied;
+}
+
+/**
  * The ports another Notorious already listens on: the default page and the desktop app's
  * agent endpoint (DEFAULT_MCP_PORT in @notorious/mcp-gateway).
  */
@@ -305,8 +313,8 @@ if (import.meta.main) {
         decorate: (html: string) => decoratePage(html, port),
       }),
   );
-  // The agent endpoint's port may already be taken by the app itself running beside this page;
-  // the page still runs, without agents.
+  // The agent endpoint's port may already be taken by the app itself running beside this page, or
+  // kept back by the system; the page still runs, without agents.
   let agents: string | null = null;
   try {
     const endpoint = startAgentEndpoint({
@@ -322,7 +330,7 @@ if (import.meta.main) {
     // Revoke in Settings disconnects the agent here too.
     core.setAgentSessions(endpoint);
   } catch (error) {
-    if (!(error instanceof Deno.errors.AddrInUse)) throw error;
+    if (!portIsHeld(error)) throw error;
   }
   core.setAgentEndpoint(agents);
   // Ctrl+C saves and stops the core, so the next start reports no crash.

@@ -10,6 +10,7 @@ import {
   developmentRates,
   PAGE_DEV_PORT,
   pagePort,
+  portIsHeld,
 } from "../pageDev.ts";
 import { RatesFetcher } from "../../apps/desktop/ratesThread.ts";
 import { readFacesManifestText, readFontManifestText } from "../../apps/desktop/ui/fontFiles.ts";
@@ -316,4 +317,15 @@ Deno.test("answer: a block face is served by id from the build's folder, only to
   );
   assertEquals(none.status, 404);
   await none.body?.cancel();
+});
+
+Deno.test("agent port: one another program holds or the system keeps back leaves the page running", () => {
+  assert(portIsHeld(new Deno.errors.AddrInUse("held")));
+  assert(
+    portIsHeld(new Deno.errors.PermissionDenied("os error 10013")),
+    "a range Windows reserves",
+  );
+  for (const other of [new Deno.errors.NotFound("no"), new Error("no"), null, undefined, "no"]) {
+    assert(!portIsHeld(other), String(other));
+  }
 });

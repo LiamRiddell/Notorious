@@ -6,6 +6,12 @@
  * writer's replica, and each says something else is wrong. This reads the files themselves, with no
  * help from the vault worker that wrote them, and says which of them hold each note.
  *
+ * The vault worker may be running while the files are read, and it moves a note one way only: the
+ * chunk is written first and the journal emptied after. So the journal is read first and the
+ * chunks after it. A note that leaves the journal before it is read is in a chunk by then, and the
+ * chunks are not read yet. Read the other way round, a note moved between the two reads is found in
+ * neither while it is safe on the disk.
+ *
  * ```mermaid
  * flowchart LR
  *   NOTE["a note told done"] --> CHUNK["a chunk or a snapshot"]
@@ -27,6 +33,7 @@ import {
   newId,
   wholeLength,
 } from "@notorious/vault";
+import { fallbackWhenExpected } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 
 /**
@@ -83,18 +90,19 @@ async function vaultFolderIn(root: string): Promise<string | null> {
 
 /**
  * The bytes of a board's crash journal under `journalFolder`, which keeps one folder for each
- * vault; empty when there is none.
+ * vault; empty when there is none. A journal that is there and cannot be read throws, since what
+ * it holds is then not known and must never read as nothing.
  */
 async function journalBytes(journalFolder: string, board: string): Promise<Uint8Array> {
   const none: Deno.DirEntry[] = [];
   const folders = await Array.fromAsync(Deno.readDir(journalFolder)).catch((error) =>
-    loggedFallback(error, none, "process", Deno.errors.NotFound)
+    fallbackWhenExpected(error, none, Deno.errors.NotFound)
   );
   for (const entry of folders) {
     if (!entry.isDirectory) continue;
     const path = join(journalFolder, entry.name, `${board}${JOURNAL_SUFFIX}`);
     const bytes = await Deno.readFile(path).catch((error) =>
-      loggedFallback(error, null, "process", Deno.errors.NotFound)
+      fallbackWhenExpected(error, null, Deno.errors.NotFound)
     );
     if (bytes !== null) return bytes;
   }
@@ -102,9 +110,13 @@ async function journalBytes(journalFolder: string, board: string): Promise<Uint8
 }
 
 /**
- * Reads a board's chunks, snapshots and crash journal, and answers the notes each holds. The
- * journal's notes are those its whole records add to what the chunks hold. Nothing is written,
+ * Reads a board's crash journal, then its chunks and snapshots, and answers the notes each holds.
+ * The journal's notes are those its whole records add to what the chunks hold. Nothing is written,
  * and a failure to read is answered as `unreadable`, never thrown: this only explains a run.
+ *
+ * A note in neither was on the disk nowhere when the journal was read: not in the journal then, and
+ * in no chunk even after. The order gives that, with no second read and no wait that could hide a
+ * note that is really lost.
  */
 export async function readBoardFiles(
   root: string,
@@ -115,9 +127,11 @@ export async function readBoardFiles(
     const vault = await vaultFolderIn(root);
     if (vault === null) return unreadable("no vault folder under the run's root");
     const storage = await LocalFolderStorage.open(vault);
-    const store = await DocumentStore.open(storage, boardFolder(board), newId());
-    const chunks = noteIds(store.document);
+    const folder = boardFolder(board);
+    // The journal first and the chunks after: a note only ever moves from the one to the other.
     const bytes = await journalBytes(journalFolder, board);
+    const store = await DocumentStore.open(storage, folder, newId());
+    const chunks = noteIds(store.document);
     // The journal's records are changes on top of the chunks, so they are read on a copy of them.
     const scratch = CrdtDocument.create();
     scratch.import(store.document.exportSince(null));

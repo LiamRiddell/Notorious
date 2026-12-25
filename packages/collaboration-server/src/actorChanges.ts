@@ -42,7 +42,7 @@ import { planPlace, reportFields } from "./planReports.ts";
 import { planRun } from "./run.ts";
 import { runLabel, type StepReport } from "./stepLabels.ts";
 import { stepRefusal } from "./stepRefusal.ts";
-import { rebaseOperations } from "./textRebase.ts";
+import { rebaseOperations, textBlocksIn } from "./textRebase.ts";
 import type { Undoes } from "./textSequence.ts";
 import { expectationsOf, settleUndo } from "./undoExpectations.ts";
 import { NO_RUN, type RunContext } from "./actorOptions.ts";
@@ -430,7 +430,7 @@ export abstract class BoardActorChanges extends BoardActorState {
 
   /**
    * An entry's edits, written against change `base` and undoing `undoes`, moved to stand at
-   * change `upTo`; or null when the log no longer holds what they must move past, or moving them
+   * change `upTo`; or null when the log does not hold what they must move past, or moving them
    * would cost too much. When reading back to every change later undos put text back from costs
    * too much, only the entry's own changes are read before its base.
    */
@@ -440,6 +440,7 @@ export abstract class BoardActorChanges extends BoardActorState {
     upTo: number,
     undoes: Undoes,
   ): BoardOperation[] | null {
+    if (!this.textLog.knows(textBlocksIn(operations), base)) return null;
     const window = this.textLog.window(base, upTo, undoes);
     if (window === null) return null;
     const moved = rebaseOperations(operations, window);
@@ -460,7 +461,9 @@ export abstract class BoardActorChanges extends BoardActorState {
     const undoes = { from: entry.from, to: entry.base, writer: session };
     const moved = this.moved(entry.operations, entry.base, this.internalSeq, undoes);
     if (moved === null) {
-      return "too much has been typed since that change to undo it";
+      return this.textLog.knows(textBlocksIn(entry.operations), entry.base)
+        ? "too much has been typed since that change to undo it"
+        : "edits from before Notorious last stopped came back into it since";
     }
     const settled = settleUndo(this.board, moved, entry.expectations);
     // A removal of an item someone removed already is done, and a connector to a block someone
@@ -504,14 +507,14 @@ export abstract class BoardActorChanges extends BoardActorState {
 
   /**
    * The names of the latest writers other than `session` who changed `blocks` after change
-   * `since`, once each, at most MAX_KEPT_NAMES of them; a block no writer is remembered for adds
-   * nothing.
+   * `since`, once each, at most MAX_KEPT_NAMES of them; a block no writer is remembered for, or that
+   * the board changed of its own, adds nothing.
    */
   protected namesSince(blocks: readonly string[], since: number, session: string): string[] {
     const names = new Set<string>();
     for (const block of blocks) {
       const writer = this.writers.since(block, since, session);
-      if (writer !== undefined) names.add(writer.name);
+      if (writer !== undefined && writer.name !== null) names.add(writer.name);
       if (names.size === MAX_KEPT_NAMES) break;
     }
     return [...names];

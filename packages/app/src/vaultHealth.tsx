@@ -3,10 +3,12 @@
  * How the vault is keeping, as the page shows it (docs/product/app-flows.md, section 14): a
  * banner under the title bar while saves fail ("Notorious can't save: the drive with My vault
  * is full"), with Try again and no close button, since nothing is lost but the person needs to
- * know; and once per vault, a toast when files were skipped as damaged, whose Details opens
- * Settings, Vault, where Health lists them.
+ * know; a calm one, which can be closed, while the last edits from before Notorious stopped wait for a
+ * file it can't open yet, or for the person typing in a note they change (#4342), since saves go
+ * through and they come back by themselves; and once per vault, a toast when files were skipped as
+ * damaged, whose Details opens Settings, Vault, where Health lists them.
  */
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Nui } from "@notorious/ui/kit";
 import { rowActions, rowButtons } from "./buttonRow.tsx";
 import type { TreeEntry, VaultHealth } from "./types.ts";
@@ -71,6 +73,52 @@ function SaveBannerBody(props: SaveBannerProps): ReactNode {
       description={shown.description}
       actions={[say("vaultHealth.tryAgain")]}
       onAction={props.onRetry}
+    />
+  );
+}
+
+/**
+ * Whether the last edits from before Notorious stopped are not on their board yet, since their crash
+ * journal can't be opened or a person is typing in a note they change, and nothing worse is said: a
+ * save that fails, or a vault that can't be reached.
+ */
+export function editsWaiting(health: VaultHealth | undefined): boolean {
+  return health?.journalUnread === true && health.saveProblem === null && health.reach === "ok";
+}
+
+/**
+ * What the banner for edits that wait is given.
+ */
+interface EditsWaitingProps {
+  readonly health: VaultHealth | undefined;
+}
+
+/**
+ * The calm banner while the last edits from before Notorious stopped wait (#4342). It goes by itself
+ * when their board shows them, and a person who closed it sees it again the next time.
+ */
+export const EditsWaitingBanner = inVaultMessages(EditsWaitingBannerBody);
+
+/**
+ * The banner for edits that wait once its messages are in.
+ */
+function EditsWaitingBannerBody(props: EditsWaitingProps): ReactNode {
+  const say = useTranslate();
+  const waiting = editsWaiting(props.health);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    if (!waiting) setClosed(false);
+  }, [waiting]);
+  if (!waiting || closed) return null;
+  return (
+    <Nui.Banner
+      placement="workspace"
+      tone="info"
+      icon="clock"
+      title={say("vaultHealth.editsWaitingTitle")}
+      description={say("vaultHealth.editsWaitingDescription")}
+      onDismiss={() => setClosed(true)}
+      dismissLabel={say("vaultHealth.editsWaitingClose")}
     />
   );
 }

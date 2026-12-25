@@ -2819,6 +2819,9 @@
                   "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                 },
                 "maxItems": 100000
+              },
+              "journalUnread": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -9591,6 +9594,9 @@
                       "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                     },
                     "maxItems": 100000
+                  },
+                  "journalUnread": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -15579,6 +15585,9 @@
                   "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                 },
                 "maxItems": 100000
+              },
+              "journalUnread": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -23122,6 +23131,9 @@
                   "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                 },
                 "maxItems": 100000
+              },
+              "journalUnread": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -23588,6 +23600,9 @@
                   "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                 },
                 "maxItems": 100000
+              },
+              "journalUnread": {
+                "type": "boolean"
               }
             },
             "required": [

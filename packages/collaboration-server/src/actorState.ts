@@ -15,6 +15,7 @@ import { RunTransactions } from "./boardTransaction.ts";
 import { BoardRelationships } from "./boardRelationships.ts";
 import { BlockWriters } from "./blockWriters.ts";
 import { type OpenStep } from "./commitMessage.ts";
+import type { Lacked } from "./lackedChanges.ts";
 import { LockTable } from "./locks.ts";
 import { type PendingMention } from "./mentions.ts";
 import { VoteTable } from "./voteTable.ts";
@@ -81,6 +82,11 @@ export abstract class BoardActorState {
   protected readonly relationships: BoardRelationships;
 
   protected internalSeq = 0;
+
+  /**
+   * What the vault worker handed over and the board has not taken in yet, the oldest first (#4342).
+   */
+  protected readonly lacked: Lacked[] = [];
 
   /**
    * The change a plugin's step last ran at: an undo planned before it is refused (#1717).

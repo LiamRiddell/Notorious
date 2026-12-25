@@ -36,7 +36,13 @@ import { AgentApproval, sendAnswer } from "../agentApproval.tsx";
 import { agentKeyActions, SettingsScreen } from "../settingsScreen.tsx";
 import { listenForSettingsKey } from "../keyboard/settingsKeys.ts";
 import { listenForPaletteKey } from "../keyboard/paletteKeys.ts";
-import { type ReachAction, ReachBanner, ReachDialog, SaveBanner } from "../vaultHealth.tsx";
+import {
+  EditsWaitingBanner,
+  type ReachAction,
+  ReachBanner,
+  ReachDialog,
+  SaveBanner,
+} from "../vaultHealth.tsx";
 import { applyLanguage, appTranslator, translate, useTranslate } from "../language.ts";
 import {
   addSampleProject,
@@ -348,6 +354,7 @@ export function VaultTrouble(
   return (
     <>
       <SaveBanner health={app.health} vault={vault.name} onRetry={retry} />
+      <EditsWaitingBanner health={app.health} />
       {onBoard
         ? (
           <ReachBanner

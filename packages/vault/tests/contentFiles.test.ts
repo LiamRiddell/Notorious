@@ -14,11 +14,13 @@ import {
   type ContentTypePart,
   CrdtDocument,
   createContentDocument,
+  joinContentType,
 } from "@notorious/model";
 import { BOARD_END } from "@notorious/protocol";
 import { type VaultStorage } from "@notorious/storage";
 import { text } from "@notorious/validation";
 import { NotFoundError } from "@notorious/validation/errors";
+import { routeErrorLog } from "@notorious/validation/errorReports";
 import { REPLICA_A } from "./historyKit.ts";
 import {
   BoardJournal,
@@ -26,9 +28,12 @@ import {
   connectContent,
   ContentFiles,
   createVault,
+  documentFolders,
   DocumentStore,
+  JOURNAL_SUFFIX,
   MAX_SAVE_CHUNKS,
   newId,
+  VaultService,
 } from "../module.ts";
 import { removeWithRetry } from "#test-kit";
 
@@ -42,6 +47,8 @@ const CELLS: ContentTypePart = {
   writers: { markdown: () => "" },
   steps: [],
 };
+
+joinContentType("timers", CELLS);
 
 /**
  * A vault with one content document saved at its first state, and a journal folder beside it.
@@ -312,4 +319,219 @@ Deno.test("content files: a chunk set's name is the same for the same names in a
   const two = await chunkSetName(["B/000001.chunk", "A/000001.chunk"].sort());
   assertEquals(one, two);
   assert(one !== await chunkSetName(["A/000001.chunk"]));
+});
+
+/**
+ * Runs `body` with `move` run once, just before the next read of a crash journal and after every
+ * read of a chunk before it, or just after that read when no chunk was read yet: the two reads of a
+ * document always have the move between them, whichever comes first.
+ */
+async function movedBetweenReads<Value>(
+  move: () => Promise<void>,
+  body: () => Promise<Value>,
+): Promise<Value> {
+  const { readFile, open } = Deno;
+  let chunkRead = false;
+  Deno.open = (path, options) => {
+    if (String(path).endsWith(".chg")) chunkRead = true;
+    return open(path, options);
+  };
+  Deno.readFile = async (path, options) => {
+    if (!String(path).endsWith(JOURNAL_SUFFIX)) return await readFile(path, options);
+    Deno.readFile = readFile;
+    if (chunkRead) await move();
+    const bytes = await readFile(path, options);
+    if (!chunkRead) await move();
+    return bytes;
+  };
+  try {
+    return await body();
+  } finally {
+    Deno.readFile = readFile;
+    Deno.open = open;
+  }
+}
+
+/**
+ * What a document's state holds, as its type reads it.
+ */
+const cellsIn = (state: Uint8Array): unknown => contentPlainValue(liveCopy(state), CELLS);
+
+/**
+ * Every way the vault worker reads a content document whole, and what each found: a search or an
+ * export, the worker that takes this one's place, a copy in the vault and one into another vault.
+ */
+const WHOLE_READS: Readonly<Record<string, (kit: WholeRead) => Promise<unknown>>> = {
+  read: async ({ files, document }) => cellsIn(await files.read(document)),
+  load: async ({ storage, journal, document }) =>
+    cellsIn((await new ContentFiles(storage, REPLICA_A, journal).load(document)).state),
+  copy: async ({ files, document }) =>
+    cellsIn(await files.read((await files.copy(document)).document)),
+  carry: async ({ files, document }) => JSON.parse((await files.carry(document)).json),
+};
+
+/**
+ * What a whole read is given.
+ */
+interface WholeRead {
+  readonly files: ContentFiles;
+  readonly storage: VaultStorage;
+  readonly journal: BoardJournal;
+  readonly document: string;
+}
+
+for (const [name, read] of Object.entries(WHOLE_READS)) {
+  Deno.test(`content files: a ${name} made while the document is being saved has its last edit (#4342)`, async () => {
+    await withContent(async ({ storage, document, journal }) => {
+      const files = new ContentFiles(storage, REPLICA_A, journal);
+      const copy = liveCopy((await files.load(document)).state);
+      const update = cellEdit(copy, "last", "typed");
+      assert(files.append(document, update));
+      assertEquals(await files.whenKept(document), true, "the writer is told done");
+      // The actor's save writes the chunk and empties the journal between the read's two steps.
+      const found = await movedBetweenReads(
+        () => files.write(document, [update], 1),
+        () => read({ files, storage, journal, document }),
+      );
+      assertEquals(found, { cells: { last: "typed" } });
+      assertEquals(await journal.read(document), [], "the save did empty the journal");
+    });
+  });
+}
+
+Deno.test("content files: adversarial: a failed content worker's last save and end marker leave the next load alone (#4342)", async () => {
+  await withContent(async ({ storage, document, journal }) => {
+    const files = new ContentFiles(storage, REPLICA_A, journal);
+    const [failed, next] = [new MessageChannel(), new MessageChannel()];
+    const first = liveCopy((await files.load(document)).state);
+    connectContent(files, document, failed.port1);
+    const failedHeard = listen(failed.port2);
+    const one = cellEdit(first, "one", "kept");
+    failed.port2.postMessage(one);
+    await until(() => failedHeard.length > 0);
+    // The content worker fails with its save on its way; the document is loaded again and edited.
+    const again = liveCopy((await files.load(document)).state);
+    connectContent(files, document, next.port1);
+    const heard = listen(next.port2);
+    next.port2.postMessage(cellEdit(again, "two", "told done"));
+    await until(() => heard.length > 0);
+    assertEquals(heard, [{ kept: 1 }], "the second edit is told done");
+    // Now the late save lands, holding one batch as the new load's port does, then the end marker.
+    failed.port2.postMessage({ save: { chunks: [one], through: 1, number: 1 } });
+    await until(() => failedHeard.length > 1);
+    failed.port2.postMessage(BOARD_END);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const read = await new ContentFiles(storage, REPLICA_A, journal).read(document);
+    assertEquals(contentPlainValue(liveCopy(read), CELLS), {
+      cells: { one: "kept", two: "told done" },
+    });
+    assertEquals(files.has(document), true, "the new load is not let go");
+    for (const port of [failed.port1, failed.port2, next.port1, next.port2]) port.close();
+  });
+});
+
+Deno.test("content files: a journal that cannot be read as the document loads is never emptied (#4342)", async () => {
+  await withContent(async ({ storage, document, journal }) => {
+    const before = new ContentFiles(storage, REPLICA_A, journal);
+    const copy = liveCopy((await before.load(document)).state);
+    before.append(document, cellEdit(copy, "last", "typed"));
+    await before.whenKept(document);
+    // After a crash another program holds the journal while the document loads.
+    const files = new ContentFiles(storage, REPLICA_A, journal);
+    const { readFile } = Deno;
+    const restoreLog = routeErrorLog(() => {});
+    Deno.readFile = () => Promise.reject(new Deno.errors.PermissionDenied("in use"));
+    let loaded: CrdtDocument;
+    try {
+      loaded = liveCopy((await files.load(document)).state);
+    } finally {
+      Deno.readFile = readFile;
+      restoreLog();
+    }
+    assertEquals([journal.gaps.unreadNames, journal.problem], [[document], null]);
+    const update = cellEdit(loaded, "next", "saved");
+    files.append(document, update);
+    await files.whenKept(document);
+    // The other program lets go while the save's chunk is on its way: the edit stays in the journal
+    // whichever of the two ends first, and the document is named to be opened again.
+    await Promise.all([files.write(document, [update], 1), journal.readAgain(document)]);
+    assertEquals([journal.gaps.unreadNames, journal.gaps.lateNames], [[], [document]]);
+    const between = await new ContentFiles(storage, REPLICA_A, journal).read(document);
+    assertEquals(cellsIn(between), { cells: { last: "typed", next: "saved" } });
+    await files.write(document, [cellEdit(loaded, "more", "saved")], 1);
+    // Opened again it has all of it, and the next save empties the journal.
+    await files.unload(document);
+    // Reading the journal waits for its turn, behind the unload's.
+    assert((await journal.read(document)).length > 0);
+    assertEquals(journal.gaps.lateNames, [], "nothing is open that lacks anything");
+    const again = await files.load(document);
+    assertEquals(cellsIn(again.state), { cells: { last: "typed", next: "saved", more: "saved" } });
+    assertEquals([journal.gaps.unreadNames, journal.gaps.lateNames], [[], []]);
+    await files.write(document, [liveCopy(again.state).exportSince(again.saved)], 0);
+    assertEquals(await journal.read(document), []);
+    assertEquals(cellsIn(await files.read(document)), {
+      cells: { last: "typed", next: "saved", more: "saved" },
+    });
+  });
+});
+
+Deno.test("content files: an edit whose chunk is not here yet waits in the journal through every save", async () => {
+  await withContent(async ({ storage, document, journal, root }) => {
+    const first = new ContentFiles(storage, REPLICA_A, journal);
+    const copy = liveCopy((await first.load(document)).state);
+    await first.write(document, [cellEdit(copy, "saved", "in a chunk")], 0);
+    const update = cellEdit(copy, "waiting", "builds on it");
+    first.append(document, update);
+    assert(await first.whenKept(document));
+    // A sync cut the chunk away for now, and this device writes under a name of its own.
+    const changes = join(root, "Vault", "docs", document, "changes", REPLICA_A);
+    const last = [...Deno.readDirSync(changes)].map((entry) => entry.name).sort().at(-1) ?? "";
+    const chunk = await Deno.readFile(join(changes, last));
+    await Deno.remove(join(changes, last));
+    const files = new ContentFiles(storage, "01JB8Q00000000000000000BBB", journal);
+    const restoreLog = routeErrorLog(() => {});
+    try {
+      const loaded = liveCopy((await files.load(document)).state);
+      assertEquals(contentPlainValue(loaded, CELLS), { cells: {} });
+      for (const [at, key] of ["one", "two"].entries()) {
+        const more = cellEdit(loaded, key, "saved");
+        files.append(document, more);
+        await files.write(document, [more], at + 1);
+        assertEquals(await journal.read(document), [update], key);
+      }
+    } finally {
+      restoreLog();
+    }
+    await Deno.writeFile(join(changes, last), chunk);
+    assertEquals(cellsIn(await files.read(document)), {
+      cells: { saved: "in a chunk", waiting: "builds on it", one: "saved", two: "saved" },
+    });
+  });
+});
+
+Deno.test("content files: a docs folder that cannot be listed is not one with no documents (#4342)", async () => {
+  await withContent(async ({ storage, document, journal, root }) => {
+    assertEquals(await documentFolders(storage), [document]);
+    const copy = liveCopy(
+      (await new ContentFiles(storage, REPLICA_A, journal).load(document)).state,
+    );
+    await journal.append(document, cellEdit(copy, "last", "typed"));
+    // The disk refuses to list docs/ for a moment, just as the vault starts.
+    const listFolder = Deno.readDir;
+    const documents = join(root, "Vault", "docs");
+    Deno.readDir = (path) => {
+      if (String(path) === documents) throw new Deno.errors.PermissionDenied("in use");
+      return listFolder(path);
+    };
+    const { folder } = journal;
+    let vault: VaultService;
+    try {
+      assertEquals(await documentFolders(storage), null);
+      vault = await VaultService.start(join(root, "Vault"), REPLICA_A, false, folder);
+    } finally {
+      Deno.readDir = listFolder;
+    }
+    await vault.close();
+    assertEquals((await journal.read(document)).length, 1, "the start removed no journal");
+  });
 });

@@ -88,6 +88,33 @@ Deno.test("journal: a write that fails is remembered, not thrown", async () => {
   }
 });
 
+Deno.test("journal: a file where its folder should be is no journal, so an append says it failed (#4524)", async () => {
+  const root = await Deno.makeTempDir({ prefix: "notorious-journal-" });
+  const { readFile, remove } = Deno;
+  // As Linux and macOS answer it, on every system these tests run on.
+  const notThere = () => Promise.reject(new Deno.errors.NotADirectory("os error 20"));
+  try {
+    const blocked = join(root, "journal");
+    await Deno.writeTextFile(blocked, "in the way");
+    const journal = new BoardJournal(blocked);
+    const board = newId();
+    Deno.readFile = notThere;
+    const read = await journal.tryRead(board);
+    assertEquals(read, { records: [], unread: null });
+    journal.gaps.opened(board, read, []);
+    assertEquals(await journal.append(board, new Uint8Array([1])), false);
+    const problem = journal.problem;
+    assert(problem !== null);
+    // Emptying a journal that is not there is done already, and proves no write, so the reason stays.
+    Deno.remove = notThere;
+    await journal.clear(board);
+    assertEquals(journal.problem, problem);
+  } finally {
+    Object.assign(Deno, { readFile, remove });
+    await removeWithRetry(root);
+  }
+});
+
 /**
  * A change adding a note at `x`, as the board worker sends one.
  */

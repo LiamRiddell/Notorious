@@ -21,9 +21,14 @@ Deno.test("health: a well-formed answer reads as it is", () => {
     diskFull: true,
     skipped: [{ path: "docs/01/changes/02/000003.chg", problem: "truncated" }],
     reach: "moved" as const,
+    journalUnread: true,
   };
   assertEquals(readHealth(health), health);
   assertEquals(readHealth(HEALTHY), HEALTHY);
+  // Named only while true, and never read from anything else.
+  for (const journalUnread of [false, "yes", 1, {}]) {
+    assertEquals(readHealth({ ...HEALTHY, journalUnread }), HEALTHY);
+  }
 });
 
 Deno.test("health: a hostile answer reads as healthy, never as a crash", () => {

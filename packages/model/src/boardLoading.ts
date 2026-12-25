@@ -288,6 +288,15 @@ export abstract class BoardLoading extends BoardState {
   }
 
   /**
+   * The cards each fold record names, by the record's key. A change that folds or opens a card made
+   * before it writes one of these and nothing in the card, so what it touched is read here.
+   */
+  foldedCards(): ReadonlyMap<string, ReadonlySet<string>> {
+    this.syncKept();
+    return new Map(this.folds.records().map((record) => [record.key, record.ids]));
+  }
+
+  /**
    * Undoes every edit since `mark` as a new change (`CrdtDocument.revertTo`), forgetting the
    * links an `indexed` run keeps, which the edits undone may have changed.
    */

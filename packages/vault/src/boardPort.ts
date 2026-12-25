@@ -2,15 +2,21 @@
  * @module
  * A board's port between the board worker and the vault worker (docs/architecture/core.md): loading
  * a board connects the port its changes arrive on, counts which batches a chunk or the crash
- * journal keeps, and unloading lets the board go once its last changes are in.
+ * journal keeps, and unloading lets the board go once its last changes are in. The other way, the
+ * port tells the board worker how many of its batches are saved and kept (`{ saved: n }`,
+ * `{ kept: n }`), asks for a fence (boardFence.ts), and hands over what the vault worker took in and
+ * the board worker lacks: `{ lacked: update }` (`VaultService.onTakenIn`, #4342), to which the board
+ * worker answers whether it still lacks any of it (`{ lacking: true }`, `{ lacking: false }`).
  */
 import { ArgumentError } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
+import { ownField } from "@notorious/validation";
 import { BOARD_END } from "@notorious/protocol";
 import { BoardFence } from "./boardFence.ts";
 import { keeper } from "./portKeeper.ts";
 import { FILE_SYSTEM_ERRORS } from "./fileFailures.ts";
 import type { VaultWorkerState } from "./vaultMessages.ts";
+import type { VaultService } from "./vaultService.ts";
 
 /**
  * Loads a board and connects the port its changes will arrive on.
@@ -27,9 +33,7 @@ export async function load(
       context: { argument: "ports", ports: ports.length },
     });
   }
-  const vault = state.vault();
-  const loaded = await vault.loadBoard(board);
-  listen(state, board, port);
+  const loaded = await state.vault().loadBoard(board, () => listen(state, board, port));
   return { board, state: loaded };
 }
 
@@ -64,6 +68,33 @@ function registerRetirement(
 }
 
 /**
+ * The fence of a board's port, which a history copy waits on for the batches still on their way. A
+ * board loaded again lets go of the old port's fences, whose batches no longer count.
+ */
+function fenceOn(state: VaultWorkerState, board: string, port: MessagePort): BoardFence {
+  const fence = new BoardFence((message) => port.postMessage(message), state.fenceWaitMs);
+  state.fences.get(board)?.release();
+  state.fences.set(board, fence);
+  return fence;
+}
+
+/**
+ * Hands the board worker on `port` what the vault takes in of `board` that its copy lacks, and notes
+ * that it lacks it until it answers. Answers a function that stops both as the port ends.
+ */
+function handOver(vault: VaultService, board: string, port: MessagePort): () => void {
+  const stop = vault.onTakenIn((taken, update) => {
+    if (taken !== board) return;
+    port.postMessage({ lacked: update });
+    vault.boardLacks(port, true);
+  });
+  return () => {
+    stop();
+    vault.boardLacks(port, false);
+  };
+}
+
+/**
  * Takes in the batches that arrive on a board's port, confirms them, and ends with the board
  * worker's end marker, or when the port is retired.
  */
@@ -91,15 +122,13 @@ function listen(state: VaultWorkerState, board: string, port: MessagePort): void
     if (confirmed > before) port.postMessage({ saved: confirmed });
     keep.saved(confirmed);
   });
-  // A history copy waits on this port's fence for the batches still on their way; a board
-  // loaded again lets go of the old port's fences, whose batches no longer count.
-  const fence = new BoardFence((message) => port.postMessage(message), state.fenceWaitMs);
-  state.fences.get(board)?.release();
-  state.fences.set(board, fence);
+  const stopHanding = handOver(vault, board, port);
+  const fence = fenceOn(state, board, port);
   // Ends the port: its listener, fence and end promise, and the port itself, which drops any
   // message still queued on it.
   const finish = () => {
     stop();
+    stopHanding();
     ended();
     fence.release();
     if (state.fences.get(board) === fence) state.fences.delete(board);
@@ -122,7 +151,9 @@ function listen(state: VaultWorkerState, board: string, port: MessagePort): void
     } else if (event.data === BOARD_END) {
       finish();
     } else {
-      fence.heard(event.data);
+      const lacking = ownField(event.data, "lacking");
+      if (typeof lacking === "boolean") vault.boardLacks(port, lacking);
+      else fence.heard(event.data);
     }
   };
 }
