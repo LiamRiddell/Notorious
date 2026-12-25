@@ -129,6 +129,7 @@ function fakePage(): FakePage {
           page.timers = page.timers.filter((entry) => entry !== timer);
         };
       },
+      laidOut: (callback) => (callback(), () => {}),
       now: () => page.now,
       reducedMotion: () => page.reduced,
     },

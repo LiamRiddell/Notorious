@@ -168,6 +168,7 @@ Deno.test("others: the selection removed by someone else closes an open popup", 
     neighbors: () => [],
     origin: () => ({ x: 0, y: 0 }),
     later: () => () => {},
+    laidOut: (callback) => (callback(), () => {}),
     now: () => 0,
     reducedMotion: () => true,
   }, new CanvasInsets());

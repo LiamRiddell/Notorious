@@ -7,7 +7,7 @@
  * 400%, a 0 by 0 canvas, numbers that are not numbers, neighbors above and below, the caret's
  * line, keeping its side, and a placement well under 0.2 ms.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertFalse } from "@std/assert";
 import { NUMERIC_EDGES } from "#test-kit";
 import type { Rect } from "@notorious/canvas";
 import { type CanvasInset, CanvasInsets, safeArea, usableRect } from "../src/canvasInsets.ts";
@@ -16,6 +16,8 @@ import {
   ANCHOR_GROWTH,
   type PlacementObstacles,
   placeToolbar,
+  slidesClear,
+  slideStartAlong,
   TOUCH_CLEARANCE,
 } from "../src/toolbarPlacement.ts";
 
@@ -403,4 +405,73 @@ Deno.test("toolbar placement: lowering under chrome never covers the caret or le
     keepClear: null,
   }, null);
   assertEquals(fine?.y, 8);
+});
+
+Deno.test("toolbar placement: a way beside the selection is clear, one over it is not (#4431)", () => {
+  const block = { x: 500, y: 300, w: 200, h: 200 };
+  const above = { x: 514, y: 206, w: 172, h: 40 };
+  const below = { ...above, y: 546 };
+  assert(slidesClear({ x: 100, y: 206 }, above, block), "along the row above it");
+  assert(slidesClear({ x: 514, y: 20 }, above, block), "down to it from above");
+  assert(slidesClear(above, above, block), "no way at all, where it rests");
+  assertFalse(slidesClear(below, above, block), "from below it to above it");
+  assertFalse(slidesClear(above, below, block), "and the other way");
+  assertFalse(slidesClear({ x: 100, y: 700 }, above, block), "up past its corner");
+  assertFalse(slidesClear({ x: 514, y: 380 }, above, block), "from over it");
+  assertFalse(slidesClear(above, { ...above, y: 380 }, block), "to a place over it, as pinned is");
+});
+
+Deno.test("toolbar placement: a way is clear up to the selection's edge and no further (#4431)", () => {
+  const block = { x: 500, y: 300, w: 200, h: 200 };
+  // The bar passes on the left, its right edge against the selection's left one.
+  const edge = block.x - BAR.width;
+  for (const [x, clear] of [[edge, true], [edge + 0.5, false]] as const) {
+    const to = { x, y: 100, w: BAR.width, h: BAR.height };
+    assertEquals(slidesClear({ x, y: 800 }, to, block), clear, String(x));
+  }
+});
+
+Deno.test("toolbar placement: hostile: a way with a number that is not one is never clear (#4431)", () => {
+  const block = { x: 500, y: 300, w: 200, h: 200 };
+  const above = { x: 514, y: 206, w: 172, h: 40 };
+  const bad = Number.NaN;
+  assertFalse(slidesClear({ x: bad, y: bad }, above, block), "from it");
+  assertFalse(slidesClear({ x: 514, y: 800 }, { ...above, y: bad }, block), "to it");
+  assertFalse(slidesClear({ x: 514, y: 800 }, above, { ...block, x: bad }), "past it");
+  // Every edge answers, whichever way, and never throws.
+  for (const edge of NUMERIC_EDGES) {
+    assertEquals(typeof slidesClear({ x: edge, y: edge }, above, block), "boolean", String(edge));
+  }
+});
+
+Deno.test("toolbar placement: along its row it passes only over what it covers at an end (#4431)", () => {
+  const from = { x: 300, y: 8, w: 400, h: 48 };
+  const start = (x: number, w: number, y = 8) => slideStartAlong(from, { x, y, w, h: 48 });
+  assertEquals(start(350, 400), { x: 300, y: 8 }, "as wide: from where it was");
+  assertEquals(start(250, 400), { x: 300, y: 8 }, "to the left as to the right");
+  assertEquals(start(400, 200), { x: 300, y: 8 }, "narrower: from where it was");
+  assertEquals(start(200, 600), { x: 200, y: 8 }, "wider about its middle: there at once");
+  assertEquals(start(150, 600), { x: 150, y: 8 }, "wider to the left: there at once");
+  assertEquals(start(250, 500), { x: 250, y: 8 });
+  assertEquals(start(320, 500), { x: 300, y: 8 }, "wider to the right: from where it was");
+  assertEquals(start(700, 400), { x: 300, y: 8 }, "the places meet at an edge");
+  assertEquals(start(701, 400), null, "a pixel of the block is between them");
+  assertEquals(start(-101, 400), null, "on the other side too");
+  assertEquals(start(350, 400, 9), null, "another row");
+});
+
+Deno.test("toolbar placement: hostile: a slide along a row keeps between its ends or is refused (#4431)", () => {
+  const whole = { x: 300, y: 8, w: 400, h: 48 };
+  for (const edge of NUMERIC_EDGES) {
+    for (const part of ["x", "y", "w"] as const) {
+      const odd = { ...whole, [part]: edge };
+      for (const [from, to] of [[odd, whole], [whole, odd]] as const) {
+        const start = slideStartAlong(from, to);
+        const says = `${part} ${edge}`;
+        if (Number.isNaN(edge)) assertEquals(start, null, says);
+        // It never starts further along than where it was, nor at a place that is no number.
+        assert(start === null || (Number.isFinite(start.x) && start.x <= from.x), says);
+      }
+    }
+  }
 });

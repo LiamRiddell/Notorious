@@ -191,6 +191,7 @@ function shownPresenter(): {
     neighbors: () => [],
     origin: () => ({ x: 10, y: 20 }),
     later: () => () => {},
+    laidOut: (callback) => (callback(), () => {}),
     now: () => 0,
     reducedMotion: () => true,
   };

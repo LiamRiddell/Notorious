@@ -104,6 +104,10 @@ export interface BoardHarnessProps {
    */
   readonly readOnly?: ReadOnlyReason;
   /**
+   * Whether the one-time wheel banner is over the board, as in a new window (#4431).
+   */
+  readonly wheelBanner?: boolean;
+  /**
    * Whether the board opens as the app's first load does (#160, ADR-0253): the blocks meeting
    * the camera's view at once and the rest a slice a frame, the open timed for the performance
    * probe (openingProbe.ts). Needs a camera.

@@ -263,6 +263,7 @@ const PAGE: ToolbarHost = {
   neighbors: () => [],
   origin: () => ({ x: 0, y: 0 }),
   later: () => () => {},
+  laidOut: (callback) => (callback(), () => {}),
   now: () => 0,
   reducedMotion: () => true,
 };

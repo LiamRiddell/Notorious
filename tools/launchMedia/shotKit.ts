@@ -74,6 +74,85 @@ export function holdUntil(startedAt: number, offsetMs: number): Promise<void> {
 const PLACE_WAIT_MS = 15_000;
 
 /**
+ * How long a person waits for a control to stand still before pressing it where it is.
+ */
+const REST_WAIT_MS = 5_000;
+
+/**
+ * How often in a row a control is found in the same place before it is taken to stand still.
+ */
+const STILL_LOOKS = 2;
+
+/**
+ * The most a control's middle is off by, in pixels, and still in the same place.
+ */
+const SAME_PLACE = 0.5;
+
+/**
+ * Two frames of the page, so a control that moves has moved between two looks however slowly the
+ * page draws. A page that draws nothing at all is not waited for.
+ */
+const NEXT_FRAMES = `new Promise((done) => {
+  setTimeout(done, 500);
+  requestAnimationFrame(() => requestAnimationFrame(done));
+}).then(() => null)`;
+
+/**
+ * A place on the page.
+ */
+interface Place {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Whether two places are the same to a person.
+ */
+function samePlace(one: Place, other: Place): boolean {
+  return Math.abs(one.x - other.x) <= SAME_PLACE && Math.abs(one.y - other.y) <= SAME_PLACE;
+}
+
+/**
+ * The middle of `target` as it is now, or null when it is not to be seen.
+ */
+async function placeOf(target: MediaLocator): Promise<Place | null> {
+  const box = await target.first().boundingBox();
+  return box === null ? null : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * How long a control that was there a moment ago has to say where it is, in milliseconds. The browser
+ * itself looks for one that is gone for 30 seconds, and then fails.
+ */
+const GONE_MS = 2_000;
+
+/**
+ * Where `target` is now, or null when it is gone, also when it goes between the two questions.
+ */
+async function placeIfThere(target: MediaLocator): Promise<Place | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const gone = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), GONE_MS);
+  });
+  try {
+    return await Promise.race([
+      isShowing(target).then((there) => there ? placeOf(target) : null),
+      gone,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The part of a page that pointing at something needs.
+ */
+export interface PointedPage {
+  readonly evaluate: MediaPage["evaluate"];
+  readonly mouse: Pick<MediaPage["mouse"], "move">;
+}
+
+/**
  * The middle of `target` once a person can see it, looked for as long as `forMs`. A control that is
  * drawn again between being seen and being measured has no place for a moment, and a person looks
  * again. Fails when it never has one, by the browser's own time limit when the control is gone.
@@ -81,13 +160,13 @@ const PLACE_WAIT_MS = 15_000;
 export async function middleOf(
   target: MediaLocator,
   forMs: number = PLACE_WAIT_MS,
-): Promise<{ readonly x: number; readonly y: number }> {
+): Promise<Place> {
   const end = performance.now() + forMs;
   while (true) {
     const left = Math.max(1, end - performance.now());
     await target.first().waitFor({ state: "visible", timeout: left });
-    const box = await target.first().boundingBox();
-    if (box !== null) return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const middle = await placeOf(target);
+    if (middle !== null) return middle;
     if (performance.now() >= end) {
       throw new IOError({ message: "the control to press has no place on the page" });
     }
@@ -96,10 +175,34 @@ export async function middleOf(
 }
 
 /**
- * Glides the pointer to the middle of `target` in small steps, so the recording shows it travel.
+ * The middle of `target` once it stands still. A panel that slides in passes places where it is
+ * gone again before a hand gets there, some of them off the page (#4536). One that never stands
+ * still within `forMs`, or goes away meanwhile, is taken where it was last seen.
  */
-export async function glideTo(page: MediaPage, target: MediaLocator): Promise<void> {
-  const middle = await middleOf(target);
+export async function restingMiddleOf(
+  page: Pick<PointedPage, "evaluate">,
+  target: MediaLocator,
+  forMs: number = REST_WAIT_MS,
+): Promise<Place> {
+  let seen = await middleOf(target);
+  const end = performance.now() + forMs;
+  for (let still = 0; still < STILL_LOOKS && performance.now() < end;) {
+    await page.evaluate<null>(NEXT_FRAMES);
+    const now = await placeIfThere(target);
+    if (now === null) break;
+    still = samePlace(now, seen) ? still + 1 : 0;
+    seen = now;
+  }
+  return seen;
+}
+
+/**
+ * Glides the pointer to the middle of `target` in small steps, so the recording shows it travel. It
+ * waits for a control that is on its way in, and never follows one that stood still and then jumps:
+ * a person who is already pressing hits what is there now, and a scenario has to fail for that.
+ */
+export async function glideTo(page: PointedPage, target: MediaLocator): Promise<void> {
+  const middle = await restingMiddleOf(page, target);
   await page.mouse.move(middle.x, middle.y, { steps: GLIDE_STEPS });
   await wait(220);
 }

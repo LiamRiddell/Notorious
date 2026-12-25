@@ -23,7 +23,7 @@
  *   KEEP -->|"no"| CHOOSE["above when it fits, else below"]
  * ```
  */
-import { DOT_OFFSET, type Rect } from "@notorious/canvas";
+import { DOT_OFFSET, type Point, type Rect } from "@notorious/canvas";
 import { SIZE, SPACING } from "@notorious/ui";
 import { type CanvasInset, safeArea, usableRect } from "./canvasInsets.ts";
 
@@ -212,6 +212,61 @@ export function placeToolbar(
   const chosen = choose(above, below, previous) ??
     pinned(start, obstacles);
   return { side: chosen.side, x: Math.round(chosen.box.x), y: Math.round(chosen.box.y) };
+}
+
+/**
+ * Whether the toolbar can slide in a straight line from the top left corner `from` to its place `to`
+ * and stay off `selection`, as it is drawn, all the way (#4431), so a press on a block just selected
+ * never meets the bar on its way in. It may pass where the connection dots are, which it leaves
+ * before a hand can reach one. A path that ends over the selection, as a pinned bar's does, is not
+ * clear; nor is one with a number that is not one.
+ */
+export function slidesClear(from: Point, to: Rect, selection: Rect): boolean {
+  // The bar meets the selection exactly when its corner is inside it grown by the bar's size.
+  const across = {
+    start: from.x,
+    end: to.x,
+    low: selection.x - to.w,
+    high: selection.x + selection.w,
+  };
+  const down = {
+    start: from.y,
+    end: to.y,
+    low: selection.y - to.h,
+    high: selection.y + selection.h,
+  };
+  // The shares of the way between which the corner is inside, narrowed by each axis in turn.
+  let enters = 0;
+  let leaves = 1;
+  for (const { start, end, low, high } of [across, down]) {
+    const travel = end - start;
+    if (travel === 0) {
+      if (start <= low || start >= high) return true;
+      continue;
+    }
+    const first = (low - start) / travel;
+    const second = (high - start) / travel;
+    enters = Math.max(enters, Math.min(first, second));
+    leaves = Math.min(leaves, Math.max(first, second));
+  }
+  return enters >= leaves;
+}
+
+/**
+ * Where the toolbar starts to slide along its row from its place `from` to `to`, when its way is
+ * over the selection because both places are, as a pinned bar's are (#4431): it may pass over what
+ * it covers at one place or the other, where a press is the bar's already, and over nothing else.
+ * So it starts where it was, or, wider than it was, as near to that as keeps it there: wider about
+ * the same middle, it is at its place at once. Null when the places are not in one row or leave a
+ * gap between them, where a press is the block's, and for a number that is not one.
+ */
+export function slideStartAlong(from: Rect, to: Rect): Point | null {
+  if (from.y !== to.y) return null;
+  const meets = Math.max(from.x, to.x) <= Math.min(from.x + from.w, to.x + to.w);
+  if (!meets) return null;
+  const right = Math.max(from.x + from.w, to.x + to.w);
+  const x = Math.min(from.x, right - to.w);
+  return Number.isFinite(x) ? { x, y: to.y } : null;
 }
 
 /**

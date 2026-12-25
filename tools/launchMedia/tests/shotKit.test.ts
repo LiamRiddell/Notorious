@@ -2,12 +2,12 @@
  * @module
  * Tests of the pointer the launch recordings draw: its tip is where the mouse is, and it stays
  * there while a button is held, during a drag too. And where a control to press is, also when it is
- * drawn again while looked at.
+ * drawn again while looked at, when it is still sliding in, and when it jumps after it stood still.
  */
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { IOError } from "@notorious/validation/errors";
 import type { MediaLocator } from "../playwrightLoader.ts";
-import { CURSOR_SCRIPT, middleOf } from "../shotKit.ts";
+import { CURSOR_SCRIPT, glideTo, middleOf, type PointedPage, restingMiddleOf } from "../shotKit.ts";
 
 /**
  * An element of the small page the script runs in: the styles set on it and the one child its
@@ -113,4 +113,89 @@ Deno.test("pointing: a control that never has a place fails by saying so", async
     IOError,
     "the control to press has no place on the page",
   );
+});
+
+/**
+ * A page that counts its frames and keeps where the pointer went, and a control on it that is at
+ * `leftAt` of the frames drawn and of the moves made so far, or gone where that is null.
+ */
+function moving(leftAt: (frames: number, moves: number) => number | null): {
+  page: PointedPage;
+  target: MediaLocator;
+  went: number[];
+} {
+  let frames = 0;
+  const went: number[] = [];
+  const left = () => leftAt(frames, went.length);
+  const target: MediaLocator = {
+    boundingBox: () => {
+      const x = left();
+      return Promise.resolve(x === null ? null : { x, y: 0, width: 20, height: 10 });
+    },
+    click: () => Promise.resolve(),
+    waitFor: () => Promise.resolve(),
+    first: () => target,
+    count: () => Promise.resolve(left() === null ? 0 : 1),
+  };
+  const page: PointedPage = {
+    evaluate: async <Result>(script: string): Promise<Result> => {
+      frames += 2;
+      return await new Function("setTimeout", "requestAnimationFrame", `return ${script}`)(
+        () => {},
+        (next: () => void) => next(),
+      );
+    },
+    mouse: {
+      move: (x) => {
+        went.push(x);
+        return Promise.resolve();
+      },
+    },
+  };
+  return { page, target, went };
+}
+
+Deno.test("pointing: a panel that slides in is pointed at where it comes to rest (#4536)", async () => {
+  // It comes from 400 to the right, off a page 1440 wide, and rests at 1222.
+  const { page, target, went } = moving((frames) => 1222 + Math.max(0, 400 - frames * 50));
+  await glideTo(page, target);
+  assertEquals(went, [1232]);
+});
+
+Deno.test("pointing: a control that stands still costs two looks and one move", async () => {
+  const { page, target, went } = moving(() => 90);
+  assertEquals(await restingMiddleOf(page, target), { x: 100, y: 5 });
+  await glideTo(page, target);
+  assertEquals(went, [100]);
+});
+
+Deno.test("pointing: a control that stood still and then jumps is not followed", async () => {
+  const { page, target, went } = moving((_, moves) => (moves === 0 ? 90 : 290));
+  await glideTo(page, target);
+  assertEquals(went, [100]);
+});
+
+Deno.test("pointing: a control that never stands still is taken where it was last seen", async () => {
+  const { page, target } = moving((frames) => frames * 10);
+  const { x } = await restingMiddleOf(page, target, 40);
+  assert(x > 10 && x < Infinity, String(x));
+});
+
+Deno.test("pointing: a control that goes away while it is watched is not looked for again", async () => {
+  const { page, target } = moving((frames) => (frames < 2 ? 90 : null));
+  assertEquals(await restingMiddleOf(page, target), { x: 100, y: 5 });
+});
+
+Deno.test("pointing: a control that goes between being counted and being measured holds nobody up", async () => {
+  const { page, target } = moving(() => 90);
+  let measured = 0;
+  // The browser goes on looking for one that is gone, here for as long as the test runs.
+  const leaving: MediaLocator = {
+    ...target,
+    first: () => leaving,
+    boundingBox: () => measured++ === 0 ? target.boundingBox() : new Promise(() => {}),
+  };
+  const started = performance.now();
+  assertEquals(await restingMiddleOf(page, leaving), { x: 100, y: 5 });
+  assert(performance.now() - started < 10_000);
 });

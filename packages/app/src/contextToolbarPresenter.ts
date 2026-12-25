@@ -7,16 +7,22 @@
  * reference whiteboard, it hides at once when a drag, a resize, a marquee, a connector, a pan, a
  * zoom or a camera glide starts, and comes back 150 ms after the last of them, placed once, fading
  * in over 100 ms (instantly with reduced motion). A change to the selection while nothing moves
- * (someone else moving the block, text growing) places it again on that frame. It shows only for
- * the local person's selection with the select tool. Holding Shift alone hides it until Shift comes
- * up (#101, `shiftPeek.ts`). With the device set to show it only from the keyboard (#101), it stays
- * away until the keyboard goes to it, and goes again when the selection changes.
+ * (someone else moving the block, text growing) places it again on that frame. Other blocks
+ * selected give it other sections, so it is placed once those are laid out, at the size they give
+ * it, never at the size it had before (#4431). Where that is the place it has, it stands still. It
+ * glides to a new place by a way clear of the selection, and comes in there as when it first shows
+ * where the way would cross what is selected, so a press on a block it has room beside always
+ * reaches the block. Pinned over a selection too tall for that, it lies over the block, and a press
+ * where it lies is the bar's (#4535). It shows only for the local person's selection with the
+ * select tool. Holding Shift alone hides it until Shift comes up (#101, `shiftPeek.ts`). With the
+ * device set to show it only from the keyboard (#101), it stays away until the keyboard goes to it,
+ * and goes again when the selection changes.
  *
  * ```mermaid
  * stateDiagram-v2
  *   [*] --> Hidden
- *   Hidden --> Shown: a selection on screen, nothing moving, select tool
- *   Shown --> Shown: the selection moved without the camera, placed again
+ *   Hidden --> Shown: a selection on screen, its sections laid out, nothing moving, select tool
+ *   Shown --> Shown: the selection moved without the camera, or another was selected and laid out
  *   Shown --> Hidden: a gesture or camera move starts, the selection empties or leaves the screen
  *   Hidden --> Settling: the last gesture or camera move ended
  *   Settling --> Shown: 150 ms later, placed once, fading in
@@ -30,6 +36,8 @@ import {
   ANCHOR_CLEARANCE,
   ANCHOR_GROWTH,
   placeToolbar,
+  slidesClear,
+  slideStartAlong,
   TOOLBAR_GAP,
   type ToolbarSide,
 } from "./toolbarPlacement.ts";
@@ -55,7 +63,8 @@ export const EXIT_MS: number = DURATION["duration-swap"];
 
 /**
  * How the toolbar moves when the selection moves while it shows (#1794): it glides from where it was
- * to where it goes over `duration-base` on `ease-out-soft`, and jumps under reduced motion.
+ * to where it goes over `duration-base` on `ease-out-soft`, and jumps under reduced motion. To the
+ * other side of the same blocks, or over a block just selected, it comes in instead (#4431).
  */
 export const GLIDE_MS: number = DURATION["duration-base"];
 
@@ -86,6 +95,11 @@ export interface ToolbarHost {
    * Calls `callback` after `ms`, and answers the function that cancels it.
    */
   later(callback: () => void, ms: number): () => void;
+  /**
+   * Calls `callback` once the next frame is laid out, after the toolbar's size was told if it changed
+   * (`sized`), and answers the function that cancels it.
+   */
+  laidOut(callback: () => void): () => void;
   /**
    * The time now in milliseconds, as `performance.now()` reads it.
    */
@@ -187,6 +201,12 @@ export class ContextToolbarPresenter {
   #keyboardOnly = false;
   #summoned = false;
   #cancelTimer: (() => void) | null = null;
+  /**
+   * Whether other blocks were selected and the bar is not yet laid out with their sections, so
+   * `#size` is still the last selection's (#4431), and what stops waiting for it.
+   */
+  #unmeasured = false;
+  #cancelLayout: (() => void) | null = null;
   #shown = false;
   #side: ToolbarSide | null = null;
   /**
@@ -198,6 +218,10 @@ export class ContextToolbarPresenter {
   #selected = "";
   #sideFor = "";
   #rect: Rect | null = null;
+  /**
+   * The last glide the bar was given, stopped when the bar is put somewhere else.
+   */
+  #gliding: unknown = null;
   #placements = 0;
   #longest = 0;
   readonly #recent: number[] = [];
@@ -224,7 +248,10 @@ export class ContextToolbarPresenter {
   attach(element: ToolbarElement | null): void {
     this.#element = element;
     this.#shown = false;
-    if (element === null) return;
+    if (element === null) {
+      this.#stopWaiting();
+      return;
+    }
     element.style.visibility = "hidden";
     element.setAttribute("data-visible", "false");
     this.#markSettling();
@@ -333,6 +360,7 @@ export class ContextToolbarPresenter {
     // Other blocks, or none: an open popup no longer works on what it opened for (#70), and a
     // toolbar shown from the keyboard goes until the keyboard asks again.
     if (changed) {
+      this.#awaitLayout();
       this.#dismiss();
       if (this.#summoned) {
         this.#summoned = false;
@@ -359,6 +387,8 @@ export class ContextToolbarPresenter {
   summon(): void {
     if (!this.#keyboardOnly || this.#summoned) return;
     this.#summoned = true;
+    // A key cannot wait a frame for the size: it shows at the one known and is placed again after.
+    this.#unmeasured = false;
     this.#update(false);
   }
 
@@ -472,6 +502,7 @@ export class ContextToolbarPresenter {
   close(): void {
     this.#cancelTimer?.();
     this.#cancelTimer = null;
+    this.#stopWaiting();
     this.#stopInsets();
     this.#roomListeners.clear();
     this.#placedListeners.clear();
@@ -503,6 +534,32 @@ export class ContextToolbarPresenter {
     };
     this.#lastMove = Math.max(this.#lastMove, this.#host.now());
     wait(SETTLE_MS);
+  }
+
+  /**
+   * Waits for the frame that lays the bar out with the sections of the blocks just selected, and then
+   * places it. The scene tells the selection's rectangle in that frame before the bar is laid out,
+   * while its size is still the last selection's: with nothing selected the bar is More alone, 48
+   * wide, which fits where the new one may not, so placed then it went above and, measured, below
+   * (#4431).
+   */
+  #awaitLayout(): void {
+    this.#stopWaiting();
+    if (this.#element === null) return;
+    this.#unmeasured = true;
+    this.#cancelLayout = this.#host.laidOut(() => {
+      this.#unmeasured = false;
+      this.#update(!this.#shown);
+    });
+  }
+
+  /**
+   * Waits for no layout any more.
+   */
+  #stopWaiting(): void {
+    this.#cancelLayout?.();
+    this.#cancelLayout = null;
+    this.#unmeasured = false;
   }
 
   /**
@@ -543,46 +600,95 @@ export class ContextToolbarPresenter {
       this.#hide();
       return;
     }
+    // Until it is laid out with the new selection's sections it stays as it is, shown or hidden.
+    if (this.#unmeasured) return;
+    const last = this.#shown && this.#rect !== null
+      ? { rect: this.#rect, side: this.#side, blocks: this.#sideFor }
+      : null;
     const placement = this.#place();
     const element = this.#element;
     if (placement === null || element === null) {
       this.#hide();
       return;
     }
-    // On whole device pixels, so the bar's edges and glyphs stay sharp (#1790).
-    const at = snapPointToDevicePixels(placement);
-    const from = element.style.transform;
-    const to = `translate3d(${at.x}px, ${at.y}px, 0)`;
-    element.style.transform = to;
-    this.#glide(from, to);
+    element.style.transform = drawnAt(placement);
     element.setAttribute("data-side", placement.side);
-    // Shown now if it was hidden, faded in unless motion is reduced.
-    if (!this.#shown) {
+    if (last === null) {
       this.#shown = true;
       element.style.visibility = "visible";
       element.setAttribute("data-visible", "true");
-      if (fade && !this.#host.reducedMotion() && typeof element.animate === "function") {
-        element.animate(enterFrames(placement.side), {
-          duration: ENTER_MS,
-          easing: EASING["ease-out-expo"],
-        });
-      }
+      this.#stopGlide();
+      if (fade) this.#enter(placement.side);
+    } else if (last.rect.x !== placement.x || last.rect.y !== placement.y) {
+      // By the places worked out, never by the style's text: the browser gives that back in its own
+      // spelling (`0px` for `0`, thirds of a pixel cut short), so it never equals what was written.
+      this.#stopGlide();
+      const start = this.#glideStart(last);
+      if (start === null) this.#enter(placement.side);
+      else this.#glide(start, placement);
     }
     // An open popup is placed again against the bar where it now is.
     for (const listener of this.#placedListeners) listener();
   }
 
   /**
-   * Glides a shown bar from `from` to `to` (#1794): only when it was shown and moved, never under
-   * reduced motion or on a page with no Web Animations.
+   * Where a shown bar glides from, `last` its place until now, or null where it comes in instead.
+   * With the same blocks, moved, it glides on the side it was on, as they do, and never to the
+   * other side or from one end of a tall selection to the other. To other blocks only the way
+   * decides, since the bar takes presses all along it and a second press on a block just selected
+   * is the block's (#4431): it glides where that stays clear of them, or, pinned over them, along
+   * the end it is pinned to.
    */
-  #glide(from: string, to: string): void {
+  #glideStart(
+    last: {
+      readonly rect: Rect;
+      readonly side: ToolbarSide | null;
+      readonly blocks: string;
+    },
+  ): Point | null {
+    const rect = this.#rect;
+    if (rect === null || this.#frame === null) return null;
+    if (last.blocks === this.#selected) {
+      const sameEnd = this.#side !== "pinned" || last.rect.y === rect.y;
+      return last.side === this.#side && sameEnd ? last.rect : null;
+    }
+    if (slidesClear(last.rect, rect, this.#frame)) return last.rect;
+    return slideStartAlong(last.rect, rect);
+  }
+
+  /**
+   * Glides a shown bar from `from` to `to` (#1794), never under reduced motion or on a page with no
+   * Web Animations.
+   */
+  #glide(from: Point, to: Point): void {
     const element = this.#element;
-    if (!this.#shown || from === "" || from === to || element === null) return;
-    if (this.#host.reducedMotion() || typeof element.animate !== "function") return;
-    element.animate([{ transform: from }, { transform: to }], {
+    if (this.#host.reducedMotion() || typeof element?.animate !== "function") return;
+    if (from.x === to.x && from.y === to.y) return;
+    this.#gliding = element.animate([{ transform: drawnAt(from) }, { transform: drawnAt(to) }], {
       duration: GLIDE_MS,
       easing: EASING["ease-out-soft"],
+    });
+  }
+
+  /**
+   * Stops a glide still running, which would go on drawing the bar on its old way.
+   */
+  #stopGlide(): void {
+    const glide = this.#gliding;
+    this.#gliding = null;
+    if (typeof glide !== "object" || glide === null || !("cancel" in glide)) return;
+    if (typeof glide.cancel === "function") glide.cancel();
+  }
+
+  /**
+   * Brings the bar in at its place on `side` of the selection, unless motion is reduced.
+   */
+  #enter(side: ToolbarSide): void {
+    const element = this.#element;
+    if (this.#host.reducedMotion() || typeof element?.animate !== "function") return;
+    element.animate(enterFrames(side), {
+      duration: ENTER_MS,
+      easing: EASING["ease-out-expo"],
     });
   }
 
@@ -661,6 +767,15 @@ export class ContextToolbarPresenter {
     });
     if (!whenFinished(exit, hidden)) hidden();
   }
+}
+
+/**
+ * The transform that draws the bar at `place`, on whole device pixels, so its edges and glyphs stay
+ * sharp (#1790).
+ */
+function drawnAt(place: Point): string {
+  const at = snapPointToDevicePixels(place);
+  return `translate3d(${at.x}px, ${at.y}px, 0)`;
 }
 
 /**

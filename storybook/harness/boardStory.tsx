@@ -338,6 +338,10 @@ export interface BoardStoryArgs {
    */
   readonly readOnly?: ReadOnlyReason;
   /**
+   * Whether the one-time wheel banner is over the board, as in a new window (#4431).
+   */
+  readonly wheelBanner?: boolean;
+  /**
    * The block whose card is made to throw, for `Blocks/Failure` (#95).
    */
   readonly failingBlock?: string;
@@ -571,6 +575,7 @@ export function BoardStory(args: BoardStoryArgs): ReactNode {
       {...(args.chrome === true ? { chrome: true } : {})}
       {...(args.batched === true ? { batched: true } : {})}
       {...(args.readOnly === undefined ? {} : { readOnly: args.readOnly })}
+      {...(args.wheelBanner === true ? { wheelBanner: true } : {})}
       {...(args.failingBlock === undefined ? {} : { failingBlock: args.failingBlock })}
       {...(args.opening === true ? { opening: true } : {})}
       {...(args.solve === true ? { solve: true } : {})}

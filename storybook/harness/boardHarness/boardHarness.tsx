@@ -37,6 +37,7 @@ import { SpellCheckContext } from "../../../packages/app/src/blocks/shared/spell
 import { CardActionsContext } from "../../../packages/app/src/blocks/shared/cardActions.ts";
 import { DRAW_LOG } from "../drawLog.ts";
 import { readOnlyHealth } from "../readOnlyHealth.ts";
+import { FirstWheelBanner } from "../wheelBannerStory.tsx";
 import { type BoardHarnessProps, READ_ONLY_VAULT } from "./harnessProps.ts";
 import { useBoardScene } from "./harnessSceneMount.tsx";
 import {
@@ -208,10 +209,12 @@ export function BoardHarness(props: BoardHarnessProps): ReactNode {
               ? null
               : <OpenAltTextField edit={chrome.altText} />}
             {scene === null ? null : <HarnessCropMode scene={scene} run={run} />}
-            {chrome === null || chrome === undefined || props.readOnly === undefined
+            {chrome === null || chrome === undefined ||
+                (props.readOnly === undefined && props.wheelBanner !== true)
               ? null
               : <BannerLaneHost insets={chrome.parts.insets} surface={host} />}
             <ReadOnlyBanners reason={props.readOnly ?? null} />
+            {props.wheelBanner === true ? <FirstWheelBanner /> : null}
             {props.readOnly === "vault_moved" ||
                 props.readOnly === "folder_read_only"
               ? (

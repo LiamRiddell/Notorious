@@ -28,14 +28,20 @@ export function forgetWheelAsked(): void {
 }
 
 /**
- * The banner over the board's ground, on a device that has asked nothing: the memory is emptied
- * each time the story mounts.
+ * The banner on a device that has asked nothing: the memory is emptied each time it mounts.
+ */
+export function FirstWheelBanner(): ReactNode {
+  useState(forgetWheelAsked);
+  return <WheelChoiceBanner storage={BANNER_DEVICE} />;
+}
+
+/**
+ * The banner over the board's ground.
  */
 export function WheelBannerStory(): ReactNode {
-  useState(forgetWheelAsked);
   return (
     <div className="relative h-screen w-full" style={{ background: "var(--canvas)" }}>
-      <WheelChoiceBanner storage={BANNER_DEVICE} />
+      <FirstWheelBanner />
     </div>
   );
 }

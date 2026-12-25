@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.61 (2026-12-25)
+
+### Fixed
+
+- A double press on a block opens it. The bar over a selection could slide across the block as it came in and take the second press. A block too tall for the bar to fit above or below it still has the bar on top, and a press there is the bar's.
+
 ## 0.35.60 (2026-12-25)
 
 ### Changed

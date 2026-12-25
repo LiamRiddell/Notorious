@@ -2259,6 +2259,14 @@
   },
   {
     "stories": [
+      "board-contexttoolbar-press--a-second-press-reaches-the-sticky",
+      "board-contexttoolbar-press--pinned-it-stands-still"
+    ],
+    "reason": "Two new stories: a sticky under the wheel banner opened with a double press, its toolbar below it, and more stickies selected than the window shows, the toolbar pinned over them; first pictures, viewed in both themes",
+    "issue": 4431
+  },
+  {
+    "stories": [
       "app-agent-chat--docked",
       "app-agent-chat--docked-title-room",
       "app-agent-chat--docked-beside-layers"

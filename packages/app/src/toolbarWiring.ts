@@ -21,6 +21,28 @@ export type ToolbarScene = Pick<
 >;
 
 /**
+ * Calls `callback` once the next frame is laid out, and answers the function that cancels it. The
+ * instances compose a new selection's sections in that frame (`KindInstances`), React draws them
+ * before it is laid out, and an observer made in it hears after the ones made before it, so the
+ * bar's own observer has told its size by then. The page's root is observed because it always has
+ * a size to tell; nothing here reads a layout.
+ */
+function onceLaidOut(callback: () => void): () => void {
+  let observer: ResizeObserver | null = null;
+  const frame = requestAnimationFrame(() => {
+    observer = new ResizeObserver(() => {
+      observer?.disconnect();
+      callback();
+    });
+    observer.observe(document.documentElement);
+  });
+  return () => {
+    cancelAnimationFrame(frame);
+    observer?.disconnect();
+  };
+}
+
+/**
  * The presenter's host over a scene (null before it is made) drawn in `surface`.
  */
 export function sceneToolbarHost(
@@ -38,6 +60,7 @@ export function sceneToolbarHost(
       const timer = setTimeout(callback, ms);
       return () => clearTimeout(timer);
     },
+    laidOut: onceLaidOut,
     now: () => performance.now(),
     reducedMotion: () => motionPolicy.reduced(),
     // A finger would cover a toolbar as close as a mouse's (#233).
