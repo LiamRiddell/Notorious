@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-ai-agent",
-  "version": "0.35.56",
+  "version": "0.35.57",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

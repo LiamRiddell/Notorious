@@ -602,7 +602,7 @@ export const TOAST_AND_BANNER_CSS: string = [
  * every listed row share one grid cell, the chosen row's shown, so the card keeps its height.
  */
 export const OVERLAY_CSS: string = [
-  ":root .nui-overlay-backdrop { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: flex-start; justify-content: center; padding: var(--overlay-top) var(--space-4) var(--space-4); background: var(--scrim); backdrop-filter: blur(var(--blur-scrim)); }",
+  ":root .nui-overlay-backdrop { position: fixed; inset: var(--window-cover-top, 0px) 0 0 0; z-index: var(--z-overlay); display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--overlay-top) - var(--window-cover-top, 0px)) var(--space-4) var(--space-4); background: var(--scrim); backdrop-filter: blur(var(--blur-scrim)); }",
   // A media query reads no custom property: 37.5rem is `launcher-height` 600 at the root's 16.
   "@media (max-height: 37.499rem) { :root .nui-overlay-backdrop { align-items: center; padding-top: var(--space-4); } }",
   ":root .nui-overlay-card { max-width: 100%; max-height: calc(100vh - var(--overlay-top) - var(--space-4)); border-radius: var(--radius-2xl); background: var(--card); box-shadow: var(--shadow-overlay); }",
@@ -651,15 +651,14 @@ export const TITLE_STRIP_CSS: string = [
  * `radius-dialog` 16, `dialog-padding-top` 32 over `dialog-padding` 40 on the sides and at the
  * bottom, the one soft `shadow-dialog`, the title in `text-dialog-title` 24/400 in the chrome face,
  * and a `control-lg` 40 close button `dialog-close-inset` 24 from the top and end corner. The
- * scrim behind a dialog or a sheet is `scrim-dialog` with no blur.
+ * scrim behind a dialog or a sheet is `scrim-dialog` with no blur, and its box is the window below
+ * the title bar whichever screen drew the dialog (ADR-0690).
  */
 export const DIALOG_CSS: string = [
   ":root .nui-overlay.nui-scrim:has(.nui-dialog, .nui-sheet)::before { background: var(--scrim-dialog); -webkit-backdrop-filter: none; backdrop-filter: none; }",
-  // The workspace already starts under the title bar row, and the overlay's positioned ancestor is
-  // inside it: the page's card for a dialog drawn in a page (Settings), the workspace itself
-  // otherwise (vault home; the narrow drawer needs that). The scope's own `topbar-height` offset
-  // would count the strip twice and leave the panel's top 40 undimmed (#3879).
-  ':root .nui-workspace .nui-overlay[data-scope="workspace"]:not([data-position="fixed"]) { top: 0; }',
+  // Fixed, so no positioned ancestor (a screen's workspace, a board's canvas, the dock) sizes it. The
+  // app publishes where its title bar is drawn to end; with no bar the whole window is covered.
+  ":root .nui-overlay:has(> .nui-dialog, > .nui-sheet) { position: fixed; inset: var(--window-cover-top, 0px) 0 0 0; }",
   ':root .nui-dialog[data-dialog-width="lg"] { --nui-dialog-width: var(--dialog-width-lg); }',
   ":root .nui-overlay .nui-dialog { border-radius: var(--radius-dialog); box-shadow: var(--shadow-dialog); }",
   ":root .nui-dialog .nui-dialog__header { padding: var(--dialog-padding-top) var(--dialog-padding) 0; }",

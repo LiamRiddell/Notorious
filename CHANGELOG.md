@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.57 (2026-12-25)
+
+### Fixed
+
+- A dialog now dims the sidebar too, so nothing behind it can be pressed by mistake, wherever you open it from. The title bar stays bright, so you can still move, minimize or close the window.
+
 ## 0.35.56 (2026-12-25)
 
 ### Added

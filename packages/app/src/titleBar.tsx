@@ -23,7 +23,7 @@
  *   READ -->|"search"| PALETTE["The Go to search"]
  * ```
  */
-import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { SIZE } from "@notorious/ui";
 import { Nui } from "@notorious/ui/kit";
 import { useWindowFrame, type WindowAction, windowActionFor } from "./windowFrame.ts";
@@ -227,6 +227,54 @@ export function holdCaptionClear(
 }
 
 /**
+ * The name of the page property that holds where the title bar ends, in pixels down from the
+ * window's top (`--window-cover-top`). A surface that covers the window, such as a dialog's scrim,
+ * starts there (ADR-0690). Unset while no bar is drawn, which reads as the window's top.
+ */
+export const COVER_TOP_PROPERTY = "--window-cover-top";
+
+/**
+ * Sets the page property that says where the title bar ends (`--window-cover-top`) to `bottom`
+ * pixels on `root`, and answers the call that takes it away. A `bottom` that is negative or not a
+ * finite number sets nothing.
+ */
+export function holdCoverTop(
+  root: { readonly style: Pick<CSSStyleDeclaration, "setProperty" | "removeProperty"> },
+  bottom: number,
+): () => void {
+  if (Number.isFinite(bottom) && bottom >= 0) {
+    root.style.setProperty(COVER_TOP_PROPERTY, `${bottom}px`);
+  }
+  return () => void root.style.removeProperty(COVER_TOP_PROPERTY);
+}
+
+/**
+ * Keeps the page property that says where the title bar ends equal to where `bar` is drawn to
+ * end, and answers the call that stops and takes it away. The end is measured, since what the bar
+ * holds can draw it taller than its own height asks for (#4215). It is measured again only when
+ * the bar's size changes, never per frame.
+ */
+export function followBarEnd(
+  bar: HTMLElement,
+  root: { readonly style: Pick<CSSStyleDeclaration, "setProperty" | "removeProperty"> },
+): () => void {
+  let bottom = bar.getBoundingClientRect().bottom;
+  const release = holdCoverTop(root, bottom);
+  if (typeof ResizeObserver === "undefined") return release;
+  const observer = new ResizeObserver(() => {
+    const now = bar.getBoundingClientRect().bottom;
+    if (now === bottom) return;
+    bottom = now;
+    holdCoverTop(root, bottom);
+  });
+  observer.observe(bar, { box: "border-box" });
+  return () => {
+    observer.disconnect();
+    release();
+  };
+}
+
+/**
  * Where the caption buttons are drawn: `bar` in the title bar's own end, `floated` at the window's
  * end above a docked column the bar stops short of, and `none` where the window has its native
  * frame and Windows draws them.
@@ -330,6 +378,12 @@ export function AppTitleBar(
   const { frame, send } = useWindowFrame();
   const translate = useTranslate();
   const { actions } = props;
+  const bar = useRef<HTMLDivElement>(null);
+  // Before the first paint, so a dialog open from the start is never drawn over the bar.
+  useLayoutEffect(
+    () => bar.current === null ? undefined : followBarEnd(bar.current, document.documentElement),
+    [],
+  );
   // The frame Windows keeps above the page is part of the bar's height. The height is the app's
   // own token (40, ADR-0462): the kit's built-in table still says 52.
   const height = SIZE["topbar-height"] - frame.frameTop;
@@ -357,6 +411,7 @@ export function AppTitleBar(
     : search;
   return (
     <div
+      ref={bar}
       className="nui-titlebar"
       data-titlebar=""
       data-region="title"

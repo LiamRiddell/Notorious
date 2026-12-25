@@ -6,6 +6,7 @@ import {
   DIALOG_CSS,
   DIALOG_MOTION_CSS,
   HOME_CASCADE_CSS,
+  OVERLAY_CSS,
   PANEL_DRAG_CSS,
   SHORTCUTS_SHEET_CSS,
   SIDEBAR_THUMB_CSS,
@@ -277,15 +278,29 @@ Deno.test("kit amendments: every dialog takes the reference whiteboard's box, ti
   assertStringIncludes(DIALOG_CSS, "backdrop-filter: none;");
 });
 
-Deno.test("kit amendments: an overlay inside the workspace is not pushed down by the title bar twice (#3879)", () => {
+Deno.test("kit amendments: a dialog's and a sheet's surface is the window below the title bar (#4176)", () => {
+  assertStringIncludes(
+    DIALOG_CSS,
+    ":root .nui-overlay:has(> .nui-dialog, > .nui-sheet) { position: fixed; inset: var(--window-cover-top, 0px) 0 0 0; }",
+  );
+  // One rule places it: no screen has its own (#3879 had one for the workspace).
+  assert(!DIALOG_CSS.includes(".nui-workspace"));
+});
+
+Deno.test("kit amendments: the palette's backdrop starts where a dialog's does, its card stays at overlay-top", () => {
   const rule =
-    DIALOG_CSS.split("\n").find((line) => line.includes(".nui-workspace .nui-overlay")) ??
-      "";
-  assertStringIncludes(rule, '[data-scope="workspace"]');
-  assertStringIncludes(rule, "top: 0;");
-  // A fixed overlay fills the viewport, so it keeps the title bar offset.
-  assertStringIncludes(rule, ':not([data-position="fixed"])');
-  assertStringIncludes(KIT_AMENDMENTS_CSS, rule);
+    OVERLAY_CSS.split("\n").find((line) => line.startsWith(":root .nui-overlay-backdrop {")) ?? "";
+  assertStringIncludes(rule, "position: fixed; inset: var(--window-cover-top, 0px) 0 0 0;");
+  assertStringIncludes(
+    rule,
+    "padding: calc(var(--overlay-top) - var(--window-cover-top, 0px)) var(--space-4) var(--space-4);",
+  );
+});
+
+Deno.test("kit amendments: no covering surface is placed by the title bar's token, which a maximized bar does not keep", () => {
+  for (const rule of [...DIALOG_CSS.split("\n"), ...OVERLAY_CSS.split("\n")]) {
+    assert(!rule.includes("--topbar-height"), rule);
+  }
 });
 
 Deno.test("kit amendments: a leaving dialog's scrim only fades, and the overlay takes no menu exit", () => {

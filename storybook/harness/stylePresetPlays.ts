@@ -17,6 +17,7 @@ import { harnessStylePresets, seedStylePresets } from "./fakePresets.ts";
 import { animationFrames, pressKey, rightClickOnCanvas } from "./gestures.ts";
 import type { HarnessState } from "./harnessState.ts";
 import { menuOpen, menuPanels, openMenuLabels } from "./menuPlays.ts";
+import { expectCoversWindow } from "./scrimBoxPlays.ts";
 import { runsSince } from "./toolbarPlays.ts";
 
 /**
@@ -158,7 +159,8 @@ export async function saveAndApplyPreset(): Promise<void> {
 
 /**
  * Save style as preset's dialog over the note, with "Style 2" offered after "Style 1" is taken;
- * left open for the picture.
+ * left open for the picture. The box it dims is checked here because the shipped app holds the
+ * row back (ADR-0421), so no scenario can open it (#4176).
  */
 export async function presetDialogOpen(): Promise<void> {
   const state = await settledHarness();
@@ -170,6 +172,7 @@ export async function presetDialogOpen(): Promise<void> {
   state.run("app.selection.save_style_preset", {});
   await waitUntil(() => nameField() !== undefined, "the name dialog");
   expectEqual(nameField()?.value, "Style 2", "the next free name");
+  expectCoversWindow("the preset's name dialog");
   // A name another preset reads as is refused in the dialog, and nothing is saved.
   typeInto(expectDefined(nameField(), "the name field"), "STYLE 1");
   await animationFrames(2);

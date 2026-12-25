@@ -25,6 +25,7 @@ import {
 } from "./gestures.ts";
 import type { HarnessState } from "./harnessState.ts";
 import { LINKED_IDS, WEB_LINK } from "./linkedBoard.ts";
+import { expectCoversWindow } from "./scrimBoxPlays.ts";
 import { useAppStore } from "../../packages/app/src/store/appStore.ts";
 import { useBoardStore } from "../../packages/app/src/store/boardStore.ts";
 import type { AppSnapshot, TreeEntry } from "../../packages/app/src/types.ts";
@@ -208,6 +209,8 @@ export async function clickFollowsWhilePresenting(): Promise<void> {
   // The shape that links to a web page asks about its site and does not step on.
   await clickSlide(state, LINKED_IDS.web);
   await waitUntil(() => question() !== undefined, "the question about the site");
+  // The canvas it is drawn in is smaller than the window, and no title bar is drawn (#4176).
+  expectCoversWindow("the question while presenting");
   expectEqual(counter(), "1 / 2", "the slide stayed");
   await pressDialog("Open");
   await waitUntil(() => state.openedLinks().length === 1, "the page opened");

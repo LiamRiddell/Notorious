@@ -279,9 +279,9 @@ function alphaOf(color: string): number {
 }
 
 /**
- * A dialog over Settings dims the whole settings card (#3879): the dialog is drawn inside the card,
- * the scrim's box is the card's box and the layer that paints the dim fills that box and is seen, so
- * no strip at the card's top is left undimmed, and the card clips the scrim to its rounded corners.
+ * A dialog over Settings dims the whole settings card (#3879): the scrim reaches past the card on
+ * every side, since it covers the window (#4176), and the layer that paints the dim fills the scrim
+ * and is seen, so no strip at the card's top is left undimmed.
  */
 export const DialogDimsWholeCard: Story<SettingsDockArgs> = {
   name: "A dialog over Settings dims the whole settings card",
@@ -304,17 +304,19 @@ export const DialogDimsWholeCard: Story<SettingsDockArgs> = {
     const open = dialog.getBoundingClientRect();
     expectTrue(open.width > 0 && open.height > 0, "the dialog has a box");
     expectTrue(
-      open.top >= whole.top && open.left >= whole.left && open.right <= whole.right &&
-        open.bottom <= whole.bottom,
-      "the dialog is inside the card",
+      open.top >= scrim.top && open.left >= scrim.left && open.right <= scrim.right &&
+        open.bottom <= scrim.bottom,
+      "the dialog is inside the scrim",
     );
     expectTrue(
       dialog.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }),
       "the dialog is not hidden",
     );
-    for (const edge of ["top", "left", "right", "bottom"] as const) {
-      expectNear(scrim[edge], whole[edge], 0.5, `the scrim's ${edge} edge on the card's`);
-    }
+    expectTrue(
+      scrim.top <= whole.top && scrim.left <= whole.left && scrim.right >= whole.right &&
+        scrim.bottom >= whole.bottom,
+      "the scrim to reach every edge of the card",
+    );
     // The scrim fades in; what it dims with is read once that has ended.
     await Promise.all(overlay.getAnimations({ subtree: true }).map((motion) => motion.finished));
     const dim = getComputedStyle(overlay, "::before");
@@ -332,11 +334,5 @@ export const DialogDimsWholeCard: Story<SettingsDockArgs> = {
     );
     expectTrue(Number(dim.opacity) > 0, `the dim layer is seen, got opacity ${dim.opacity}`);
     expectEqual(dim.backdropFilter, "none", "the dialog scrim has no blur");
-    const clip = getComputedStyle(card);
-    expectEqual(clip.overflow, "hidden", "the card clips the scrim");
-    expectTrue(
-      Number.parseFloat(clip.borderTopLeftRadius) > 0,
-      `the card's top corners are rounded, got ${clip.borderTopLeftRadius}`,
-    );
   },
 };

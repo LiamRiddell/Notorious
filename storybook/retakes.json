@@ -2834,5 +2834,20 @@
     ],
     "reason": "New stories, whose first pictures the release took on Windows in both themes",
     "issue": 1825
+  },
+  {
+    "stories": [
+      "app-dialogs-what-a-dialog-dims--bar-grows",
+      "app-dialogs-what-a-dialog-dims--board-export",
+      "app-dialogs-what-a-dialog-dims--home-rename",
+      "app-dialogs-what-a-dialog-dims--maximized-bar",
+      "app-dialogs-what-a-dialog-dims--no-title-bar",
+      "app-dialogs-what-a-dialog-dims--palette-box",
+      "app-dialogs-what-a-dialog-dims--settings-dialog",
+      "app-dialogs-what-a-dialog-dims--sheet-box",
+      "app-dialogs-what-a-dialog-dims--title-bar-live"
+    ],
+    "reason": "New stories, whose first pictures the release took on Windows in both themes",
+    "issue": 4176
   }
 ]

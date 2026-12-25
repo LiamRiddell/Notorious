@@ -23,7 +23,10 @@ Deno.test("palette: no hand-written length, color or scrim", async () => {
 });
 
 Deno.test("palette: one top, one scrim, one radius, an enter and an exit", () => {
-  assertStringIncludes(OVERLAY_CSS, "padding: var(--overlay-top)");
+  assertStringIncludes(
+    OVERLAY_CSS,
+    "padding: calc(var(--overlay-top) - var(--window-cover-top, 0px))",
+  );
   assertStringIncludes(
     OVERLAY_CSS,
     "background: var(--scrim); backdrop-filter: blur(var(--blur-scrim))",
