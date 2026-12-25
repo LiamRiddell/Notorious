@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-sync",
-  "version": "0.35.51",
+  "version": "0.35.52",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",

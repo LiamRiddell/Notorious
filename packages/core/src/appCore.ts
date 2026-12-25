@@ -12,7 +12,6 @@ import {
   type BoardAuthorUndoView,
   type BoardRestoreView,
   type CommandCall,
-  MAX_OPERATIONS,
   MAX_THREAD_PAGE,
   MAX_THREAD_SUMMARY_BOARDS,
   type Playhead,
@@ -34,6 +33,7 @@ import { shippedNotes } from "./whatsNew.ts";
 import { startSolvePool } from "./solveStart.ts";
 import { writeResult } from "./writeResults.ts";
 import { isNothing, restoreView } from "./boardRestore.ts";
+import { planRuns } from "./planRuns.ts";
 import { authorUndoSteps } from "./boardAuthorUndo.ts";
 import {
   discardedBoard,
@@ -375,7 +375,9 @@ export class AppCore extends AppCoreBoards {
   }
 
   /**
-   * Runs a plan's commands as the person, at most MAX_OPERATIONS a change, each refused as
+   * Runs a plan's commands as the person, cut into runs the board takes, with the core vouching
+   * for the pictures and files they put back (`planRuns.ts`, ADR-0404 §2); a registry that cannot
+   * answer rejects before any of `calls` is sent. Each run is refused as
    * stale when a block it changes was changed after `plannedAt` (ADR-0172); answers why the
    * board refused one, or null when it took them all, and for a stale plan the change to wait
    * for. Agents' locks in the way are broken once, as a person may (the agent whose work goes
@@ -389,16 +391,16 @@ export class AppCore extends AppCoreBoards {
     note: string = DISCARD_NOTE,
     breakAgentLocks = true,
   ): Promise<{ refused: string | null; stale: number | null }> {
-    for (let start = 0; start < calls.length; start += MAX_OPERATIONS) {
-      const chunk = calls.slice(start, start + MAX_OPERATIONS);
+    const runs = await planRuns(this.vaultOfBoard(board)?.thread ?? null, calls);
+    for (const run of runs) {
       const view = await this.view(board);
-      let reply = await view.client.run(board, chunk, note, null, plannedAt);
+      let reply = await view.client.run(board, run.calls, note, null, plannedAt, run.grants);
       view.wrote(reply);
       if (breakAgentLocks && reply.type === "refused" && reply.code === "locked") {
         const agents = reply.locks.filter((lock) => lock.holder.kind === "agent");
         if (agents.length === reply.locks.length && agents.length > 0) {
           await view.client.breakLocks(board, agents.map((lock) => lock.block));
-          reply = await view.client.run(board, chunk, note, null, plannedAt);
+          reply = await view.client.run(board, run.calls, note, null, plannedAt, run.grants);
           view.wrote(reply);
         }
       }

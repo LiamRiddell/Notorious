@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.52 (2026-12-25)
+
+### Fixed
+
+- A deleted picture comes back when you restore a board, undo what an agent changed, or press Undo on an agent's turn. Before, the picture was refused and nothing else came back with it.
+
 ## 0.35.51 (2026-12-25)
 
 ### Fixed
