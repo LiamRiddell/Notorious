@@ -2974,8 +2974,22 @@ export interface ChangeCardProps extends Omit<NuiCommonProps, 'title'> {
   after?: string;
   /** The new line's result, right-aligned in the `result` color (e.g. `"$480.00"`). */
   result?: string;
-  /** `applied` (success badge), `proposed` (the assistant's colors, a `signal` Badge, waiting for a decision) or `undone` (the old line is back, the new one struck). Default `'applied'`. */
-  status?: 'applied' | 'proposed' | 'undone';
+  /** `applied` (success badge), `proposed` (the assistant's colors, a `signal` Badge, waiting for a decision), `undone` (the old line is back, the new one struck) or `none` (no badge, #4329 amendment, pending upstream). Default `'applied'`. */
+  status?: 'applied' | 'proposed' | 'undone' | 'none';
+  /** What the card compares (#4329 amendment, pending upstream). `sum`: one line of a note, highlighted. `words`: plain text of any length, each side under its name, nothing highlighted or struck, and `result` ignored; a side taller than six lines scrolls. A words card is about any block, so give it that block's `icon`: the default is a calculator. With neither text, `children` says what happened ("The sticky moved"). Default `'sum'`. */
+  format?: 'sum' | 'words';
+  /** Words form only: names the old text. Default `"Before"`. */
+  beforeLabel?: string;
+  /** Words form only: names the new text. Default `"After"`. */
+  afterLabel?: string;
+  /**
+   * Words form only: said in the old text's place while `before` is missing or blank, such as "The
+   * old text is on its way". That place keeps one height from then on, whatever arrives, so give
+   * each change its own React `key`, and give the card a width, which is not held. When the old
+   * text turns out to be empty or cannot be read, change the note to say so ("It was empty") and
+   * keep it set: without a note the place goes and the card gets shorter.
+   */
+  beforeNote?: string;
   /** Buttons under the diff. A string `"Keep|Undo"` or an array of strings becomes small kit Buttons, the first ink and the rest outline (at most 4); a node is used as it is. */
   actions?: React.ReactNode | string[] | string;
   /** A short muted note under the diff, such as the new Total. */

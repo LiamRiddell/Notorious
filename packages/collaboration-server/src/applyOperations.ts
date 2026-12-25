@@ -19,6 +19,7 @@ import {
   pulse,
   type RefusalCode,
 } from "@notorious/protocol";
+import { REFUSED_COMMAND } from "./commitMessage.ts";
 import { addedBlocks, type EditOf, namedBlock, OperationError } from "./operationBlocks.ts";
 import { PendingBoard } from "./pendingBoard.ts";
 
@@ -587,7 +588,7 @@ export function applyOperations(
       }
     });
   } catch (error) {
-    board.revertTo(mark, "reverted: a refused command");
+    board.revertTo(mark, REFUSED_COMMAND);
     if (error instanceof OperationError) throw error;
     if (error instanceof BoardError) {
       throw new OperationError(BOARD_CODES.get(error.problem) ?? "invalid", error.message);

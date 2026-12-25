@@ -9,6 +9,7 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { createRegistry } from "@notorious/commands";
+import { scaledLimit } from "#test-kit";
 import {
   agentCommands,
   ApiCatalog,
@@ -238,8 +239,10 @@ Deno.test("checker bounds: a check past its deadline refuses only its own script
     assertStringIncludes(refusalOf(slowAnswer), "took longer than");
     assert(!slowAnswer.ok && "errors" in slowAnswer);
     const elapsed = slowAt - started;
+    // The deadline is work (ADR-0723), so a busy computer takes longer over it: the most it may
+    // take on the clock stretches with the computer, the least does not.
     assert(
-      elapsed >= CHECKER_DEADLINE_MS - 50 && elapsed < CHECKER_DEADLINE_MS + 2_000,
+      elapsed >= CHECKER_DEADLINE_MS - 50 && elapsed < scaledLimit(CHECKER_DEADLINE_MS + 2_000),
       `${elapsed}`,
     );
     // The script waiting behind it goes to a fresh checker, not a refusal, and well before the
@@ -259,12 +262,29 @@ Deno.test("checker bounds: a check past its deadline refuses only its own script
   }
 });
 
+Deno.test("checker bounds: a script that waits for a busy computer past the deadline is answered, and one that gets no turn is told to be sent again (#4378)", async () => {
+  // In a process of its own: the deadline counts the whole process's time, and tests share one.
+  const probe = new URL("./standIns/starvedStripProbe.ts", import.meta.url);
+  const output = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "--no-check", "--node-modules-dir=manual", "--allow-read", fromFileUrl(probe)],
+  }).output();
+  const [waited, hung, next] = JSON.parse(new TextDecoder().decode(output.stdout));
+  assert(waited.passedMs > CHECKER_DEADLINE_MS, `waited ${waited.passedMs} ms`);
+  assertEquals(waited.answer.ok, true, JSON.stringify(waited));
+  // Its key pays for the work, not for the wait.
+  assert(waited.answer.checkMs < CHECKER_DEADLINE_MS / 2, `charged ${waited.answer.checkMs} ms`);
+  assertEquals(hung.answer.ok, false);
+  assertStringIncludes(hung.answer.busy ?? "", "the computer was busy: in 2500 ms");
+  assertStringIncludes(hung.answer.busy ?? "", "nothing ran; send it again");
+  assertEquals(next.answer.ok, true, "the script behind it was not checked");
+});
+
 Deno.test("checker bounds: two checkers that will not stop mean no third is started", async () => {
   forgetRunaways();
   const stripper = new CheckerStripper(HEAVY_CHECKER);
   try {
     assert((await stripper.strip("warm", "")).ok);
-    // Each of these holds its checker's thread for 6 s: past the 2 s deadline, and past the grace
+    // Each of these works on its checker's thread for 6 s: past the 2 s deadline, and past the grace
     // a stop gives, so each checker is counted a runaway (ADR-0451).
     assertStringIncludes(refusalOf(await stripper.strip("slow:6000", "", "a")), "took longer than");
     assertStringIncludes(refusalOf(await stripper.strip("slow:6000", "", "b")), "took longer than");

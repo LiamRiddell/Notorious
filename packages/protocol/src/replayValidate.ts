@@ -9,6 +9,8 @@
 import { check, fieldsOf, type Schema, text } from "@notorious/validation";
 import {
   REPLAY_AUTHOR_UNDONE_REPLY,
+  REPLAY_CHANGED_REPLY,
+  REPLAY_CHANGED_REQUEST,
   REPLAY_CLOSE_REQUEST,
   REPLAY_CLOSED_REPLY,
   REPLAY_COMPARE_REQUEST,
@@ -45,6 +47,7 @@ const REQUESTS: ReadonlyMap<string, Schema<ReplayRequest>> = new Map<
   ["replay.discard", REPLAY_DISCARD_REQUEST],
   ["replay.restore", REPLAY_RESTORE_REQUEST],
   ["replay.undoAuthor", REPLAY_UNDO_AUTHOR_REQUEST],
+  ["replay.changed", REPLAY_CHANGED_REQUEST],
   ["replay.close", REPLAY_CLOSE_REQUEST],
 ]);
 
@@ -59,6 +62,7 @@ const REPLIES: ReadonlyMap<string, Schema<ReplayReply>> = new Map<string, Schema
   ["replay.discarded", REPLAY_DISCARDED_REPLY],
   ["replay.restored", REPLAY_RESTORED_REPLY],
   ["replay.authorUndone", REPLAY_AUTHOR_UNDONE_REPLY],
+  ["replay.changed", REPLAY_CHANGED_REPLY],
   ["replay.superseded", REPLAY_SUPERSEDED_REPLY],
   ["replay.closed", REPLAY_CLOSED_REPLY],
 ]);

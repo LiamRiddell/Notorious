@@ -4,6 +4,7 @@ import { check } from "@notorious/validation";
 import {
   isReplayRequestType,
   MAX_BOARD_TAGS,
+  MAX_CHANGED_PAGE,
   MAX_DISCARD_CALLS,
   MAX_LAYER_NAME,
   MAX_REPLAY_ARCHIVE_PIECES,
@@ -21,6 +22,17 @@ import {
 const BOARD = "01JB8Q00000000000000000BEN";
 
 const REQUESTS: ReplayRequest[] = [
+  {
+    type: "replay.changed",
+    id: 10,
+    state: new Uint8Array([1]),
+    point: { heads: ["4@18446744073709551615"], at: 1 },
+    until: null,
+    taken: 2,
+    self: { kind: "person", name: "Sam" },
+    from: 0,
+    count: MAX_CHANGED_PAGE,
+  },
   { type: "replay.open", id: 1, session: "r1", board: BOARD, state: new Uint8Array([1]) },
   {
     type: "replay.open",
@@ -140,6 +152,27 @@ const REPLIES: ReplayReply[] = [
     changed: [],
   },
   { type: "replay.closed", id: 6, session: "r1" },
+  { type: "replay.changed", id: 11, answer: "unknown" },
+  { type: "replay.changed", id: 12, answer: "older" },
+  {
+    type: "replay.changed",
+    id: 13,
+    answer: {
+      rows: [{
+        id: "block:n1:agent:Research",
+        writer: { kind: "agent", name: "Research" },
+        of: "block",
+        item: "n1",
+        kinds: ["changed", "moved"],
+        at: 3,
+        note: null,
+      }],
+      total: 1,
+      writers: [{ writer: { kind: "agent", name: "Research" }, rows: 1 }],
+      point: { heads: ["9@1"], at: 4 },
+      unplaced: 0,
+    },
+  },
   {
     type: "replay.discarded",
     id: 7,
@@ -171,7 +204,7 @@ Deno.test("replay protocol: every request and reply reads back as it was sent", 
 
 Deno.test("replay protocol: every message is plain data that survives JSON", () => {
   // The two openings carry bytes, which go to the worker as bytes, not JSON.
-  for (const message of [...REQUESTS.slice(2), ...REPLIES]) {
+  for (const message of [...REQUESTS.slice(3), ...REPLIES]) {
     const copy: unknown = JSON.parse(JSON.stringify(message));
     assertEquals(copy, message);
   }
@@ -518,5 +551,42 @@ Deno.test("replay protocol: a discard's reactor and the reactions it left out re
     }, { ...plan, reactionsLeftOut: "1" }]
   ) {
     assertEquals(parseReplayReply(value).ok, false);
+  }
+});
+
+Deno.test("replay protocol: a list of changes is asked for within its limits, or refused", () => {
+  const asked = {
+    type: "replay.changed",
+    id: 1,
+    state: new Uint8Array([1]),
+    point: { heads: ["1@2"], at: 0 },
+    until: null,
+    taken: 0,
+    self: { kind: "person", name: "Sam" },
+    from: 0,
+    count: 1,
+  };
+  assert(parseReplayRequest(asked).ok);
+  assert(parseReplayRequest({ ...asked, point: null }).ok, "the present point alone");
+  // Each of these changes one field of a request that is otherwise good.
+  const refused: Record<string, unknown>[] = [
+    { count: 0 },
+    { count: MAX_CHANGED_PAGE + 1 },
+    { from: -1 },
+    { from: 0.5 },
+    { taken: Number.NaN },
+    { state: new Uint8Array() },
+    { state: "bytes" },
+    { point: { heads: [], at: 0 } },
+    { until: { heads: ["1@2", "3@2"], at: 0 } },
+    { self: { kind: "plugin", name: "Sam" } },
+    { self: null },
+  ];
+  for (const change of refused) {
+    assert(!parseReplayRequest({ ...asked, ...change }).ok, JSON.stringify(change));
+  }
+  for (const word of PROTOTYPE_WORDS) {
+    assert(!parseReplayRequest({ ...asked, point: { heads: [word], at: 0 } }).ok, word);
+    assert(!parseReplayReply({ type: "replay.changed", id: 1, answer: word }).ok, word);
   }
 });

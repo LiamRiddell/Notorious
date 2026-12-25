@@ -17,7 +17,14 @@
  *   PEERS -->|yes| CRDT["imported"]
  * ```
  */
-import { CrdtDocument, CrdtError, isPeerOf, writerTag, writerTagText } from "@notorious/model";
+import {
+  type ChangeReach,
+  CrdtDocument,
+  CrdtError,
+  isPeerOf,
+  writerTag,
+  writerTagText,
+} from "@notorious/model";
 import { StorageExistsError, StorageMissingError, type VaultStorage } from "@notorious/storage";
 import {
   type DeviceKey,
@@ -197,27 +204,33 @@ export class VaultTrust {
   };
 
   /**
-   * Why a chunk read from `changes/<replica>/` of `folder` is refused, or null when it counts.
+   * Why a chunk read from `changes/<replica>/` of `folder` is refused, or null when it counts,
+   * with what its changes reach once the signature let them be read.
    */
   async chunkProblem(
     folder: string,
     replica: string,
     number: number,
     chunk: ChunkFile,
-  ): Promise<FileProblem | null> {
+  ): Promise<{ readonly problem: FileProblem | null; readonly reach: ChangeReach | null }> {
     const device = this.#ledger.device(replica);
-    if (device === undefined) return "unknown_signer";
+    if (device === undefined) return { problem: "unknown_signer", reach: null };
     const signed = chunkSignedBytes(folder, chunk.header);
-    if (!(await verifyWith(device.key, signed, chunk.signature))) return "bad_signature";
-    if (!this.#ledger.acceptsChunk(replica, folder, number)) return "revoked_signer";
-    let peers: string[];
+    if (!(await verifyWith(device.key, signed, chunk.signature))) {
+      return { problem: "bad_signature", reach: null };
+    }
+    if (!this.#ledger.acceptsChunk(replica, folder, number)) {
+      return { problem: "revoked_signer", reach: null };
+    }
+    let reach: ChangeReach;
     try {
-      peers = CrdtDocument.peersOf(chunk.payload);
+      reach = CrdtDocument.reachOf(chunk.payload);
     } catch (error) {
       if (!(error instanceof CrdtError)) throw error;
-      return null;
+      return { problem: null, reach: null };
     }
-    return peers.every((peer) => isPeerOf(peer, replica)) ? null : "foreign_peer";
+    const own = reach.peers.every((peer) => isPeerOf(peer, replica));
+    return { problem: own ? null : "foreign_peer", reach };
   }
 
   /**

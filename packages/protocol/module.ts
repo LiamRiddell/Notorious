@@ -514,6 +514,7 @@ export * from "./src/flip.ts";
 export { BLOCK_AUTHOR, type BlockAuthor } from "./src/blockAuthor.ts";
 export { BLOCK_STAMP, type BlockStamp } from "./src/blockStamp.ts";
 export { BLOCK_VOTES, MAX_VOTES } from "./src/blockVotes.ts";
+export * from "./src/boardPoint.ts";
 export {
   MAX_DOTS,
   MAX_DOTS_PER_BLOCK,

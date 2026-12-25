@@ -21,6 +21,8 @@
  *   Core->>History: replay.compare (two playheads)
  *   History-->>Core: replay.compared (added, removed, moved, changed)
  *   Core->>History: replay.close
+ *   Core->>History: replay.changed (history bytes, a point), with no session
+ *   History-->>Core: replay.changed (what others changed since)
  * ```
  */
 import {
@@ -63,6 +65,13 @@ import { LOCK_OWNER } from "./blockLock.ts";
 import { BLOCK_AUTHOR } from "./blockAuthor.ts";
 import { BLOCK_STAMP } from "./blockStamp.ts";
 import { BLOCK_VOTES } from "./blockVotes.ts";
+import {
+  BOARD_POINT,
+  CHANGED_PAGE,
+  CHANGED_WRITER,
+  MAX_CHANGED_PAGE,
+  MAX_CHANGED_ROWS,
+} from "./boardPoint.ts";
 import { CONNECTOR_ANCHOR, FREE_END } from "./connectorAnchor.ts";
 import { CONNECTOR_STYLE } from "./connectorStyle.ts";
 import { CONNECTOR_LABELS } from "./connectorLabel.ts";
@@ -570,6 +579,30 @@ export const REPLAY_UNDO_AUTHOR_REQUEST = object({
 export type ReplayUndoAuthorRequest = Infer<typeof REPLAY_UNDO_AUTHOR_REQUEST>;
 
 /**
+ * List what others changed on a board since a point (ADR-0712), from a copy of the board, with no
+ * session: the copy is read once and let go. With no `point` the answer is the board's present
+ * point and no rows. `until` is the point the first page was read at, so later pages agree with
+ * it; null for the present. `taken` is the time just before the board was read, for the point the
+ * answer gives. `self` is the caller, whose own changes are left out.
+ */
+export const REPLAY_CHANGED_REQUEST = object({
+  type: literal("replay.changed"),
+  id: MESSAGE_ID,
+  state: bytes({ min: 1, max: MAX_REPLAY_BYTES }),
+  point: nullable(BOARD_POINT),
+  until: nullable(BOARD_POINT),
+  taken: number({ min: 0, max: Number.MAX_SAFE_INTEGER, whole: true }),
+  self: CHANGED_WRITER,
+  from: number({ min: 0, max: MAX_CHANGED_ROWS, whole: true }),
+  count: number({ min: 1, max: MAX_CHANGED_PAGE, whole: true }),
+});
+
+/**
+ * List what others changed on a board since a point.
+ */
+export type ReplayChangedRequest = Infer<typeof REPLAY_CHANGED_REQUEST>;
+
+/**
  * Every request the history worker takes, besides the core's pings.
  */
 export type ReplayRequest =
@@ -580,6 +613,7 @@ export type ReplayRequest =
   | ReplayDiscardRequest
   | ReplayRestoreRequest
   | ReplayUndoAuthorRequest
+  | ReplayChangedRequest
   | ReplayCloseRequest;
 
 /**
@@ -861,6 +895,21 @@ export const REPLAY_CLOSED_REPLY = object({
 export type ReplayClosedReply = Infer<typeof REPLAY_CLOSED_REPLY>;
 
 /**
+ * What others changed since a point: one page, or why there is none. `unknown` is a point the
+ * board does not hold, and `older` one from before the history a thinned board still keeps.
+ */
+export const REPLAY_CHANGED_REPLY = object({
+  type: literal("replay.changed"),
+  id: MESSAGE_ID,
+  answer: union([CHANGED_PAGE, oneOf(["unknown", "older"])]),
+});
+
+/**
+ * What others changed since a point: one page, or why there is none.
+ */
+export type ReplayChangedReply = Infer<typeof REPLAY_CHANGED_REPLY>;
+
+/**
  * Every reply the history worker sends, besides pongs and error replies.
  */
 export type ReplayReply =
@@ -872,4 +921,5 @@ export type ReplayReply =
   | ReplayDiscardedReply
   | ReplayRestoredReply
   | ReplayAuthorUndoneReply
+  | ReplayChangedReply
   | ReplayClosedReply;

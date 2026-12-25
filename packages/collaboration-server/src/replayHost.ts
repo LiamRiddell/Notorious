@@ -21,7 +21,13 @@
  *   SLOT -->|"replaced"| SUPERSEDED["replay.superseded"]
  * ```
  */
-import { BoardHistoryReader, CrdtError, SchemaError } from "@notorious/model";
+import {
+  BoardHistoryReader,
+  CrdtDocument,
+  CrdtError,
+  readSchema,
+  SchemaError,
+} from "@notorious/model";
 import {
   type ErrorReply,
   errorReply,
@@ -30,11 +36,13 @@ import {
   parseReplayRequest,
   type Playhead,
   type Reactor,
+  type ReplayChangedRequest,
   type ReplayOpenRequest,
   type ReplayReply,
   type ReplayRequest,
   type ReplayUndoAuthorRequest,
 } from "@notorious/protocol";
+import { changedSince } from "./changedSince.ts";
 import { ReplayIndex } from "./replayIndex.ts";
 import { changesBeforeStart, isThinned } from "./replayStart.ts";
 import { ReplaySession } from "./replaySession.ts";
@@ -140,9 +148,14 @@ export class ReplayHost {
   }
 
   #handle(request: ReplayRequest): void {
-    // Open and close need no ready session; every other request does, and a seek waits its turn.
+    // Open and close need no ready session, and a list of changes has none; every other request
+    // does, and a seek waits its turn.
     if (request.type === "replay.open") {
       this.#open(request);
+      return;
+    }
+    if (request.type === "replay.changed") {
+      this.#changed(request);
       return;
     }
     const entry = this.#sessions.get(request.session);
@@ -276,6 +289,28 @@ export class ReplayHost {
       layersLeftOut: [...plan.layersLeftOut],
       groups: [...plan.groups],
     });
+  }
+
+  /**
+   * Answers what others changed on a board since a point (ADR-0712). The copy it is sent is read
+   * once and freed: no session is opened, and nothing is kept for the next one.
+   */
+  #changed(request: ReplayChangedRequest): void {
+    const document = CrdtDocument.create();
+    try {
+      document.import(request.state);
+      readSchema(document);
+      this.#post({
+        type: "replay.changed",
+        id: request.id,
+        answer: changedSince(document, request),
+      });
+    } catch (error) {
+      if (!(error instanceof CrdtError) && !(error instanceof SchemaError)) throw error;
+      this.#refuse(request.id, `the board's history could not be read: ${error.message}`);
+    } finally {
+      document.free();
+    }
   }
 
   #refuse(id: number, message: string): void {

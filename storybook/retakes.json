@@ -2716,6 +2716,25 @@
   },
   {
     "stories": [
+      "kit-change-card--words",
+      "kit-change-card--old-words-late",
+      "kit-change-card--move",
+      "kit-change-card--long-text",
+      "kit-change-card--markup-is-words"
+    ],
+    "reason": "New stories: the change card shows the plain text of a block before and after a change, holds a place for an old text still being read, says a sticky moved, scrolls a long text and shows markup as words; first pictures, viewed in both themes",
+    "issue": 4329
+  },
+  {
+    "stories": [
+      "kit-place-mark--removed-place",
+      "kit-place-mark--keyboard"
+    ],
+    "reason": "New stories: a dashed outline stands on the place of a removed block, its line as wide at every size; first pictures, viewed in both themes",
+    "issue": 4329
+  },
+  {
+    "stories": [
       "app-change-rows--arrow-keys",
       "app-change-rows--long-name",
       "kit-change-row--focus",
@@ -2739,5 +2758,18 @@
     ],
     "reason": "New stories: the row for a change, the line for a writer and the pill that offers the list, in every state at the narrowest panel's width, and ten rows in the app's list; first pictures, viewed in both themes",
     "issue": 4328
+  },
+  {
+    "stories": [
+      "kit-change-card--long-text",
+      "kit-change-card--markup-is-words",
+      "kit-change-card--move",
+      "kit-change-card--old-words-late",
+      "kit-change-card--words",
+      "kit-place-mark--keyboard",
+      "kit-place-mark--removed-place"
+    ],
+    "reason": "New stories, whose first pictures the release took on Windows in both themes",
+    "issue": 4378
   }
 ]

@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { Board } from "@notorious/model";
+import { Board, CrdtDocument } from "@notorious/model";
 import { ProtocolError, WorkerChannel } from "@notorious/protocol";
 import { HISTORY_WORKER_URL, ReplayClient, writeCommitMessage } from "../module.ts";
 import { randomHistory } from "./replayFixture.ts";
@@ -164,6 +164,150 @@ Deno.test("history worker: plans taking a thread's work back, and the plan reads
     // A thread id outside its pattern, and a session not open, are refused by name.
     await assertRejects(() => client.discard("r1", "<script>"), ProtocolError, "thread");
     await assertRejects(() => client.discard("r2", "t-scout"), ProtocolError, "not open");
+  } finally {
+    channel.close();
+  }
+});
+
+Deno.test("history worker: lists what others changed since a point, and the caller keeps its bytes", async () => {
+  const channel = await start();
+  const client = new ReplayClient(channel);
+  try {
+    const board = Board.create();
+    // The point is the empty board, so the one note Ana adds next is all there is to list.
+    const question = {
+      point: { heads: board.document.frontiers(), at: 0 },
+      until: null,
+      taken: 1,
+      self: { kind: "person", name: "Sam" },
+      from: 0,
+      count: 200,
+    } as const;
+    board.addBlock({ id: "n1", kind: "note", x: 1, y: 2, w: 10, h: 10 });
+    const ana = { kind: "person", name: "Ana" } as const;
+    board.commit(writeCommitMessage(ana, "a new idea", null, 1));
+    const bytes = board.document.exportSnapshot();
+    const answer = await client.changed(bytes, question);
+    assert(typeof answer === "object");
+    assertEquals(answer.rows.map((row) => [row.id, row.kinds, row.note]), [
+      ["block:n1:person:Ana", ["added"], "a new idea"],
+    ]);
+    assert(bytes.byteLength > 0, "the bytes were copied, not taken");
+    const other = { ...question, point: { heads: ["1@2"], at: 0 } };
+    assertEquals(await client.changed(bytes, other), "unknown");
+    await assertRejects(
+      () => client.changed(new Uint8Array([1, 2]), question),
+      ProtocolError,
+      "could not be read",
+    );
+  } finally {
+    channel.close();
+  }
+});
+
+/**
+ * What Sam asks of a board since `heads`, or its present point when that is null.
+ */
+function samAsks(heads: string[] | null) {
+  return {
+    point: heads === null ? null : { heads, at: 0 },
+    until: null,
+    taken: 1,
+    self: { kind: "person", name: "Sam" },
+    from: 0,
+    count: 200,
+  } as const;
+}
+
+/**
+ * A board with the note `n1` on it.
+ */
+function boardWithNote(): Board {
+  const board = Board.create();
+  board.addBlock({ id: "n1", kind: "note", x: 1, y: 2, w: 10, h: 10 });
+  board.commit();
+  return board;
+}
+
+/**
+ * Moves the note as Ana, on a device whose clock reads `now` in milliseconds.
+ */
+function anaMoves(board: Board, now: number): void {
+  const clock = Date.now;
+  Date.now = () => now;
+  try {
+    board.moveBlock("n1", 900, 900);
+    board.commit(writeCommitMessage({ kind: "person", name: "Ana" }, null, null, 1));
+  } finally {
+    Date.now = clock;
+  }
+}
+
+/**
+ * What device `index` wrote on its own copy of the board in `start`, unseen by the others.
+ */
+function editApart(start: Uint8Array, index: number): Uint8Array {
+  const document = CrdtDocument.create();
+  document.import(start);
+  const before = document.version();
+  const board = Board.open(document);
+  board.moveBlock("n1", index + 5, 5);
+  board.commit();
+  return document.exportSince(before);
+}
+
+Deno.test("history worker: a change stamped with a time no list can carry is listed with none", async () => {
+  const channel = await start();
+  const client = new ReplayClient(channel);
+  try {
+    // The first is the first whole second past 2^53 milliseconds (#837). The last is an ordinary
+    // time, later than the board, since Loro never stamps a change before the one it follows.
+    for (const [now, at] of [[9007199254741000, 0], [1e18, 0], [4e12, 4e12]] as const) {
+      const board = boardWithNote();
+      const point = board.document.frontiers();
+      anaMoves(board, now);
+      const answer = await client.changed(board.document.exportSnapshot(), samAsks(point));
+      assert(typeof answer === "object");
+      assertEquals(
+        answer.rows.map((row) => [row.id, row.kinds, row.at]),
+        [["block:n1:person:Ana", ["moved"], at]],
+        String(now),
+      );
+    }
+  } finally {
+    channel.close();
+  }
+});
+
+Deno.test("history worker: a board many devices wrote on apart gives a point it takes back", async () => {
+  const channel = await start();
+  const client = new ReplayClient(channel);
+  try {
+    // Each device writes on its own copy, so the board has a head for each. The point the first
+    // look gives is asked about twice: with nothing written since, and after Ana moved the note.
+    for (const devices of [2, 65, 500]) {
+      const board = boardWithNote();
+      const shared = board.document.exportSnapshot();
+      board.document.importBatch(
+        Array.from({ length: devices }, (_, index) => editApart(shared, index)),
+      );
+      const first = await client.changed(board.document.exportSnapshot(), samAsks(null));
+      assert(typeof first === "object");
+      assertEquals(first.point.heads.length, devices);
+      const same = await client.changed(
+        board.document.exportSnapshot(),
+        samAsks(first.point.heads),
+      );
+      assert(typeof same === "object");
+      assertEquals([same.total, same.point.heads.length], [0, devices]);
+      anaMoves(board, 4e12);
+      const later = await client.changed(
+        board.document.exportSnapshot(),
+        samAsks(first.point.heads),
+      );
+      assert(typeof later === "object");
+      assertEquals(later.rows.map((row) => row.id), ["block:n1:person:Ana"], `${devices} heads`);
+    }
   } finally {
     channel.close();
   }

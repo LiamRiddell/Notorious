@@ -195,6 +195,31 @@ Deno.test("signing: a chunk holding a change from another device's peer is refus
   });
 });
 
+Deno.test("signing: opening a board reads the header of each edit file once", async () => {
+  await withVault(async (_folder, storage) => {
+    const { id, store, board } = await createBoard(storage, REPLICA_A);
+    for (const block of ["a", "b", "c"]) {
+      board.addBlock({ id: block, kind: "note", x: 0, y: 0, w: 10, h: 10 });
+      await store.save();
+    }
+    // The snapshot covers every edit file, so opening also asks whether it holds the newest one.
+    await compactDocument(store, 1);
+    const reachOf = CrdtDocument.reachOf;
+    const read: number[] = [];
+    CrdtDocument.reachOf = (bytes) => {
+      read.push(bytes.byteLength);
+      return reachOf(bytes);
+    };
+    try {
+      const opened = await openBoard(storage, id, REPLICA_A);
+      assertEquals([...opened.board.blocks().keys()].sort(), ["a", "b", "c"]);
+    } finally {
+      CrdtDocument.reachOf = reachOf;
+    }
+    assertEquals(read.length, 1, "the newest covered edit file, read once for both questions");
+  });
+});
+
 Deno.test("signing: a reused peer id is refused on every device, which end in the same state", async () => {
   await withVault(async (folder, owner) => {
     const bStorage = await joinAs(folder, owner, PHONE);
@@ -206,7 +231,7 @@ Deno.test("signing: a reused peer id is refused on every device, which end in th
     const session = () => 77;
     const honest = editAs(state, REPLICA_A, "honest", session).update;
     const forged = editAs(state, REPLICA_A, "forged", session).update;
-    assertEquals(CrdtDocument.peersOf(honest), CrdtDocument.peersOf(forged));
+    assertEquals(CrdtDocument.reachOf(honest).peers, CrdtDocument.reachOf(forged).peers);
     const documentFolder = boardFolder(id);
     await forgeChunk(owner, documentFolder, REPLICA_A, 2, honest, LAPTOP.seed);
     await forgeChunk(bStorage, documentFolder, REPLICA_B, 1, forged, PHONE.seed);
@@ -502,7 +527,7 @@ Deno.test("signing: a vault made before devices signed is refused by name before
 Deno.test("writers: peers carry their replica's tag, and nothing else does", () => {
   const document = CrdtDocument.create(REPLICA_A);
   Board.create(document).addBlock({ id: "n1", kind: "note", x: 0, y: 0, w: 1, h: 1 });
-  const [peer] = CrdtDocument.peersOf(document.exportSince(null));
+  const [peer] = CrdtDocument.reachOf(document.exportSince(null)).peers;
   assertEquals(peerTag(present(peer)), writerTag(REPLICA_A));
   assert(writerTag(REPLICA_A) !== writerTag(REPLICA_B));
   for (

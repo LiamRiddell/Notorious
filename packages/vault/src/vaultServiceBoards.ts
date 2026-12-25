@@ -100,8 +100,9 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   }
 
   /**
-   * Loads a board for the board worker: its whole state as a snapshot, which an
-   * empty document can read whether or not the board's history was thinned (ADR-0064).
+   * Loads a board for the board worker: its whole state as a snapshot, history included, which an
+   * empty document can read whether or not the board's history was thinned (ADR-0064). As update
+   * bytes the same board costs many times more to write here and to read there (ADR-0712).
    */
   async loadBoard(board: string): Promise<Uint8Array> {
     this.assertBoard(board);

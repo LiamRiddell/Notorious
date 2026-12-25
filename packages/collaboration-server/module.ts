@@ -155,6 +155,7 @@ export {
   threadOf,
   writeCommitMessage,
 } from "./src/commitMessage.ts";
+export { type ChangedQuestion, changedSince } from "./src/changedSince.ts";
 export {
   lastAtOrBefore,
   spliceBetween,

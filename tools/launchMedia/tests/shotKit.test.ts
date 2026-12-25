@@ -1,10 +1,13 @@
 /**
  * @module
  * Tests of the pointer the launch recordings draw: its tip is where the mouse is, and it stays
- * there while a button is held, during a drag too.
+ * there while a button is held, during a drag too. And where a control to press is, also when it is
+ * drawn again while looked at.
  */
-import { assert, assertEquals } from "@std/assert";
-import { CURSOR_SCRIPT } from "../shotKit.ts";
+import { assert, assertEquals, assertRejects } from "@std/assert";
+import { IOError } from "@notorious/validation/errors";
+import type { MediaLocator } from "../playwrightLoader.ts";
+import { CURSOR_SCRIPT, middleOf } from "../shotKit.ts";
 
 /**
  * An element of the small page the script runs in: the styles set on it and the one child its
@@ -78,4 +81,36 @@ Deno.test("CURSOR_SCRIPT: the arrow's tip is on the mouse and is the point a pre
   assert(x !== undefined && y !== undefined);
   assert(pointer.style["cssText"]?.includes(`left:-${x}px;top:-${y}px;`));
   assert(pointer.firstElementChild.style["cssText"]?.includes(`transform-origin:${x}px ${y}px`));
+});
+
+/**
+ * A control with no place on the page for its first `without` looks, as one that is drawn again has.
+ */
+function control(without: number): MediaLocator {
+  let looks = 0;
+  const self: MediaLocator = {
+    boundingBox: () =>
+      Promise.resolve(looks++ < without ? null : { x: 10, y: 20, width: 40, height: 8 }),
+    click: () => Promise.resolve(),
+    waitFor: () => Promise.resolve(),
+    first: () => self,
+    count: () => Promise.resolve(1),
+  };
+  return self;
+}
+
+Deno.test("pointing: the middle of a control", async () => {
+  assertEquals(await middleOf(control(0)), { x: 30, y: 24 });
+});
+
+Deno.test("pointing: a control that is drawn again is looked for again", async () => {
+  assertEquals(await middleOf(control(3)), { x: 30, y: 24 });
+});
+
+Deno.test("pointing: a control that never has a place fails by saying so", async () => {
+  await assertRejects(
+    () => middleOf(control(Infinity), 120),
+    IOError,
+    "the control to press has no place on the page",
+  );
 });

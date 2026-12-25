@@ -9,7 +9,10 @@ import { BoardWorkerRestarted } from "./boardPool.ts";
 import { ArgumentError, fallbackWhenExpected } from "@notorious/validation/errors";
 import { type ContentAddInput, type FoundHits } from "@notorious/commands";
 import {
+  type BoardPoint,
   type Bring,
+  type ChangedPage,
+  type ChangedWriter,
   type CommandCall,
   type EditLeasePhase,
   type Floating,
@@ -55,6 +58,7 @@ import { READ_ONLY_MESSAGES } from "./boardReadOnly.ts";
 import {
   BOARD_WORKER_RESTARTED,
   boardMissing,
+  pointNotHeld,
   type ThreadPost,
   type WriteResult,
 } from "./appCoreTypes.ts";
@@ -390,6 +394,32 @@ export abstract class AppCoreBoards extends AppCoreAgents {
       return Promise.reject(new ReplayRefusal("refused", "no open vault holds that board"));
     }
     return this.replay.open(board, vault.id, () => vault.thread.boardHistory(board));
+  }
+
+  /**
+   * One page of what others than `caller` changed on a board since `point`, newest first
+   * (ADR-0712). With no point the answer holds the present one and no rows, which is how a caller
+   * gets its first. Each later page passes the first page's `point` as `until`, so the pages
+   * agree while others write. The board is one of the vault `vault`, or of the one on screen for
+   * null, loaded or not; a point it does not hold is refused, never answered with an empty list.
+   */
+  async changedSince(
+    board: string,
+    point: BoardPoint | null,
+    page: { readonly until: BoardPoint | null; readonly from: number; readonly count: number },
+    caller: ChangedWriter,
+    vault: string | null = null,
+  ): Promise<ChangedPage> {
+    const attached = this.vaultIn(vault);
+    if (!attached.has(board)) throw boardMissing("no such board");
+    const { until, from, count } = page;
+    const answer = await this.replay.changedSince(
+      attached.id,
+      () => attached.thread.boardHistory(board),
+      { point, until, self: caller, from, count },
+    );
+    if (typeof answer === "string") throw pointNotHeld(answer);
+    return answer;
   }
 
   /**

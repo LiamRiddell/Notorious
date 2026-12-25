@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
-import { Board, generateBoard } from "@notorious/model";
+import { Board, CrdtDocument, generateBoard } from "@notorious/model";
 import {
+  type BoardPoint,
   type ErrorReply,
   MAX_REPLAY_SESSIONS,
   parseReplayReply,
@@ -267,4 +268,62 @@ Deno.test("replay host: plans an author's undo on a ready session, and refuses o
   const late = replies.at(-1);
   assert(late?.type === "replay.authorUndone" && late.clamped && late.calls.length === 0);
   assertEquals(late.span, 0);
+});
+
+/**
+ * Asks what others changed on a board since `point`, as Sam.
+ */
+function changed(id: number, state: Uint8Array, point: BoardPoint | null) {
+  const self = { kind: "person", name: "Sam" };
+  return {
+    type: "replay.changed",
+    id,
+    state,
+    point,
+    until: null,
+    taken: 7,
+    self,
+    from: 0,
+    count: 200,
+  };
+}
+
+Deno.test("replay host: lists what others changed at once, and opens no session for it", () => {
+  const { host, replies, drain } = manualHost();
+  const board = Board.create();
+  host.receive(changed(1, board.document.exportSnapshot(), null), 1);
+  const now = replies.shift();
+  assert(now?.type === "replay.changed" && typeof now.answer === "object");
+  assertEquals(now.answer.point, { heads: board.document.frontiers(), at: 7 });
+  assertEquals(now.answer.rows, []);
+  board.addBlock({ id: "n1", kind: "note", x: 0, y: 0, w: 10, h: 10 });
+  board.commit("someone else's");
+  const bytes = board.document.exportSnapshot();
+  // More lists than there may be sessions: none of them is counted as one.
+  for (let id = 2; id < MAX_REPLAY_SESSIONS + 4; id++) {
+    host.receive(changed(id, bytes, now.answer.point), id);
+    const reply = replies.shift();
+    assert(reply?.type === "replay.changed" && typeof reply.answer === "object");
+    assertEquals(reply.id, id);
+    assertEquals(reply.answer.rows.map((row) => row.id), ["block:n1:"]);
+    assert(parseReplayReply(reply).ok, "the list reads back through the validator");
+  }
+  host.receive(open("r1", bytes, 90), 90);
+  drain();
+  assertEquals(replies.map((reply) => reply.type), ["replay.opened"]);
+});
+
+Deno.test("replay host: a list of a point or board it cannot read is refused by name", () => {
+  const { host, replies } = manualHost();
+  const state = Board.create().document.exportSnapshot();
+  host.receive(changed(1, state, { heads: ["5@1"], at: 0 }), 1);
+  assertEquals(replies.shift(), { type: "replay.changed", id: 1, answer: "unknown" });
+  host.receive(changed(2, new Uint8Array([9, 9, 9]), null), 2);
+  host.receive(changed(3, CrdtDocument.create().exportSnapshot(), null), 3);
+  host.receive({ ...changed(4, state, null), count: 0 }, 4);
+  const errors = replies.filter((reply): reply is ErrorReply => reply.type === "error");
+  assertEquals(errors.map((reply) => reply.id), [2, 3, 4]);
+  assert(errors[0]?.message.includes("could not be read"));
+  assert(errors[1]?.message.includes("not a board"));
+  assert(errors[2]?.message.includes("count"));
 });

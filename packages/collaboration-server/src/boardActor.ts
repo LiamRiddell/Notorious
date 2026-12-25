@@ -34,7 +34,7 @@ import { readViews } from "./readViews.ts";
 import { applyBring } from "./bringPlans.ts";
 import { changeMessages } from "./changeParts.ts";
 import { gateFloating } from "./floatingGate.ts";
-import { stepOf, writeCommitMessage } from "./commitMessage.ts";
+import { REFUSED_VOTE, stepOf, writeCommitMessage } from "./commitMessage.ts";
 import { storedLockReason } from "./editLease.ts";
 import { AGENT_IDLE_MS, LockTable } from "./locks.ts";
 import { commitOf, OWN_SESSION } from "./commits.ts";
@@ -321,7 +321,7 @@ export class BoardActor extends BoardActorChanges {
     try {
       for (const [block, count] of counts) this.board.setVotes(block, count);
     } catch (error) {
-      this.board.revertTo(mark, "reverted: a refused vote");
+      this.board.revertTo(mark, REFUSED_VOTE);
       throw error;
     }
     this.board.commit(writeCommitMessage(author, note, thread, step.step));

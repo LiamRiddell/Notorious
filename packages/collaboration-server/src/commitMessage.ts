@@ -33,6 +33,17 @@ export interface CommitAuthorship {
 }
 
 /**
+ * The message of the change that puts a board back after a command was refused halfway. The
+ * edits it undoes come directly before it with no message, and a list of changes leaves both out.
+ */
+export const REFUSED_COMMAND = "reverted: a refused command";
+
+/**
+ * The message of the change that puts a board back after a vote was refused halfway.
+ */
+export const REFUSED_VOTE = "reverted: a refused vote";
+
+/**
  * The longest message read. A board actor's messages are far shorter; Loro keeps up to 1,000
  * characters of one (crdt.ts).
  */

@@ -20,6 +20,7 @@ import { FormatError } from "@notorious/validation/errors";
 import { UNAVAILABLE_PATCHES } from "./kitUnavailablePatches.ts";
 import { SEGMENTED_UNAVAILABLE_PATCHES } from "./kitSegmentedPatches.ts";
 import { FLYOUT_NAME_PATCHES } from "./kitFlyoutNamePatches.ts";
+import { CHANGE_CARD_PATCHES } from "./kitChangeCardPatches.ts";
 
 /**
  * A kit file the patches apply to.
@@ -944,6 +945,7 @@ export const KIT_PATCHES: readonly KitPatch[] = Object.freeze([
   ...UNAVAILABLE_PATCHES,
   ...SEGMENTED_UNAVAILABLE_PATCHES,
   ...FLYOUT_NAME_PATCHES,
+  ...CHANGE_CARD_PATCHES,
 ]);
 
 /**

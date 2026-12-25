@@ -7,7 +7,7 @@
  * chunk is before its cut) and every change in it is that replica's own (ADR-0404 §4). Anything
  * refused is named in the skipped list and never stops the rest of the document opening.
  */
-import { CrdtDocument, CrdtError } from "@notorious/model";
+import { type ChangeReach, CrdtDocument, CrdtError } from "@notorious/model";
 import { StorageMissingError, type VaultStorage } from "@notorious/storage";
 import { logFailure } from "@notorious/validation/errorReports";
 import { ID_PATTERN } from "./ids.ts";
@@ -124,12 +124,13 @@ async function readSignatures(
 }
 
 /**
- * True when `document` already holds every change in `bytes`, a chunk's payload or a snapshot's
- * state. Bytes that cannot be read hold nothing, so they are imported and refused by name.
+ * True when `document` already holds every change in `changes`, a chunk's payload, what was read
+ * of it, or a snapshot's state. Bytes that cannot be read hold nothing, so they are imported and
+ * refused by name.
  */
-export function holds(document: CrdtDocument, bytes: Uint8Array): boolean {
+export function holds(document: CrdtDocument, changes: Uint8Array | ChangeReach): boolean {
   try {
-    return document.includes(bytes);
+    return document.includes(changes);
   } catch (error) {
     if (!(error instanceof CrdtError)) throw error;
     return false;
@@ -183,6 +184,11 @@ export interface ChunkBlob {
    * The write-once files of the folder its replica vouches for (ADR-0444).
    */
   readonly inventory: readonly InventoryEntry[];
+  /**
+   * What its changes reach, as the trust check read it, so opening never reads it twice. Null in
+   * a vault that signs nothing, and for changes that cannot be read.
+   */
+  readonly reach: ChangeReach | null;
 }
 
 /**
@@ -263,7 +269,9 @@ export async function readCheckedChunk(
 ): Promise<ChunkBlob> {
   const path = `${folder}/changes/${replica}/${chunkName(number)}`;
   const file = await readChunkFile(await storage.read(path), { replica, number });
-  const problem = trust === null ? null : await trust.chunkProblem(folder, replica, number, file);
+  const { problem, reach } = trust === null
+    ? { problem: null, reach: null }
+    : await trust.chunkProblem(folder, replica, number, file);
   if (problem !== null) {
     throw new VaultFileError(
       problem,
@@ -278,6 +286,7 @@ export async function readCheckedChunk(
     bytes: file.payload,
     withdrawn: file.withdrawn,
     inventory: file.inventory,
+    reach,
   };
 }
 
@@ -301,12 +310,12 @@ export async function coveredButLacking(
     if (highest === undefined) continue;
     const last = await readChunk(storage, folder, writer, highest, skipped);
     if (last !== null) newest.push(last);
-    if (last !== null && holds(document, last.bytes)) continue;
+    if (last !== null && holds(document, last.reach ?? last.bytes)) continue;
     for (const number of numbers) {
       const chunk = number === highest
         ? last
         : await readChunk(storage, folder, writer, number, skipped);
-      if (chunk !== null && !holds(document, chunk.bytes)) lacking.push(chunk);
+      if (chunk !== null && !holds(document, chunk.reach ?? chunk.bytes)) lacking.push(chunk);
     }
   }
   return lacking;
@@ -387,7 +396,7 @@ export function contiguousCoverage(
   for (const chunk of imported) {
     let reached = contiguous.get(chunk.replica) ?? 0;
     while (withdrawn.get(chunk.replica)?.has(reached + 1) === true) reached++;
-    if (chunk.number === reached + 1 && document.includes(chunk.bytes)) {
+    if (chunk.number === reached + 1 && document.includes(chunk.reach ?? chunk.bytes)) {
       contiguous.set(chunk.replica, chunk.number);
     } else if (reached > 0) contiguous.set(chunk.replica, reached);
   }

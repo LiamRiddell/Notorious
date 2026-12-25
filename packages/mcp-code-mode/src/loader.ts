@@ -55,7 +55,7 @@ import {
   type SessionLimits,
 } from "./scriptSessions.ts";
 import { CheckerStripper, type TypeStripper } from "./typeStripper.ts";
-import { refusedRun, typesRefusal } from "./refusedRun.ts";
+import { busyRefusal, readCheck, refusedRun, typesRefusal } from "./refusedRun.ts";
 import { ChildSemanticChecker, type SemanticChecker } from "./checker/semanticChecker.ts";
 
 /**
@@ -376,6 +376,7 @@ export class IsolateLoader {
         started,
       );
     }
+    if (!stripped.ok && "busy" in stripped) return busyRefusal(stripped.busy, started);
     // A script that does not type-check is told every error by its line, and nothing runs.
     if (!stripped.ok && "errors" in stripped && stripped.errors !== undefined) {
       return typesRefusal(stripped.errors, stripped.line, started);
@@ -385,14 +386,13 @@ export class IsolateLoader {
     }
     // A script given declarations is checked against them in a child of its own (ADR-0626); a
     // script session's names come from its earlier runs, which the declarations do not hold, so a
-    // session is not checked. A checker that cannot be had lets the script run, as before.
+    // session is not checked.
     if (options.declarations !== undefined && options.session === undefined) {
-      const semanticStart = performance.now();
+      const asked = performance.now();
       const answer = await this.#semantic.check(script, options.declarations);
-      spent.checkMs += performance.now() - semanticStart;
-      if (answer.kind === "errors") {
-        return typesRefusal(answer.errors, answer.errors[0]?.line ?? 0, started);
-      }
+      const checked = readCheck(answer, performance.now() - asked, started);
+      spent.checkMs += checked.costMs;
+      if (checked.refusal !== null) return checked.refusal;
     }
     if (options.signal?.aborted === true) {
       return refusedRun("codemode.canceled", "the run was stopped before it started", started);

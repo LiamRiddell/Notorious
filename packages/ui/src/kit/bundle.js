@@ -15552,7 +15552,7 @@
      note and the actions (Keep and Undo stay on show: they are a decision waiting on the
      reader). */
 
-  var CHANGE_OWN = set('title icon tone before after result status actions children className style');
+  var CHANGE_OWN = set('title icon tone before after result status actions children className style format beforeLabel afterLabel beforeNote');
   var CHANGE_STATUS = {
     applied: { tone: 'success', icon: 'check', label: 'Applied' },
     proposed: { tone: 'signal', icon: '', label: 'Proposed' },
@@ -15573,9 +15573,62 @@
     return out.length ? out : null;
   }
 
+  // #4329 amendment, pending upstream: the words form, plain text of any length.
+  // One side: its name, then its text, or the note while there is no text. A side that starts out
+  // waiting is held at one height for as long as it is drawn, so the text that arrives moves nothing.
+  function ChangeText(props) {
+    var id = useId();
+    var held = useState(!props.text)[0];
+    var box = useState(null);
+    var scrolls = useState(false);
+    var shown = props.text || props.note;
+    var node = box[0];
+    (React.useLayoutEffect || React.useEffect)(function () {
+      if (!node) return undefined;
+      var measure = function () { scrolls[1](node.scrollHeight > node.clientHeight); };
+      measure();
+      if (typeof ResizeObserver !== 'function') return undefined;
+      var watch = new ResizeObserver(measure);
+      watch.observe(node);
+      return function () { watch.disconnect(); };
+    }, [node, shown]);
+    return h(
+      'div',
+      { className: 'nui-change-card__side', 'data-kind': props.side },
+      h('div', { id: id, className: 'nui-change-card__side-name text-caption' }, props.name),
+      h(
+        'div',
+        {
+          ref: box[1],
+          className: 'nui-change-card__words text-small nui-focus-inside',
+          'data-held': held ? 'true' : undefined,
+          'data-waiting': props.text ? undefined : 'true',
+          // Only a text that scrolls is a stop for the keyboard, and then it says which side it is.
+          tabIndex: scrolls[0] ? 0 : undefined,
+          role: scrolls[0] ? 'group' : undefined,
+          'aria-labelledby': scrolls[0] ? id : undefined
+        },
+        shown
+      )
+    );
+  }
+
+  function ChangeWords(props) {
+    var before = plain(props.before) ? str(props.before) : '';
+    var after = plain(props.after) ? str(props.after) : '';
+    var note = plain(props.beforeNote);
+    if (!before && !note && !after) return null;
+    return h(
+      'div',
+      { className: 'nui-change-card__sides' },
+      before || note ? h(ChangeText, { side: 'before', name: plain(props.beforeLabel) || 'Before', text: before, note: note }) : null,
+      after ? h(ChangeText, { side: 'after', name: plain(props.afterLabel) || 'After', text: after }) : null
+    );
+  }
+
   function ChangeCard(props) {
     props = U.withSlots(props, SLOTS.ChangeCard);
-    var status = U.oneOf(props.status, ['applied', 'proposed', 'undone'], 'applied');
+    var status = U.oneOf(props.status, ['applied', 'proposed', 'undone', 'none'], 'applied');
     var s = CHANGE_STATUS[status];
     var title = given(props.title) ? node(props.title) : null;
     var icon = U.icon(props.icon, 'calculator');
@@ -15630,9 +15683,10 @@
         { className: 'nui-change-card__header' },
         icon ? plainIcon(icon, tone, 'nui-change-card__icon') : null,
         h('span', { className: 'nui-change-card__title text-label', title: filled(title) ? fullTitle(title) : undefined }, filled(title) ? title : 'Note'),
-        h(NS.Badge, { tone: s.tone, size: 'sm', icon: s.icon || undefined, dot: !s.icon, className: 'nui-change-card__status' }, s.label)
+        s ? h(NS.Badge, { tone: s.tone, size: 'sm', icon: s.icon || undefined, dot: !s.icon, className: 'nui-change-card__status' }, s.label) : null
       ),
-      rows.length ? h('div', { className: 'nui-change-card__diff' }, rows) : null,
+      props.format === 'words' ? h(ChangeWords, { before: props.before, after: props.after, beforeLabel: props.beforeLabel, afterLabel: props.afterLabel, beforeNote: props.beforeNote })
+        : rows.length ? h('div', { className: 'nui-change-card__diff' }, rows) : null,
       filled(note) ? h('div', { className: 'nui-change-card__note text-small' }, note) : null,
       filled(actions) ? h('div', { className: 'nui-change-card__actions' }, actions) : null
     );

@@ -3,26 +3,34 @@
  * with its line, the reviewer's plain-value proof of concept (poc 11) is refused calmly at its
  * deadline without the process growing, and each way the child can fail (silent, a wrong or junk
  * answer, an exit, a heap past its cap) ends in a refusal or an honest "unavailable", never a hang
- * and never a child left running.
+ * and never a child left running. The deadline counts work and not waiting (ADR-0723), so a check a
+ * busy computer holds up is answered, and one that never gets its turn is told to be sent again.
  */
 import { assert, assertEquals, assertStringIncludes, fail } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { createRegistry } from "@notorious/commands";
-import { assertFasterThan, PROTOTYPE_WORDS } from "#test-kit";
+import { assertFasterThan, PROTOTYPE_WORDS, scaledLimit } from "#test-kit";
 import {
   agentCommands,
   ApiCatalog,
+  CHECK_GUARD_MS,
   checkerCommand,
   childCommand,
+  ChildProcess,
   IsolateLoader,
+  type RunOptions,
 } from "../module.ts";
 import {
   ChildSemanticChecker,
   isFenced,
+  SEMANTIC_DEADLINE_MS,
   type SemanticAnswer,
   type SemanticChecker,
 } from "../src/checker/semanticChecker.ts";
 import { CHECKER_MODE_ARGUMENT } from "../src/childCommand.ts";
+import { chargeOf } from "../src/loader.ts";
+import { readCheck } from "../src/refusedRun.ts";
+import { KEY_CPU_MS } from "../src/runSlots.ts";
 import { FakeBoard } from "./fakeBindings.ts";
 
 const declarations = new ApiCatalog(agentCommands(createRegistry().list())).declarations();
@@ -33,10 +41,16 @@ const LONG_DEADLINE_MS = 30_000;
 const STAND_IN = new URL("./standIns/checkerStandIn.ts", import.meta.url);
 
 /**
- * A checker whose child is the stand-in in `mode`, with a short deadline.
+ * A checker whose child is the stand-in in `mode`, with a short deadline and the shipped guard
+ * unless told.
  */
-function misbehaving(mode: string, deadlineMs = 1_500): ChildSemanticChecker {
-  return new ChildSemanticChecker(childCommand(Deno.execPath(), STAND_IN, 64, [mode]), deadlineMs);
+function misbehaving(
+  mode: string,
+  deadlineMs = 1_500,
+  guardMs = CHECK_GUARD_MS,
+): ChildSemanticChecker {
+  const command = childCommand(Deno.execPath(), STAND_IN, 64, [mode]);
+  return new ChildSemanticChecker(command, deadlineMs, guardMs);
 }
 
 /**
@@ -70,6 +84,19 @@ async function gone(pid: number): Promise<boolean> {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return false;
+}
+
+/**
+ * The process id of the child `checker` starts for a check just asked for; a loaded machine may
+ * take longer than a second to start it.
+ */
+async function childOf(checker: ChildSemanticChecker): Promise<number> {
+  for (let waited = 0; checker.pid === null && waited < 20_000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  const pid = checker.pid;
+  assert(pid !== null, "the checker child was never started for the check");
+  return pid;
 }
 
 Deno.test("semantic check: the process check sees a live process and a gone one", async () => {
@@ -169,13 +196,33 @@ Deno.test("semantic check: poc 11 is refused calmly at its deadline, the child i
         probe.message.includes("the checker ended (exit code"),
       probe.message,
     );
-    assertFasterThan(probe.elapsedMs, 6_000, "refused after more than 6 s");
+    // The deadline is work, so a busy computer takes longer over it: the limit stretches with it.
+    assertFasterThan(probe.elapsedMs, scaledLimit(6_000), "refused after more than 6 s");
     assert(probe.pid !== null);
     assert(await gone(probe.pid), "the checker child that held the script is still running");
     assert(probe.growthBytes < 256 * 1024 * 1024, `grew by ${probe.growthBytes} bytes`);
     // The next script gets a fresh child and is checked as before.
     assertEquals(probe.next, "clean");
   });
+});
+
+Deno.test("semantic check: a check that waits for a busy computer past 2 s is answered and its script runs (#4378)", async () => {
+  // The child holds its thread for 2.6 s as a check does, and gets nothing from the processor.
+  const checker = misbehaving("starved", SEMANTIC_DEADLINE_MS);
+  const loader = new IsolateLoader({ spare: false, semanticChecker: checker });
+  try {
+    const started = performance.now();
+    const answer = await checker.check("return 1;", "");
+    const waited = performance.now() - started;
+    assert(waited > SEMANTIC_DEADLINE_MS, `it waited ${Math.round(waited)} ms, not past the limit`);
+    assertEquals(answer.kind, "clean", JSON.stringify(answer));
+    assert(answer.kind === "clean" && (answer.workMs ?? Infinity) < SEMANTIC_DEADLINE_MS);
+    const options = { declarations: "" };
+    const result = await loader.run("return 7;", new FakeBoard().bindings(), options);
+    assertEquals(result.returned, 7, JSON.stringify(result.error));
+  } finally {
+    await loader.close();
+  }
 });
 
 Deno.test("semantic check: a child spinning without allocating is stopped only by the 2 s deadline, and is gone", async () => {
@@ -186,25 +233,86 @@ Deno.test("semantic check: a child spinning without allocating is stopped only b
     const pid = checker.pid;
     assert(pid !== null, "the checker child was never started for the check");
     const started = performance.now();
-    const answer = await checker.check("return 2;", "");
-    // Only the deadline can end it: it allocates nothing. About 2 s, and under 6 s.
-    assertStringIncludes(firstMessage(answer), "longer than 2000 ms");
+    const spinning = checker.check("return 2;", "");
+    const behind = checker.check("return 3;", "").then((answer) => ({ answer, pid: checker.pid }));
+    const answer = await spinning;
+    // Only the deadline can end it: it allocates nothing, and the guard says other words. About
+    // 2 s, and under 6 s on a quiet computer.
+    assertStringIncludes(firstMessage(answer), "longer than 2000 ms of processor time");
     const elapsed = performance.now() - started;
-    assert(elapsed >= 1_900 && elapsed < 6_000, `refused after ${Math.round(elapsed)} ms`);
+    assert(elapsed >= 1_900, `refused after ${Math.round(elapsed)} ms`);
+    assertFasterThan(elapsed, scaledLimit(6_000), "refused after more than 6 s");
     assert(await gone(pid), "the spinning child is still running after the deadline");
+    // It held the checker for its own check and no longer: the next script gets a fresh child.
+    const next = await behind;
+    assertEquals(next.answer.kind, "clean");
+    assert(next.pid !== null && next.pid !== pid, "the script behind it got no fresh child");
   } finally {
     checker.close();
   }
 });
 
-Deno.test("semantic check: a child that goes silent is killed at the deadline and the script refused", async () => {
-  const checker = misbehaving("silent", 500);
+Deno.test("semantic check: a spinning check gets no more processor time than its limit", async () => {
+  // In a process of its own: a process's time counts every thread, and tests share one process.
+  const probe = new URL("./standIns/workProbe.ts", import.meta.url);
+  const output = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "--quiet", "--no-prompt", "--no-check", probe.href, "1000"],
+  }).output();
+  const [said, told] = new TextDecoder().decode(output.stdout).trim().split("\n");
+  assertEquals(JSON.parse(said ?? ""), { id: 4, errors: [], overLimit: true });
+  const { ownThreadMs, passedMs } = JSON.parse(told ?? "");
+  assert(passedMs >= 990, `ended after ${passedMs} ms on the clock`);
+  // The rest is how late the watch woke, so a check never gets half as much again.
+  assert(ownThreadMs < 1_500, `the check got ${ownThreadMs} ms of its 1000`);
+});
+
+Deno.test("semantic check: a child that says nothing meets the guard, is gone, and its script is told to be sent again", async () => {
+  // Silent, it uses no processor time; unwatched, it uses all it can get and nobody says so.
+  for (const mode of ["silent", "spinUnwatched"]) {
+    const checker = misbehaving(mode, 400, 1_500);
+    try {
+      if (mode === "spinUnwatched") await checker.check("return 1;", "");
+      const waiting = checker.check("return 2;", "");
+      const pid = await childOf(checker);
+      const answer = await waiting;
+      assert(answer.kind === "busy", `${mode}: ${JSON.stringify(answer)}`);
+      assertStringIncludes(answer.message, "the computer was busy: in 1500 ms");
+      assertStringIncludes(answer.message, "nothing ran; send it again");
+      assertEquals(answer.message.includes("types"), false, "it blames the script's types");
+      assertEquals(checker.pid, null);
+      assert(await gone(pid), `${mode}: the child is still running after the guard`);
+    } finally {
+      checker.close();
+    }
+  }
+});
+
+Deno.test("semantic check: a line that is not a request is passed over by the shipped child", async () => {
+  const child = ChildProcess.start(checkerCommand(), 100_000);
+  const said: string[] = [];
   try {
-    const answer = await checker.check("return 1;", "");
-    assertStringIncludes(firstMessage(answer), "longer than 500 ms");
-    assertEquals(checker.pid, null);
+    const answered = new Promise<void>((resolve) => {
+      child.onmessage = (line) => {
+        // The first line says it is ready; the next is the one answer there is.
+        if (said.push(line) === 2) resolve();
+      };
+    });
+    const request = { id: 1, source: "return 1;", declarations: "", limitMs: LONG_DEADLINE_MS };
+    const { limitMs: _limitMs, ...unlimited } = request;
+    const bad = ["", "{", "null", "[]", "7", '{"__proto__":{"id":2}}', unlimited];
+    for (
+      const line of [...bad, { ...unlimited, limitMs: "2000" }, { ...request, id: "constructor" }]
+    ) {
+      child.postMessage(typeof line === "string" ? line : JSON.stringify(line));
+    }
+    child.postMessage(JSON.stringify({ ...request, id: 9 }));
+    await answered;
+    const { id, errors, workMs } = JSON.parse(said[1] ?? "");
+    assertEquals({ id, errors }, { id: 9, errors: [] });
+    assert(workMs >= 0 && workMs < LONG_DEADLINE_MS, `${workMs}`);
   } finally {
-    checker.close();
+    child.kill();
+    await child.exit();
   }
 });
 
@@ -308,12 +416,7 @@ Deno.test("semantic check: input past what the child reads is refused, hostile t
 Deno.test("semantic check: close answers a waiting check and ends the child", async () => {
   const checker = misbehaving("silent", 10_000);
   const waiting = checker.check("return 1;", "");
-  // The child is started for the check; a loaded machine may take longer than a second to start it.
-  for (let waited = 0; checker.pid === null && waited < 20_000; waited += 50) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  const pid = checker.pid;
-  assert(pid !== null, "the checker child was never started for the check");
+  const pid = await childOf(checker);
   checker.close();
   assertEquals((await waiting).kind, "unavailable");
   assertEquals((await checker.check("return 2;", "")).kind, "unavailable");
@@ -329,15 +432,16 @@ Deno.test("semantic check: the command holds a heap cap and no permission flag",
 });
 
 /**
- * A checker that answers as told and counts what it was asked.
+ * A checker that answers as told, after `waitMs`, and counts what it was asked.
  */
 class Scripted implements SemanticChecker {
   asked = 0;
   closed = false;
-  constructor(private readonly answer: SemanticAnswer) {}
-  check(): Promise<SemanticAnswer> {
+  constructor(private readonly answer: SemanticAnswer, private readonly waitMs = 0) {}
+  async check(): Promise<SemanticAnswer> {
     this.asked += 1;
-    return Promise.resolve(this.answer);
+    if (this.waitMs > 0) await new Promise((resolve) => setTimeout(resolve, this.waitMs));
+    return this.answer;
   }
   close(): void {
     this.closed = true;
@@ -347,7 +451,7 @@ class Scripted implements SemanticChecker {
 /**
  * Runs `source` in a loader that has `checker`, with the options given.
  */
-async function ran(checker: SemanticChecker, options: { declarations?: string; session?: string }) {
+async function ran(checker: SemanticChecker, options: RunOptions) {
   const loader = new IsolateLoader({ spare: false, semanticChecker: checker });
   try {
     return await loader.run("return 7;", new FakeBoard().bindings(), options);
@@ -374,4 +478,76 @@ Deno.test("semantic check: no declarations, a script session or an unavailable c
   const down = new Scripted({ kind: "unavailable" });
   assertEquals((await ran(down, { declarations })).error, undefined);
   assertEquals(down.asked, 1);
+});
+
+Deno.test("semantic check: a script the computer was too busy to check is refused codemode.busy, and does not run", async () => {
+  const message = "the computer was busy; send it again";
+  const checker = new Scripted({ kind: "busy", message, workMs: 2_000 });
+  const board = new FakeBoard();
+  const loader = new IsolateLoader({ spare: false, semanticChecker: checker });
+  try {
+    const script = "await notorious.board('b').block.list({}); return 7;";
+    const result = await loader.run(script, board.bindings(), { declarations, key: "k" });
+    assertEquals(result.ok, false);
+    assertEquals(result.error?.code, "codemode.busy");
+    assertEquals(result.error?.message, message);
+    assert((result.error?.retryAfterMs ?? 0) > 0, "it does not say when to send it again");
+    assertEquals(board.calls.length, 0);
+  } finally {
+    await loader.close();
+  }
+});
+
+Deno.test("semantic check: a key pays for the work of a check and not for its wait, so it may send the script again", async () => {
+  const errors = [{ line: 1, message: "bad", code: 1 }];
+  const run = async (answer: SemanticAnswer): Promise<string[]> => {
+    const checker = new Scripted(answer, 1_200);
+    // The key has 1 s of time. Each check takes 1.2 s on the clock, of which 5 ms is work.
+    const slots = { cpuMs: 1_000 };
+    const loader = new IsolateLoader({ spare: false, semanticChecker: checker, slots });
+    const codes: string[] = [];
+    try {
+      for (let sent = 0; sent < 2; sent += 1) {
+        const options = { declarations, key: "k" };
+        const result = await loader.run("return 7;", new FakeBoard().bindings(), options);
+        codes.push(result.error?.code ?? "ran");
+      }
+      return codes;
+    } finally {
+      await loader.close();
+    }
+  };
+  assertEquals(await run({ kind: "clean", workMs: 5 }), ["ran", "ran"]);
+  assertEquals(await run({ kind: "errors", errors, workMs: 5 }), [
+    "codemode.types",
+    "codemode.types",
+  ]);
+  assertEquals(await run({ kind: "busy", message: "busy", workMs: 5 }), [
+    "codemode.busy",
+    "codemode.busy",
+  ]);
+  // A check that says nothing of its work, as one past its limit, costs the whole time it held.
+  assertEquals(await run({ kind: "errors", errors }), ["codemode.types", "codemode.rate-limited"]);
+});
+
+Deno.test("semantic check: a check costs its work, never more than the time that passed", () => {
+  const errors = [{ line: 3, message: "bad", code: 1 }];
+  // A script that may run costs its work, and a child that claims more than the clock is not believed.
+  assertEquals(readCheck({ kind: "clean", workMs: 5 }, 1_000, 0), { costMs: 5, refusal: null });
+  assertEquals(readCheck({ kind: "clean", workMs: 9e8 }, 1_000, 0).costMs, 1_000);
+  assertEquals(readCheck({ kind: "clean" }, 1_000, 0).costMs, 1_000);
+  assertEquals(readCheck({ kind: "unavailable" }, 1_000, 0), { costMs: 1_000, refusal: null });
+
+  // What the key is charged for a refusal, whose slot was held as long as its check took.
+  const charged = (answer: SemanticAnswer, passedMs: number) => {
+    const { costMs, refusal } = readCheck(answer, passedMs, 0);
+    return { code: refusal?.error?.code, ms: chargeOf(refusal, costMs, passedMs) };
+  };
+  const types = "codemode.types";
+  assertEquals(charged({ kind: "errors", errors, workMs: 5 }, 1_000), { code: types, ms: 250 });
+  assertEquals(charged({ kind: "errors", errors }, 1_000), { code: types, ms: 1_000 });
+  // Told to send its script again after the whole guard, the key still has time to do it.
+  const busy = charged({ kind: "busy", message: "", workMs: SEMANTIC_DEADLINE_MS }, CHECK_GUARD_MS);
+  assertEquals(busy.code, "codemode.busy");
+  assert(busy.ms < KEY_CPU_MS, `${busy.ms} ms charged of the key's ${KEY_CPU_MS}`);
 });

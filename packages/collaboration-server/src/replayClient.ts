@@ -12,6 +12,7 @@ import {
   type Reactor,
   type ReplayArchive,
   type ReplayAuthorUndoneReply,
+  type ReplayChangedReply,
   type ReplayComparedReply,
   type ReplayDiscardedReply,
   type ReplayFrameReply,
@@ -22,6 +23,7 @@ import {
   type WorkerChannel,
   type WriterKind,
 } from "@notorious/protocol";
+import type { ChangedQuestion } from "./changedSince.ts";
 
 /**
  * How long opening a session may take: reading a long history of a large board takes
@@ -140,6 +142,20 @@ export class ReplayClient {
     };
     const reply = await this.#channel.call(message, [], OPEN_TIMEOUT_MS);
     return this.#expect(reply, "replay.authorUndone");
+  }
+
+  /**
+   * What others changed since a point on the board in `state`, with no session: one page, or
+   * `unknown` or `older` for a point the board cannot answer. The bytes are copied to the
+   * worker, so the caller keeps its own.
+   */
+  async changed(
+    state: Uint8Array,
+    question: ChangedQuestion,
+  ): Promise<ReplayChangedReply["answer"]> {
+    const message = { type: "replay.changed", state, ...question };
+    const reply = await this.#channel.call(message, [], OPEN_TIMEOUT_MS);
+    return this.#expect(reply, "replay.changed").answer;
   }
 
   /**

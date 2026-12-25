@@ -3,8 +3,12 @@
  * `SemanticChecker`, the interface we own over checking a script's types against a session's
  * declarations (ADR-0626), and `ChildSemanticChecker`, its loader side: TypeScript 6's language
  * service in a child process of its own that holds no permission, runs under a V8 heap cap and is
- * killed at its deadline. A script that makes the checker spin or grow (security review H3, poc 11)
+ * killed at its limits. A script that makes the checker spin or grow (security review H3, poc 11)
  * ends that process and is refused calmly; the loader's own heap is never involved.
+ *
+ * Two limits bound a check (ADR-0723). `SEMANTIC_DEADLINE_MS` is work: a watch in the child counts
+ * the processor time a check uses, so a correct script is not refused because the computer is busy.
+ * `CHECK_GUARD_MS` is time on the clock, for a child that neither works nor answers.
  *
  * The child is started on first need, kept warm for the checks after, and started again after it
  * ends. Checks go through one at a time, in the order they arrive: the loader's run slots already
@@ -16,6 +20,7 @@ import {
   checkJson,
   dictionary,
   fieldsOf,
+  type Infer,
   list,
   number,
   optional,
@@ -28,11 +33,12 @@ import { type ChildEnd, ChildProcess } from "../childProcess.ts";
 import { PERMISSION_NAMES } from "../isolate/permissions.ts";
 import { MAX_ERROR_MESSAGE } from "../runTypes.ts";
 import { MAX_CHECK_ERRORS, MAX_CHECK_REQUEST_BYTES } from "./checkLimits.ts";
+import { CHECK_GUARD_MS, tooBusyWords } from "./checkWork.ts";
 import type { CheckError } from "./typeCheck.ts";
 
 /**
- * How long one check may take, from when the child is handed the script, before the child is
- * killed and the script refused.
+ * How long one check may work before the child is killed and the script refused: the processor time
+ * it uses, never the time it waits for the processor (ADR-0723, `workWatch.ts`).
  */
 export const SEMANTIC_DEADLINE_MS = 2_000;
 
@@ -59,12 +65,19 @@ export const SEMANTIC_BACKOFF_MAX_MS = 60_000;
 const MAX_ANSWER_BYTES = 4 * (MAX_CHECK_ERRORS * (MAX_ERROR_MESSAGE + 64)) + 4_096;
 
 /**
- * What a check answers: the script is clean, it has errors (at most ten, by line), it went past a
- * bound and is refused with the reason, or no checker could be had (the run goes on unchecked).
+ * What a check answers: the script is clean, it has errors (at most ten, by line) or went past a
+ * bound and is refused with the reason, the computer was too busy to check it, or no checker could
+ * be had (the run goes on unchecked). `workMs` is the processor time the check used, or the most it
+ * can have used, and is left out where nobody knows.
  */
 export type SemanticAnswer =
-  | { readonly kind: "clean" }
-  | { readonly kind: "errors"; readonly errors: readonly CheckError[] }
+  | { readonly kind: "clean"; readonly workMs?: number }
+  | {
+    readonly kind: "errors";
+    readonly errors: readonly CheckError[];
+    readonly workMs?: number;
+  }
+  | { readonly kind: "busy"; readonly message: string; readonly workMs: number }
   | { readonly kind: "unavailable" };
 
 /**
@@ -72,8 +85,8 @@ export type SemanticAnswer =
  */
 export interface SemanticChecker {
   /**
-   * The script's type errors against `declarations`. Never throws and never waits longer than the
-   * child's start limit plus its deadline.
+   * The script's type errors against `declarations`. Never throws, and once it is this script's
+   * turn never waits longer than the child's start limit plus its guard.
    */
   check(source: string, declarations: string): Promise<SemanticAnswer>;
   /**
@@ -95,6 +108,8 @@ const CHECK_ANSWER = fieldsOf({
     }),
     { max: MAX_CHECK_ERRORS },
   ),
+  workMs: optional(number({ min: 0, max: 1e9 })),
+  overLimit: optional(boolean()),
   retire: optional(boolean()),
 });
 
@@ -128,12 +143,12 @@ function failed(message: string, context: Record<string, number | string> = {}):
 }
 
 /**
- * The check being waited on: its id, how it is answered, and the deadline that bounds it.
+ * The check being waited on: its id, how it is answered, and the guard that bounds the wait.
  */
 interface Waiting {
   readonly id: number;
   readonly resolve: (answer: SemanticAnswer) => void;
-  readonly deadline: ReturnType<typeof setTimeout>;
+  readonly guard: ReturnType<typeof setTimeout>;
 }
 
 /**
@@ -142,6 +157,7 @@ interface Waiting {
 export class ChildSemanticChecker implements SemanticChecker {
   readonly #command: ChildCommand;
   readonly #deadlineMs: number;
+  readonly #guardMs: number;
   #child: ChildProcess | null = null;
   #ready: Promise<boolean> | null = null;
   #waiting: Waiting | null = null;
@@ -154,14 +170,16 @@ export class ChildSemanticChecker implements SemanticChecker {
 
   /**
    * A checker whose child starts from `command`, the package's own unless given, and whose checks
-   * end at `deadlineMs`.
+   * end after `deadlineMs` of work or `guardMs` on the clock.
    */
   constructor(
     command: ChildCommand = checkerCommand(),
     deadlineMs: number = SEMANTIC_DEADLINE_MS,
+    guardMs: number = CHECK_GUARD_MS,
   ) {
     this.#command = command;
     this.#deadlineMs = deadlineMs;
+    this.#guardMs = guardMs;
   }
 
   /**
@@ -185,7 +203,8 @@ export class ChildSemanticChecker implements SemanticChecker {
 
   async #checkNow(source: string, declarations: string): Promise<SemanticAnswer> {
     if (this.#closed) return { kind: "unavailable" };
-    const request = JSON.stringify({ id: this.#nextId++, source, declarations });
+    const limitMs = this.#deadlineMs;
+    const request = JSON.stringify({ id: this.#nextId++, source, declarations, limitMs });
     // A request past what the child reads is not sent: the child would end on it.
     if (new TextEncoder().encode(request).length > MAX_CHECK_REQUEST_BYTES) {
       return refusal("it and the declarations are larger than the checker reads");
@@ -196,14 +215,16 @@ export class ChildSemanticChecker implements SemanticChecker {
     if (child === null) return { kind: "unavailable" };
     return await new Promise<SemanticAnswer>((resolve) => {
       const id = this.#nextId - 1;
-      const deadline = setTimeout(() => {
-        // Past its deadline the child is killed, which ends whatever it was doing; the next check
-        // starts a fresh one.
+      const guard = setTimeout(() => {
+        // The child says when a check is past its work, so one that has said nothing until now is
+        // starved or hangs. It is killed, and the next check starts a fresh one.
+        failed("the checker did not answer in time", { seconds: this.#guardMs / 1_000 });
         this.#waiting = null;
         this.#end();
-        resolve(refusal(`checking took longer than ${this.#deadlineMs} ms`));
-      }, this.#deadlineMs);
-      this.#waiting = { id, resolve, deadline };
+        const message = tooBusyWords(this.#guardMs, limitMs);
+        resolve({ kind: "busy", message, workMs: limitMs });
+      }, this.#guardMs);
+      this.#waiting = { id, resolve, guard };
       child.postMessage(request);
     });
   }
@@ -293,16 +314,25 @@ export class ChildSemanticChecker implements SemanticChecker {
           : "the checker answered another request",
       );
       this.#waiting = null;
-      clearTimeout(waiting.deadline);
+      clearTimeout(waiting.guard);
       this.#end();
       waiting.resolve({ kind: "unavailable" });
       return;
     }
     this.#waiting = null;
-    clearTimeout(waiting.deadline);
+    clearTimeout(waiting.guard);
+    if (read.overLimit) {
+      // The check still holds the child's thread, and only a kill ends it; the next starts fresh.
+      this.#end();
+      const words = `checking took longer than ${this.#deadlineMs} ms of processor time`;
+      waiting.resolve(refusal(words));
+      return;
+    }
     if (read.retire) this.#retire = true;
+    const { errors, workMs } = read;
+    const cost = workMs === undefined ? {} : { workMs };
     waiting.resolve(
-      read.errors.length === 0 ? { kind: "clean" } : { kind: "errors", errors: read.errors },
+      errors.length === 0 ? { kind: "clean", ...cost } : { kind: "errors", errors, ...cost },
     );
   }
 
@@ -316,7 +346,7 @@ export class ChildSemanticChecker implements SemanticChecker {
     const waiting = this.#waiting;
     this.#waiting = null;
     if (waiting === null) return;
-    clearTimeout(waiting.deadline);
+    clearTimeout(waiting.guard);
     if (end.reason === "killed") {
       waiting.resolve({ kind: "unavailable" });
       return;
@@ -340,7 +370,7 @@ export class ChildSemanticChecker implements SemanticChecker {
     const waiting = this.#waiting;
     this.#waiting = null;
     if (waiting !== null) {
-      clearTimeout(waiting.deadline);
+      clearTimeout(waiting.guard);
       waiting.resolve({ kind: "unavailable" });
     }
     child?.kill();
@@ -373,8 +403,7 @@ export function isFenced(line: string): boolean {
 /**
  * The answer in `line`, or null when it is not one.
  */
-function readAnswer(line: string): { id: number; errors: CheckError[]; retire: boolean } | null {
+function readAnswer(line: string): Infer<typeof CHECK_ANSWER> | null {
   const read = checkJson(CHECK_ANSWER, line, "checker");
-  if (!read.ok) return null;
-  return { id: read.value.id, errors: [...read.value.errors], retire: read.value.retire === true };
+  return read.ok ? read.value : null;
 }

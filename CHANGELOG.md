@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.51 (2026-12-25)
+
+### Fixed
+
+- A correct agent script is no longer refused because your computer is busy. Its check is limited by the work it does and not by the time it waits for its turn. If it gets no turn for half a minute, the agent is told to send the script again.
+
 ## 0.35.50 (2026-12-25)
 
 ### Fixed

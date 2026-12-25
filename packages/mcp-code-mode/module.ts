@@ -94,6 +94,7 @@ export {
   type SemanticAnswer,
   type SemanticChecker,
 } from "./src/checker/semanticChecker.ts";
+export { CHECK_GUARD_MS } from "./src/checker/checkWork.ts";
 export { type ChildEnd, ChildProcess, MAX_QUEUED_BYTES } from "./src/childProcess.ts";
 export {
   busyError,

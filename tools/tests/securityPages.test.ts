@@ -170,6 +170,8 @@ const GRANT_KINDS: ReadonlySet<string> = new Set([
 const THREAD_STARTERS: Readonly<Record<string, string>> = {
   "apps/desktop/coreHostTypes.ts": "the core",
   "packages/core/src/threads.ts": "each thread with a specification",
+  "packages/mcp-code-mode/src/checker/workWatch.ts":
+    "the watch inside the type checker's own process, told of below the table",
   "packages/mcp-code-mode/src/typeStripper.ts": "the type stripper",
   "packages/vault/src/compactionSupervisor.ts": "the compaction worker",
 };

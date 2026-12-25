@@ -168,14 +168,20 @@ Deno.test("code mode checker: window.ts started as the checker says ready with n
     assertEquals(ready.type, "ready");
     assert(Object.keys(ready.permissions).length === 8);
     assertEquals(Object.values(ready.permissions).filter((state) => state === "granted"), []);
-    await writer.write(
-      new TextEncoder().encode(
-        `${JSON.stringify({ id: 1, source: "const n: number = 'x';", declarations: "" })}\n`,
-      ),
+    const request = {
+      id: 1,
+      source: "const n: number = 'x';",
+      declarations: "",
+      limitMs: 30_000,
+    };
+    await writer.write(new TextEncoder().encode(`${JSON.stringify(request)}\n`));
+    const answer: { id: number; errors: { line: number }[]; workMs: number } = JSON.parse(
+      await lineFrom(),
     );
-    const answer: { id: number; errors: { line: number }[] } = JSON.parse(await lineFrom());
     assertEquals(answer.id, 1);
     assertEquals(answer.errors[0]?.line, 1);
+    // The check was watched: the watch's thread starts in the app's process as well (ADR-0723).
+    assert(answer.workMs >= 0 && answer.workMs < request.limitMs, `${answer.workMs} ms of work`);
     await writer.close();
     assertEquals((await child.status).code, 0);
   } finally {

@@ -8,13 +8,20 @@
  */
 import { ChangeRow } from "./changeRow.tsx";
 import { DockedPanel } from "./dockedPanel.tsx";
+import { PlaceMark } from "./placeMark.tsx";
 import { ReturnPill } from "./returnPill.tsx";
 import { WriterLine } from "./writerLine.tsx";
 
 /**
  * The made parts, by the name each is reached under on `Nui`.
  */
-export const MADE_PARTS = Object.freeze({ ChangeRow, DockedPanel, ReturnPill, WriterLine });
+export const MADE_PARTS = Object.freeze({
+  ChangeRow,
+  DockedPanel,
+  PlaceMark,
+  ReturnPill,
+  WriterLine,
+});
 
 /**
  * The made parts' types.

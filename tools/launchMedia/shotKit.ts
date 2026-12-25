@@ -69,13 +69,38 @@ export function holdUntil(startedAt: number, offsetMs: number): Promise<void> {
 }
 
 /**
+ * How long a control may take to have a place on the page, in milliseconds.
+ */
+const PLACE_WAIT_MS = 15_000;
+
+/**
+ * The middle of `target` once a person can see it, looked for as long as `forMs`. A control that is
+ * drawn again between being seen and being measured has no place for a moment, and a person looks
+ * again. Fails when it never has one, by the browser's own time limit when the control is gone.
+ */
+export async function middleOf(
+  target: MediaLocator,
+  forMs: number = PLACE_WAIT_MS,
+): Promise<{ readonly x: number; readonly y: number }> {
+  const end = performance.now() + forMs;
+  while (true) {
+    const left = Math.max(1, end - performance.now());
+    await target.first().waitFor({ state: "visible", timeout: left });
+    const box = await target.first().boundingBox();
+    if (box !== null) return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    if (performance.now() >= end) {
+      throw new IOError({ message: "the control to press has no place on the page" });
+    }
+    await wait(50);
+  }
+}
+
+/**
  * Glides the pointer to the middle of `target` in small steps, so the recording shows it travel.
  */
 export async function glideTo(page: MediaPage, target: MediaLocator): Promise<void> {
-  await target.first().waitFor({ state: "visible", timeout: 15_000 });
-  const box = await target.first().boundingBox();
-  if (box === null) throw new IOError({ message: "the control to press has no place on the page" });
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: GLIDE_STEPS });
+  const middle = await middleOf(target);
+  await page.mouse.move(middle.x, middle.y, { steps: GLIDE_STEPS });
   await wait(220);
 }
 

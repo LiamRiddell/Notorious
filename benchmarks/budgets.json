@@ -1378,6 +1378,14 @@
       "source": "docs/budgets.md"
     },
     {
+      "id": "history.since.10k-blocks",
+      "description": "The first page of what others changed on a 10,000-block board since a point about 10,000 changes back, at p95, from asking to open the board, the history worker's start included",
+      "unit": "ms",
+      "limit": 500,
+      "kind": "max",
+      "source": "docs/budgets.md"
+    },
+    {
       "id": "app.reopen.first-frame",
       "description": "Opening the window again from the tray (its Open, a click or double click on the icon, or a second start) on the built app: from show to the page's next frame, with the page kept as it was left, no new web view and no launch screen. A page that started again is a miss whatever the time",
       "unit": "ms",

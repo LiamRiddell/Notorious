@@ -14,6 +14,7 @@ import { KIT } from "../src/kitLoaded.ts";
 import { KIT_AMENDMENTS_CSS } from "../src/kitAmendments.ts";
 import { CHANGE_ROW_CSS } from "../src/parts/changeRowCss.ts";
 import { DOCKED_PANEL_CSS } from "../src/parts/dockedPanelCss.ts";
+import { PLACE_MARK_CSS } from "../src/parts/placeMarkCss.ts";
 import { RETURN_PILL_CSS } from "../src/parts/returnPillCss.ts";
 import { WRITER_LINE_CSS } from "../src/parts/writerLineCss.ts";
 
@@ -23,6 +24,7 @@ import { WRITER_LINE_CSS } from "../src/parts/writerLineCss.ts";
 const MADE_PART_CSS: Readonly<Record<keyof typeof MADE_PARTS, string>> = {
   ChangeRow: CHANGE_ROW_CSS,
   DockedPanel: DOCKED_PANEL_CSS,
+  PlaceMark: PLACE_MARK_CSS,
   ReturnPill: RETURN_PILL_CSS,
   WriterLine: WRITER_LINE_CSS,
 };

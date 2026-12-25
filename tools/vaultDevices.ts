@@ -5,7 +5,7 @@
  * signed chunks the core accepts, as a sync provider would deliver them.
  */
 import { decodeBase64, encodeBase64 } from "@std/encoding";
-import { InvalidOperationError } from "@notorious/validation/errors";
+import { fallbackWhenExpected, InvalidOperationError } from "@notorious/validation/errors";
 import { join } from "@std/path";
 import {
   type AppState,
@@ -77,4 +77,36 @@ export async function vaultForCore(
   const seed = crypto.getRandomValues(new Uint8Array(32));
   await appState.setSetting(`device.key.v${id}`, encodeBase64(seed));
   return await createVault(folder, new Date(), key, id, { replica, seed, name: "This device" });
+}
+
+/**
+ * Has a core started on `appState` open the vault in `folder` as `device`, the other way round
+ * from `coreDevice`.
+ */
+export async function rememberDevice(
+  appState: AppState,
+  folder: string,
+  device: DeviceIdentity,
+): Promise<void> {
+  const manifest = JSON.parse(await Deno.readTextFile(join(folder, "notorious.json")));
+  await appState.setSetting("device.replica", device.replica);
+  await appState.setSetting(`device.key.v${manifest.id}`, encodeBase64(device.seed));
+}
+
+/**
+ * Copies what `to` does not hold yet of the files in `from`, as a sync provider delivers them.
+ */
+export async function syncFolder(from: string, to: string): Promise<void> {
+  await Deno.mkdir(to, { recursive: true });
+  for await (const entry of Deno.readDir(from)) {
+    const [source, target] = [join(from, entry.name), join(to, entry.name)];
+    if (entry.isDirectory) {
+      await syncFolder(source, target);
+      continue;
+    }
+    const held = await Deno.stat(target).catch((error: unknown) =>
+      fallbackWhenExpected(error, null, Deno.errors.NotFound)
+    );
+    if (held === null) await Deno.copyFile(source, target);
+  }
 }

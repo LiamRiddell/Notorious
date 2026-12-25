@@ -258,7 +258,8 @@ export interface RunResult {
    */
   readonly startMs: number;
   /**
-   * CPU time the script spent in QuickJS, as the isolate counted it; -1 when it did not say.
+   * CPU time the script spent in QuickJS, as the isolate counted it: 0 for one its type check
+   * refused, which never ran, and -1 when it did not say.
    */
   readonly cpuMs: number;
   readonly wallMs: number;

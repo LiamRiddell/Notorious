@@ -68,6 +68,14 @@ export interface BlobMeta {
 }
 
 /**
+ * What a header says its bytes carry: the writers with changes in them, and the version reached.
+ */
+export interface ChangeReach {
+  readonly peers: readonly string[];
+  readonly end: CrdtVersion;
+}
+
+/**
  * The result of importing bytes: `pending` when some changes wait for others not seen yet.
  */
 export interface ImportResult {
@@ -161,19 +169,17 @@ export class CrdtDocument {
   }
 
   /**
-   * The peer ids whose changes an update carries, read without importing it; throws `corrupt`
-   * for damaged bytes. A vault reads it to check that a chunk holds only its own writer's changes.
+   * What an update carries, read without importing it; throws `corrupt` for damaged bytes. The
+   * read costs more the more changes there are, so a caller with two questions keeps the answer.
    */
-  static peersOf(bytes: Uint8Array): string[] {
+  static reachOf(bytes: Uint8Array): ChangeReach {
     checkBytes(bytes);
     try {
       const meta = decodeImportBlobMeta(bytes, false);
-      const start = meta.partialStartVersionVector.toJSON();
-      const peers: string[] = [];
-      for (const [peer, end] of meta.partialEndVersionVector.toJSON()) {
-        if (end > (start.get(peer) ?? 0)) peers.push(peer);
-      }
-      return peers;
+      const start = versionRecord(meta.partialStartVersionVector);
+      const end = versionRecord(meta.partialEndVersionVector);
+      const peers = Object.keys(end).filter((peer) => (end[peer] ?? 0) > (start[peer] ?? 0));
+      return { peers, end };
     } catch (error) {
       throw new CrdtError("corrupt", `not a readable change set (${message(error)})`, {
         cause: error,
@@ -196,10 +202,9 @@ export class CrdtDocument {
   }
 
   /**
-   * The version a whole document's bytes (what `exportSince(null)` or `exportSnapshot` gave)
-   * reach, read without importing them, as bytes to hand to `exportSince`; null for damaged
-   * bytes. A board worker uses it to send a fresh vault worker every change it lacks
-   * (ADR-0317).
+   * The version a whole document's bytes reach, read without importing them, as bytes to hand to
+   * `exportSince`; null for damaged bytes. A board worker uses it to send a fresh vault worker
+   * every change it lacks (ADR-0317).
    */
   static versionOf(bytes: Uint8Array): Uint8Array | null {
     try {
@@ -254,19 +259,13 @@ export class CrdtDocument {
   }
 
   /**
-   * True when every change in `bytes` is already in this document.
+   * True when this document holds every change in `changes`: bytes, or what `reachOf` read of them.
    */
-  includes(bytes: Uint8Array): boolean {
-    checkBytes(bytes);
-    let end: VersionVector;
-    try {
-      end = decodeImportBlobMeta(bytes, false).partialEndVersionVector;
-    } catch (error) {
-      throw new CrdtError("corrupt", `not a readable change set (${message(error)})`, {
-        cause: error,
-      });
-    }
-    const order = this.#document.oplogVersion().compare(end);
+  includes(changes: Uint8Array | ChangeReach): boolean {
+    const { end } = changes instanceof Uint8Array ? CrdtDocument.reachOf(changes) : changes;
+    const reached = versionVectorOf(end);
+    if (reached === null) return false;
+    const order = this.#document.oplogVersion().compare(reached);
     return order !== undefined && order >= 0;
   }
 
@@ -289,9 +288,8 @@ export class CrdtDocument {
    *
    * The binary update is canonical in the order changes arrived in but not in this: it carries the
    * document's own tables, whose order follows how the document was built, and a plain snapshot
-   * export rewrites them, so a document that had exported one gave a snapshot one or two bytes
-   * different from the same document that had not (#1432, ADR-0351). The JSON route costs about
-   * three times the binary one and holds the update as text meanwhile.
+   * export rewrites them, so having exported one changed the next by a byte or two (#1432,
+   * ADR-0351). The JSON route costs about three times the binary one and holds the update as text.
    *
    * A thinned document's history cannot be carried as one update: a fresh document would lose
    * its start. Its canonical snapshot is built from `base`, the thinned snapshot it was opened
@@ -988,7 +986,10 @@ export function comparePeerIds(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function isPeerId(value: string): value is PeerID {
+/**
+ * Whether a text is a peer id as Loro writes one. For this package only.
+ */
+export function isPeerId(value: string): value is PeerID {
   return PEER_ID.test(value);
 }
 

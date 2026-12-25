@@ -448,6 +448,20 @@ export function vaultClosed(message: string): InvalidOperationError {
 }
 
 /**
+ * The refusal of a point a board cannot list the changes since (ADR-0712): `unknown` for one the
+ * board does not hold, `older` for one from before the full history a thinned board keeps.
+ */
+export function pointNotHeld(reason: "unknown" | "older"): InvalidOperationError {
+  return new InvalidOperationError({
+    code: "core.point-not-held",
+    message: reason === "unknown"
+      ? "This board doesn't hold that point."
+      : "This point is older than the full history this board keeps.",
+    context: { reason },
+  });
+}
+
+/**
  * The setting that holds this device's replica id.
  */
 export const REPLICA_SETTING = "device.replica";

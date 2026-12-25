@@ -10,6 +10,7 @@
 import { BREATH_CSS } from "./kitBreath.ts";
 import { CHANGE_ROW_CSS } from "./parts/changeRowCss.ts";
 import { DOCKED_PANEL_CSS } from "./parts/dockedPanelCss.ts";
+import { PLACE_MARK_CSS } from "./parts/placeMarkCss.ts";
 import { RETURN_PILL_CSS } from "./parts/returnPillCss.ts";
 import { WRITER_LINE_CSS } from "./parts/writerLineCss.ts";
 import { MORE_CONTRAST_CSS } from "./kitContrast.ts";
@@ -27,6 +28,7 @@ import { STICKY_PAPER_CSS, STICKY_SWATCH_EDGE_CSS } from "./kitSticky.ts";
 import { EMPTY_STATE_CSS } from "./kitEmptyState.ts";
 import { MEDIA_PANEL_CSS } from "./kitMediaPanel.ts";
 import { MOTION_DEMO_CSS, SWAP_STACK_CSS } from "./kitMotionDemo.ts";
+import { CHANGE_CARD_WORDS_CSS } from "./kitChangeCard.ts";
 import { CHAT_STREAM_CSS } from "./kitChatStream.ts";
 import { MENU_SCROLL_CSS } from "./kitMenuScroll.ts";
 import { NOTE_EDITOR_ERROR_CSS } from "./kitNoteEditorError.ts";
@@ -930,6 +932,7 @@ export const KIT_AMENDMENTS_CSS: string = [
   BOARD_TITLE_CSS,
   CHANGE_ROW_CSS,
   DOCKED_PANEL_CSS,
+  PLACE_MARK_CSS,
   RETURN_PILL_CSS,
   WRITER_LINE_CSS,
   SHORTCUTS_SHEET_CSS,
@@ -954,6 +957,7 @@ export const KIT_AMENDMENTS_CSS: string = [
   MENU_SCROLL_CSS,
   NOTE_FACE_CSS,
   NOTE_EDITOR_ERROR_CSS,
+  CHANGE_CARD_WORDS_CSS,
   ROW_DRAG_CSS,
   FORCED_COLORS_CSS,
   TITLE_BAR_FORCED_COLORS_CSS,

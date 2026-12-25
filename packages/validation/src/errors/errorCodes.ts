@@ -283,6 +283,9 @@ export const INVALID_OPERATION_ERROR_CODES = {
   "core.picture-refused": CORE_REFUSAL,
   "core.render-refused": CORE_REFUSAL,
   "core.replay-refused": CORE_REFUSAL,
+  // What changed on a board since a point it does not hold, or one from before the full history
+  // it keeps (ADR-0712): the `reason` in its context says which.
+  "core.point-not-held": CORE_REFUSAL,
   // A plugin held back until its own release, which nothing turns on in this run (ADR-0403).
   "plugin.unreleased": CORE_REFUSAL,
   // An edit of a content document the content actor refused before it was applied: another

@@ -56,6 +56,7 @@ export const BUILD_INPUTS: readonly string[] = [
   "tools/kitUnavailablePatches.ts",
   "tools/kitSegmentedPatches.ts",
   "tools/kitFlyoutNamePatches.ts",
+  "tools/kitChangeCardPatches.ts",
   "tools/tailwindPage.ts",
   "tools/printing.ts",
   "tools/terminal.ts",

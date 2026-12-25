@@ -53,7 +53,7 @@ async function tasksOf(world: World): Promise<(readonly [string, boolean])[]> {
  * The agent runs `command` on the board, asking again while Sam still holds the block, and the step
  * goes on once `landed` finds it on the board.
  */
-async function agentDoes(
+export async function agentDoes(
   world: World,
   command: string,
   input: Record<string, unknown>,

@@ -62,7 +62,7 @@ Deno.test("crdt: a document's own changes go to its writer, the others' are left
   assertEquals(others.length, 1);
   assertEquals(slices.length, 1);
   for (const slice of slices) {
-    for (const peer of CrdtDocument.peersOf(slice.update)) assert(isPeerOf(peer, REPLICA_A));
+    for (const peer of CrdtDocument.reachOf(slice.update).peers) assert(isPeerOf(peer, REPLICA_A));
   }
   // The last slice reaches the whole document, so the other writer's change counts as kept.
   assertEquals(slices.at(-1)?.version, mine.version());
@@ -72,8 +72,29 @@ Deno.test("crdt: a document's own changes go to its writer, the others' are left
   assertEquals(none.others, []);
 });
 
-Deno.test("crdt: peersOf names the writers of an update and refuses damaged bytes", () => {
+Deno.test("crdt: reachOf names the writers of an update and refuses damaged bytes", () => {
   const document = CrdtDocument.create(REPLICA_A);
-  assertEquals(CrdtDocument.peersOf(document.exportSince(null)), []);
-  assertThrows(() => CrdtDocument.peersOf(new Uint8Array([1, 2, 3])));
+  assertEquals(CrdtDocument.reachOf(document.exportSince(null)).peers, []);
+  assertThrows(() => CrdtDocument.reachOf(new Uint8Array([1, 2, 3])));
+});
+
+Deno.test("crdt: a document says from a reach alone whether it holds those changes", () => {
+  const document = CrdtDocument.create(REPLICA_A);
+  const board = Board.create(document);
+  const start = document.version();
+  const older = CrdtDocument.create(REPLICA_B);
+  older.import(document.exportSince(null));
+  board.addBlock({ id: "a", kind: "note", x: 0, y: 0, w: 10, h: 10 });
+  const update = document.exportSince(start);
+  const reach = CrdtDocument.reachOf(update);
+  // The reach answers what the bytes answer, in a document with the change and in one without.
+  for (const [held, expected] of [[document, true], [older, false]] as const) {
+    assertEquals(held.includes(reach), expected);
+    assertEquals(held.includes(update), expected);
+  }
+  // An empty change set is held by every document, and a reach no version can carry by none.
+  assert(older.includes({ peers: [], end: {} }));
+  for (const peer of ["not a peer", ...PROTOTYPE_WORDS]) {
+    assertEquals(document.includes({ peers: [peer], end: Object.fromEntries([[peer, 1]]) }), false);
+  }
 });

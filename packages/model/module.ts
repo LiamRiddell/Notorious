@@ -10,6 +10,7 @@ export const PACKAGE_NAME = "@notorious/model";
 
 export {
   type BlobMeta,
+  type ChangeReach,
   type CrdtChange,
   CrdtDocument,
   CrdtError,
@@ -53,6 +54,13 @@ export {
   boardVersion,
   MAX_CHANGED_PLACES,
 } from "./src/boardChanges.ts";
+export {
+  changesSincePoint,
+  type ItemPresence,
+  type PlacedChange,
+  type PlacedOperation,
+  type SincePoint,
+} from "./src/changesSincePoint.ts";
 export {
   type RelationshipBoard,
   RelationshipKeeper,

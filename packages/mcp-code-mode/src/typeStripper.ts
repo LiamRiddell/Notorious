@@ -7,8 +7,10 @@
  *
  * One checker serves every key, so it is bounded (security review H3). It checks one script at a
  * time, taken from the keys' queues in turn, so one key's scripts never wait in front of another
- * key's. Each check has CHECKER_DEADLINE_MS; past it, that one script is refused `codemode.types`
- * and the scripts still waiting go to a fresh checker.
+ * key's. Each check may work for CHECKER_DEADLINE_MS; past it, that one script is refused
+ * `codemode.types` and the scripts still waiting go to a fresh checker. The checker is a thread of
+ * this process, so it has worked for no longer than the process has: the processor time the process
+ * used is what is counted, and a wait for a busy computer is not (ADR-0723).
  *
  * `Worker.terminate()` does not stop a worker that is busy (Deno 2.9.8, ADR-0413): a checker
  * still checking runs on after it. So the checker shares a life with its supervisor (ADR-0451):
@@ -23,33 +25,30 @@ import { assertCodeModeMayStart, stopCodeModeWorker } from "./runawayLedger.ts";
 import { boolean, checkJson, fieldsOf, list, number, optional, text } from "@notorious/validation";
 import { logFailure } from "@notorious/validation/errorReports";
 import { ignoreExpected, LimitExceededError, UnexpectedError } from "@notorious/validation/errors";
+import { CHECK_GUARD_MS, processorTimeMs, tooBusyWords } from "./checker/checkWork.ts";
 import { FENCED_WORKER, MAX_ERROR_MESSAGE, MAX_SCRIPT_CHARACTERS } from "./runTypes.ts";
 
 /**
- * A script as JavaScript, or why it cannot be, with its line.
+ * A script as JavaScript, or why it cannot be, with its line, or that the computer was too busy to
+ * say (`busy`, in words for the agent). `checkMs` is the processor time the check took, at most.
  */
 export type StripAnswer =
   | {
     readonly ok: true;
     readonly code: string;
-    /**
-     * How long the checker held the script, in milliseconds, when a checker did.
-     */
     readonly checkMs?: number;
   }
   | {
     readonly ok: false;
     readonly line: number;
     readonly message: string;
-    /**
-     * How long the checker held the script, in milliseconds, when a checker did.
-     */
     readonly checkMs?: number;
     /**
      * Every type error found, at most ten, when the script was type-checked.
      */
     readonly errors?: readonly CheckError[];
   }
+  | { readonly ok: false; readonly busy: string; readonly checkMs?: number }
   | { readonly ok: false; readonly unavailable: true };
 
 /**
@@ -88,7 +87,7 @@ export interface CheckError {
 export const CHECKER_WORKER_URL: URL = new URL("./checker/worker.ts", import.meta.url);
 
 /**
- * How long one check may take, from when the checker is handed the script, before the checker is
+ * How long one check may work, from when the checker is handed the script, before the checker is
  * ended and the script refused.
  */
 export const CHECKER_DEADLINE_MS = 2_000;
@@ -143,12 +142,14 @@ interface Pending {
 }
 
 /**
- * The script being checked, and the deadline that bounds it.
+ * The script being checked: when it was sent, the processor time the process had used by then, and
+ * the timer of the next look at whether it is past its limits.
  */
 interface Checking {
   readonly pending: Pending;
-  readonly deadline: ReturnType<typeof setTimeout>;
   readonly sent: number;
+  readonly usedBefore: number;
+  nextLook: ReturnType<typeof setTimeout>;
 }
 
 /**
@@ -156,6 +157,7 @@ interface Checking {
  */
 export class CheckerStripper implements TypeStripper {
   readonly #url: URL;
+  readonly #guardMs: number;
   #worker: Worker | null = null;
   #ready: Promise<boolean> | null = null;
   /**
@@ -175,10 +177,12 @@ export class CheckerStripper implements TypeStripper {
   #nextId = 0;
 
   /**
-   * A stripper over the checker at `url`, the package's own unless given.
+   * A stripper over the checker at `url`, the package's own unless given, whose checks end after
+   * `guardMs` on the clock when they have not worked for their limit by then.
    */
-  constructor(url: URL = CHECKER_WORKER_URL) {
+  constructor(url: URL = CHECKER_WORKER_URL, guardMs: number = CHECK_GUARD_MS) {
     this.#url = url;
+    this.#guardMs = guardMs;
   }
 
   /**
@@ -249,35 +253,61 @@ export class CheckerStripper implements TypeStripper {
   }
 
   /**
-   * Hands `worker` one script, bounded by its deadline.
+   * Hands `worker` one script, bounded by its limits.
    */
   #send(worker: Worker, pending: Pending): void {
-    const deadline = setTimeout(() => this.#abandon(), CHECKER_DEADLINE_MS);
-    this.#checking = { pending, deadline, sent: performance.now() };
+    const nextLook = setTimeout(() => this.#look(), CHECKER_DEADLINE_MS);
+    const usedBefore = processorTimeMs();
+    this.#checking = { pending, sent: performance.now(), usedBefore, nextLook };
     worker.postMessage(pending.request);
   }
 
   /**
-   * Refuses the script past its deadline, stops the checker busy with it, and moves on. A checker
-   * that will not stop is counted a runaway, and the next starts only while fewer than two stand.
+   * Looks whether the script being checked is past its limits. One that is not is looked at again
+   * after as long as it has left to work, the soonest its checker could be done with it.
    */
-  #abandon(): void {
+  #look(): void {
     const checking = this.#checking;
     if (checking === null) return;
+    const leftMs = CHECKER_DEADLINE_MS - (processorTimeMs() - checking.usedBefore);
+    const guardLeftMs = this.#guardMs - (performance.now() - checking.sent);
+    if (leftMs <= 0) {
+      const words = `the script took longer than ${CHECKER_DEADLINE_MS} ms of processor time to ` +
+        "check; write it with fewer and simpler types";
+      this.#abandon(checking, overBound(words));
+    } else if (guardLeftMs <= 0) {
+      logFailure(
+        new UnexpectedError({ code: "codemode.isolate", message: "the checker did not answer" }),
+      );
+      const busy = tooBusyWords(this.#guardMs, CHECKER_DEADLINE_MS);
+      this.#abandon(checking, { ok: false, busy });
+    } else {
+      // A clock's tick, about 15 ms, is the least worth waiting.
+      const wait = Math.max(Math.min(leftMs, guardLeftMs), 15);
+      checking.nextLook = setTimeout(() => this.#look(), wait);
+    }
+  }
+
+  /**
+   * Refuses the script past a limit with `answer`, stops the checker busy with it, and moves on. A
+   * checker that will not stop is counted a runaway, and the next starts only while fewer than two
+   * stand.
+   */
+  #abandon(checking: Checking, answer: StripAnswer): void {
     this.#checking = null;
     this.#end();
-    const message = `the script took longer than ${CHECKER_DEADLINE_MS} ms to check; write it ` +
-      "with fewer and simpler types";
-    this.#settle(checking, overBound(message));
+    this.#settle(checking, answer);
     void this.#pump();
   }
 
   /**
-   * Stops the deadline over a check and answers its script.
+   * Stops looking at a check and answers its script, with the most it can have worked: the time
+   * that passed, or the processor time the process used if that is less.
    */
   #settle(checking: Checking, answer: StripAnswer): void {
-    clearTimeout(checking.deadline);
-    const checkMs = performance.now() - checking.sent;
+    clearTimeout(checking.nextLook);
+    const usedMs = processorTimeMs() - checking.usedBefore;
+    const checkMs = Math.min(performance.now() - checking.sent, usedMs);
     checking.pending.resolve("unavailable" in answer ? answer : { ...answer, checkMs });
   }
 

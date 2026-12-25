@@ -171,21 +171,31 @@ const CONTAINER_VALUE = "\u{1F99C}:";
 
 /**
  * Where a container sits: under the root `root`, and under the item `item` of a root of blocks or
- * connectors, or null under any other root.
+ * connectors, or null under any other root. For this package only.
  */
-interface Owner {
+export interface Owner {
   readonly root: string;
   readonly item: string | null;
 }
 
 /**
- * One operation of the CRDT's JSON update, as far as this module reads it.
+ * One operation of the CRDT's JSON update, as far as it is read here. For this package only.
  */
-interface UpdateOperation {
+export interface UpdateOperation {
   readonly container: ContainerID;
   readonly content: unknown;
   readonly counter: number;
 }
+
+/**
+ * Finds where a container older than the update sits, or undefined when it cannot be told. It may
+ * note what it learns on the way in `owners`. For this package only.
+ */
+export type OwnerLookup = (
+  loro: LoroDoc,
+  container: ContainerID,
+  owners: Map<ContainerID, Owner | undefined>,
+) => Owner | undefined;
 
 /**
  * The places the operations since `vector` touched, added to `changes`; null when more than
@@ -212,26 +222,45 @@ function changesFromOperations(
         places.add(operation.container);
         if (places.size > limit) return null;
       }
-      const owner = ownerOf(loro, operation, owners);
+      const owner = placeOperation(loro, operation, peer, owners, ownerByPath);
       if (owner === "unplaceable") return undefined;
       if (owner === undefined) continue;
       addChange(changes, [owner.root], owner.item === null ? null : { [owner.item]: true });
-      const created = createdBy(operation, peer);
-      if (created !== null) owners.set(created, owner);
     }
   }
   return changes;
 }
 
 /**
- * Where the container an operation is in sits: from the operation that created it, else looked up
- * in the document. Undefined for a container taken away since (it has no path), and
- * "unplaceable" for an operation on a root of blocks or connectors that names no item.
+ * Where an operation of `peer` landed, noting in `owners` the container it created, so the
+ * operations inside that one are placed without a lookup. The one way an operation is placed, for
+ * this module and for the changes since a point (changesSincePoint.ts, ADR-0712), which differ
+ * only in how `lookUp` finds a container older than the update. For this package only.
+ */
+export function placeOperation(
+  loro: LoroDoc,
+  operation: UpdateOperation,
+  peer: string,
+  owners: Map<ContainerID, Owner | undefined>,
+  lookUp: OwnerLookup,
+): Owner | undefined | "unplaceable" {
+  const owner = ownerOf(loro, operation, owners, lookUp);
+  if (owner === undefined || owner === "unplaceable") return owner;
+  const created = createdBy(operation, peer);
+  if (created !== null) owners.set(created, owner);
+  return owner;
+}
+
+/**
+ * Where the container an operation is in sits: from the operation that created it, else as
+ * `lookUp` finds it. Undefined for a container that cannot be found, and "unplaceable" for an
+ * operation on a root of blocks or connectors that names no item.
  */
 function ownerOf(
   loro: LoroDoc,
   operation: UpdateOperation,
   owners: Map<ContainerID, Owner | undefined>,
+  lookUp: OwnerLookup,
 ): Owner | undefined | "unplaceable" {
   const root = rootNameOf(operation.container);
   if (root !== undefined) {
@@ -248,7 +277,7 @@ function ownerOf(
     return typeof key === "string" ? { root, item: key } : "unplaceable";
   }
   if (owners.has(operation.container)) return owners.get(operation.container);
-  const owner = ownerByPath(loro, operation.container);
+  const owner = lookUp(loro, operation.container, owners);
   owners.set(operation.container, owner);
   return owner;
 }
@@ -278,9 +307,9 @@ function isCreatedContainerId(text: string): text is ContainerID {
 
 /**
  * Where an older container sits, looked up in the document: the root it is under and the item.
- * Undefined for a container with no path (taken away since).
+ * Undefined for a container with no path (taken away since). For this package only.
  */
-function ownerByPath(loro: LoroDoc, container: ContainerID): Owner | undefined {
+export function ownerByPath(loro: LoroDoc, container: ContainerID): Owner | undefined {
   const path = loro.getPathToContainer(container);
   const root = path?.[0];
   if (typeof root !== "string") return undefined;
@@ -289,8 +318,9 @@ function ownerByPath(loro: LoroDoc, container: ContainerID): Owner | undefined {
 }
 
 /**
- * The name of the root container `container` is, or undefined for one that is not a root.
+ * The name of the root container `container` is, or undefined for one that is not a root. For this
+ * package only.
  */
-function rootNameOf(container: ContainerID): string | undefined {
+export function rootNameOf(container: ContainerID): string | undefined {
   return /^cid:root-([^:]*):[A-Za-z]+$/.exec(container)?.[1];
 }

@@ -18,12 +18,8 @@ import { spreadBomb } from "../spreadBomb.ts";
 
 const declarations = new ApiCatalog(agentCommands(createRegistry().list())).declarations();
 const checker = new ChildSemanticChecker();
-// The warm-up has the shipped 2 s deadline: on a loaded machine it may be refused once, which
-// kills the child; it is asked again until the child is warm, never counted as the proof.
-let warm = await checker.check("return 1;", declarations);
-for (let again = 0; again < 3 && warm.kind !== "clean"; again += 1) {
-  warm = await checker.check("return 1;", declarations);
-}
+// The warm-up has the shipped limits, which a busy machine does not meet by waiting (ADR-0723).
+const warm = await checker.check("return 1;", declarations);
 const before = Deno.memoryUsage().rss;
 const pid = checker.pid;
 const started = performance.now();

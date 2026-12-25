@@ -13,6 +13,9 @@
  * when the history worker stops, and its topic is told which. A replay still opening when its
  * vault closes is refused as closed, and one the worker opened meanwhile is closed (#838).
  *
+ * What others changed on a board since a point (ADR-0712) is asked of the same worker on a copy
+ * read the same way, but opens no replay: it takes a replay's place only while it is answered.
+ *
  * ```mermaid
  * sequenceDiagram
  *   participant Page
@@ -35,9 +38,14 @@ import { InvalidOperationError, isExpected } from "@notorious/validation/errors"
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { logFailure } from "./failureLog.ts";
 import { VAULT_WORKER_GONE } from "./vaultThread.ts";
-import { HISTORY_WORKER_URL, ReplayClient } from "@notorious/collaboration-server";
+import {
+  type ChangedQuestion,
+  HISTORY_WORKER_URL,
+  ReplayClient,
+} from "@notorious/collaboration-server";
 import {
   type AuthorFilter,
+  type ChangedPage,
   type CommandCall,
   type CoreErrorCode,
   type Infer,
@@ -379,27 +387,14 @@ export class ReplayService {
     vault: string,
     read: () => Promise<BoardHistoryCopy>,
   ): Promise<ReplaySessionView> {
-    if (this.#closed) throw closingRefusal();
-    if (this.#replays.size + this.#opening.size >= MAX_REPLAY_SESSIONS) {
-      throw new ReplayRefusal(
-        "refused",
-        `at most ${MAX_REPLAY_SESSIONS} replays are open at once; close one first`,
-      );
-    }
-    const pending = pendingOpen(vault);
-    this.#opening.add(pending);
-    this.#stopLinger();
-    try {
+    return await this.#whileOpening(vault, async (pending) => {
       const history = await this.#readHistory(pending, read);
       const worker = await this.#workerNow();
       const session = this.#newSession();
       const opened = await this.#guard(
         worker,
         () => worker.client.open(session, board, history.state, history.archive),
-      ).catch((error: unknown) => {
-        // A request cut short by the service closing, which stops the worker, says so.
-        throw this.#closedWhileOpening(pending) ?? error;
-      });
+      );
       const view = { session: opened.session, board: opened.board, changes: opened.changes };
       const replay: OpenReplay = { view, vault, stopIdle: () => {} };
       this.#replays.set(session, replay);
@@ -411,11 +406,40 @@ export class ReplayService {
         throw refusal;
       }
       return view;
-    } finally {
-      this.#opening.delete(pending);
-      // The history a closed vault's late replay left with the worker goes with that vault.
-      this.#settle(pending.vaultClosed);
-    }
+    });
+  }
+
+  /**
+   * What others changed on a board of the vault `vault` since a point (ADR-0712), read from the
+   * history `read` answers: one page, or `unknown` or `older` for a point that history cannot
+   * answer. It opens no replay, but takes one's place while it is answered, so it is refused past
+   * MAX_REPLAY_SESSIONS and when its vault closes, as an open is.
+   */
+  async changedSince(
+    vault: string,
+    read: () => Promise<BoardHistoryCopy>,
+    question: Omit<ChangedQuestion, "taken">,
+  ): Promise<ChangedPage | "unknown" | "older"> {
+    return await this.#whileOpening(vault, async (pending) => {
+      const taken = Date.now();
+      // The worker starts while the vault is read, since a list is asked for as a board opens.
+      // Both are waited for, so a refused read never leaves a worker starting with nobody to
+      // stop it.
+      const [history, started] = await Promise.allSettled([
+        this.#readHistory(pending, read),
+        this.#workerNow(),
+      ]);
+      if (history.status === "rejected") throw history.reason;
+      if (started.status === "rejected") throw started.reason;
+      const worker = started.value;
+      const answer = await this.#guard(
+        worker,
+        () => worker.client.changed(history.value.state, { ...question, taken }),
+      );
+      const refusal = this.#closedWhileOpening(pending);
+      if (refusal !== null) throw refusal;
+      return answer;
+    });
   }
 
   /**
@@ -637,6 +661,37 @@ export class ReplayService {
   #touch(session: string, replay: OpenReplay): void {
     replay.stopIdle();
     replay.stopIdle = this.#clock.schedule(() => void this.close(session, "idle"), this.#idleMs);
+  }
+
+  /**
+   * Runs `work` in a replay's place, for the vault `vault`: refused once the service is closed
+   * or past MAX_REPLAY_SESSIONS, and refused as closed when the vault or the service closes
+   * under it.
+   */
+  async #whileOpening<Value>(
+    vault: string,
+    work: (pending: PendingOpen) => Promise<Value>,
+  ): Promise<Value> {
+    if (this.#closed) throw closingRefusal();
+    if (this.#replays.size + this.#opening.size >= MAX_REPLAY_SESSIONS) {
+      throw new ReplayRefusal(
+        "refused",
+        `at most ${MAX_REPLAY_SESSIONS} replays are open at once; close one first`,
+      );
+    }
+    const pending = pendingOpen(vault);
+    this.#opening.add(pending);
+    this.#stopLinger();
+    try {
+      return await work(pending);
+    } catch (error) {
+      // A request cut short by the service closing, which stops the worker, says so.
+      throw this.#closedWhileOpening(pending) ?? error;
+    } finally {
+      this.#opening.delete(pending);
+      // The history a closed vault's late replay left with the worker goes with that vault.
+      this.#settle(pending.vaultClosed);
+    }
   }
 
   /**

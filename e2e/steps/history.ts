@@ -156,9 +156,10 @@ function rowSteps(steps: StepTable<World>): void {
   steps.defineStep("History is off in Settings, Labs", async ({ person }) => {
     await person.opensSettings("Labs");
     const { page } = person;
-    // The switch is below the fold, and a click scrolls to it, as a person does.
+    // The switch is below the fold, and a click scrolls to it, as a person does. It shows what the core
+    // answered, so a person who sees it off knows that History is.
     await page.getByRole("switch", { name: "History", exact: true }).click();
-    await wait(800);
+    await page.locator("role=switch[name='History's][checked=false]").waitFor({ timeout: 15_000 });
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Board menu", exact: true }).waitFor({
       timeout: 15_000,

@@ -85,6 +85,19 @@ Deno.test("board history: a loaded board answers every change it took in, saved 
   });
 });
 
+Deno.test("board history: a board is loaded as a snapshot that keeps every change", async () => {
+  await withVault(async (vault, board) => {
+    vault.append(board, await addNote(vault, board, "n1"));
+    const loaded = await vault.loadBoard(board);
+    // Update bytes hold the same board and take many times longer to write and to read (ADR-0712).
+    assertEquals(CrdtDocument.meta(loaded).kind, "snapshot");
+    assertEquals(changesIn(loaded), changesIn((await vault.boardHistory(board)).state));
+    const document = CrdtDocument.create();
+    document.import(loaded);
+    assert(Board.open(document).hasBlock("n1"));
+  });
+});
+
 Deno.test("board history: a board not loaded is read from its files and nothing is written", async () => {
   await withVault(async (vault, board, folder, replica) => {
     vault.append(board, await addNote(vault, board, "n1"));
