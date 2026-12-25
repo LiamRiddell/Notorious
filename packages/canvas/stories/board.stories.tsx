@@ -18,6 +18,7 @@ import {
   largeBoardOfPins,
   oneGroupOfFiveThousand,
 } from "../../../storybook/harness/largeKindPlays.ts";
+import { othersSelectOvals } from "../../../storybook/harness/outlinedSelectionPlays.ts";
 import {
   blockNearMiddle,
   clickEmptyBoardClearsSelection,
@@ -159,6 +160,28 @@ export const LargestShapesBoard: Story<BoardStoryArgs> = {
   name: "Large board, 10,000 blocks, 2,000 shapes",
   args: { fixture: "generated", count: MAX_GENERATED_BLOCKS, shapes: true },
   play: everyGesture,
+};
+
+/**
+ * The largest shapes board with an agent that has 200 ovals selected (#4274, ADR-0689): each is
+ * outlined along its curve in the agent's color, which the performance probe pans and zooms against
+ * the shapes board's frame rate budget at a zoom where all 200 are on screen.
+ */
+export const LargestOutlinedSelectionBoard: Story<BoardStoryArgs> = {
+  name: "Large board, an agent's 200 selected ovals",
+  args: { fixture: "generated", count: MAX_GENERATED_BLOCKS, selectedOvals: "agent" },
+  play: () => othersSelectOvals("agent"),
+};
+
+/**
+ * The largest shapes board with fifteen people who have 500 ovals selected each (#4274, ADR-0689):
+ * more outlines than a frame draws, so the reading of it says where the cost of others' selections
+ * ends.
+ */
+export const LargestCrowdSelectionBoard: Story<BoardStoryArgs> = {
+  name: "Large board, fifteen people's 500 selected ovals",
+  args: { fixture: "generated", count: MAX_GENERATED_BLOCKS, selectedOvals: "crowd" },
+  play: () => othersSelectOvals("crowd"),
 };
 
 /**

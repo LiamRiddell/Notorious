@@ -8,21 +8,27 @@
  * it does past a lock's outline.
  * Several collaborators on one block stack outward. A selection too large to outline block by
  * block is drawn as one box around it, and a block someone holds a lock on keeps only the lock's
- * drawing.
+ * drawing. An outline follows the block's true edge where it has one (#1825, ADR-0689): an oval's
+ * curve, a star's points, a stroke's ink, the same kept ring the person's own selection line
+ * follows, so an agent's selection reads as a person's does.
  *
  * ```mermaid
  * flowchart LR
  *   PRESENCE["Presence: each session's selection"] -->|"peerSelectionsOf"| SCENE["Scene keeps them"]
  *   SCENE -->|"blocks as drawn, cached by version"| SHAPES["peerSelectionShapes: rings and boxes on screen"]
- *   SHAPES -->|"drawPeerSelections"| OVERLAY["Overlay canvas"]
+ *   RINGS["OutlineRings: each block's kept edge"] -->|"edgeOf"| SHAPES
+  SHAPES -->|"drawPeerSelections: an edge traced, else its box"| OVERLAY["Overlay canvas"]
  * ```
  */
+import type { OutlineRing } from "./blocks/drawing.ts";
 import type { Camera, Rect } from "./camera.ts";
 import { rectsMeet } from "./connectorDrawing.ts";
 import { peerLabel } from "./peerLabels.ts";
 import { cssHex } from "./selectionImage.ts";
 import { drawNamePill, NAME_PILL, type NamePillContext, namePillWidth } from "./namePills.ts";
 import { boundsOf } from "./selectionGeometry.ts";
+import { RING_POINT_BUDGET, traceRing } from "./outlineRing.ts";
+import { ringCostWithin } from "./overlayLines.ts";
 
 /**
  * How far apart the outlines stacked around a block are, in screen pixels: the first sits this
@@ -137,6 +143,11 @@ export function sameSelections(
 export interface PeerSelectionBlock {
   readonly id: string;
   readonly rect: Rect;
+  /**
+   * The block's true edge when it is not its box (#1825), in the block's own coordinates from the
+   * top left of `rect`. Absent for a block whose edge is its box, a turned block and a group.
+   */
+  readonly edge?: OutlineRing | undefined;
 }
 
 /**
@@ -158,13 +169,15 @@ export interface PeerSelectionInput {
 /**
  * Resolves a collaborator's selection: `rectOf` answers where a block is drawn, or undefined for
  * a block not on the board or not shown, and `held` the blocks they hold a lock on, which keep
- * only the lock's drawing. None when nothing of it is left.
+ * only the lock's drawing. `edgeOf` answers a block's true edge when it has one, read only for a
+ * block that is kept. None when nothing of it is left.
  */
 export function peerSelectionInput(
   peer: PeerSelection,
   color: number,
   rectOf: (id: string) => Rect | undefined,
   held: ReadonlySet<string>,
+  edgeOf: (id: string) => OutlineRing | undefined = () => undefined,
 ): PeerSelectionInput | null {
   const blocks: PeerSelectionBlock[] = [];
   const seen = new Set<string>();
@@ -173,7 +186,8 @@ export function peerSelectionInput(
     seen.add(id);
     const rect = rectOf(id);
     if (rect !== undefined && [rect.x, rect.y, rect.w, rect.h].every(Number.isFinite)) {
-      blocks.push({ id, rect });
+      const edge = edgeOf(id);
+      blocks.push(edge === undefined ? { id, rect } : { id, rect, edge });
     }
   }
   const bounds = boundsOf(blocks.map((block) => block.rect));
@@ -184,11 +198,13 @@ export function peerSelectionInput(
 }
 
 /**
- * An outline around a block, `ring` steps of `PEER_RING_GAP` outside its edge.
+ * An outline around a block, `ring` steps of `PEER_RING_GAP` outside its edge: its true edge when
+ * it has one (`edge`), else its box.
  */
 export interface PeerOutline {
   readonly rect: Rect;
   readonly ring: number;
+  readonly edge?: OutlineRing | undefined;
 }
 
 /**
@@ -251,7 +267,11 @@ export function peerSelectionShapes(
       const ring = (rings.get(block.id) ?? (taken.has(block.id) ? 1 : 0)) + 1;
       if (ring > MAX_PEER_RINGS) continue;
       rings.set(block.id, ring);
-      outlines.push({ rect: block.rect, ring });
+      outlines.push(
+        block.edge === undefined
+          ? { rect: block.rect, ring }
+          : { rect: block.rect, ring, edge: block.edge },
+      );
     }
     left -= outlines.length;
     const ring = outlines.reduce((most, outline) => Math.max(most, outline.ring), 1);
@@ -307,13 +327,61 @@ export function peerPillRect(
  * test's stand-in.
  */
 export type PeerSelectionContext =
-  & Pick<CanvasRenderingContext2D, "globalAlpha" | "strokeRect">
+  & Pick<CanvasRenderingContext2D, "globalAlpha" | "strokeRect" | "closePath">
   & NamePillContext;
+
+/**
+ * Whether each polygon's numbers are all finite, found once per polygon: one that is not cannot be
+ * traced, and its block keeps its box.
+ */
+const SOUND_EDGES = new WeakMap<readonly number[], boolean>();
+
+/**
+ * Whether every coordinate of `edge` is a finite number. Kept per polygon.
+ */
+function soundEdge(edge: OutlineRing): boolean {
+  const known = SOUND_EDGES.get(edge.points);
+  if (known !== undefined) return known;
+  const sound = edge.points.every(Number.isFinite);
+  SOUND_EDGES.set(edge.points, sound);
+  return sound;
+}
+
+/**
+ * Strokes one collaborator's outline round a block and returns the ring points it traced: along
+ * the block's true edge, `PEER_RING_GAP` a step outside it, when it has one, `left` points of the
+ * frame's budget cover it and the block is large enough on screen to show it (at least
+ * `RING_MIN_SCREEN_SIZE`, and twice the offset, under which an offset star folds over itself);
+ * else as its box, which costs no points. An outline is never left out.
+ */
+function strokePeerOutline(
+  context: PeerSelectionContext,
+  outline: PeerOutline,
+  camera: Camera,
+  left: number,
+): number {
+  const out = PEER_RING_GAP * outline.ring;
+  const edge = outline.edge;
+  const room = Math.max(outline.rect.w, outline.rect.h) * camera.zoom >= out * 2;
+  const cost = edge !== undefined && room && soundEdge(edge)
+    ? ringCostWithin(outline.rect, edge, left, camera.zoom)
+    : 0;
+  if (cost === 0 || edge === undefined) {
+    const rect = ringRect(outline.rect, outline.ring, camera);
+    context.strokeRect(rect.x, rect.y, rect.w, rect.h);
+    return 0;
+  }
+  context.beginPath();
+  traceRing(context, camera, outline.rect, edge, out);
+  context.stroke();
+  return cost;
+}
 
 /**
  * Draws each collaborator's outlines faint in their color, then their name on a chip of that
  * color in the text color that reads on it (#1809, K12). An agent's outlines breathe at `breath`
- * (1 when it rests), and its chip starts with the agent mark.
+ * (1 when it rests), and its chip starts with the agent mark. An outline follows its block's true
+ * edge while the frame's `RING_POINT_BUDGET` points of rings last, then its box (ADR-0689).
  */
 export function drawPeerSelections(
   context: PeerSelectionContext,
@@ -326,6 +394,7 @@ export function drawPeerSelections(
   if (shapes.length === 0) return;
   const breathing = Number.isFinite(breath) ? Math.min(1, Math.max(0, breath)) : 1;
   context.lineWidth = PEER_OUTLINE_WIDTH;
+  let left = RING_POINT_BUDGET;
   for (const shape of shapes) {
     // The rings faint, so the block reads through them; the chip opaque, so the name reads.
     const agent = shape.agent === true;
@@ -333,8 +402,7 @@ export function drawPeerSelections(
     context.strokeStyle = cssHex(shape.color);
     context.lineWidth = PEER_OUTLINE_WIDTH;
     for (const outline of shape.outlines) {
-      const rect = ringRect(outline.rect, outline.ring, camera);
-      context.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      left -= strokePeerOutline(context, outline, camera, left);
     }
     if (shape.box !== null) {
       const rect = ringRect(shape.box, 1, camera);

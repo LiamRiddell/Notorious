@@ -102,6 +102,7 @@ import { flipBoard } from "./flipFixtures.ts";
 import { drawingsGeneratedBoard, strokesBoard } from "./strokeFixtures.ts";
 import { type LargeKind, largeKindBoard, largeKindComments } from "./largeKindFixtures.ts";
 import { imageFailuresBoard, imagesBoard } from "./imageFixtures.ts";
+import { outlinedSelectionBoard, type OvalSelectors } from "./outlinedSelectionFixtures.ts";
 import { usePluginOff } from "./pluginOff.ts";
 import { ConnectionBanner } from "../../packages/app/src/connectionBanner.tsx";
 
@@ -207,6 +208,11 @@ export interface BoardStoryArgs {
    * Whether every fifth block of a generated board is a shape (the shapes performance story, #53).
    */
   readonly shapes?: boolean;
+  /**
+   * Who has ovals selected on the shapes board, whose cells there are made ovals (the outlined
+   * selection performance stories, #4274): one agent 200 of them, or a crowd of fifteen 500 each.
+   */
+  readonly selectedOvals?: OvalSelectors;
   /**
    * Whether every block of a generated board is a shape turned by its own angle (the turned
    * performance story, ADR-0104).
@@ -385,6 +391,7 @@ export function BoardStory(args: BoardStoryArgs): ReactNode {
       args.link,
       args.styled,
       args.shapes,
+      args.selectedOvals,
       args.turned,
       args.stamps,
       args.stickies,
@@ -580,6 +587,8 @@ type GeneratedLook =
   | "plain"
   | "styled"
   | "shapes"
+  | "agent-ovals"
+  | "crowd-ovals"
   | "turned"
   | "stamps"
   | "stickies"
@@ -597,6 +606,9 @@ type GeneratedLook =
 function generatedLook(args: BoardStoryArgs): GeneratedLook {
   if (args.largeOf !== undefined) return "kind";
   if (args.mixed === true) return args.clipped === true ? "clipped" : "mixed";
+  if (args.selectedOvals !== undefined) {
+    return args.selectedOvals === "agent" ? "agent-ovals" : "crowd-ovals";
+  }
   if (args.shapes === true) return "shapes";
   if (args.turned === true) return "turned";
   if (args.stamps === true) return "stamps";
@@ -642,6 +654,8 @@ function unstackedBoard(
     if (look === "mixed") return mixedGeneratedBoard(count);
     if (look === "clipped") return mixedGeneratedBoard(count, true);
     if (look === "shapes") return shapesGeneratedBoard(count);
+    if (look === "agent-ovals") return outlinedSelectionBoard(count, "agent");
+    if (look === "crowd-ovals") return outlinedSelectionBoard(count, "crowd");
     if (look === "turned") return turnedGeneratedBoard(count);
     if (look === "stamps") return stampsGeneratedBoard(count);
     if (look === "stickies") return stickiesGeneratedBoard(count);

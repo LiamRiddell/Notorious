@@ -498,6 +498,25 @@ export abstract class BoardSceneOverlay extends BoardSceneConnectors {
   }
 
   /**
+   * Where a block someone else selected is drawn, upright around it if turned, a group by the box
+   * of its members; undefined for a block not on the board or not shown.
+   */
+  protected peerSelectedRect(id: string): Rect | undefined {
+    if (!this.internalBlocks.has(id) || this.internalConcealed.has(id)) return undefined;
+    const rect = this.groupRect(id) ?? this.drawnRect(id);
+    return rect === undefined ? undefined : turnedBounds(rect, this.rotationOf(id));
+  }
+
+  /**
+   * The true edge a collaborator's outline follows round block `id` (#1825, ADR-0689): none for a
+   * group, which is outlined by its members' box, and none for a turned block, which is outlined
+   * upright around it.
+   */
+  protected peerSelectedEdge(id: string): OutlineRing | undefined {
+    return this.groupRect(id) === undefined ? this.ringOf(id, false) : undefined;
+  }
+
+  /**
    * The block under the pointer as the overlay outlines it (`hoverShape`).
    */
   protected overlayHover(id: string | null): OverlayHover | null {

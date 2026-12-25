@@ -218,23 +218,19 @@ export class BoardScene extends BoardSceneOverlay {
         this.locks.flatMap((lock) => lock.holder.session === peer.session ? [lock.block] : []),
       );
       const color = holderColor(this.internalTheme, peer.session, peer.agent === true);
-      return peerSelectionInput(peer, color, (id) => this.peerSelectedRect(id), held) ?? [];
+      return peerSelectionInput(
+        peer,
+        color,
+        (id) => this.peerSelectedRect(id),
+        held,
+        (id) => this.peerSelectedEdge(id),
+      ) ?? [];
     });
     const steady = this.preview === null && this.pending.size === 0;
     this.peerSelectionCache = steady
       ? { version: this.version, locks: this.locks, theme: this.internalTheme, inputs }
       : null;
     return inputs;
-  }
-
-  /**
-   * Where a block someone else selected is drawn, upright around it if turned, a group by the box
-   * of its members; undefined for a block not on the board or not shown.
-   */
-  protected peerSelectedRect(id: string): Rect | undefined {
-    if (!this.internalBlocks.has(id) || this.internalConcealed.has(id)) return undefined;
-    const rect = this.groupRect(id) ?? this.drawnRect(id);
-    return rect === undefined ? undefined : turnedBounds(rect, this.rotationOf(id));
   }
 
   /**

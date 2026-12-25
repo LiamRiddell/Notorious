@@ -6,6 +6,7 @@
  * line is drawn from kept objects; and a selection carries its blocks' rings to the overlay.
  */
 import { assert, assertAlmostEquals, assertEquals, assertNotEquals } from "@std/assert";
+import { shapeOutline } from "@notorious/model/blocks";
 import type { OutlineRing } from "../src/blocks/drawing.ts";
 import { RING_POINT_BUDGET } from "../src/outlineRing.ts";
 import { type LinePaint, strokeLines } from "../src/overlayLines.ts";
@@ -226,6 +227,26 @@ Deno.test("find ring: the current match is the heavier line, a match with no rin
   drawFoundRings(context, CAMERA, [{ rect: BOX, current: true, radius: 8 }], SIZES, COLORS);
   assertEquals(calls.filter((call) => call[0] === "set lineWidth").map((call) => call[1]), [5, 3]);
   assertEquals(count(calls, "roundRect"), 2);
+});
+
+Deno.test("find ring: a stored can, a library outline, is ringed along its curved rims", () => {
+  const { context, calls } = recorder();
+  const points = shapeOutline("can", BOX.w, BOX.h).polygon.flatMap((each) => [each.x, each.y]);
+  const can: OutlineRing = { points, thin: false };
+  drawFoundRings(context, CAMERA, [{ rect: BOX, current: false, ring: can }], SIZES, COLORS);
+  // The halo and the line each walk the rims, and no box is drawn.
+  assertEquals(count(calls, "moveTo"), 2);
+  assert(count(calls, "lineTo") > 32);
+  assertEquals(count(calls, "rect") + count(calls, "roundRect"), 0);
+  assertEquals(count(calls, "stroke"), 2);
+  // Every point lies the gap and the line outside the box at most, never thrown across the board.
+  const reach = SIZES.findRingGap + SIZES.findRingWidth + 2;
+  for (const call of calls.filter((each) => each[0] === "lineTo" || each[0] === "moveTo")) {
+    const [, x, y] = call;
+    assert(typeof x === "number" && typeof y === "number");
+    assert(x >= BOX.x - reach && x <= BOX.x + BOX.w + reach, `${x}`);
+    assert(y >= BOX.y - reach && y <= BOX.y + BOX.h + reach, `${y}`);
+  }
 });
 
 Deno.test("find ring: a ring past the points left is drawn as its box", () => {

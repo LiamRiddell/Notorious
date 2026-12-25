@@ -257,6 +257,7 @@ function recordingContext(): { context: PeerSelectionContext; calls: Call[] } {
     moveTo: record("moveTo"),
     lineTo: record("lineTo"),
     stroke: record("stroke"),
+    closePath: record("closePath"),
   };
   // The properties whose values the tests read back, each set through a recording accessor.
   for (const name of ["lineWidth", "globalAlpha", "strokeStyle", "fillStyle"] as const) {

@@ -6,7 +6,7 @@
  * stroked with its edge (#1251).
  */
 import "#plugin-words";
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { NUMERIC_EDGES } from "#test-kit";
 import { NO_STYLE, SHAPE_TYPES, shapeOutline } from "@notorious/model/blocks";
 import {
@@ -424,6 +424,54 @@ Deno.test("shape drawing: the edge follows the flip and the size, and an open ou
   // A brace is an open stroke: no inside to follow.
   assertEquals(ring(shape({ style: { shape: "left_brace" } })), null);
   assertEquals(ring(shape({ style: { shape: "right_brace" } })), null);
+});
+
+Deno.test("shape drawing: an oval, a rhombus, a triangle and a star each have an edge that is not their box (#1825)", () => {
+  const ring = SHAPE_DRAWING.outlineRing;
+  assert(ring !== undefined);
+  const corners = [[0, 0], [300, 0], [300, 200], [0, 200]];
+  for (const outline of ["circle", "rhombus", "triangle", "star"] as const) {
+    const edge = ring(shape({ w: 300, h: 200, style: { shape: outline } }));
+    assert(edge !== null, outline);
+    // A box's edge passes through its four corners; at least two of them are off this edge.
+    const met = corners.filter(([x, y]) => {
+      for (let at = 0; at < edge.points.length; at += 2) {
+        if (edge.points[at] === x && edge.points[at + 1] === y) return true;
+      }
+      return false;
+    });
+    assert(met.length <= 2, `${outline} meets ${met.length} corners of its box`);
+  }
+});
+
+Deno.test("shape drawing: a zoomed out oval is filled with every point of its edge (#1825)", () => {
+  const block = shape({ w: 1000, h: 1000, style: { shape: "circle" } });
+  const drawn: (readonly number[])[] = [];
+  const { pen } = recordingPen();
+  const keeping: ShapePen = { ...pen, poly: (points) => (drawn.push(points), pen) };
+  SHAPE_DRAWING.drawShape(keeping, block, 1000, FALLBACK_THEME, false);
+  assertEquals(drawn[0], SHAPE_DRAWING.outlineRing?.(block)?.points);
+});
+
+Deno.test("shape drawing: a stored can, a library outline, hands the canvas its curved edge (#1825)", () => {
+  const ring = SHAPE_DRAWING.outlineRing;
+  assert(ring !== undefined);
+  // The library outlines are held back from the menu, but a board that stores one still draws it.
+  const block = shape({ w: 300, h: 200, style: { shape: "can" } });
+  const edge = ring(block);
+  assert(edge !== null);
+  assertEquals(edge.thin, false);
+  assert(edge.points.length >= 6 && edge.points.length % 2 === 0);
+  const across = edge.points.filter((_, at) => at % 2 === 0);
+  const down = edge.points.filter((_, at) => at % 2 === 1);
+  // The rims bulge to the top and the bottom of the box, and the sides reach its left and right.
+  assertAlmostEquals(Math.min(...down), 0, 0.001);
+  assertAlmostEquals(Math.max(...down), 200, 0.001);
+  assertAlmostEquals(Math.min(...across), 0, 0.001);
+  assertAlmostEquals(Math.max(...across), 300, 0.001);
+  // A rim is a curve of many points, not the two corners a box would have.
+  assert(edge.points.length / 2 > 16);
+  assert(ring(block) === edge);
 });
 
 Deno.test("hostile: a style that names an outline like an inherited property draws a box line", () => {

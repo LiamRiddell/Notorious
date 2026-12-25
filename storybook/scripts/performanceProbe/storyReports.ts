@@ -37,6 +37,7 @@ import {
 import { noStageHung, runStage, stageRunOf } from "../probeStages.ts";
 import { openStory, storyIds, storyPassed, storyUrl } from "../storyPages.ts";
 import * as lift from "../stickyLiftProbe.ts";
+import { selectionViewScript } from "../outlinedSelectionProbe.ts";
 import { toolbarScenarioReport } from "../toolbarScenarios.ts";
 import { scenarioReport } from "../scenarioProbe.ts";
 import { writersReport } from "../writersProbe.ts";
@@ -207,6 +208,7 @@ export async function measureStyledStory(
   }
   const blocks = await page.evaluate<number>(FIT_BOARD);
   await page.evaluate(lift.liftZoomScript(story, VIEWPORT)); // The sticky board's middle form.
+  await page.evaluate(selectionViewScript(story, VIEWPORT)); // Others' selected ovals, on screen.
   await page.waitForFunction(CAMERA_STEADY, undefined, { timeout: 10_000, polling: "raf" });
   // A board of comments mounts its pins a few at a time: the gestures wait for the last one.
   await waitForPins(page, await pinsExpectedOn(page, story, blocks));

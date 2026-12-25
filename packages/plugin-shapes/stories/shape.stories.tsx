@@ -8,7 +8,14 @@
  */
 import { BoardStory, type BoardStoryArgs } from "../../../storybook/harness/boardStory.tsx";
 import {
+  aLargeOvalStaysSmoothAt400,
+  collaboratorsFollowTheOutlines,
+  findRingsFollowTheOutlines,
+  hoverFollowsATurnedFlippedTriangle,
   hoverFollowsTheOutlines,
+  hoverInAnOvalsCornerDrawsNoLine,
+  selectionFollowsAnUndoneOutline,
+  selectionFollowsARemoteResize,
   selectionFollowsTheOutlines,
 } from "../../../storybook/harness/outlineLinePlays.ts";
 import { timerStartFromBpmn } from "../../../storybook/harness/bpmnPlays.ts";
@@ -104,6 +111,72 @@ export const SelectionFollowsTheOutline: Story<BoardStoryArgs> = {
   name: "Selection follows the outline",
   args: { fixture: "basic-shapes", zoom: 0.7 },
   play: () => selectionFollowsTheOutlines(OUTLINES),
+};
+
+/**
+ * A hover in the empty corner of an oval's box draws no line; one in its middle follows its
+ * outline (#1825).
+ */
+export const HoverInAnOvalsCorner: Story<BoardStoryArgs> = {
+  name: "Hover in an oval's empty corner draws no line",
+  args: { fixture: "basic-shapes", zoom: 1 },
+  play: hoverInAnOvalsCornerDrawsNoLine,
+};
+
+/**
+ * An oval 1,000 by 1,000 at 400% has a smooth edge and a hover line on its curve (#1825).
+ */
+export const LargeOvalStaysSmooth: Story<BoardStoryArgs> = {
+  name: "A large oval stays smooth at 400 percent",
+  args: { fixture: "basic-shapes", zoom: 1 },
+  play: aLargeOvalStaysSmoothAt400,
+};
+
+/**
+ * The hover line stays on a triangle turned 45 degrees and flipped top to bottom (#1825).
+ */
+export const HoverOnATurnedFlippedTriangle: Story<BoardStoryArgs> = {
+  name: "Hover on a triangle turned 45 degrees and flipped",
+  args: { fixture: "basic-shapes", zoom: 1 },
+  play: hoverFollowsATurnedFlippedTriangle,
+};
+
+/**
+ * Find rings a rhombus along its four sides and a stored can, a library outline, along its
+ * curved rims (#1825).
+ */
+export const FindRingsFollowTheOutline: Story<BoardStoryArgs> = {
+  name: "Find rings a rhombus and a stored can along their outlines",
+  args: { contextUi: true, chrome: true },
+  play: findRingsFollowTheOutlines,
+};
+
+/**
+ * A collaborator's and an agent's selection follow each outline, stacked a step apart on the
+ * star both selected, and keep the box round a rectangle (#1825, ADR-0689).
+ */
+export const CollaboratorsFollowTheOutline: Story<BoardStoryArgs> = {
+  name: "A collaborator's selection follows the outline",
+  args: { fixture: "basic-shapes", zoom: 0.7 },
+  play: collaboratorsFollowTheOutlines,
+};
+
+/**
+ * The selected oval's line follows it while someone else makes it wider (#1825).
+ */
+export const SelectionFollowsARemoteResize: Story<BoardStoryArgs> = {
+  name: "Selection follows an oval someone else resizes",
+  args: { fixture: "basic-shapes", zoom: 0.7 },
+  play: selectionFollowsARemoteResize,
+};
+
+/**
+ * A rectangle made an oval and undone: its selection line is the rectangle's again (#1825).
+ */
+export const SelectionAfterAnUndoneOutline: Story<BoardStoryArgs> = {
+  name: "Selection follows the rectangle after an undone outline",
+  args: { fixture: "basic-shapes", zoom: 0.7 },
+  play: selectionFollowsAnUndoneOutline,
 };
 
 /**

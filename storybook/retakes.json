@@ -2819,5 +2819,20 @@
     ],
     "reason": "Who, what and when of a change row stay on one line under its name and its Undo, and the mark beside a reason stands on the reason's first line; one new story at the side panel's width. Viewed in both themes",
     "issue": 4415
+  },
+  {
+    "stories": [
+      "blocks-shape--collaborators-follow-the-outline",
+      "blocks-shape--find-rings-follow-the-outline",
+      "blocks-shape--hover-in-an-ovals-corner",
+      "blocks-shape--hover-on-a-turned-flipped-triangle",
+      "blocks-shape--large-oval-stays-smooth",
+      "blocks-shape--selection-after-an-undone-outline",
+      "blocks-shape--selection-follows-a-remote-resize",
+      "canvas-board--largest-crowd-selection-board",
+      "canvas-board--largest-outlined-selection-board"
+    ],
+    "reason": "New stories, whose first pictures the release took on Windows in both themes",
+    "issue": 1825
   }
 ]

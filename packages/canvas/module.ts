@@ -563,6 +563,7 @@ export {
   MAX_PEER_BLOCKS,
   MAX_PEER_OUTLINES,
   type OverlayPeerSelection,
+  PEER_RING_GAP,
   PEER_SELECTION_ALPHA,
 } from "./src/peerSelections.ts";
 export { CELL_SIZE, gridCells, SpatialIndex } from "./src/spatialIndex.ts";

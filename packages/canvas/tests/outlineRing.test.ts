@@ -267,6 +267,21 @@ Deno.test("kept rings: a new size, or a new block object, makes a new ring at th
   assertEquals(maker.made(), 3);
 });
 
+Deno.test("kept rings: a block whose kind's edge went back to its box gives no ring again", () => {
+  const rings = new OutlineRings();
+  // An undo of rectangle to oval hands the scene a new block object whose edge is its box again.
+  const oval: SceneBlock = { ...block("a"), style: { shape: "circle" } };
+  const rectangle: SceneBlock = { ...block("a"), style: { shape: "rectangle" } };
+  const drawing = {
+    outlineRing: (shown: SceneBlock) => shown.style.shape === "circle" ? SQUARE : null,
+  };
+  const rect = { x: 0, y: 0, w: 100, h: 100 };
+  assert(rings.read("a", oval, rect, drawing) === SQUARE);
+  assertEquals(rings.read("a", rectangle, rect, drawing), null);
+  // A redo brings the edge back, so nothing stale is kept either way.
+  assert(rings.read("a", oval, rect, drawing) === SQUARE);
+});
+
 Deno.test("kept rings: a drawing with no ring gives none and makes none", () => {
   const rings = new OutlineRings();
   assertEquals(rings.read("a", block("a"), { x: 0, y: 0, w: 1, h: 1 }, {}), null);

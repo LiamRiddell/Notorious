@@ -4,8 +4,10 @@
  * `canvas.pan-zoom.fps` like it: every second block a later version's placeholder (#1570), every
  * block carrying two tags as chips (#1741, K12), so the chip layer is working while it is measured,
  * the board under the lost-connection banner (#1714), and the board with 50 agents each holding a
- * block (#1914). This module holds no import of the probe, so the probe can list them.
+ * block (#1914). The board on which an agent has 200 ovals selected (#4274) is held to the shapes
+ * board's budget. This module holds no import of the probe, so the probe can list them.
  */
+import { OUTLINED_SELECTION_BOARD } from "./outlinedSelectionProbe.ts";
 
 /**
  * The board of placeholders: its report entry, story, budget and the fewest blocks a reading counts
@@ -60,4 +62,5 @@ export const LATER_BOARDS = Object.freeze([
   CHIPPED_BOARD,
   PUSHED_BOARD,
   HOLDS_BOARD,
+  OUTLINED_SELECTION_BOARD,
 ]);

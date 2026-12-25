@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.55 (2026-12-25)
+
+### Changed
+
+- A collaborator's or an agent's selection now follows a shape's outline. An oval, a triangle or a star someone else selected is outlined along its edge instead of by a box around it.
+
 ## 0.35.54 (2026-12-25)
 
 ### Fixed

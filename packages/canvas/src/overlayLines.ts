@@ -92,11 +92,16 @@ export function haloOf(line: SelectionLine, width: number): SelectionLine | null
 const RING_MIN_SCREEN_SIZE = 12;
 
 /**
- * The cost of tracing the ring of `rect` when it is traced, or 0 when it has none or `left` points
- * of the frame's budget are not enough for it, so it is drawn as its box.
+ * The cost of tracing `ring` round a block drawn as `rect`, or 0 when it has none, is too small on
+ * screen to tell from its box, or `left` points of the frame's budget are not enough for it, so
+ * it is drawn as its box. Every line that follows a ring asks here, a collaborator's included.
  */
-function ringCostWithin(rect: OutlineRect, left: number, zoom: number): number {
-  const ring = rect.ring;
+export function ringCostWithin(
+  rect: Pick<Rect, "w" | "h">,
+  ring: OutlineRing | undefined,
+  left: number,
+  zoom: number,
+): number {
   if (ring === undefined) return 0;
   // A shape under 12 pixels on its longer side has no edge to follow that its box does not show, and a
   // selection of thousands of them traces thousands of polygons a pointer move.
@@ -126,7 +131,7 @@ function traceRings(
 ): void {
   let left = RING_POINT_BUDGET;
   for (const rect of rects) {
-    const cost = ringCostWithin(rect, left, camera.zoom);
+    const cost = ringCostWithin(rect, rect.ring, left, camera.zoom);
     if (cost === 0 || rect.ring === undefined) continue;
     left -= cost;
     // The path runs half the line's width inside its outer edge, as a box's does.
@@ -151,7 +156,7 @@ export function strokeLines(
   const lines: SelectionLine[] = [];
   let left = RING_POINT_BUDGET;
   for (const rect of rects) {
-    const cost = ringCostWithin(rect, left, camera.zoom);
+    const cost = ringCostWithin(rect, rect.ring, left, camera.zoom);
     left -= cost;
     if (cost > 0) continue;
     const line = selectionLine(camera, rect, {
