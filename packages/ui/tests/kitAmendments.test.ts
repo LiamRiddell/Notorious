@@ -27,6 +27,7 @@ import {
   HOME_START_CSS,
 } from "../src/kitHome.ts";
 import { ROW_DRAG_CSS } from "../src/kitRowDrag.ts";
+import { ROW_STATUS_CSS } from "../src/kitRowStatus.ts";
 import { SIZE_TOKENS } from "../src/sizeTokens.ts";
 import { cascadeDelay, EMPTY_STATE_CASCADE, EMPTY_STATE_CSS } from "../src/kitEmptyState.ts";
 import {
@@ -711,6 +712,26 @@ Deno.test("row drag amendments: the held row is pressed, the line has its handle
   assertStringIncludes(line?.body ?? "", "position: absolute");
   // The kit draws the line this amends.
   assertStringIncludes(kitCss, ".nui-sidebar-item__drop");
+});
+
+Deno.test("kit amendments: the mark of a row's reason stands on its first line (#4415)", () => {
+  assertStringIncludes(KIT_AMENDMENTS_CSS, ROW_STATUS_CSS);
+  const [line, mark, ...more] = rulesOf(ROW_STATUS_CSS);
+  assertEquals(more, []);
+  assertEquals(line?.selectors, [":root .nui-list-row__status"]);
+  assertStringIncludes(line?.body ?? "", "align-items: flex-start");
+  assertEquals(mark?.selectors, [":root .nui-list-row__status-icon"]);
+  // Half of what the line is taller than the mark, so the mark is in the middle of the first line.
+  assertStringIncludes(
+    mark?.body ?? "",
+    "margin-block-start: calc((var(--text-small-line) - var(--icon-xs)) / 2)",
+  );
+  // No value of its own: every length and color is a token.
+  assertEquals(/\d+(px|ms|rem)/.test(ROW_STATUS_CSS), false);
+  assertEquals(/#[0-9a-f]{3,8}\b/i.test(ROW_STATUS_CSS), false);
+  // The kit still draws the line this amends, with the mark in the middle of every line.
+  const amends = kit.find((rule) => rule.selectors.includes(".nui-list-row__status"));
+  assertStringIncludes(amends?.body ?? "", "align-items: center");
 });
 
 Deno.test("kit amendments: Home's cards press to a fill and a scale, and a starter's name wraps (#3503)", () => {

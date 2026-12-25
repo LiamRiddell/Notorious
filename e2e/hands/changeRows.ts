@@ -34,7 +34,16 @@ export interface DrawnWriterLine {
    * The words of its one action.
    */
   readonly undoAll: string;
+  /**
+   * Why that action is not available, when it is not.
+   */
+  readonly unavailable?: string;
 }
+
+/**
+ * How wide a list of rows is: as in the narrowest side panel, or as in the board's side panel.
+ */
+export type ListWidth = "narrowest" | "panel";
 
 /**
  * A return pill as a scenario describes it, and the button the keyboard is on before it.
@@ -171,6 +180,43 @@ function cutFault({ selector, name }: { selector: string; name: string }): strin
 }
 
 /**
+ * What keeps `words` from standing on one line in the first row under `selector`, or an empty text
+ * when they do. Runs in the page.
+ */
+function lineFault({ selector, words }: { selector: string; words: readonly string[] }): string {
+  const row = document.querySelector(`${selector} [role="listitem"]`);
+  if (row === null) return "there is no row";
+  const parts = [...row.querySelectorAll("*")];
+  const middles: number[] = [];
+  for (const word of words) {
+    const box = parts.findLast((part) => part.textContent === word)?.getBoundingClientRect();
+    if (box === undefined) return `the row does not hold "${word}"`;
+    middles.push((box.top + box.bottom) / 2);
+  }
+  const apart = Math.max(...middles) - Math.min(...middles);
+  return apart <= 2 ? "" : `"${words.join('", "')}" are ${apart}px apart from top to bottom`;
+}
+
+/**
+ * What is wrong with where the mark of the reason under `selector` stands, or an empty text when it
+ * is level with the first of the reason's lines. A reason on one line is a fault, since it would
+ * show nothing. Runs in the page.
+ */
+function markFault(selector: string): string {
+  const icon = document.querySelector(`${selector} .nui-list-row__status-icon`);
+  const text = document.querySelector(`${selector} .nui-list-row__status-text`);
+  if (icon === null || text === null) return "there is no reason with a mark";
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const middles = [...range.getClientRects()].map(({ top, bottom }) => (top + bottom) / 2);
+  const first = Math.min(...middles);
+  if (Math.max(...middles) - first <= 2) return "the reason is on one line";
+  const box = icon.getBoundingClientRect();
+  const apart = (box.top + box.bottom) / 2 - first;
+  return Math.abs(apart) <= 2 ? "" : `the mark is ${apart}px under the first line`;
+}
+
+/**
  * The script of `changeRowsPage.tsx` for the browser, built from the code as it is now. Throws
  * `IOError` when it does not build.
  */
@@ -231,10 +277,10 @@ export class PageChangeRows {
   }
 
   /**
-   * Puts a list of `rows` on screen.
+   * Puts a list of `rows` on screen, `width` wide.
    */
-  async drawsRows(rows: readonly DrawnRow[]): Promise<void> {
-    await this.#draws("rows", rows);
+  async drawsRows(rows: readonly DrawnRow[], width: ListWidth = "narrowest"): Promise<void> {
+    await this.#draws("rows", { rows, width });
   }
 
   /**
@@ -325,5 +371,19 @@ export class PageChangeRows {
    */
   cutFault(name: string): Promise<string> {
     return this.#reads(cutFault, { selector: GROUND, name });
+  }
+
+  /**
+   * What keeps `words` from standing on one line in the first row, or an empty text.
+   */
+  lineFault(words: readonly string[]): Promise<string> {
+    return this.#reads(lineFault, { selector: GROUND, words });
+  }
+
+  /**
+   * What is wrong with where the mark of a reason of more than one line stands, or an empty text.
+   */
+  markFault(): Promise<string> {
+    return this.#reads(markFault, GROUND);
   }
 }

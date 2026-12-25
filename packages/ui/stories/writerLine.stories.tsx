@@ -123,6 +123,14 @@ function checkStates(root: HTMLElement): void {
     "the reason",
   );
   expectTrue(reason.scrollHeight <= reason.clientHeight + 1, "the reason is whole");
+  const words = document.createRange();
+  words.selectNodeContents(reason);
+  const [first, second] = [...words.getClientRects()];
+  expectTrue(second !== undefined, "the reason takes more than one line");
+  const icon = reason.parentElement?.querySelector(".nui-list-row__status-icon")
+    ?.getBoundingClientRect();
+  const middle = (box: DOMRect | undefined) => ((box?.top ?? NaN) + (box?.bottom ?? NaN)) / 2;
+  expectTrue(Math.abs(middle(icon) - middle(first)) <= 2, "the mark is on the reason's first line");
   expectEqual(root.querySelectorAll('[aria-busy="true"]').length, 1, "the busy Undo all");
 }
 

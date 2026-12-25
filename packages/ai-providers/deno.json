@@ -1,6 +1,6 @@
 {
   "name": "@notorious/ai-providers",
-  "version": "0.35.53",
+  "version": "0.35.54",
   "exports": {
     ".": "./module.ts",
     "./adapter": "./src/sdkAdapter.ts",

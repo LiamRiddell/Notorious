@@ -11,12 +11,21 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Nui } from "@notorious/ui/kit";
 import { VirtualRows } from "../../packages/app/src/virtualRows.tsx";
-import type { DrawnPill, DrawnRow, DrawnWriterLine } from "./changeRows.ts";
+import type { DrawnPill, DrawnRow, DrawnWriterLine, ListWidth } from "./changeRows.ts";
 
 /**
  * A row's height before it is measured.
  */
 const ROW_HEIGHT = 76;
+
+/**
+ * How wide each list is: a side panel at its narrowest, or what the board's side panel leaves its
+ * list between its paddings.
+ */
+const WIDTHS: Readonly<Record<ListWidth, string>> = {
+  narrowest: "var(--sidebar-width)",
+  panel: "calc(var(--inspector-width) - 2 * var(--panel-padding))",
+};
 
 const ground = document.createElement("div");
 ground.setAttribute("data-change-rows", "");
@@ -27,11 +36,11 @@ document.body.append(ground);
 const root = createRoot(ground);
 
 /**
- * Draws `scene` as wide as a side panel at its narrowest. The focus waits on the ground around it, so
- * the next Tab goes to its first stop.
+ * Draws `scene` at `width`. The focus waits on the ground around it, so the next Tab goes to its
+ * first stop.
  */
-function draw(scene: ReactElement): void {
-  flushSync(() => root.render(<div style={{ width: "var(--sidebar-width)" }}>{scene}</div>));
+function draw(scene: ReactElement, width: ListWidth = "narrowest"): void {
+  flushSync(() => root.render(<div style={{ width: WIDTHS[width] }}>{scene}</div>));
   ground.focus();
 }
 
@@ -60,9 +69,9 @@ function PillScene({ text, openLabel, closeLabel, before }: DrawnPill): ReactEle
 
 Reflect.set(globalThis, "notoriousChangeRows", {
   /**
-   * Draws a list of change rows.
+   * Draws a list of change rows, `width` wide.
    */
-  rows(rows: readonly DrawnRow[]): void {
+  rows({ rows, width }: { rows: readonly DrawnRow[]; width: ListWidth }): void {
     draw(
       <VirtualRows
         rows={rows}
@@ -78,17 +87,18 @@ Reflect.set(globalThis, "notoriousChangeRows", {
           />
         )}
       />,
+      width,
     );
   },
   /**
    * Draws a writer's line.
    */
-  writerLine({ writer, count, undoAll }: DrawnWriterLine): void {
+  writerLine({ writer, count, undoAll, unavailable }: DrawnWriterLine): void {
     draw(
       <Nui.WriterLine
         writer={writer}
         count={count}
-        undoAll={{ label: undoAll, onClick: () => {} }}
+        undoAll={{ label: undoAll, onClick: () => {}, unavailable }}
       />,
     );
   },

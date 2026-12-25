@@ -2,8 +2,9 @@
  * @module
  * The change row part (`Nui.ChangeRow`, #4328) in every state it has, in light and dark: at rest,
  * selected, held, with the keyboard, with an Undo that says why it cannot be used, with one under
- * way and put back, at the width of the narrowest panel, and with motion reduced. The UI check's
- * pointer walk (docs/architecture/ui-check.md) tries each of these rows under a real pointer.
+ * way and put back, at the width of the narrowest panel and of the board's side panel, and with
+ * motion reduced. The UI check's pointer walk (docs/architecture/ui-check.md) tries each of these
+ * rows under a real pointer.
  * Stories named as a sentence are the ticket's scenarios of the same name. Story files import only
  * their own package and the harness (ADR-0020).
  */
@@ -31,8 +32,24 @@ const REASON = "Sam changed this block since";
  * The props of a story: which scene it draws.
  */
 interface SceneArgs {
-  readonly scene: "states" | "one" | "putBack" | "unavailable" | "live";
+  readonly scene: "states" | "one" | "putBack" | "unavailable" | "live" | "panel";
 }
+
+/**
+ * The room a list has in the board's side panel.
+ */
+const PANEL_LIST_WIDTH = "calc(var(--inspector-width) - 2 * var(--panel-padding))";
+
+/**
+ * The rows of the panel scene, in words that fit the room a list has there and words that do not.
+ */
+const WRITER_OF_20 = "Margaret Wainwrights";
+const WRITER_OF_44 = "Alexandria Konstantinopoulou of Thessaloniki";
+const LONG_DID = "Hat den Namen geändert und verschoben";
+const NAME_OF_300 = "Ask the hotel whether the late arrival costs extra, and ".repeat(6).slice(
+  0,
+  300,
+);
 
 /**
  * The row of the ticket's first scenario.
@@ -104,6 +121,31 @@ function EveryState(): ReactNode {
 }
 
 /**
+ * Rows as wide as the board's side panel gives them, with the shortest and the longest words.
+ */
+function PanelRows(): ReactNode {
+  const row = {
+    name: "Book flights",
+    writer: SAM,
+    did: "Moved",
+    time: "09:40",
+    undo: { label: "Undo", onClick: nothing },
+    onClick: nothing,
+  };
+  return (
+    <>
+      <Nui.ChangeRow {...row} writer={{ name: WRITER_OF_20, tone: "green" }} />
+      <Nui.ChangeRow {...row} writer={{ name: WRITER_OF_44, tone: "amber" }} />
+      <Nui.ChangeRow {...row} did={LONG_DID} />
+      <Nui.ChangeRow {...row} name={NAME_OF_300} />
+      <Nui.ChangeRow {...row} undo={{ ...row.undo, label: "Diese Änderung rückgängig machen" }} />
+      <Nui.ChangeRow {...row} undo={undefined} putBack="Put back" />
+      <Nui.ChangeRow {...row} undo={{ ...row.undo, busy: true }} />
+    </>
+  );
+}
+
+/**
  * A row whose undo is under way once pressed, and which is put back when the scene is told so.
  */
 function LiveRow(): ReactNode {
@@ -131,6 +173,7 @@ function LiveRow(): ReactNode {
 function Scene({ scene }: SceneArgs): ReactNode {
   if (scene === "states") return <EveryState />;
   if (scene === "one") return <BookFlights />;
+  if (scene === "panel") return <PanelRows />;
   if (scene === "live") return <LiveRow />;
   const state = scene === "putBack"
     ? { putBack: "Put back" }
@@ -152,7 +195,12 @@ const meta: StoryMeta<SceneArgs> = {
   render: (args) => (
     <div className="nui-app nui-root" style={{ minHeight: "100vh", padding: 32 }}>
       <h1 className="sr-only">Change row</h1>
-      <div style={{ width: "var(--sidebar-width)", background: "var(--card)" }}>
+      <div
+        style={{
+          width: args.scene === "panel" ? PANEL_LIST_WIDTH : "var(--sidebar-width)",
+          background: "var(--card)",
+        }}
+      >
         <Scene {...args} />
       </div>
     </div>
@@ -222,23 +270,50 @@ function isInside(element: Element, row: Element): boolean {
 }
 
 /**
+ * The part of `row` with the class `name`.
+ */
+function partOf(row: HTMLElement, name: string): HTMLElement {
+  return expectDefined(row.querySelector<HTMLElement>(`.${name}`) ?? undefined, `the ${name}`);
+}
+
+/**
+ * Whether the box of `element` cuts its words.
+ */
+function isCut(element: HTMLElement): boolean {
+  return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
+}
+
+/**
+ * Who, what and when of `row` stand on one line inside it, when is whole, and Undo covers none of
+ * them.
+ */
+function checkFacts(row: HTMLElement): void {
+  const middle = (name: string) => {
+    const { top, bottom } = partOf(row, name).getBoundingClientRect();
+    return (top + bottom) / 2;
+  };
+  const time = partOf(row, "nui-change-row__time");
+  expectTrue(isInside(time, row), "the time is inside the row");
+  expectTrue(time.scrollWidth <= time.clientWidth + 1, "the time is whole");
+  for (const other of ["nui-change-row__writer", "nui-change-row__did"]) {
+    const apart = Math.abs(middle(other) - middle("nui-change-row__time"));
+    expectTrue(apart <= 2, `the time is on the line of the ${other}`);
+  }
+  const facts = partOf(row, "nui-change-row__facts").getBoundingClientRect();
+  for (const button of row.querySelectorAll(".nui-button")) {
+    expectTrue(isInside(button, row), "its Undo is inside the row");
+    expectTrue(button.getBoundingClientRect().bottom <= facts.top + 0.5, "Undo is above the facts");
+  }
+}
+
+/**
  * Every state at the width of the narrowest panel: nothing leaves its row, the time is never cut,
  * and the states differ in words and marks.
  */
 async function checkStates(root: HTMLElement): Promise<void> {
   const rows = [...root.querySelectorAll<HTMLElement>(".nui-list-row")];
   expectEqual(rows.length, 6, "the rows");
-  for (const row of rows) {
-    const time = expectDefined(
-      row.querySelector<HTMLElement>(".nui-change-row__time") ?? undefined,
-      "its time",
-    );
-    expectTrue(isInside(time, row), "the time is inside the row");
-    expectTrue(time.scrollWidth <= time.clientWidth + 1, "the time is whole");
-    for (const button of row.querySelectorAll(".nui-button")) {
-      expectTrue(isInside(button, row), "its Undo is inside the row");
-    }
-  }
+  for (const row of rows) checkFacts(row);
   const reason = expectDefined(
     root.querySelector<HTMLElement>(".nui-list-row__status-text") ?? undefined,
     "the reason",
@@ -274,6 +349,32 @@ export const States: Story<SceneArgs> = {
   play: async (context: PlayContext<SceneArgs>) => {
     await checkStates(context.canvasElement);
     expectEqual(rowButtons(context.canvasElement).length, 6, "every row is a button");
+  },
+};
+
+/**
+ * In the board's side panel a name of 20 characters is whole; what is longer is cut, never the
+ * time, and the tooltip says it whole.
+ */
+export const InThePanel: Story<SceneArgs> = {
+  name: "As wide as the side panel's list, short and long words",
+  args: { scene: "panel" },
+  play: async (context: PlayContext<SceneArgs>) => {
+    const rows = [...context.canvasElement.querySelectorAll<HTMLElement>(".nui-list-row")];
+    expectEqual(rows.length, 7, "the rows");
+    for (const row of rows) checkFacts(row);
+    const cutPart = (row: HTMLElement) =>
+      ["name", "writer", "did"].filter((part) => isCut(partOf(row, `nui-change-row__${part}`)));
+    expectEqual(
+      rows.map((row) => cutPart(row).join(" ")).join(","),
+      ",writer,did,name,,,",
+      "what each row cuts",
+    );
+    const tips = [undefined, WRITER_OF_44, LONG_DID, NAME_OF_300];
+    for (const [at, tip] of tips.entries()) {
+      const button = expectDefined(rowButtons(context.canvasElement)[at], "a row");
+      await waitUntil(() => button.dataset["tip"] === tip, `the tooltip of row ${at + 1}`);
+    }
   },
 };
 

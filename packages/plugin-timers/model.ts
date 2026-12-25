@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const TIMERS_MODEL: ModelPart = Object.freeze({
   plugin: "timers",
-  release: "0.35.53",
+  release: "0.35.54",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([], [

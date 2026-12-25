@@ -4,7 +4,7 @@
  * and the return pill, seen, heard and used on the app's page.
  */
 import { assert, assertEquals, assertNotEquals, assertStringIncludes } from "@std/assert";
-import { type DrawnRow, PageChangeRows } from "../hands/changeRows.ts";
+import { type DrawnRow, type ListWidth, PageChangeRows } from "../hands/changeRows.ts";
 import { numberAt, type StepTable, textAt } from "../runner/steps.ts";
 import type { World } from "../runner/world.ts";
 
@@ -48,6 +48,11 @@ const LONG_NAME =
     .repeat(4).slice(0, 299) + ".";
 
 /**
+ * The writer whose name is longer than the board's side panel has room for.
+ */
+const LONG_WRITER = "Alexandria Konstantinopoulou of Thessaloniki";
+
+/**
  * Fails unless each of `words` is on screen whole.
  */
 async function seesAll(world: World, words: readonly string[]): Promise<void> {
@@ -56,11 +61,15 @@ async function seesAll(world: World, words: readonly string[]): Promise<void> {
 }
 
 /**
- * Opens the app and puts a list of `rows` on its page.
+ * Opens the app and puts a list of `rows` on its page, `width` wide.
  */
-async function showsRows(world: World, rows: readonly DrawnRow[]): Promise<void> {
+async function showsRows(
+  world: World,
+  rows: readonly DrawnRow[],
+  width?: ListWidth,
+): Promise<void> {
   await world.makeVault();
-  await world.hands(PageChangeRows).drawsRows(rows);
+  await world.hands(PageChangeRows).drawsRows(rows, width);
 }
 
 /**
@@ -72,6 +81,7 @@ export function changeRowsSteps(steps: StepTable<World>): void {
   writerLineSteps(steps);
   returnPillSteps(steps);
   longNameSteps(steps);
+  shortListSteps(steps);
 }
 
 /**
@@ -217,5 +227,73 @@ function longNameSteps(steps: StepTable<World>): void {
       assertEquals(await rows.tooltip(), [LONG_NAME]);
       assertEquals(await rows.spoken("button", `${LONG_NAME} Research Changed 02:14`), 1);
     },
+  );
+}
+
+/**
+ * Fails unless the one row has its Undo, which shows only with the pointer or the focus on the row.
+ */
+async function hasUndo(world: World): Promise<void> {
+  assertEquals(await world.hands(PageChangeRows).spoken("button", "Undo"), 1);
+}
+
+/**
+ * Adds the steps about a list that stays short: who, what and when on one line, and the mark of a
+ * reason (#4415).
+ */
+function shortListSteps(steps: StepTable<World>): void {
+  const moved = (name: string, writer: string, time: string): DrawnRow => ({
+    ...ROW,
+    name,
+    writer: { name: writer, tone: "green" },
+    did: "Moved",
+    time,
+  });
+  steps.defineStep(
+    "a change row for the sticky {string}, moved by {string} at {word}, with an Undo",
+    async (world, args) => {
+      await showsRows(world, [moved(textAt(args, 0), textAt(args, 1), textAt(args, 2))]);
+      await hasUndo(world);
+    },
+  );
+  steps.defineStep(
+    "a change row as wide as the side panel's list, moved by {string} at {word}, with an Undo",
+    async (world, args) => {
+      await showsRows(world, [moved(ROW.name, textAt(args, 0), textAt(args, 1))], "panel");
+      await hasUndo(world);
+    },
+  );
+  // A name that is cut is on the line too, so each of them must also be whole.
+  steps.defineStep("{string}, {string} and {string} are on one line", async (world, args) => {
+    const words = [0, 1, 2].map((at) => textAt(args, at));
+    assertEquals(await world.hands(PageChangeRows).lineFault(words), "");
+    await seesAll(world, words);
+  });
+  steps.defineStep("the writer's name is cut with an ellipsis", async (world) => {
+    assertEquals(await world.hands(PageChangeRows).cutFault(LONG_WRITER), "");
+  });
+  steps.defineStep(
+    "{string} and {string} are whole on the same line as the name",
+    async (world, args) => {
+      const words = [textAt(args, 0), textAt(args, 1)];
+      assertEquals(await world.hands(PageChangeRows).lineFault([LONG_WRITER, ...words]), "");
+      await seesAll(world, words);
+    },
+  );
+  steps.defineStep(
+    "a writer line whose Undo all is not available, with a reason of more than one line",
+    async (world) => {
+      await world.makeVault();
+      await world.hands(PageChangeRows).drawsWriterLine({
+        writer: ROW.writer,
+        count: "23 changes",
+        undoAll: "Undo all",
+        unavailable: "Sam changed these blocks since",
+      });
+    },
+  );
+  steps.defineStep(
+    "the reason's mark is level with the first line of the reason",
+    async (world) => assertEquals(await world.hands(PageChangeRows).markFault(), ""),
   );
 }

@@ -117,6 +117,13 @@ Deno.test("change row: only words their box cuts get a tip, whole up to 1,000 ch
   assertEquals(cutWordsTip([cut("Book flights"), whole("Research")]), "Book flights");
   assertEquals(cutWordsTip([whole("Book flights"), cut("Research")]), "Research");
   assertEquals(cutWordsTip([cut("Book flights"), cut("Research")]), "Book flights, Research");
+  const row = [whole("Book flights"), whole("Research"), whole("Changed")];
+  assertEquals(cutWordsTip(row), undefined, "none of the three is cut");
+  assertEquals(cutWordsTip([...row.slice(0, 2), cut("Changed")]), "Changed", "what they did alone");
+  assertEquals(
+    cutWordsTip([cut("Book flights"), cut("Research"), cut("Changed")]),
+    "Book flights, Research, Changed",
+  );
   const full = "x".repeat(1_000);
   assertEquals(cutWordsTip([cut(full)]), full);
   assertEquals(cutWordsTip([cut(`${full}x`)]), `${"x".repeat(999)}…`);

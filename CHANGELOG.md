@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.54 (2026-12-25)
+
+### Fixed
+
+- The mark beside a reason in a list, such as a storage place that can't be reached, stands on the reason's first line when the reason takes more than one.
+
 ## 0.35.53 (2026-12-25)
 
 ### Fixed

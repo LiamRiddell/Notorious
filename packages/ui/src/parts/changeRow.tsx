@@ -8,8 +8,8 @@
  *   which is also written on the row, so nobody has to hover to learn it (ADR-0578).
  * - A change that was put back says so in words beside an icon and has no Undo. When Undo had the
  *   keyboard as it left, the row takes it.
- * - A name, or a writer's name, cut by the row is said whole by the app's tooltip, for the pointer
- *   and the keyboard.
+ * - A name, a writer's name or what they did, cut by the row, is said whole by the app's tooltip,
+ *   for the pointer and the keyboard. When is never cut.
  *
  * The part knows nothing of boards or of history: every word, already translated, and every handler
  * is a prop. Arrow keys between rows belong to the list the rows are in.
@@ -235,12 +235,17 @@ export function ChangeRow(
   const id = useId();
   const nameRef = useRef<HTMLElement>(null);
   const writerRef = useRef<HTMLElement>(null);
+  const didRef = useRef<HTMLElement>(null);
   const back = wordsIn(putBack);
   const rowButton = () => nameRef.current?.closest<HTMLElement>("button") ?? null;
   const kept = useKeyboardKept(rowButton, back !== undefined);
   const tip = () =>
-    tipCutWords(rowButton(), [[nameRef.current, name], [writerRef.current, writer.name]]);
-  useEffect(tip, [name, writer.name]);
+    tipCutWords(rowButton(), [
+      [nameRef.current, name],
+      [writerRef.current, writer.name],
+      [didRef.current, did],
+    ]);
+  useEffect(tip, [name, writer.name, did]);
   return (
     <div
       className="nui-change-row"
@@ -272,7 +277,9 @@ export function ChangeRow(
               >
                 {writer.name}
               </bdi>{" "}
-              <span className="nui-change-row__did">{did}</span>{" "}
+              <span ref={didRef} className="nui-change-row__did" data-clip-reason={CUT_REASON}>
+                {did}
+              </span>{" "}
               <span className="nui-change-row__time">{time}</span>
             </span>
             {back === undefined ? null : (

@@ -35,6 +35,7 @@ import { NOTE_EDITOR_ERROR_CSS } from "./kitNoteEditorError.ts";
 import { NOTE_FACE_CSS } from "./kitNoteFace.ts";
 import { NAVIGATION_PANEL_CSS, RADIO_TARGET_CSS, SETTINGS_SIDEBAR_CSS } from "./kitNavigation.ts";
 import { ROW_DRAG_CSS } from "./kitRowDrag.ts";
+import { ROW_STATUS_CSS } from "./kitRowStatus.ts";
 import { SETTINGS_FIND_CSS, SETTINGS_SWAP_CSS } from "./kitSettings.ts";
 import {
   HOME_CARD_PRESS_CSS,
@@ -959,6 +960,7 @@ export const KIT_AMENDMENTS_CSS: string = [
   NOTE_EDITOR_ERROR_CSS,
   CHANGE_CARD_WORDS_CSS,
   ROW_DRAG_CSS,
+  ROW_STATUS_CSS,
   FORCED_COLORS_CSS,
   TITLE_BAR_FORCED_COLORS_CSS,
   SEGMENTED_THUMB_CSS,
