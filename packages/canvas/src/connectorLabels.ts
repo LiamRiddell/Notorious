@@ -29,6 +29,7 @@ import { type SceneTheme } from "./sceneTheme.ts";
 import { FALLBACK_THEME } from "./sceneThemeFallback.ts";
 import type { Camera } from "./camera.ts";
 import { type LiveStyle, liveStyle } from "./liveStyle.ts";
+import { FALLBACK_LINE_TOKENS, type LineTokens } from "./lineTokens.ts";
 import type { LabelElement } from "./nameLabels.ts";
 import { canvasWords } from "./canvasWords.ts";
 
@@ -36,11 +37,6 @@ import { canvasWords } from "./canvasWords.ts";
  * The zoom under which no label is drawn: its text would be under four pixels high.
  */
 export const LABEL_ZOOM = 0.3;
-
-/**
- * How wide a label may grow before its text wraps, in board units.
- */
-export const LABEL_WIDTH = 240;
 
 /**
  * A point on the board and the angle a label there is drawn at, in degrees.
@@ -182,33 +178,24 @@ export function shareAlong(
 
 /**
  * How wide a label's chip is and how high, in board units, for text whose lines measure as
- * `width` says: its widest line and its padding, never wider than LABEL_WIDTH, a caption line a
- * line of text. Long lines that wrap on the board make it taller than this answers; a press is
- * hit against the chip as measured here.
+ * `width` says: its widest line and its padding, never wider than a label wraps at, a caption line
+ * a line of text, as `tokens` measure them. Long lines that wrap on the board make it taller than
+ * this answers; a press is hit against the chip as measured here.
  */
 export function labelSize(
   text: string,
   width: (line: string, size: number) => number,
   size: number = LABEL_DEFAULT_SIZE,
+  tokens: LineTokens = FALLBACK_LINE_TOKENS,
 ): { w: number; h: number } {
   const scale = labelScale(size);
   const lines = text.split("\n");
   const widest = Math.max(0, ...lines.map((line) => width(line, scale * LABEL_DEFAULT_SIZE)));
   return {
-    w: Math.min(LABEL_WIDTH * scale, widest + 2 * LABEL_PADDING.x),
-    h: lines.length * LABEL_LINE * scale + 2 * LABEL_PADDING.y,
+    w: Math.min(tokens.labelWidth * scale, widest + 2 * tokens.labelPadX),
+    h: lines.length * tokens.labelLine * scale + 2 * tokens.labelPadY,
   };
 }
-
-/**
- * A label chip's padding around its text, in board units.
- */
-export const LABEL_PADDING = Object.freeze({ x: 4, y: 2 });
-
-/**
- * The height of one line of a label's text, in board units: the kit's caption line.
- */
-export const LABEL_LINE = 20;
 
 /**
  * The label of `labels` whose chip holds board point `point`, the last drawn when chips overlap
@@ -218,10 +205,11 @@ export function labelUnder(
   labels: Iterable<PlacedLabel>,
   point: { readonly x: number; readonly y: number },
   width: (line: string, size: number) => number,
+  tokens: LineTokens = FALLBACK_LINE_TOKENS,
 ): PlacedLabel | undefined {
   let found: PlacedLabel | undefined;
   for (const label of labels) {
-    const { w, h } = labelSize(label.text, width, label.size);
+    const { w, h } = labelSize(label.text, width, label.size, tokens);
     const turn = -label.angle * Math.PI / 180;
     const dx = point.x - label.x;
     const dy = point.y - label.y;
@@ -307,11 +295,18 @@ export function placedStyle(
   const caption = scale === 1;
   return {
     transform: `translate(${label.x}px, ${label.y}px)${turn} translate(-50%, -50%)`,
-    fontSize: caption ? "var(--text-caption-size, 13px)" : `${label.size}px`,
-    lineHeight: caption ? "var(--text-caption-line, 20px)" : `${LABEL_LINE * scale}px`,
-    maxWidth: `${LABEL_WIDTH * scale}px`,
+    fontSize: caption ? "var(--text-caption-size)" : `${label.size}px`,
+    lineHeight: scaledToken("--text-caption-line", scale),
+    maxWidth: scaledToken("--connector-label-width", scale),
     color: labelTextColor(label.color, theme),
   };
+}
+
+/**
+ * The CSS length of `token` for a label `scale` times the caption size.
+ */
+function scaledToken(token: string, scale: number): string {
+  return scale === 1 ? `var(${token})` : `calc(var(${token}) * ${scale})`;
 }
 
 /**
@@ -321,13 +316,13 @@ export function placedStyle(
 const EDITING_STYLE: Readonly<Record<string, string>> = Object.freeze({
   pointerEvents: "auto",
   cursor: "text",
-  outline: "1.5px solid var(--selection)",
-  outlineOffset: "1px",
+  outline: "var(--stroke-emphasis) solid var(--selection)",
+  outlineOffset: "var(--stroke-hairline)",
 });
 
 /**
  * The style every label shares: the kit's caption type on a chip in the board's color, which
- * hides the line behind it, wrapping past LABEL_WIDTH and keeping the text's line breaks.
+ * hides the line behind it, wrapping past `connector-label-width` and keeping the text's line breaks.
  */
 const LABEL_STYLE: Readonly<Record<string, string>> = Object.freeze({
   position: "absolute",
@@ -335,17 +330,17 @@ const LABEL_STYLE: Readonly<Record<string, string>> = Object.freeze({
   top: "0",
   boxSizing: "border-box",
   transformOrigin: "0 0",
-  maxWidth: `${LABEL_WIDTH}px`,
+  maxWidth: "var(--connector-label-width)",
   width: "max-content",
-  padding: "2px 4px",
-  borderRadius: "4px",
+  padding: "var(--space-0-5) var(--space-1)",
+  borderRadius: "var(--radius-xs)",
   background: "var(--canvas)",
   color: "var(--foreground)",
   whiteSpace: "pre-wrap",
   overflowWrap: "anywhere",
   textAlign: "center",
   unicodeBidi: "isolate",
-  font: "400 var(--text-caption-size, 13px) / var(--text-caption-line, 20px) " +
+  font: "var(--text-caption-weight) var(--text-caption-size) / var(--text-caption-line) " +
     "var(--font-canvas, sans-serif)",
 });
 

@@ -129,7 +129,6 @@ export {
 export { isPinned, type NamePin, type PinInput, pinName, samePin } from "./src/namePin.ts";
 export {
   ConnectorLabelLayer,
-  LABEL_WIDTH,
   LABEL_ZOOM,
   type LabelPoint,
   type PlacedLabel,
@@ -635,6 +634,7 @@ export {
   type SvgPicture,
 } from "./src/selectionPicture.ts";
 export { colorOf, escapeXml, fontParts, SvgContext, type TextMeasure } from "./src/svgContext.ts";
+export { FALLBACK_LINE_TOKENS, type LineTokens, readLineTokens } from "./src/lineTokens.ts";
 export { FALLBACK_LINK_TOKENS, type LinkTokens, readLinkTokens } from "./src/linkTokens.ts";
 export {
   LINK_CARD_PICTURE_INSET,

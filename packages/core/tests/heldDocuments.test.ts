@@ -12,7 +12,8 @@ import { PLUGINS_VIEW } from "@notorious/protocol";
 import { HELD_DOCUMENTS } from "../src/vaultFloors.ts";
 import { type HeldHolder, readHeld, sameHeld } from "../src/heldDocuments.ts";
 import { VaultAnswerError } from "../src/vaultAnswerError.ts";
-import { VaultRestarted, type VaultThread } from "../src/vaultThread.ts";
+import type { VaultThread } from "../src/vaultThread.ts";
+import { VaultRestarted } from "../src/vaultRefusals.ts";
 import { AttachedVault, type AttachedVaultEvent, HEALTHY } from "../src/attachedVault.ts";
 
 const FIRST = "01JB8Q00000000000000000BRD";

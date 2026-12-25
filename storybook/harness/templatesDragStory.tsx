@@ -10,6 +10,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useAppStore, useBoardStore } from "@notorious/app/plugin";
 import { BUILT_IN_TEMPLATES } from "@notorious/model/fragment";
+import { read } from "@notorious/validation";
 import type { AppSnapshot } from "../../packages/app/src/types.ts";
 import { TemplateBoardDialogs } from "../../packages/plugin-templates/src/templateBoardDialogs.tsx";
 import { TEMPLATE_HANDLERS } from "../../packages/plugin-templates/src/templateHandlers.ts";
@@ -100,7 +101,7 @@ export function TemplatesDragStory(): ReactNode {
       redrawCursors: () => {},
       fromScreen: fromBoard,
       request: (_command, _input, answer) =>
-        Promise.resolve(answer.read({ fragment: JSON.stringify(FRAGMENT) }, "answer")),
+        Promise.resolve(read(answer, { fragment: JSON.stringify(FRAGMENT) }, "answer")),
       // The keyboard route has no point: the copy goes to the middle of the board.
       paste: (_fragment, start) => {
         const box = board.getBoundingClientRect();

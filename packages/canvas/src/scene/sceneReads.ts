@@ -3,6 +3,7 @@
  *
  * The board scene's reads, line editing, locks and tools.
  */
+import { lineTokensOf } from "../lineTokens.ts";
 import type { SceneLock, ScenePeer } from "../sceneParties.ts";
 import {
   type AreaMode,
@@ -348,7 +349,12 @@ export abstract class BoardSceneReads extends BoardSceneGroups {
    */
   protected labelAt(point: Point): LabelHit | undefined {
     if (!(this.internalCamera.zoom >= LABEL_ZOOM)) return undefined;
-    const hit = labelUnder(this.lineLabels.drawn().values(), point, this.labelWidth);
+    const hit = labelUnder(
+      this.lineLabels.drawn().values(),
+      point,
+      this.labelWidth,
+      lineTokensOf(this.internalTheme),
+    );
     // The label of a line locked in place cannot be slid or edited (#1099).
     if (hit === undefined || this.routes.locked.has(hit.connector)) return undefined;
     const connector = this.routes.connectors.get(hit.connector);

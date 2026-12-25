@@ -31,6 +31,7 @@ export function overlayStyleOf(theme: SceneTheme): OverlayStyle {
     muted: theme.muted,
     mono: theme.fontMono,
     ...(theme.overlay === undefined ? {} : { marks: theme.overlay }),
+    ...(theme.line === undefined ? {} : { line: theme.line }),
   };
 }
 

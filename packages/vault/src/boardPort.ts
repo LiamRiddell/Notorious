@@ -15,7 +15,7 @@ import { BOARD_END } from "@notorious/protocol";
 import { BoardFence } from "./boardFence.ts";
 import { keeper } from "./portKeeper.ts";
 import { FILE_SYSTEM_ERRORS } from "./fileFailures.ts";
-import type { VaultWorkerState } from "./vaultMessages.ts";
+import type { VaultWorkerState } from "./vaultWorkerState.ts";
 import type { VaultService } from "./vaultService.ts";
 
 /**

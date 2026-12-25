@@ -26,6 +26,7 @@ import {
   highlightBlocksACrossedLineGoesThrough,
   styleTheConnectorBeingDrawn,
 } from "../../../storybook/harness/connectorPlays/connectorGhostPlays.ts";
+import { holdALineEndOverABlock } from "../../../storybook/harness/connectorPlays/lineMarkPlays.ts";
 import {
   dotGrowsAndGhostWaits,
   dotStaysUngrownUnderReducedMotion,
@@ -238,4 +239,34 @@ export const QuickCreateByKeyboard: Story<BoardStoryArgs> = {
   name: "Quick create by keyboard",
   args: { zoom: 0.5 },
   play: quickCreateByKeyboard,
+};
+
+/**
+ * A selected, labeled line that bends, its end held over a block, at 25%: every mark keeps its
+ * size on screen, and the label is too small to read, so it is not drawn (#1831, ADR-0697).
+ */
+export const LineMarksFarOut: Story<BoardStoryArgs> = {
+  name: "Line marks at 25%",
+  args: { fixture: "line-marks", zoom: 0.25, focus: ["far-ask", "far-book"] },
+  play: () => holdALineEndOverABlock("far"),
+};
+
+/**
+ * The same at 100%: the end and bend handles are a block's resize handles, the snap dots are a
+ * block's connection dots, and the label hides the line under it (#1831, ADR-0697).
+ */
+export const LineMarks: Story<BoardStoryArgs> = {
+  name: "Line marks at 100%",
+  args: { fixture: "line-marks", zoom: 1, focus: ["near-ask", "near-book"] },
+  play: () => holdALineEndOverABlock("near"),
+};
+
+/**
+ * The same at 400%, where the handles and dots are the size they are at 100% and the label has
+ * grown with the board (#1831, ADR-0697).
+ */
+export const LineMarksCloseUp: Story<BoardStoryArgs> = {
+  name: "Line marks at 400%",
+  args: { fixture: "line-marks", zoom: 4, focus: ["near-ask", "near-book"] },
+  play: () => holdALineEndOverABlock("near"),
 };

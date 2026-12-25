@@ -39,6 +39,7 @@
  * | `vault.board.load` | `board`, and a port | the board's state; the port then takes its changes, answering `{ kept: n }` as each batch reaches the crash journal and `{ saved: n }` as a chunk holds it |
  * | `vault.board.retire` | `board` | null, once every port the board's changes arrive on is closed: its board worker failed, so a batch it sent that arrives later is never taken in and a load asked for after reads what the vault keeps (ADR-0032, #3900) |
  * | `vault.board.flush` | `board` | null, once its changes are on disk |
+ * | `vault.board.saved` | `board` | the heads of the version on disk, once every batch its board worker sent is saved, or null for a board not loaded (ADR-0719) |
  * | `vault.board.sync` | `board` | the document version in each other device's newest mark, a list of bytes (#943) |
  * | `vault.board.stamp` | `board` | a fingerprint of the files that hold the board's edits, read without loading the board (#160) |
  * | `vault.board.history` | `board` | a copy of the board's whole history, for a replay, with a thinned board's archive; a loaded board's holds every batch its board worker sent before the request (`boardFence.ts`) |
@@ -54,7 +55,6 @@
  * | `vault.close` | none | null, once the thread index and every board are saved |
  */
 import { attachVerdictsIn } from "./snapshotVerdictFile.ts";
-import { InvalidOperationError } from "@notorious/validation/errors";
 import {
   boolean,
   bytes,
@@ -96,10 +96,9 @@ import {
   THREAD_MESSAGE,
   THREAD_RECORD,
 } from "@notorious/protocol";
-import { BoardFence, FENCE_WAIT_MS } from "./boardFence.ts";
 import { contentRequest } from "./contentPort.ts";
 import { CONTENT_MESSAGE_TYPES, CONTENT_MESSAGES, isContentMessage } from "./contentMessages.ts";
-import { DocumentError } from "./document.ts";
+import { DocumentError } from "./documentManifest.ts";
 import { ID_PATTERN } from "./ids.ts";
 import type { RestoreEntry } from "./boards.ts";
 import { SETTING_MESSAGES } from "./settingMessages.ts";
@@ -111,11 +110,12 @@ import {
   recipeRequest,
 } from "./recipeMessages.ts";
 import { VaultService } from "./vaultService.ts";
+import { VaultWorkerState } from "./vaultWorkerState.ts";
 import { VaultError } from "./vault.ts";
 import { rebuildOverPort } from "./compactionRemote.ts";
 import { healthWithSettings, settingsOf, settingsSignature } from "./settingsSignature.ts";
 import { heldDocumentsOf } from "./heldDocuments.ts";
-import { END_WAIT_MS, load, retire, unload } from "./boardPort.ts";
+import { load, retire, unload } from "./boardPort.ts";
 import { SchemaError, ThreadIndexError, ThreadMessagesError, TreeError } from "@notorious/model";
 import { MAX_IMAGE_FILE } from "@notorious/model/blocks";
 
@@ -331,6 +331,7 @@ const VAULT_MESSAGE = variant("type", [
   object({ type: literal("vault.board.load"), id: REQUEST_ID, board: VAULT_ID }),
   object({ type: literal("vault.board.retire"), id: REQUEST_ID, board: VAULT_ID }),
   object({ type: literal("vault.board.flush"), id: REQUEST_ID, board: VAULT_ID }),
+  object({ type: literal("vault.board.saved"), id: REQUEST_ID, board: VAULT_ID }),
   object({ type: literal("vault.board.history"), id: REQUEST_ID, board: VAULT_ID }),
   object({ type: literal("vault.board.sync"), id: REQUEST_ID, board: VAULT_ID }),
   object({ type: literal("vault.board.stamp"), id: REQUEST_ID, board: VAULT_ID }),
@@ -463,6 +464,7 @@ export const VAULT_MESSAGES: ReadonlySet<string> = new Set([
   "vault.board.load",
   "vault.board.retire",
   "vault.board.flush",
+  "vault.board.saved",
   "vault.board.history",
   "vault.board.sync",
   "vault.board.stamp",
@@ -507,45 +509,6 @@ function restoreEntries(entries: readonly Infer<typeof RESTORED_ENTRY>[]): Resto
     ...entry,
     documentId: entry.kind === "board" ? entry.documentId : null,
   }));
-}
-
-/**
- * The worker's state: the vault, once started.
- */
-export class VaultWorkerState {
-  service: VaultService | null = null;
-  /**
-   * For each loaded board, settles once the board worker has sent its last changes.
-   */
-  readonly ends = new Map<string, Promise<void>>();
-  /**
-   * For each loaded board, the fence on its port that a history copy waits on.
-   */
-  readonly fences = new Map<string, BoardFence>();
-  /**
-   * For each loaded board, how to retire each port its changes still arrive on (boardPort.ts
-   * `load`): a load that retires ends every one of them.
-   */
-  readonly retirements = new Map<string, Set<() => void>>();
-  /**
-   * How long unloading a board waits for the board worker's end marker before it saves what
-   * has come in and leaves the board loaded until the marker arrives.
-   */
-  endWaitMs = END_WAIT_MS;
-  /**
-   * How long a history copy of a loaded board waits for its board worker's fence answer.
-   */
-  fenceWaitMs = FENCE_WAIT_MS;
-
-  /**
-   * The open vault, or a thrown error when none is started.
-   */
-  vault(): VaultService {
-    if (this.service === null) {
-      throw new InvalidOperationError({ message: "no vault is open; start one first" });
-    }
-    return this.service;
-  }
 }
 
 /**
@@ -688,10 +651,10 @@ async function run(
       return await unload(state, message.board);
     case "vault.board.flush":
       return await state.vault().flush(message.board);
+    case "vault.board.saved":
+      return await (await caughtUp(state, message.board)).savedHeads(message.board);
     case "vault.board.history":
-      // Every batch the board worker sent before this request is taken in first.
-      await state.fences.get(message.board)?.ask();
-      return await state.vault().boardHistory(message.board);
+      return await (await caughtUp(state, message.board)).boardHistory(message.board);
     case "vault.board.sync":
       return await state.vault().boardSync(message.board);
     case "vault.board.stamp":
@@ -714,6 +677,14 @@ async function run(
     default:
       return await blobsOrSettings(state, message);
   }
+}
+
+/**
+ * The vault once it has taken in every batch the board worker sent for `board` before this.
+ */
+async function caughtUp(state: VaultWorkerState, board: string) {
+  await state.fences.get(board)?.ask();
+  return state.vault();
 }
 
 /**

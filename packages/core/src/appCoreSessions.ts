@@ -32,7 +32,8 @@ import {
   vaultFileIn,
   vaultIdIn,
 } from "./vaultFiles.ts";
-import { VAULT_WORKER_GONE, VaultRefusal, VaultThread } from "./vaultThread.ts";
+import { VaultThread } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE, VaultRefusal } from "./vaultRefusals.ts";
 import { readPreferences } from "./preferences.ts";
 import * as rail from "./railLayoutVault.ts";
 import { journalOf, startNewVault } from "./newVault.ts";
@@ -172,6 +173,8 @@ export abstract class AppCoreSessions extends AppCoreVaults {
     this.sessions.delete(window);
     // The agent's runs for this window end and its cards, allowances and turns go (ADR-0541).
     this.agentRuns.release(window);
+    // Its page may close without a word; letting the vault go below waits for this (#4330).
+    void this.lastLooked.leaveWindow(window);
     const vault = session.shown === null ? null : this.attached.get(session.shown) ?? null;
     session.shown = null;
     if (vault === null) return;

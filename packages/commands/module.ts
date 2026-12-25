@@ -448,6 +448,9 @@ export {
   changedListInput,
   type ChangedListQuestion,
   DEFAULT_CHANGED_PAGE,
+  LOOK_CLEAR_INPUT,
+  LOOK_INPUT,
+  LOOK_RESTORE_INPUT,
   WRITER_UNDO_INPUT,
 } from "./src/historyInputs.ts";
 export {

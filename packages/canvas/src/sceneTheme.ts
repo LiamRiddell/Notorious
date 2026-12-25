@@ -18,6 +18,7 @@ import {
   FALLBACK_THEME,
 } from "./sceneThemeFallback.ts";
 import { readShadow, type ShadowLayer } from "./paperLift.ts";
+import { type LineTokens, readLineTokens } from "./lineTokens.ts";
 import { type LinkTokens, readLinkTokens } from "./linkTokens.ts";
 // The link kinds reach their tokens through the theme, the one file a kind's drawing may import.
 export {
@@ -216,6 +217,11 @@ export interface SceneTheme {
    * What the link card and the board link draw with (0.31.0 S1), from their tokens.
    */
   readonly link?: LinkTokens;
+  /**
+   * What a line's marks, label and flow are drawn with (#1831), from their tokens; the light
+   * theme's when absent.
+   */
+  readonly line?: LineTokens;
 }
 
 /**
@@ -420,6 +426,7 @@ export function readSceneTheme(read: (token: string) => string): SceneTheme {
     overlay: readOverlayTokens(read),
     stickyPaper: readStickyPaper(read),
     link: readLinkTokens(read),
+    line: readLineTokens(read),
   };
 }
 

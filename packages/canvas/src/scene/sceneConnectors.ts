@@ -4,6 +4,7 @@
  * The board scene's drawing of connectors.
  */
 import { connectorEntry, sharesArea } from "../sceneHelpers.ts";
+import { containsPoint } from "@notorious/common";
 import { Graphics } from "pixi.js";
 import {
   CONNECTOR_WIDTH,
@@ -31,7 +32,7 @@ import { type Point, type Rect, visibleRect } from "../camera.ts";
 import { type EndsOf, MAX_LIVE_AVOIDERS, type RouteSource } from "../connectorRoutes.ts";
 import { cullArea } from "../connectorStrokes.ts";
 import { FAR_ZOOM as FAR_LINES_ZOOM } from "../levelOfDetail.ts";
-import { DOT_REACH, dotAt, dotsOf } from "../connectionDots.ts";
+import { DOT_REACH, dotAt, dotsOf, nearDots } from "../connectionDots.ts";
 import { touchesFolded, touchesOnlyHidden } from "../hiddenContent.ts";
 import { type BendPreview } from "../bendInput.ts";
 import { lineZoom } from "../connectorDrawing.ts";
@@ -560,21 +561,31 @@ export abstract class BoardSceneConnectors extends BoardSceneCulling {
    * The blocks that show connection dots now (#113): the card under the pointer and the block
    * selected alone, with the select tool, while no gesture or edit is under way; a frame only
    * when it is the one selected (#47), never a block locked in place or one someone else holds.
+   * With the Line tool it is the block under the pointer alone, where a line can start, so a kind
+   * that shows its dots only when selected shows them there too (ADR-0697).
    */
   protected dottedBlocks(): string[] {
-    if (this.internalTool !== "select" || this.internalEditing !== null || this.input.busy) {
-      return [];
-    }
-    if (this.internalReadOnly) return [];
-    const selected = this.internalSelection.length === 1 ? this.internalSelection[0] ?? null : null;
+    const lineTool = this.internalTool === "connect";
+    if (!lineTool && this.internalTool !== "select") return [];
+    if (this.internalEditing !== null || this.input.busy || this.internalReadOnly) return [];
+    const alone = !lineTool && this.internalSelection.length === 1;
+    const selected = alone ? this.internalSelection[0] ?? null : null;
     return [...new Set([this.decorations.hover, selected])].flatMap((id) => {
       if (id === null || id === undefined) return [];
-      // The kind's row says when (rule D1): a frame only selected, a drawing or a group never.
-      const dots = this.rulesOf(id)?.dots;
       const hovered = id === this.decorations.hover;
-      if (dots === undefined || !showsDots(dots, hovered, id === selected)) return [];
-      return this.locked(id) || this.lockedBy(id) !== undefined ? [] : [id];
+      return this.givesDots(id, hovered, lineTool || id === selected) ? [id] : [];
     });
+  }
+
+  /**
+   * Whether block `id` shows its dots when `hovered` or `picked`. The kind's row says when (rule
+   * D1): a frame only picked, a drawing or a group never. A block locked in place or held by
+   * someone else shows none.
+   */
+  private givesDots(id: string, hovered: boolean, picked: boolean): boolean {
+    const dots = this.rulesOf(id)?.dots;
+    if (dots === undefined || !showsDots(dots, hovered, picked)) return false;
+    return !this.locked(id) && this.lockedBy(id) === undefined;
   }
 
   /**
@@ -607,15 +618,29 @@ export abstract class BoardSceneConnectors extends BoardSceneCulling {
   }
 
   /**
+   * Whether a board point is on block `id` or between it and the connection dots it shows under
+   * the Line tool (ADR-0697). The inside of a frame is board, so only the gap outside it counts.
+   */
+  protected nearDots(id: string, point: Point): boolean {
+    const rect = this.drawnRect(id);
+    if (rect === undefined || !this.givesDots(id, true, true)) return false;
+    const local = unturnPoint(point, rect, this.rotationOf(id));
+    if (this.rulesOf(id)?.layer === 0 && containsPoint(rect, local)) return false;
+    return nearDots(rect, local, this.internalCamera.zoom, ...this.dotRoom(id));
+  }
+
+  /**
    * Where a click on the connection dot under the pointer would add a connected copy (#79), and the
    * line to it, once the pointer has stayed on that dot GHOST_DELAY milliseconds; null before then,
-   * off a dot or while a gesture is under way. A redraw is asked for when the delay ends.
+   * off a dot or while a gesture is under way. A redraw is asked for when the delay ends. The Line
+   * tool's click on a dot adds no copy, so it shows none.
    */
   protected ghost(): OverlayGhost | null {
     const dropped = this.dropGhost();
     if (dropped !== null) return dropped;
     const dot = this.decorations.hoverDot;
-    if (dot === null || this.input.busy || !this.dottedBlocks().includes(dot.block)) {
+    const adds = this.internalTool === "select" && !this.input.busy;
+    if (dot === null || !adds || !this.dottedBlocks().includes(dot.block)) {
       this.dotSince = null;
       return null;
     }
@@ -692,10 +717,13 @@ export abstract class BoardSceneConnectors extends BoardSceneCulling {
 
   /**
    * Where the connection dots are drawn now, in board units, or with `pluses` a mind map node's
-   * plus circles drawn in their place (#1902).
+   * plus circles drawn in their place (#1902). A plus adds a node, which the Line tool never does,
+   * so under it a node shows the dots of any block.
    */
   protected dots(pluses = false): Point[] {
-    const blocks = this.dottedBlocks().filter((block) => this.isMapNode(block) === pluses);
+    const adds = this.internalTool === "select";
+    const blocks = this.dottedBlocks()
+      .filter((block) => (adds && this.isMapNode(block)) === pluses);
     return blocks.flatMap((block) => {
       const rect = this.drawnRect(block);
       if (rect === undefined) return [];

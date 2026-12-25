@@ -6,7 +6,13 @@
  */
 import { NotFoundError } from "@notorious/validation/errors";
 import { COLOR_TOKENS, SHADOW_TOKENS } from "./colorTokens.ts";
-import { DURATION_TOKENS, EASING_TOKENS, OPACITY_TOKENS, SCALE_TOKENS } from "./motionTokens.ts";
+import {
+  DURATION_TOKENS,
+  EASING_TOKENS,
+  LINE_TOKENS,
+  OPACITY_TOKENS,
+  SCALE_TOKENS,
+} from "./motionTokens.ts";
 import { SIZE_TOKENS } from "./sizeTokens.ts";
 import {
   BLUR_TOKENS,
@@ -148,8 +154,8 @@ export function tokensCss(options: TokensCssOptions = {}): string {
       root.push(`--${name}: ${expression ?? (BARE.has(name) ? String(px) : `${px}px`)};`);
     }
   }
-  // Opacities and scales are unitless numbers.
-  for (const family of [OPACITY_TOKENS, SCALE_TOKENS]) {
+  // Opacities, scales and a line's measures are unitless numbers.
+  for (const family of [OPACITY_TOKENS, SCALE_TOKENS, LINE_TOKENS]) {
     for (const [name, value] of Object.entries(family)) root.push(`--${name}: ${value};`);
   }
   for (const [name, ms] of Object.entries(DURATION_TOKENS)) root.push(`--${name}: ${ms}ms;`);

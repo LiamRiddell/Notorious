@@ -16,12 +16,13 @@ import {
   handleCenter,
   handlesFor,
   type Point,
+  readLineTokens,
   type Rect,
   rulesOf,
   type ScenePeer,
 } from "@notorious/canvas";
 import { blockDefinition } from "@notorious/model/blocks";
-import { color } from "@notorious/ui";
+import { color, LINE_TOKENS, SIZE_TOKENS } from "@notorious/ui";
 import { expectDefined, expectSameList, expectTrue, StoryCheckError } from "./assertions.ts";
 import { settledHarness } from "./boardPlays.ts";
 import { editorOf, pressOn, waitForList, waitUntil } from "./editSteps.ts";
@@ -698,7 +699,8 @@ async function expectActiveToolBlue(): Promise<void> {
  * The page takes the kit's selection tokens as they are (#1176), read from the page in the theme
  * shown: `--selection`, `--selection-foreground`, `--selection-soft` and the focus `--ring` are
  * each the kit's value, a label on a selection fill reads at 4.5:1, and a focus ring on the
- * current sidebar row at 3:1.
+ * current sidebar row at 3:1. A line's own measures (#1831) are the kit's too, and the canvas
+ * reads each of them from the page.
  */
 export async function selectionTokensAreTheKits(): Promise<void> {
   await settledHarness();
@@ -720,6 +722,33 @@ export async function selectionTokensAreTheKits(): Promise<void> {
   expectTrue(label >= 4.5, `a label on the selection in ${theme} at ${label.toFixed(2)}:1`);
   const focus = contrastRatio(hexOf("--ring"), hexOf("--sidebar-accent"));
   expectTrue(focus >= 3, `a focus ring on sidebar-accent in ${theme} at ${focus.toFixed(2)}:1`);
+  lineMeasuresAreTheKits(theme);
+}
+
+/**
+ * The canvas reads a line's own measures (#1831) from the page as the kit gives them.
+ */
+function lineMeasuresAreTheKits(theme: string): void {
+  const page = getComputedStyle(document.documentElement);
+  const line = readLineTokens((token) => page.getPropertyValue(token));
+  expectSameList(
+    [line.stretchSize, line.segmentLength, line.labelWidth],
+    [
+      SIZE_TOKENS["connector-stretch-size"],
+      SIZE_TOKENS["connector-segment-length"],
+      SIZE_TOKENS["connector-label-width"],
+    ],
+    `a line's sizes in ${theme}`,
+  );
+  expectSameList(
+    [line.flowOn, line.flowOff, line.flowThickness],
+    [
+      LINE_TOKENS["connector-flow-on"],
+      LINE_TOKENS["connector-flow-off"],
+      LINE_TOKENS["connector-flow-thickness"],
+    ],
+    `a flowing line's measures in ${theme}`,
+  );
 }
 
 /**

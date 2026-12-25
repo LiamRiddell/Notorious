@@ -7,7 +7,7 @@ import { type MeasureLine, turns } from "@notorious/model/blocks";
 import type { Camera, Rect } from "../camera.ts";
 import { SIZE_PILL_HEIGHT, sizePillPlace, type SizeReadout } from "../sizeReadout.ts";
 import { drawDraft } from "../draftPreview.ts";
-import { drawConnectorMarks, drawSnapPoints } from "../overlayConnectors.ts";
+import { drawConnectorMarks } from "../overlayConnectors.ts";
 import { type HandlePoint } from "../selectionGeometry.ts";
 import type { SnapGuide } from "../snapping.ts";
 import { drawMarks } from "../overlayMarks.ts";
@@ -38,6 +38,7 @@ import {
   dotLook,
   emptyFrame,
   hasConnectorMarks,
+  lineMarkLook,
   marksOf,
   MAX_OUTLINES,
   plusLook,
@@ -124,10 +125,7 @@ export class SceneOverlay {
     context.globalAlpha = 1;
     const marks = frame.connectors ?? null;
     if (hasConnectorMarks(marks)) {
-      drawConnectorMarks(context, marks, frame.camera, {
-        line: cssColor(style.selection),
-        handle: cssColor(style.handleFill),
-      });
+      drawConnectorMarks(context, marks, frame.camera, lineMarkLook(style));
     }
     const peers = frame.peerSelections ?? [];
     drawPeerSelections(context, peers, style.font, frame.camera, size, frame.breath);
@@ -136,10 +134,8 @@ export class SceneOverlay {
     drawFlashes(context, frame.flashes ?? [], style, screen);
     drawDots(context, frame.dots ?? [], frame.grownDot ?? null, frame.camera, dotLook(style));
     drawPlusCircles(context, frame.mapPluses ?? [], frame.camera, plusLook(style));
-    drawSnapPoints(context, frame.snapPoints ?? [], frame.camera, {
-      line: cssColor(style.selection),
-      handle: cssColor(style.handleFill),
-    });
+    // The points a dragged end snaps to are a block's connection dots (#1831).
+    drawDots(context, frame.snapPoints ?? [], null, frame.camera, dotLook(style));
     drawLocks(context, frame, style);
     drawChipFocus(context, frame.chipFocus, cssColor(style.halo), cssColor(style.selection));
     drawMarks(context, frame, style, cssColor);

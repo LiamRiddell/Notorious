@@ -508,6 +508,14 @@
       ]
     },
     {
+      "module": "lineTokens.ts",
+      "part": "The sizes a line's marks, its label and its flow are drawn with, from the theme",
+      "stories": [
+        "packages/canvas/stories/selection.stories.tsx#KitTokens",
+        "packages/canvas/stories/connectors.stories.tsx#LineMarks"
+      ]
+    },
+    {
       "module": "linkClick.ts",
       "part": "A click on a block that links somewhere follows its link",
       "stories": [

@@ -204,12 +204,6 @@ export { type DeviceRow, vaultFloors } from "./src/vaultDevices.ts";
 export {
   boardFolder,
   compareSnapshots,
-  DOCUMENT_FORMAT,
-  DOCUMENT_KINDS,
-  DocumentError,
-  type DocumentKind,
-  type DocumentManifest,
-  type DocumentProblem,
   DocumentStore,
   listChunkNumbers,
   type SchemaWatch,
@@ -217,6 +211,14 @@ export {
   THREADS_FOLDER,
   TREE_FOLDER,
 } from "./src/document.ts";
+export {
+  DOCUMENT_FORMAT,
+  DOCUMENT_KINDS,
+  DocumentError,
+  type DocumentKind,
+  type DocumentManifest,
+  type DocumentProblem,
+} from "./src/documentManifest.ts";
 export { listSnapshots, type SnapshotOnDisk } from "./src/documentFiles.ts";
 export { FileHeldStore, HELD_FILE, HELD_FOLDER, heldChunksIn } from "./src/heldFile.ts";
 export { firstTouching, heldAmong, outdatedPlugins } from "./src/heldPolicy.ts";
@@ -365,8 +367,8 @@ export {
   type Post,
   VAULT_MESSAGES,
   type VaultReply,
-  VaultWorkerState,
 } from "./src/vaultMessages.ts";
+export { VaultWorkerState } from "./src/vaultWorkerState.ts";
 export {
   checkSpace,
   CLUSTER_BYTES,

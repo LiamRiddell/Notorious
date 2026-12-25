@@ -6,7 +6,14 @@
  */
 import { assertEquals } from "@std/assert";
 import { NUMERIC_EDGES } from "#test-kit";
-import { DOT_OFFSET, dotAt, dotsOf } from "../src/connectionDots.ts";
+import {
+  DOT_MIN_SIZE,
+  DOT_OFFSET,
+  DOT_REACH,
+  dotAt,
+  dotsOf,
+  nearDots,
+} from "../src/connectionDots.ts";
 
 const NOTE = { x: 0, y: 0, w: 200, h: 100 };
 
@@ -103,4 +110,43 @@ Deno.test("connection dots: a hostile line offset is held to range, never thrown
       assertEquals(dot.point.x <= 100 + DOT_OFFSET + 64, true, String(line));
     }
   }
+});
+
+Deno.test("near dots: on the block and out to where a press takes a dot, at every zoom", () => {
+  for (const zoom of [0.25, 1, 4]) {
+    const far = (DOT_OFFSET + DOT_REACH) / zoom;
+    assertEquals(nearDots(NOTE, { x: 100, y: 50 }, zoom), true, `inside at ${zoom}`);
+    for (const { point } of dotsOf(NOTE, zoom)) {
+      assertEquals(nearDots(NOTE, point, zoom), true, `a dot at ${zoom}`);
+    }
+    // Every step across the gap to the right dot is near, and a step past its far edge is not.
+    for (let x = 200; x <= 200 + far; x += 1 / zoom) {
+      assertEquals(nearDots(NOTE, { x, y: 50 }, zoom), true, `${x} at ${zoom}`);
+    }
+    assertEquals(nearDots(NOTE, { x: 201 + far, y: 50 }, zoom), false, `past at ${zoom}`);
+    assertEquals(nearDots(NOTE, { x: 100, y: 101 + far }, zoom), false, `below at ${zoom}`);
+  }
+});
+
+Deno.test("near dots: a name band lifts only the top, a selection line widens every side", () => {
+  const far = DOT_OFFSET + DOT_REACH;
+  assertEquals(nearDots(NOTE, { x: 100, y: -far - 24 }, 1, 24), true);
+  assertEquals(nearDots(NOTE, { x: 100, y: -far - 25 }, 1, 24), false);
+  assertEquals(nearDots(NOTE, { x: 100, y: 100 + far + 1 }, 1, 24), false);
+  assertEquals(nearDots(NOTE, { x: 200 + far + 16, y: 50 }, 1, 0, 16), true);
+  assertEquals(nearDots(NOTE, { x: 200 + far + 17, y: 50 }, 1, 0, 16), false);
+});
+
+Deno.test("hostile: a block too small for dots, or a zoom or point that is no number, is near nothing", () => {
+  const small = { x: 0, y: 0, w: DOT_MIN_SIZE - 1, h: 100 };
+  assertEquals(nearDots(small, { x: 5, y: 5 }, 1), false);
+  for (const zoom of [0, -1, Number.NaN]) {
+    assertEquals(nearDots(NOTE, { x: 100, y: 50 }, zoom), false, String(zoom));
+  }
+  for (const x of NUMERIC_EDGES.filter((number) => !Number.isFinite(number))) {
+    assertEquals(nearDots(NOTE, { x, y: 50 }, 1), false, String(x));
+  }
+  // A band or a line that is no number widens nothing.
+  const past = { x: 100, y: -(DOT_OFFSET + DOT_REACH + 1) };
+  assertEquals(nearDots(NOTE, past, 1, Number.NaN, Number.NaN), false);
 });

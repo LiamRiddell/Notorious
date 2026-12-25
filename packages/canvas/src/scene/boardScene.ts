@@ -490,7 +490,7 @@ export class BoardScene extends BoardSceneOverlay {
       connect: (from, to, anchors) => this.events.connect(from, to, anchors),
       dropLine: (from, anchor, point, screen) => this.dropLine(from, anchor, point, screen),
       quickCreate: (block, side) => this.events.quickCreate?.(block, side),
-      dotAt: (point) => this.dotAt(point),
+      ...this.dotIntents(),
       edit: (id, at) => this.events.edit(id, at),
       ...this.labelIntents(),
       contextMenu: (screen, id, connector) => this.events.contextMenu(screen, id, connector),
@@ -501,6 +501,17 @@ export class BoardScene extends BoardSceneOverlay {
       gesture: (kind) => this.events.gesture(kind),
       ...this.noticeIntents(),
     } satisfies Partial<ConstructorParameters<typeof SceneInput>[0]>;
+  }
+
+  /**
+   * What a gesture asks about the connection dots: the one under a point, and whether a point is
+   * near enough to a block's dots to keep them shown (ADR-0697).
+   */
+  protected dotIntents(): Pick<InputHost, "dotAt" | "nearDots"> {
+    return {
+      dotAt: (point) => this.dotAt(point),
+      nearDots: (id, point) => this.nearDots(id, point),
+    };
   }
 
   /**

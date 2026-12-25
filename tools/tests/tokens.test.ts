@@ -50,6 +50,7 @@ const base = () => ({
   blur: { tokens: [{ name: "blur-a", value: "6px", usage: "Glass." }] },
   opacity: { tokens: [{ name: "opacity-a", value: "0.45", usage: "Disabled." }] },
   scale: { tokens: [{ name: "scale-a", value: "0.97", usage: "Pressed." }] },
+  line: { tokens: [{ name: "flow-a", value: "5", usage: "A gap." }] },
   duration: { tokens: [{ name: "fast", value: "120ms", usage: "Hover." }] },
   easing: { tokens: [{ name: "ease", value: "cubic-bezier(0.2, 0, 0, 1)", usage: "All." }] },
   z: { tokens: [{ name: "z-top", value: "60", usage: "Toasts." }] },
@@ -238,6 +239,7 @@ Deno.test("tokens tool: a generated module is valid TypeScript with the values i
     assertEquals(generatedMotion.DURATION_TOKENS, { fast: 120 });
     assertEquals(generatedMotion.OPACITY, { "opacity-a": 0.45 });
     assertEquals(generatedMotion.SCALE, { "scale-a": 0.97 });
+    assertEquals(generatedMotion.LINE_TOKENS, { "flow-a": 5 });
     assertEquals(generatedMotion.DURATION, generatedMotion.DURATION_TOKENS);
     assertEquals(generatedMotion.EASING, { ease: "cubic-bezier(0.2, 0, 0, 1)" });
     const generatedColors = await import(toFileUrl(colors).href);
@@ -406,7 +408,10 @@ Deno.test("tokens tool: a layer runs up to the highest a browser stacks, and no 
 /**
  * The small valid set with one token of `section` given `value`.
  */
-function withOne(section: "opacity" | "scale" | "blur" | "duration", value: unknown): unknown {
+function withOne(
+  section: "opacity" | "scale" | "line" | "blur" | "duration",
+  value: unknown,
+): unknown {
   return withValue([section, "tokens", 0, "value"], value);
 }
 
@@ -423,6 +428,18 @@ Deno.test("tokens tool: opacities are unitless numbers from 0 to 1", () => {
   // A number written as JSON rather than CSS text is refused too.
   assertThrows(() => readTokens(withOne("opacity", 0.45)), Error, "opacity.tokens");
   assertThrows(() => readTokens(withOne("opacity", "0.12345")), Error, "opacity.tokens");
+});
+
+Deno.test("tokens tool: a line's measures are unitless numbers from 0 to 16", () => {
+  for (const value of ["0", "0.55", "5", "16"]) {
+    assertEquals(readTokens(withOne("line", value)).line[0]?.value, value);
+  }
+  for (const value of ["16.01", "1e9", "-2", "5px", "NaN", "Infinity", "", " 1"]) {
+    assertThrows(() => readTokens(withOne("line", value)), Error, "line.tokens", value);
+  }
+  // Its names share one set with every other section's.
+  const clash = withValue(["line", "tokens", 0, "name"], "scale-a");
+  assertThrows(() => readTokens(clash), Error, "scale-a");
 });
 
 Deno.test("tokens tool: scales are unitless numbers from 0 to 2", () => {
@@ -499,6 +516,16 @@ const MORE_CONTRAST_TOKENS = [
   "ring-more",
 ];
 
+/**
+ * A flowing line's period, a selected line's middle marks and its label's widest (#1831).
+ */
+const LINE_MARK_TOKENS = [
+  "duration-flow",
+  "connector-stretch-size",
+  "connector-segment-length",
+  "connector-label-width",
+];
+
 Deno.test("tokens tool: the real set carries the overhaul's tokens (design specification 2.1)", () => {
   const read = readTokens(real());
   const value = (list: readonly { name: string; value: unknown }[], name: string) =>
@@ -573,8 +600,7 @@ Deno.test("tokens tool: the real set carries the overhaul's tokens (design speci
     "scale-pickup-shadow",
     // The ambient motions that had no token (open question 26, #1746).
     "duration-sweep",
-    // A flowing line's period (#1831).
-    "duration-flow",
+    ...LINE_MARK_TOKENS,
     "duration-float",
     "duration-roll",
     "ease-constant",

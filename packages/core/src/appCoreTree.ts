@@ -31,6 +31,7 @@ import {
   type ImageAsset,
   type LastStyle,
   type LastStyles,
+  type LookSince,
   type OpenSourceNoticesView,
   type PictureLook,
   type Playhead,
@@ -72,6 +73,7 @@ import { askOf } from "./agentRunInput.ts";
 import { runTurnCommand, TURN_COMMANDS, type TurnAnswer } from "./agentTurnStep.ts";
 import { withLastStyle, withoutLastStyle } from "./lastStyles.ts";
 import { type Removal, subtreeOf, withRemoval } from "./removals.ts";
+import { LOOK_COMMANDS, runLookCommand } from "./lastLookedCommands.ts";
 import { withColor, withoutColor } from "./myColors.ts";
 import { penToolOf, presetSetOf, withChosen, withPressure } from "./penPresets.ts";
 import { type HomeAnswer, isHomeCommand, runHomeCommand } from "./homeCommands.ts";
@@ -213,7 +215,10 @@ export abstract class AppCoreTree extends AppCoreSessions {
     const target = this.vaultIn(vault);
     const removed = target.entries.find((item) => item.id === entry);
     const entries = subtreeOf(target.entries, entry);
+    const boards = target.boardList().map((board) => board.id);
     const change = await this.tree(target, (thread) => thread.remove(entry));
+    // A board put back starts with no mark, as one never opened here (#4330).
+    void this.lastLooked.forgetBoards(target.id, boards.filter((board) => !target.has(board)));
     if (removed === undefined || entries === null) return { ...change, removal: null };
     const removal: Removal = {
       id: crypto.randomUUID(),
@@ -304,6 +309,7 @@ export abstract class AppCoreTree extends AppCoreSessions {
     | BoardRestoreView
     | BoardAuthorUndoView
     | ChangedPage
+    | LookSince
     | ThreadStateView
     | ImageAsset
     | { readonly file: RowFile }
@@ -341,6 +347,15 @@ export abstract class AppCoreTree extends AppCoreSessions {
     }
     if (isAssetCommand(name)) {
       return await runAssetCommand(name, input, this.vaultIn(vault), this.search);
+    }
+    if (LOOK_COMMANDS.has(name)) {
+      return await runLookCommand(
+        this.lastLooked,
+        name,
+        input,
+        this.windowVault(window),
+        window,
+      );
     }
     // A recipe command is the person's own; its run goes through the core's own gateway (ADR-0511).
     if (RECIPE_COMMAND_NAMES.has(name) || name === "app.recipe.run") {

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/protocol",
-  "version": "0.35.59",
+  "version": "0.35.60",
   "exports": {
     ".": "./module.ts",
     "./releases": "./releases.ts",

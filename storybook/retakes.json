@@ -3125,5 +3125,14 @@
     ],
     "reason": "The ring stands off what it goes around by the same gap everywhere, the buttons of a dialog's footer are set in one style, and older pictures of these stories catch up with the accent color, the chat's new chat button and the words for a missing model; viewed side by side in both themes",
     "issue": 4181
+  },
+  {
+    "stories": [
+      "canvas-board-connectors--line-marks",
+      "canvas-board-connectors--line-marks-close-up",
+      "canvas-board-connectors--line-marks-far-out"
+    ],
+    "reason": "New stories, whose first pictures the release took on Windows in both themes",
+    "issue": 1831
   }
 ]

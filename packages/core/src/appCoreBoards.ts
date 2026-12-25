@@ -52,7 +52,7 @@ import { addContentIn } from "./agentContentAdds.ts";
 import type { Vouch } from "./agentAddVouch.ts";
 import { type AgentWho, runAsAgent } from "./agentWriter.ts";
 import { beginThroughOwnLapse } from "./editRetry.ts";
-import { VAULT_WORKER_GONE } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import type { RunnerScope } from "@notorious/mcp-gateway";
 import { READ_ONLY_MESSAGES } from "./boardReadOnly.ts";
 import {

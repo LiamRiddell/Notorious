@@ -427,6 +427,18 @@ export const SIZE_TOKENS = /* @__PURE__ */ Object.freeze(
      */
     "connection-dot-offset": 20,
     /**
+     * The dot at the middle of a selected line's stretch, and the width of the bar on an elbow line's stretch: drag it to bend the line there (#1831).
+     */
+    "connector-stretch-size": 8,
+    /**
+     * The length of the bar on a selected elbow line's stretch, along the line (#1831, ADR-0198).
+     */
+    "connector-segment-length": 12,
+    /**
+     * The widest a line's label grows before its words wrap, in board units (#1831).
+     */
+    "connector-label-width": 240,
+    /**
      * How far outside its edge a card's selection line sits: on the edge, as a card's border turns blue in the reference whiteboard (note, text, link card, board link, diagram, frame, group, table) (ADR-0418).
      */
     "selection-offset-inset": 0,

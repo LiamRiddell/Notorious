@@ -7,7 +7,6 @@ import { centerOf } from "@notorious/common";
 import { turnPoint, turns } from "@notorious/model/blocks";
 import type { Camera, Rect } from "../camera.ts";
 import { type HandlePoint } from "../selectionGeometry.ts";
-import type { OverlayTokens } from "../sceneTheme.ts";
 import { drawReactionPills } from "../reactionPills.ts";
 import { BADGE_GLYPH } from "../overlayBadges.ts";
 import { paintOverlayGlyph } from "../overlayGlyphs.ts";
@@ -24,10 +23,12 @@ import {
 import {
   clampAlpha,
   cssColor,
+  drawRestHandles,
+  fillWithDrop,
+  handleLook,
   handleRadius,
   marksOf,
   shortName,
-  translucentColor,
 } from "./overlayShapes.ts";
 import { handleCenter } from "./sceneOverlay.ts";
 
@@ -99,8 +100,7 @@ export function drawSelection(
 }
 
 /**
- * The handles: every one at rest in one path, filled once under its drop and edged once, then the
- * one that grows on its own over them.
+ * The handles: every one at rest in one path, then the one that grows on its own over them.
  */
 function drawHandles(
   context: CanvasRenderingContext2D,
@@ -109,11 +109,9 @@ function drawHandles(
   style: OverlayStyle,
 ): void {
   if (handles.length === 0) return;
-  const marks = marksOf(style);
   const grown = frame.handle ?? null;
-  const radius = handleRadius(marks.handleSize);
-  context.lineWidth = 1;
-  context.beginPath();
+  const look = handleLook(style);
+  const centers: number[] = [];
   let lifted: HandlePoint | undefined;
   for (const handle of handles) {
     if (grown !== null && handle.handle === grown.name) {
@@ -121,39 +119,20 @@ function drawHandles(
       continue;
     }
     const center = handleCenter(frame.camera, handle);
-    if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) continue;
-    context.moveTo(center.x + radius, center.y);
-    context.arc(center.x, center.y, radius, 0, Math.PI * 2);
+    centers.push(center.x, center.y);
   }
-  fillWithDrop(context, cssColor(style.handleFill), marks);
-  context.strokeStyle = cssColor(marks.handleStroke);
-  context.stroke();
+  drawRestHandles(context, centers, look);
   if (lifted === undefined || grown === null) return;
   // The grown handle: its size eased between the two tokens, its edge in the selection blue.
   const center = handleCenter(frame.camera, lifted);
   if (!Number.isFinite(center.x) || !Number.isFinite(center.y)) return;
-  const growth = clampAlpha(grown.growth);
-  const size = marks.handleSize + (marks.handleSizeHover - marks.handleSize) * growth;
+  const size = look.size + (marksOf(style).handleSizeHover - look.size) * clampAlpha(grown.growth);
   context.beginPath();
   context.arc(center.x, center.y, handleRadius(size), 0, Math.PI * 2);
-  fillWithDrop(context, cssColor(style.handleFill), marks);
+  fillWithDrop(context, look);
+  context.lineWidth = 1;
   context.strokeStyle = cssColor(style.selection);
   context.stroke();
-}
-
-/**
- * Fills the current path in `fill` over the handle's drop, then clears the drop so the edge drawn
- * next has none.
- */
-function fillWithDrop(context: CanvasRenderingContext2D, fill: string, marks: OverlayTokens): void {
-  context.shadowColor = translucentColor(marks.handleShadow);
-  context.shadowBlur = 2;
-  context.shadowOffsetY = 1;
-  context.fillStyle = fill;
-  context.fill();
-  // With no blur and no offset the drop draws nothing, so the edge stroked next has none.
-  context.shadowBlur = 0;
-  context.shadowOffsetY = 0;
 }
 
 /**
@@ -205,7 +184,7 @@ function drawRotateHandle(
   const marks = marksOf(style);
   context.beginPath();
   context.arc(x, y, handleRadius(marks.rotateHandleSize), 0, Math.PI * 2);
-  fillWithDrop(context, cssColor(style.handleFill), marks);
+  fillWithDrop(context, handleLook(style));
   context.lineWidth = 1;
   context.strokeStyle = cssColor(marks.handleStroke);
   context.stroke();

@@ -15,7 +15,6 @@
  * (a sync still in progress finishes). This device only ever writes into its own replica
  * folder, and never replaces a file.
  */
-import { FormatError } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import {
   CONTENT_NAME_PATTERN,
@@ -23,12 +22,20 @@ import {
   CrdtError,
   type CrdtSlice,
   type FamilyName,
+  headsOfVersion,
   isPeerOf,
   liveSchemaOf,
   migrateFamily,
 } from "@notorious/model";
-import { fieldsOf, type Infer, oneOf, optional, text } from "@notorious/validation";
-import { FORMAT, readFormatFile } from "./formatFile.ts";
+import {
+  DOCUMENT_FORMAT,
+  DocumentError,
+  type DocumentKind,
+  type DocumentManifest,
+  NAMES_A_TYPE,
+  parseDocumentManifest,
+  readManifest,
+} from "./documentManifest.ts";
 import { ID_PATTERN } from "./ids.ts";
 import {
   type ChunkWriting,
@@ -71,36 +78,15 @@ import { type Rebuild, rebuildHere } from "./compactionSupervisor.ts";
 import { trustOf, type VaultTrust } from "./trust.ts";
 import { writeChunkPassingOver } from "./ownChunkHeld.ts";
 import { latestSeen, writeSeen } from "./seen.ts";
-import {
-  createText,
-  StorageExistsError,
-  StorageMissingError,
-  type VaultStorage,
-} from "@notorious/storage";
+import { createText, StorageExistsError, type VaultStorage } from "@notorious/storage";
 import { FILE_SYSTEM_ERRORS } from "./fileFailures.ts";
 import { isReadOnlyStorage } from "./readOnlyStorage.ts";
-
-/**
- * The document kinds a vault holds.
- */
-export const DOCUMENT_KINDS = [
-  "board",
-  "tree",
-  "threads",
-  "thread",
-  "content",
-  "assets",
-] as const;
-/**
- * A document's kind.
- */
-export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 /**
  * The migration family a document of each kind belongs to (ADR-0305). A content document has none:
  * its envelope and its type's data versions are read by the model's content layer (ADR-0406).
  */
-const FAMILY_OF_KIND: Readonly<Record<(typeof DOCUMENT_KINDS)[number], FamilyName | null>> = {
+const FAMILY_OF_KIND: Readonly<Record<DocumentKind, FamilyName | null>> = {
   board: "board",
   tree: "tree",
   threads: "threadIndex",
@@ -116,44 +102,7 @@ const FAMILY_OF_KIND: Readonly<Record<(typeof DOCUMENT_KINDS)[number], FamilyNam
  */
 export type SchemaWatch = "ok" | "refused" | "returned";
 
-/**
- * The doc.json format this build reads and writes.
- */
-export const DOCUMENT_FORMAT = 1;
-
-/**
- * What `doc.json` holds.
- */
-export type DocumentManifest = Infer<typeof DOCUMENT_MANIFEST>;
-
 export { compareSnapshots, listChunkNumbers, type SkippedFile } from "./documentFiles.ts";
-
-/**
- * Why a document could not be opened or saved.
- */
-export type DocumentProblem = "not_a_document" | "bad_manifest" | "newer_format" | "bad_id";
-
-/**
- * A document that could not be opened or saved, with the reason.
- */
-export class DocumentError extends FormatError {
-  readonly problem: DocumentProblem;
-
-  constructor(
-    problem: DocumentProblem,
-    message: string,
-    options: { readonly cause?: unknown } = {},
-  ) {
-    super({
-      code: "vault.document-unreadable",
-      message,
-      context: { problem },
-      cause: options.cause,
-    });
-    this.name = "DocumentError";
-    this.problem = problem;
-  }
-}
 
 /**
  * The folder of a board document.
@@ -166,11 +115,6 @@ export function boardFolder(documentId: string): string {
 }
 
 /**
- * Why a `doc.json` is refused for its type.
- */
-const NAMES_A_TYPE = "only a content document names a type, and it must name one";
-
-/**
  * The folder of the vault tree.
  */
 export const TREE_FOLDER = "tree";
@@ -179,41 +123,6 @@ export const TREE_FOLDER = "tree";
  * The folder of the vault's thread index, made the first time a thread is recorded.
  */
 export const THREADS_FOLDER = "threads";
-
-/**
- * What `doc.json` holds. Fields a newer build adds are left unread.
- */
-const DOCUMENT_MANIFEST = fieldsOf({
-  kind: oneOf(
-    DOCUMENT_KINDS,
-    undefined,
-    "must be a kind this build knows (board, tree, threads, thread, content or assets)",
-  ),
-  format: FORMAT,
-  // A content document's type (ADR-0404 §2): the authority for which plugin reads it.
-  type: optional(text({ max: 32, pattern: CONTENT_NAME_PATTERN, description: "A content type" })),
-});
-
-/**
- * Reads and checks the text of a `doc.json`.
- */
-function parseDocumentManifest(text: string): DocumentManifest {
-  const read = readFormatFile(text, "doc.json", DOCUMENT_MANIFEST, DOCUMENT_FORMAT);
-  if (read.ok) {
-    // A content document names its type, and only a content document names one.
-    if ((read.value.kind === "content") !== (read.value.type !== undefined)) {
-      throw new DocumentError("bad_manifest", NAMES_A_TYPE);
-    }
-    return read.value;
-  }
-  if (read.problem === "newer_format") {
-    throw new DocumentError(
-      "newer_format",
-      `this document uses format ${read.format}, made by a newer Notorious; this version reads up to ${DOCUMENT_FORMAT}`,
-    );
-  }
-  throw new DocumentError("bad_manifest", read.message);
-}
 
 /**
  * An open document: its CRDT state, and where this replica writes next.
@@ -480,6 +389,14 @@ export class DocumentStore {
    */
   get dirty(): boolean {
     return this.document.changedSince(this.#saved);
+  }
+
+  /**
+   * The heads of the version that is on disk (`headsOfVersion`), which edits not yet saved are
+   * after. Empty for a document with nothing saved.
+   */
+  savedHeads(): string[] {
+    return this.#saved === null ? [] : headsOfVersion(this.document, this.#saved);
   }
 
   /**
@@ -973,26 +890,3 @@ export class DocumentStore {
     return written ? path : null;
   }
 }
-
-/**
- * Reads and parses a document folder's `doc.json`, refusing a folder that has none.
- */
-async function readManifest(
-  storage: VaultStorage,
-  folder: string,
-): Promise<{ manifest: DocumentManifest; sha256: string }> {
-  let bytes: Uint8Array;
-  try {
-    bytes = await storage.read(`${folder}/doc.json`);
-  } catch (error) {
-    if (error instanceof StorageMissingError) {
-      throw new DocumentError("not_a_document", `${folder} has no doc.json`);
-    }
-    throw error;
-  }
-  // The bytes' hash is what this replica's chunks vouch for (ADR-0444).
-  const manifest = parseDocumentManifest(MANIFEST_DECODER.decode(bytes));
-  return { manifest, sha256: await sha256Hex(bytes) };
-}
-
-const MANIFEST_DECODER = new TextDecoder("utf-8", { ignoreBOM: true });

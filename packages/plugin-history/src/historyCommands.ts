@@ -3,7 +3,8 @@
  * The history plugin's commands (#453, #454, #456, ADR-0244, ADR-0245, ADR-0378): restoring a
  * board to a point of its history and undoing one writer's changes since a time, each with its
  * plan, and listing what others changed since a point (#4348, ADR-0712), which an agent and the
- * person call and the core answers; and the History panel's three view commands, which the page
+ * person call and the core answers; the three app commands on the mark of where the
+ * person last looked (#4330, ADR-0719); and the History panel's three view commands, which the page
  * runs. They are data only, read by the core, its MCP gateway and the page alike, so this file
  * imports nothing but the command interface. The inputs the core's answer reads
  * (`BOARD_RESTORE_INPUT`, `WRITER_UNDO_INPUT`, `CHANGED_LIST_INPUT`) are the core's
@@ -11,10 +12,14 @@
  * person's own undo are.
  */
 import {
+  type AppCommand,
   BOARD_RESTORE_INPUT,
   CHANGED_LIST_ANSWER,
   CHANGED_LIST_INPUT,
   type CommandPlugin,
+  LOOK_CLEAR_INPUT,
+  LOOK_INPUT,
+  LOOK_RESTORE_INPUT,
   number,
   object,
   type Schema,
@@ -150,6 +155,47 @@ export const HISTORY_VAULT_COMMANDS: readonly VaultCommand[] = Object.freeze([
 ]);
 
 /**
+ * Builds a command on the mark of where the person last looked. An `app` command, so no agent is
+ * offered one or may run one.
+ */
+function look<Input>(
+  name: string,
+  title: string,
+  description: string,
+  input: Schema<Input>,
+): AppCommand<Input> {
+  return { kind: "app", name, title, description, effect: "write", input };
+}
+
+/**
+ * The commands on the mark of where the person last looked at a board, which the core runs. Each
+ * answers `since`, the point their list of changes starts at, or null when nothing is listed.
+ */
+export const HISTORY_LOOK_COMMANDS: readonly AppCommand[] = Object.freeze([
+  look(
+    "app.history.look",
+    "Say the person is at a board",
+    "Tells the device the person opened a board, touched it or left it, which moves the mark of " +
+      "where they last looked. The window's own signs: never in the vault, not for agents.",
+    LOOK_INPUT,
+  ),
+  look(
+    "app.history.look.clear",
+    "Clear what changed since I last looked",
+    "Moves the person's mark on a board to the `point` their list was read at, so nothing before " +
+      "it is listed again. Changes made after it stay listed. The person's own: not for agents.",
+    LOOK_CLEAR_INPUT,
+  ),
+  look(
+    "app.history.look.restore",
+    "Bring back what I cleared",
+    "Takes back the last clearing of a board since it was opened. Does nothing when there is " +
+      "none. The person's own: not for agents.",
+    LOOK_RESTORE_INPUT,
+  ),
+]);
+
+/**
  * The History panel's view commands, which the page runs.
  */
 export const HISTORY_VIEW_COMMANDS: readonly ViewCommand[] = Object.freeze([
@@ -183,5 +229,9 @@ export const HISTORY_VIEW_COMMANDS: readonly ViewCommand[] = Object.freeze([
  */
 export const HISTORY_COMMANDS: CommandPlugin = Object.freeze({
   plugin: "history",
-  commands: Object.freeze([...HISTORY_VAULT_COMMANDS, ...HISTORY_VIEW_COMMANDS]),
+  commands: Object.freeze([
+    ...HISTORY_VAULT_COMMANDS,
+    ...HISTORY_LOOK_COMMANDS,
+    ...HISTORY_VIEW_COMMANDS,
+  ]),
 });

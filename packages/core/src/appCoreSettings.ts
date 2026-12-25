@@ -436,6 +436,7 @@ export abstract class AppCoreSettings extends AppCoreDialogs {
     // What the device kept for the vault's screen goes with it; the folder is untouched.
     await this.options.appState.setSetting(recentBoardsSetting(vault), null);
     await this.options.appState.setSetting(shownBoardSetting(vault), null);
+    await this.lastLooked.forgetVault(vault);
     return await this.snapshot(window);
   }
 

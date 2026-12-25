@@ -40,7 +40,7 @@ import {
 } from "@notorious/model/blocks";
 import { drawingOf, joinBlockDrawings } from "../src/blocks/registry.ts";
 import { FALLBACK_DRAWING } from "../src/blocks/drawing.ts";
-import { CONNECT_EDGE_PIXELS, dotAt } from "../src/connectionDots.ts";
+import { CONNECT_EDGE_PIXELS, dotAt, nearDots } from "../src/connectionDots.ts";
 import { type BlockRules, gripHolds, offeredHandle, rulesOf } from "../src/blocks/rules.ts";
 import {
   CLICK_LINE,
@@ -2256,6 +2256,198 @@ Deno.test("scene input: a line tool click on the board draws a 200 unit line; on
   card.input.down({ x: 10, y: 10 }, 0, NO_MODIFIERS);
   card.input.up({ x: 10, y: 10 }, NO_MODIFIERS);
   assertEquals([connected(card), dropped(card), card.state.tool], [[], [], "connect"]);
+});
+
+/**
+ * The line tool's scene with the dots answered as the scene answers them: those of the block the
+ * last decorations hover, and none on a block locked in place or held by someone else (ADR-0697).
+ */
+function lineToolDots(
+  overrides: Partial<InputHost> = {},
+  scene: FakeScene = lineToolScene(),
+): {
+  readonly scene: FakeScene;
+  readonly input: SceneInput;
+} {
+  const input = inputWith(scene, {
+    dotAt: (point) => {
+      const id = scene.decorations.at(-1)?.hover ?? null;
+      const found = id === null ? undefined : scene.blocks.get(id);
+      if (id === null || found === undefined) return undefined;
+      if (scene.state.lockedInPlace.has(id) || scene.state.locks.has(id)) return undefined;
+      const side = dotAt(found, point, scene.state.camera.zoom);
+      return side === undefined ? undefined : { block: id, side };
+    },
+    nearDots: (id, point) => {
+      const found = scene.blocks.get(id);
+      return found !== undefined && nearDots(found, point, scene.state.camera.zoom);
+    },
+    ...overrides,
+  });
+  return { scene, input };
+}
+
+Deno.test("line tool dots: pointing at a block hovers it, and the hover lasts across the gap to a dot", () => {
+  const { scene, input } = lineToolDots();
+  input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, "a");
+  // Down from a's bottom side to its dot, 20 pixels out, a pixel at a time.
+  for (let y = 25; y <= 70; y++) {
+    input.move({ x: 25, y }, NO_MODIFIERS);
+    assertEquals(lastDecorations(scene).hover, "a", `at ${y}`);
+    assertEquals(scene.cursors.at(-1), "crosshair");
+  }
+  assertEquals(lastDecorations(scene).hoverDot, { block: "a", side: "bottom" });
+  // Past the dots nothing is hovered, and the empty board alone hovers nothing.
+  input.move({ x: 25, y: 90 }, NO_MODIFIERS);
+  assertEquals([lastDecorations(scene).hover, lastDecorations(scene).hoverDot], [null, null]);
+  input.move({ x: 25, y: 62 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, null);
+});
+
+Deno.test("line tool dots: the block under the pointer takes the hover from the one left", () => {
+  const { scene, input } = lineToolDots();
+  input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  input.move({ x: 110, y: 25 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, "b");
+});
+
+/**
+ * The line tool over a note `a`, 200 units square at 0,0, in a frame whose right border is `gap`
+ * units from the note and whose top border is 4 units above it, with a note `b` far outside.
+ */
+function noteByBorder(gap: number, zoom: number) {
+  const scene = fakeScene([
+    ["frame", block("frame", -400, -4, 600 + gap, 1000)],
+    ["a", block("note", 0, 0, 200, 200)],
+    ["b", block("note", 2000, 0, 200, 200)],
+  ]);
+  scene.state.tool = "connect";
+  scene.state.camera = { ...scene.state.camera, zoom };
+  return lineToolDots({}, scene);
+}
+
+Deno.test("line tool dots: a frame's border in the gap does not take the dots from a block", () => {
+  // Each gap in board units: the border lies on the way to the dot, on it, or just past it.
+  const gaps: [zoom: number, gaps: number[]][] = [
+    [1, [0, 8, 16, 20, 24, 50]],
+    [0.25, [0, 10, 40, 80, 100, 200]],
+  ];
+  for (const [zoom, each] of gaps) {
+    for (const gap of each) {
+      const at = `a gap of ${gap} at ${zoom}`;
+      const { scene, input } = noteByBorder(gap, zoom);
+      const screen = (x: number) => ({ x: x * zoom, y: 100 * zoom });
+      const dot = 200 + 20 / zoom;
+      for (let x = 100; x <= dot; x += 1) {
+        input.move(screen(x), NO_MODIFIERS);
+        assertEquals(lastDecorations(scene).hover, "a", `${at}, pointer at ${x}`);
+      }
+      assertEquals(lastDecorations(scene).hoverDot, { block: "a", side: "right" }, at);
+      drag(input, screen(dot), screen(2100));
+      assertEquals(connected(scene), ['connect a>b "right">"auto"'], at);
+    }
+  }
+});
+
+Deno.test("line tool dots: a frame's name in the gap does not take the dots from a block", () => {
+  const { scene, input } = noteByBorder(300, 1);
+  for (let y = 100; y >= -20; y--) {
+    input.move({ x: 100, y }, NO_MODIFIERS);
+    assertEquals(lastDecorations(scene).hover, "a", `pointer at ${y}`);
+  }
+  assertEquals(lastDecorations(scene).hoverDot, { block: "a", side: "top" });
+});
+
+Deno.test("line tool dots: a frame's border pointed at from elsewhere is the frame's", () => {
+  for (const zoom of [1, 0.25]) {
+    const { scene, input } = noteByBorder(16, zoom);
+    // Straight to the border beside the note, from the empty board outside the frame.
+    input.move({ x: 700 * zoom, y: 100 * zoom }, NO_MODIFIERS);
+    input.move({ x: 216 * zoom, y: 100 * zoom }, NO_MODIFIERS);
+    assertEquals(lastDecorations(scene).hover, "frame", String(zoom));
+    drag(input, { x: 216 * zoom, y: 100 * zoom }, { x: 2100 * zoom, y: 100 * zoom });
+    assertEquals(connected(scene).map((line) => line.split(" ")[1]), ["frame>b"], String(zoom));
+  }
+  // From the note, past the reach of its dots, the border is the frame's too.
+  const { scene, input } = noteByBorder(60, 1);
+  input.move({ x: 100, y: 100 }, NO_MODIFIERS);
+  input.move({ x: 260, y: 100 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, "frame");
+});
+
+Deno.test("line tool dots: a press on a frame's border in the gap, off the dot, starts at the frame", () => {
+  const { scene, input } = noteByBorder(6, 1);
+  input.move({ x: 100, y: 100 }, NO_MODIFIERS);
+  input.move({ x: 206, y: 100 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, "a");
+  assertEquals(lastDecorations(scene).hoverDot, null);
+  drag(input, { x: 206, y: 100 }, { x: 2100, y: 100 });
+  assertEquals(connected(scene).map((line) => line.split(" ")[1]), ["frame>b"]);
+});
+
+Deno.test("line tool dots: a card in the gap takes the hover, with a frame's border there or not", () => {
+  const { scene, input } = noteByBorder(16, 1);
+  scene.blocks.set("near", block("note", 205, 50, 100, 100));
+  input.move({ x: 100, y: 100 }, NO_MODIFIERS);
+  input.move({ x: 210, y: 100 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, "near");
+});
+
+Deno.test("line tool dots: a drag from a dot starts the line at that side", () => {
+  const joined = lineToolDots();
+  joined.input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  joined.input.move({ x: 25, y: 70 }, NO_MODIFIERS);
+  drag(joined.input, { x: 25, y: 70 }, { x: 125, y: 25 });
+  assertEquals(connected(joined.scene), ['connect a>b "bottom">"auto"']);
+  assertEquals(joined.scene.state.tool, "select");
+  // With no block pointed at first there is no dot, so the line starts free there.
+  const free = lineToolDots();
+  drag(free.input, { x: 25, y: 70 }, { x: 125, y: 25 });
+  assertEquals(connected(free.scene), ['connect {"x":25,"y":70}>b "auto">"auto"']);
+});
+
+Deno.test("line tool dots: a click on a dot adds no copy and no line, and keeps the tool", () => {
+  const { scene, input } = lineToolDots();
+  input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  input.move({ x: 25, y: 70 }, NO_MODIFIERS);
+  click(input, { x: 25, y: 70 });
+  assertEquals(scene.log.filter((line) => /^(quick|connect|drop|create)/.test(line)), []);
+  assertEquals(scene.state.tool, "connect");
+});
+
+Deno.test("line tool dots: a block locked in place, held or gone gives no dot to start from", () => {
+  const rules: ((scene: FakeScene) => void)[] = [
+    (scene) => scene.state.lockedInPlace.add("a"),
+    (scene) => scene.state.locks.set("a", "Sam"),
+    (scene) => scene.blocks.delete("a"),
+  ];
+  for (const [index, rule] of rules.entries()) {
+    const { scene, input } = lineToolDots();
+    input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+    rule(scene);
+    drag(input, { x: 25, y: 70 }, { x: 125, y: 25 });
+    assertEquals(connected(scene), ['connect {"x":25,"y":70}>b "auto">"auto"'], String(index));
+  }
+});
+
+Deno.test("line tool dots: a read-only board hovers nothing and starts nothing", () => {
+  const { scene, input } = lineToolDots({ readOnly: () => true, refusedWrite: () => {} });
+  input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  assertEquals(lastDecorations(scene).hover, null);
+  drag(input, { x: 25, y: 25 }, { x: 125, y: 25 });
+  assertEquals([connected(scene), dropped(scene)], [[], []]);
+});
+
+Deno.test("hostile: a pointer that is no number leaves the line tool's hover sound", () => {
+  const { scene, input } = lineToolDots();
+  input.move({ x: 25, y: 25 }, NO_MODIFIERS);
+  for (const value of NUMERIC_EDGES.filter((number) => !Number.isFinite(number))) {
+    input.move({ x: value, y: 25 }, NO_MODIFIERS);
+    input.down({ x: value, y: 25 }, 0, NO_MODIFIERS);
+    input.up({ x: value, y: 25 }, NO_MODIFIERS);
+  }
+  assertEquals([connected(scene), scene.nonFinite], [[], []]);
 });
 
 Deno.test("hostile: a free line back on its own start, or a pointer that is no number, draws nothing", () => {

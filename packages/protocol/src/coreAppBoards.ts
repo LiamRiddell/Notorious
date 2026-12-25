@@ -14,7 +14,7 @@ import { PROVIDER_MODELS } from "./providers.ts";
 import { AGENT_CHANGED, AGENT_KEY_MADE, AGENT_LIST, AGENT_REVOKED } from "./agentKeys.ts";
 import { HOME_ANSWER } from "./homeChoices.ts";
 import { MAX_UNDO_SINCE } from "./replay.ts";
-import { CHANGED_PAGE } from "./boardPoint.ts";
+import { CHANGED_PAGE, LOOK_SINCE } from "./boardPoint.ts";
 import { BOARD_PREVIEW_QUEUED, BOARD_PREVIEW_READ } from "./boardPreview.ts";
 import { EMBED_PREVIEW_READ } from "./embedPreview.ts";
 import { DEVICE_STATE_KEPT, DEVICE_STATE_READ } from "./deviceState.ts";
@@ -129,11 +129,11 @@ export const BOARD_CAMERA_SAVED = object({ saved: boolean() });
 /**
  * What `command.run` answers, by the command: a tree change, the app, an export, a board's camera,
  * a thread's state, the built-in agent's answer, the answer to its approval card and a turn's Undo
- * or Redo (#3846), the model menu's lists (#3845), the notices, a Home choice, a board's details or
- * what others changed on a board (#4348). A board's part host reads the reply of every command
- * against this union, so an answer the chat reads on a board must be a member: one that is not is
- * refused as unreadable there, though Home, which reads it against the schema the caller names,
- * takes it (#3845, #3846).
+ * or Redo (#3846), the model menu's lists (#3845), the notices, a Home choice, a board's details,
+ * what others changed on a board (#4348) or where the person last looked at it (#4330). A board's
+ * part host reads the reply of every command against this union, so an answer the chat reads on a
+ * board must be a member: one that is not is refused as unreadable there, though Home, which reads
+ * it against the schema the caller names, takes it (#3845, #3846).
  */
 export const COMMAND_ANSWER = union([
   TREE_CHANGE,
@@ -168,6 +168,7 @@ export const COMMAND_ANSWER = union([
   AGENT_REVOKED,
   HOME_ANSWER,
   CHANGED_PAGE,
+  LOOK_SINCE,
 ]);
 
 /**

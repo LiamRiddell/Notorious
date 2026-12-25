@@ -20,7 +20,8 @@
 import type { TreeEntry } from "@notorious/model";
 import type { VaultHealth, VaultRecord } from "@notorious/vault";
 import type { Supervised, Supervisor } from "./supervisor.ts";
-import { VAULT_WORKER_GONE, VaultRestarted, type VaultThread } from "./vaultThread.ts";
+import type { VaultThread } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE, VaultRestarted } from "./vaultRefusals.ts";
 import { heldSignature, refreshSettings } from "./settingsRefresh.ts";
 import type { VaultFloors } from "./vaultFloors.ts";
 import { keepOutdated, readOutdated } from "./outdatedPlugins.ts";

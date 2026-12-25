@@ -28,7 +28,8 @@ import type { AgentScope } from "./agentReach.ts";
 import { agentTransport } from "./agentConnection.ts";
 import { type BoardSnapshot, BoardView } from "./boardView.ts";
 import { openedView } from "./openedViews.ts";
-import { VaultRestarted, VaultThread } from "./vaultThread.ts";
+import { VaultThread } from "./vaultThread.ts";
+import { VaultRestarted } from "./vaultRefusals.ts";
 import type { RunnerScope } from "@notorious/mcp-gateway";
 import {
   boardForExport,

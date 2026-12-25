@@ -1,6 +1,6 @@
 {
   "name": "@notorious/diagrams",
-  "version": "0.35.59",
+  "version": "0.35.60",
   "exports": {
     ".": "./module.ts",
     "./mermaid": "./mermaid.ts"

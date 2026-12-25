@@ -28,7 +28,7 @@ import { workNotes } from "./noteWork.ts";
 import { openedView } from "./openedViews.ts";
 import { vaultBoardsFromTree } from "./vaultBoards.ts";
 import { MAIN_WINDOW } from "./windowSession.ts";
-import { VAULT_WORKER_GONE } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import { NO_WINDOW } from "./imageRequests.ts";
 import { type DiagramFileFormat, diagramsAmong, exportDiagramsToFolder } from "./diagramExport.ts";
 import { pictureLook, PictureRefusal, pictureScale, pictureSelection } from "./exportPicture.ts";

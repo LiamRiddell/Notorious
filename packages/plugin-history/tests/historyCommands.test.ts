@@ -1,8 +1,8 @@
 /**
  * The history plugin's commands (ADR-0378): the four restore and writer-undo commands and the list
  * of changes (#4348), which an agent scoped to one board is offered, the plans and the list only
- * reading, and the History panel's three view
- * commands; every one owned by the history manifest, so its switch gates them for people and
+ * reading, the three app commands on the mark of where the person last looked (#4330), which no
+ * agent is offered, and the History panel's three view commands; every one owned by the history manifest, so its switch gates them for people and
  * agents alike; and their inputs, the core's, refusing a hostile board, point, writer or time by
  * name without touching Object.prototype.
  */
@@ -19,13 +19,14 @@ import {
 import { pluginOfCommand } from "@notorious/plugins";
 import {
   HISTORY_COMMANDS,
+  HISTORY_LOOK_COMMANDS,
   HISTORY_VAULT_COMMANDS,
   HISTORY_VIEW_COMMANDS,
 } from "../src/historyCommands.ts";
 
 const BOARD = "01JB8Q00000000000000000BRD";
 
-Deno.test("history commands: the five board commands and the three view commands, all the plugin's", () => {
+Deno.test("history commands: the board, look and view commands, all the plugin's", () => {
   assertEquals(HISTORY_COMMANDS.plugin, "history");
   assertEquals(HISTORY_VAULT_COMMANDS.map((command) => [command.name, command.effect]), [
     ["vault.board.restore.plan", "read"],
@@ -35,6 +36,11 @@ Deno.test("history commands: the five board commands and the three view commands
     ["vault.board.changed.list", "read"],
   ]);
   assert(HISTORY_VAULT_COMMANDS.every((command) => command.boardScoped === true));
+  assertEquals(HISTORY_LOOK_COMMANDS.map((command) => [command.name, command.kind]), [
+    ["app.history.look", "app"],
+    ["app.history.look.clear", "app"],
+    ["app.history.look.restore", "app"],
+  ]);
   assertEquals(HISTORY_VIEW_COMMANDS.map((command) => command.name), [
     "app.history.toggle",
     "app.history.view",

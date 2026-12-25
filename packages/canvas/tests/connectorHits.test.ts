@@ -21,9 +21,11 @@ import {
 import { RectGrid } from "../src/rectGrid.ts";
 import {
   drawConnectorMarks,
-  END_HANDLE_RADIUS,
+  type LineMarkLook,
   type MarkContext,
 } from "../src/overlayConnectors.ts";
+import { drawRestHandles, handleRadius, MOST_DROPS } from "../src/overlay/overlayShapes.ts";
+import type { BendHandle } from "../src/bendHandles.ts";
 
 /**
  * A level connector from x 200 to x 400 at y 50, 2 units wide.
@@ -234,44 +236,140 @@ Deno.test("hostile: a point or a reach that is no number takes no line", () => {
 });
 
 /**
- * A 2D context that records the widths it strokes at and the circles it adds.
+ * What a drawn mark leaves in the recording context.
  */
-function markContext(): MarkContext & { readonly widths: number[]; readonly circles: number[] } {
-  const widths: number[] = [];
-  const circles: number[] = [];
-  const context: MarkContext & { readonly widths: number[]; readonly circles: number[] } = {
-    widths,
-    circles,
+interface Drawn {
+  readonly widths: number[];
+  readonly circles: number[];
+  readonly edges: unknown[];
+  readonly fills: unknown[];
+  /**
+   * The drop's blur at each fill, and at each stroke.
+   */
+  readonly blurs: { readonly fill: number[]; readonly stroke: number[] };
+}
+
+/**
+ * A 2D context that records what it strokes and fills with and the circles it adds.
+ */
+function markContext(): MarkContext & Drawn {
+  const context: MarkContext & Drawn = {
+    widths: [],
+    circles: [],
+    edges: [],
+    fills: [],
+    blurs: { fill: [], stroke: [] },
     lineWidth: 0,
     lineCap: "round",
     strokeStyle: "",
     fillStyle: "",
+    shadowColor: "",
+    shadowBlur: 0,
+    shadowOffsetY: 0,
     beginPath: () => {},
     moveTo: () => {},
     lineTo: () => {},
     closePath: () => {},
-    arc: (_x: number, _y: number, radius: number) => void circles.push(radius),
-    stroke: () => void widths.push(context.lineWidth),
-    fill: () => {},
+    // Only the size of a circle is kept: where it stands is the camera's, tested on its own.
+    arc: (_x: number, _y: number, radius: number) => void context.circles.push(radius),
+    stroke: () => {
+      context.widths.push(context.lineWidth);
+      context.edges.push(context.strokeStyle);
+      context.blurs.stroke.push(context.shadowBlur);
+    },
+    fill: () => {
+      context.fills.push(context.fillStyle);
+      context.blurs.fill.push(context.shadowBlur);
+    },
   };
   return context;
 }
 
+/**
+ * A look no token gives, so a number or a color of the painter's own would show.
+ */
+const LOOK: LineMarkLook = {
+  line: "blue",
+  handle: { fill: "white", edge: "gray", size: 15, drop: "black" },
+  stretchSize: 10,
+  segmentLength: 20,
+  edge: 3,
+};
+
 Deno.test("overlay connectors: a hovered line a pixel wider, a selected one with two end handles", () => {
   const camera = { x: 0, y: 0, zoom: 1 };
-  const colors = { line: "blue", handle: "white" };
   const hovered = markContext();
-  drawConnectorMarks(hovered, { selected: [], hovered: level() }, camera, colors);
+  drawConnectorMarks(hovered, { selected: [], hovered: level() }, camera, LOOK);
   assertEquals([hovered.widths, hovered.circles], [[3], []]);
   const selected = markContext();
-  drawConnectorMarks(selected, { selected: [level()], hovered: null }, camera, colors);
-  assertEquals(selected.circles, [END_HANDLE_RADIUS, END_HANDLE_RADIUS]);
-  assertEquals(selected.widths, [2, 1.5], "the line, then the handles' blue edge");
-  // Far out the line is still a pixel wide.
+  drawConnectorMarks(selected, { selected: [level()], hovered: null }, camera, LOOK);
+  assertEquals(selected.circles, [handleRadius(15), handleRadius(15)], "a block's handle size");
+  assertEquals(selected.widths, [2, 1], "the line, then the handles' one pixel edge");
+  assertEquals(selected.edges, ["blue", "gray"], "the handles' edge is a block's, not the line's");
+  assertEquals(selected.fills.at(-1), "white");
+  assertEquals([selected.blurs.fill.at(-1), selected.blurs.stroke.at(-1)], [2, 0]);
+  // Far out the line is still a pixel wide, and its handles as large.
   const far = markContext();
-  drawConnectorMarks(far, { selected: [level()], hovered: null }, {
-    ...camera,
-    zoom: 0.1,
-  }, colors);
+  drawConnectorMarks(far, { selected: [level()], hovered: null }, { ...camera, zoom: 0.1 }, LOOK);
   assertEquals(far.widths[0], 1);
+  assertEquals(far.circles, selected.circles);
+});
+
+Deno.test("overlay connectors: a line locked in place is marked and has no end handles", () => {
+  const context = markContext(), path = level();
+  const camera = { x: 0, y: 0, zoom: 1 };
+  drawConnectorMarks(context, { selected: [path], hovered: null, locked: [path] }, camera, LOOK);
+  assertEquals([context.widths, context.circles], [[2], []]);
+});
+
+Deno.test("overlay connectors: a waypoint's handle is an end's, a stretch's marks take the look's sizes", () => {
+  const at = { x: 300, y: 50 };
+  const drawn = (bend: BendHandle) => {
+    const context = markContext();
+    const bends = [bend];
+    drawConnectorMarks(
+      context,
+      { selected: [], hovered: null, bends },
+      { x: 0, y: 0, zoom: 1 },
+      LOOK,
+    );
+    return context;
+  };
+  const waypoint = drawn({ kind: "waypoint", index: 0, at });
+  assertEquals([waypoint.circles, waypoint.widths, waypoint.edges], [[7], [1], ["gray"]]);
+  const stretch = drawn({ kind: "stretch", index: 0, at });
+  assertEquals([stretch.circles, stretch.widths], [[3.5], [3]], "ten across with its edge");
+  assertEquals([stretch.fills, stretch.edges], [["blue"], ["white"]]);
+  const segment = drawn({ kind: "segment", index: 0, at, axis: "y" });
+  assertEquals([segment.widths, segment.edges], [[10, 4], ["white", "blue"]]);
+});
+
+Deno.test("handles at rest: a drop under as many as a block has, none under more", () => {
+  const blurOf = (handles: number) => {
+    const context = markContext();
+    const centers = Array.from({ length: handles * 2 }, (_, at) => at);
+    drawRestHandles(context, centers, LOOK.handle);
+    assertEquals(context.circles.length, handles);
+    assertEquals(context.widths, [1], "one path, edged once");
+    return context.blurs.fill;
+  };
+  assertEquals(blurOf(MOST_DROPS), [2]);
+  assertEquals(blurOf(MOST_DROPS + 1), [0]);
+});
+
+Deno.test("hostile: a handle whose middle is no number is not drawn, and does not cost the rest", () => {
+  for (const value of NUMERIC_EDGES.filter((number) => !Number.isFinite(number))) {
+    const none = markContext();
+    drawRestHandles(none, [value, 5, 5, value], LOOK.handle);
+    assertEquals([none.circles, none.fills, none.widths], [[], [], []]);
+    const one = markContext();
+    drawRestHandles(one, [value, 5, 5, 5], LOOK.handle);
+    assertEquals([one.circles.length, one.widths.length], [1, 1]);
+  }
+  // A list cut short in the middle of a pair, and an empty one.
+  for (const centers of [[], [1]]) {
+    const context = markContext();
+    drawRestHandles(context, centers, LOOK.handle);
+    assertEquals([context.circles, context.widths], [[], []]);
+  }
 });

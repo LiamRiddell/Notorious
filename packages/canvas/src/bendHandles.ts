@@ -21,16 +21,6 @@ import { type ConnectorPath, MAX_WAYPOINTS, type Waypoint } from "@notorious/mod
 import { pointAlong } from "./connectorLabels.ts";
 
 /**
- * The radius of a waypoint's handle, in screen pixels: the size of an end handle.
- */
-export const WAYPOINT_HANDLE_RADIUS = 5;
-
-/**
- * The radius of the handle at the middle of a stretch of line, in screen pixels.
- */
-export const STRETCH_HANDLE_RADIUS = 3.5;
-
-/**
  * How near a handle a press takes it, in screen pixels.
  */
 export const BEND_HANDLE_REACH = 6;

@@ -45,16 +45,25 @@ Deno.test("connector snap: the outline takes an exact point within 8 pixels, els
   assert(Math.abs(Math.hypot(near.point.x - 400, near.point.y - 500) - 100) < 2);
 });
 
-Deno.test("connector snap: fractions are short and held to the box; five snap points", () => {
+Deno.test("connector snap: fractions are short and held to the box; four snap points", () => {
   assertEquals(fractionsOf(STICKY, { x: 333.33333, y: 400 }), { x: 0.1667, y: 0 });
   assertEquals(fractionsOf(STICKY, { x: 0, y: 9_000 }), { x: 0, y: 1 });
   assertEquals(fractionsOf({ ...STICKY, w: 0 }, { x: 300, y: 400 }), { x: 0.5, y: 0 });
+  // The sides' middles only: the block's own middle takes an end with no dot there.
   assertEquals(snapPoints(STICKY), [
-    { x: 400, y: 500 },
     { x: 400, y: 400 },
     { x: 500, y: 500 },
     { x: 400, y: 600 },
     { x: 300, y: 500 },
+  ]);
+  assertEquals(snapEnd("c", STICKY, { x: 400, y: 500 }, 1, false)?.anchor, "auto");
+  // A turned block's dots turn with it: a quarter turn puts the top one on the right.
+  const turned = snapPoints({ ...STICKY, rotation: 90 });
+  assertEquals(turned.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) })), [
+    { x: 500, y: 500 },
+    { x: 400, y: 600 },
+    { x: 300, y: 500 },
+    { x: 400, y: 400 },
   ]);
 });
 

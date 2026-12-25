@@ -39,6 +39,10 @@ const UNITLESS = /^(0|[1-9]\d{0,2})(\.\d{1,4})?$/;
  * The most a backdrop filter's unitless multiple (the material's saturate) may be.
  */
 const MAX_FILTER_MULTIPLE = 10;
+/**
+ * The most line widths a line's measure (its flow's dash and gap) may be.
+ */
+const MAX_LINE_MULTIPLE = 16;
 const EM = /^-?(0|0?\.\d{1,4}|[1-9]\d?(\.\d{1,4})?)em$/;
 const MAX_USAGE = 2000;
 const MAX_TOKENS = 1000;
@@ -239,8 +243,8 @@ const LAYER_TOKEN = refine(
 );
 
 /**
- * One token whose value is a unitless number from 0 to `most`: an opacity (0 to 1) or a scale
- * (0 to 2).
+ * One token whose value is a unitless number from 0 to `most`: an opacity (0 to 1), a scale
+ * (0 to 2) or a multiple of a line's width (0 to MAX_LINE_MULTIPLE).
  */
 function unitlessToken(most: number) {
   return refine(
@@ -279,6 +283,7 @@ const TOKEN_FILE = fieldsOf({
   blur: section(BLUR_TOKEN),
   opacity: section(unitlessToken(1)),
   scale: section(unitlessToken(2)),
+  line: section(unitlessToken(MAX_LINE_MULTIPLE)),
   duration: section(plainToken(MS)),
   easing: section(plainToken()),
   z: section(LAYER_TOKEN),
@@ -314,6 +319,7 @@ export interface TokenSpecification {
   readonly blur: readonly PlainToken[];
   readonly opacity: readonly PlainToken[];
   readonly scale: readonly PlainToken[];
+  readonly line: readonly PlainToken[];
   readonly duration: readonly PlainToken[];
   readonly easing: readonly PlainToken[];
   readonly z: readonly PlainToken[];
@@ -371,7 +377,7 @@ export function readTokens(raw: unknown): TokenSpecification {
   const type = typeStyles(file.type);
   // Names are claimed in file order, so the second use of a name is the one reported.
   const sections = [file.spacing, file.radius, file.shadow, file.size, file.stroke, file.blur];
-  const unitless = [file.opacity, file.scale];
+  const unitless = [file.opacity, file.scale, file.line];
   claimNames([
     ...file.color.tokens.map((token) => token.name),
     ...familyNames,
@@ -400,6 +406,7 @@ export function readTokens(raw: unknown): TokenSpecification {
     blur: file.blur.tokens,
     opacity: file.opacity.tokens,
     scale: file.scale.tokens,
+    line: file.line.tokens,
     duration: file.duration.tokens,
     easing: file.easing.tokens,
     z: file.z.tokens,
@@ -621,7 +628,7 @@ function renderMeasureTables(specification: TokenSpecification): string[] {
 }
 
 /**
- * The motion tables: opacities, scales, durations and easing curves, in the order the module
+ * The motion tables: opacities, scales, line measures, durations and easing curves, in the order the module
  * lists them.
  */
 function renderMotionTables(specification: TokenSpecification): string[] {
@@ -635,6 +642,12 @@ function renderMotionTables(specification: TokenSpecification): string[] {
       px,
     ),
     table("SCALE_TOKENS", "Scales, unitless from 0 to 2.", specification.scale, px),
+    table(
+      "LINE_TOKENS",
+      "Measures of a line on the board, in multiples of its width.",
+      specification.line,
+      px,
+    ),
     table(
       "DURATION_TOKENS",
       "Durations, in ms.",

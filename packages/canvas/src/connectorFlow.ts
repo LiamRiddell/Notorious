@@ -21,11 +21,11 @@
  *   PICK -->|"past the cap"| STILL["Drawn still, counted as refused"]
  * ```
  */
-import { DURATION } from "@notorious/ui/motion";
 import type { ConnectorPath, LineFlow } from "@notorious/model/blocks";
 import type { Camera, Rect } from "./camera.ts";
 import { rectsMeet } from "./connectorDrawing.ts";
 import type { PathTarget } from "./connectorDrawing.ts";
+import { FALLBACK_LINE_TOKENS, type LineTokens } from "./lineTokens.ts";
 
 /**
  * A solid line's dash pattern, reset at the end of a frame without making a new list each time.
@@ -38,24 +38,13 @@ const NO_DASH: number[] = [];
 export const MAX_FLOWING = 64;
 
 /**
- * How long the pattern takes to run one period along a line, in milliseconds: `duration-flow`.
+ * The measures the light is drawn with, from the kit's tokens: how long its lit and dark stretches
+ * are and how wide it is, in line widths, and how long one period takes, in milliseconds.
  */
-export const FLOW_PERIOD_MS: number = DURATION["duration-flow"];
-
-/**
- * How long a lit stretch is, in line widths.
- */
-export const FLOW_ON = 2;
-
-/**
- * How long the dark stretch after each lit one is, in line widths.
- */
-export const FLOW_OFF = 5;
-
-/**
- * How wide the light is, as a share of the line's width.
- */
-export const FLOW_THICKNESS = 0.55;
+export type FlowTokens = Pick<
+  LineTokens,
+  "flowOn" | "flowOff" | "flowThickness" | "flowPeriodMs"
+>;
 
 /**
  * The 2D context calls a flowing line draws with: a page's `CanvasRenderingContext2D`, or a
@@ -95,12 +84,18 @@ export function flows(flow: string): flow is "forward" | "backward" {
  * canvas dash offset in board units, negative for forward so the light moves towards the end.
  * A time that is not a number, or a width that is not above zero, gives 0, the pattern at rest.
  */
-export function flowOffset(time: number, flow: LineFlow, width: number): number {
+export function flowOffset(
+  time: number,
+  flow: LineFlow,
+  width: number,
+  tokens: FlowTokens = FALLBACK_LINE_TOKENS,
+): number {
   if (!Number.isFinite(time) || !(width > 0) || !Number.isFinite(width)) return 0;
-  const cycle = (FLOW_ON + FLOW_OFF) * width;
+  const cycle = (tokens.flowOn + tokens.flowOff) * width;
   // A width so large its period overflows has no pattern to shift.
   if (!Number.isFinite(cycle)) return 0;
-  const phase = ((time % FLOW_PERIOD_MS) + FLOW_PERIOD_MS) % FLOW_PERIOD_MS / FLOW_PERIOD_MS;
+  const period = tokens.flowPeriodMs;
+  const phase = ((time % period) + period) % period / period;
   const shift = phase * cycle;
   return flow === "backward" ? shift : -shift;
 }
@@ -110,10 +105,14 @@ export function flowOffset(time: number, flow: LineFlow, width: number): number 
  * one dark. A width that is not above zero, or so large its period overflows, gives `[0, 1]`, a pattern that draws
  * nothing, rather than one that never ends.
  */
-export function flowDash(width: number, into: number[]): number[] {
-  const usable = width > 0 && Number.isFinite((FLOW_ON + FLOW_OFF) * width);
-  into[0] = usable ? FLOW_ON * width : 0;
-  into[1] = usable ? FLOW_OFF * width : 1;
+export function flowDash(
+  width: number,
+  into: number[],
+  tokens: FlowTokens = FALLBACK_LINE_TOKENS,
+): number[] {
+  const usable = width > 0 && Number.isFinite((tokens.flowOn + tokens.flowOff) * width);
+  into[0] = usable ? tokens.flowOn * width : 0;
+  into[1] = usable ? tokens.flowOff * width : 1;
   into.length = 2;
   return into;
 }
@@ -130,12 +129,13 @@ export function drawFlowLine(
   width: number,
   color: string,
   time: number,
+  tokens: FlowTokens = FALLBACK_LINE_TOKENS,
 ): void {
   const line = path.line;
   if (line.length < 2 || !flows(look.flow)) return;
-  context.setLineDash(flowDash(width, scratch));
-  context.lineDashOffset = flowOffset(time, look.flow, width);
-  context.lineWidth = width * FLOW_THICKNESS;
+  context.setLineDash(flowDash(width, scratch, tokens));
+  context.lineDashOffset = flowOffset(time, look.flow, width, tokens);
+  context.lineWidth = width * tokens.flowThickness;
   context.globalAlpha = look.opacity;
   context.strokeStyle = color;
   context.beginPath();
@@ -245,6 +245,10 @@ export class FlowLayer<Canvas extends FlowCanvas = FlowCanvas> {
    * Whether the canvas holds anything, so one that is blank is not cleared again.
    */
   #drawn = false;
+  /**
+   * The measures of the frame being drawn, which `begin` was given.
+   */
+  #tokens: FlowTokens = FALLBACK_LINE_TOKENS;
 
   constructor(host: FlowLayerHost<Canvas>) {
     const canvas = host.ownerDocument.createElement("canvas");
@@ -265,14 +269,17 @@ export class FlowLayer<Canvas extends FlowCanvas = FlowCanvas> {
 
   /**
    * Clears the canvas, resizing it to a board of `size` CSS pixels at `resolution` device pixels
-   * each, and puts the camera on the context. Answers false when the page gave no 2D context.
+   * each, and puts the camera on the context, for lines lit as `tokens` measure. Answers false when
+   * the page gave no 2D context.
    */
   begin(
     camera: Camera,
     size: { readonly width: number; readonly height: number; readonly resolution: number },
+    tokens: FlowTokens = FALLBACK_LINE_TOKENS,
   ): boolean {
     const context = this.#context;
     if (context === null) return false;
+    this.#tokens = tokens;
     const width = Math.max(1, Math.round(size.width * size.resolution));
     const height = Math.max(1, Math.round(size.height * size.resolution));
     if (this.canvas.width !== width || this.canvas.height !== height) {
@@ -300,7 +307,7 @@ export class FlowLayer<Canvas extends FlowCanvas = FlowCanvas> {
     time: number,
   ): void {
     if (this.#context === null) return;
-    drawFlowLine(this.#context, this.#dash, path, look, width, color, time);
+    drawFlowLine(this.#context, this.#dash, path, look, width, color, time, this.#tokens);
   }
 
   /**

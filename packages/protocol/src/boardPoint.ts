@@ -148,6 +148,27 @@ export const CHANGED_PAGE = object({
 export type ChangedPage = Infer<typeof CHANGED_PAGE>;
 
 /**
+ * A sign that a person is at a board, which a page gives the core (ADR-0719): they opened it, they
+ * touched the mouse or the keyboard, or they left it.
+ */
+export const LOOK_SIGN = oneOf(["open", "input", "leave"], "What the person did");
+
+/**
+ * A sign that a person is at a board.
+ */
+export type LookSign = Infer<typeof LOOK_SIGN>;
+
+/**
+ * Where the list of changes a person has not cleared starts, or null while nothing is listed.
+ */
+export const LOOK_SINCE = object({ since: nullable(BOARD_POINT) });
+
+/**
+ * Where the list of changes a person has not cleared starts, or null while nothing is listed.
+ */
+export type LookSince = Infer<typeof LOOK_SINCE>;
+
+/**
  * The id of the row for one writer and one item. An item's id holds no colon and the name comes
  * last, so two rows never share an id, whatever a writer is called.
  */

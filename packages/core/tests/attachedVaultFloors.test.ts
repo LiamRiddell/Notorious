@@ -13,7 +13,8 @@ import type { VaultRecord } from "@notorious/vault";
 import { AttachedVault, FLOOR_ATTEMPTS, HEALTHY } from "../src/attachedVault.ts";
 import { vaultFloorOf } from "../src/contentPointers.ts";
 import { VaultFloors } from "../src/vaultFloors.ts";
-import { VaultRestarted, type VaultThread } from "../src/vaultThread.ts";
+import type { VaultThread } from "../src/vaultThread.ts";
+import { VaultRestarted } from "../src/vaultRefusals.ts";
 
 const RECORD: VaultRecord = {
   id: "01JB8Q00000000000000000VLT",

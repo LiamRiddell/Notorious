@@ -111,6 +111,7 @@ export type SceneIntents = Pick<
   | "dropLine"
   | "quickCreate"
   | "dotAt"
+  | "nearDots"
   | "edit"
   | "contextMenu"
   | "pointer"

@@ -24,6 +24,7 @@ import {
   samePlace,
   shareAlong,
 } from "../src/connectorLabels.ts";
+import { setCanvasWords } from "../src/canvasWords.ts";
 import type { LabelStyle } from "../src/nameLabels.ts";
 import { paintLabel } from "../src/selectionImage.ts";
 import { FALLBACK_THEME } from "../src/sceneThemeFallback.ts";
@@ -292,6 +293,16 @@ Deno.test("connector labels: the label edited is its own editor, which drawing l
   layer.endEdit();
 });
 
+Deno.test("connector labels: the editor is named in the words the app hands in", () => {
+  try {
+    setCanvasWords({ label: () => "Beschriftung" });
+    const editor = new ConnectorLabelLayer(new FakeElement()).edit(placed("c1 a", "yes"));
+    assertEquals(editor.attributes.get("aria-label"), "Beschriftung");
+  } finally {
+    setCanvasWords();
+  }
+});
+
 Deno.test("moved label: drawn at its new place, the others as they are; a broken place moves none", () => {
   const one = { id: "a", text: "one", position: 0.2 };
   const two = { id: "b", text: "two", position: 0.6, orientation: "aligned" as const };
@@ -316,13 +327,13 @@ Deno.test("label look: a size scales the type, line, width and chip; a color fol
   const style = placedStyle(big);
   assertEquals([style["fontSize"], style["lineHeight"], style["maxWidth"]], [
     "26px",
-    "40px",
-    "480px",
+    "calc(var(--text-caption-line) * 2)",
+    "calc(var(--connector-label-width) * 2)",
   ]);
   assertEquals(style["color"], labelTextColor("red"));
   // The caption size keeps the kit's tokens; the theme's color is its text color.
   const caption = placedStyle(placed("c l", "yes"));
-  assertEquals(caption["fontSize"], "var(--text-caption-size, 13px)");
+  assertEquals(caption["fontSize"], "var(--text-caption-size)");
   assertEquals(caption["color"], "var(--foreground)");
   assertEquals(labelTextColor("#12ab34"), "#12ab34");
   // A palette color reads as whichever of its fill and ink stands out on the board: red's deep ink

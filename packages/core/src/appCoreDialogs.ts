@@ -24,7 +24,7 @@ import { NO_WINDOWS, WINDOW_REFUSAL_TEXT, type WindowPort } from "./windowPort.t
 import { MAIN_WINDOW } from "./windowSession.ts";
 import { openedView } from "./openedViews.ts";
 import { AttachedVault } from "./attachedVault.ts";
-import { VAULT_WORKER_GONE } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import {
   type FolderChoice,
   type FolderDialogPort,

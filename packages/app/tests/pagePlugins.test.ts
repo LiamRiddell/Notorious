@@ -11,7 +11,13 @@ import { assert, assertEquals } from "@std/assert";
 import { PROTOTYPE_WORDS } from "#test-kit";
 import { PLUGIN_IDS, PLUGINS } from "@notorious/plugins";
 import type { PluginsView } from "@notorious/protocol";
-import { applyPagePlugins, PAGE_PLUGINS, toolIsOn, toolOwner } from "../src/pagePlugins.ts";
+import {
+  applyPagePlugins,
+  PAGE_PLUGINS,
+  pagePluginIsOn,
+  toolIsOn,
+  toolOwner,
+} from "../src/pagePlugins.ts";
 import { PAGE_REGISTRY } from "../src/pageCommands/pageCommands.ts";
 
 /**
@@ -64,6 +70,15 @@ Deno.test("a view that leaves a plugin out keeps it on, and one naming prototype
     "other plugins are not turned off by words that name no plugin",
   );
   applyPagePlugins(undefined);
+});
+
+Deno.test("a plugin's own code reads whether it is on, following each snapshot (#4330)", () => {
+  assert(pagePluginIsOn("history"), "on until the core says otherwise");
+  applyPagePlugins(view(["canvas", "notes"]));
+  assert(!pagePluginIsOn("history"));
+  assert(pagePluginIsOn("notes"));
+  applyPagePlugins(undefined);
+  assert(pagePluginIsOn("history"));
 });
 
 Deno.test("a tool of a plugin that is off is not on the rail or in reach of a key, and Select and Hand always are", () => {

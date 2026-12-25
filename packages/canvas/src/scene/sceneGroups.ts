@@ -13,6 +13,7 @@ import {
   type StylePatch,
   turnedBounds,
 } from "@notorious/model/blocks";
+import { lineTokensOf } from "../lineTokens.ts";
 import { type SceneBlock } from "../blockSprite/spriteTypes.ts";
 import { type FoldBlock, foldersOf, type FoldHeights } from "../cardFolds.ts";
 import { boxOf, type GlidePoint } from "../blockGlides.ts";
@@ -300,10 +301,12 @@ export abstract class BoardSceneGroups extends BoardSceneLoading {
 
   /**
    * Tells the peek's intent what the pointer rests on: a collapsed card that is not a container,
-   * with no gesture under way, may peek; anything else may not.
+   * with no gesture under way, may peek; anything else may not. Only the select tool peeks: the
+   * Line tool hovers a card to show where a line starts, not to read it.
    */
   protected peekHover(decorations: Decorations): void {
-    const id = decorations.gesture === null ? decorations.hover : null;
+    const looking = decorations.gesture === null && this.internalTool === "select";
+    const id = looking ? decorations.hover : null;
     this.peek.hover(id !== null && this.peeks(id) ? id : null);
   }
 
@@ -658,7 +661,7 @@ export abstract class BoardSceneGroups extends BoardSceneLoading {
     size.width = screenWidth;
     size.height = height;
     size.resolution = this.app.renderer.resolution;
-    if (!this.flowLayer.begin(this.internalCamera, size)) return;
+    if (!this.flowLayer.begin(this.internalCamera, size, lineTokensOf(this.internalTheme))) return;
     const zoom = this.internalCamera.zoom;
     const view = this.flowView;
     view.x = this.internalCamera.x;

@@ -8,7 +8,8 @@
  * vaultMessages.ts.
  */
 import { serveWorker } from "@notorious/protocol";
-import { handleVaultMessage, VaultWorkerState } from "./vaultMessages.ts";
+import { handleVaultMessage } from "./vaultMessages.ts";
+import { VaultWorkerState } from "./vaultWorkerState.ts";
 import { handleAssetMessage } from "./assetMessages.ts";
 import { handleWardenAttach } from "./syncWarden.ts";
 

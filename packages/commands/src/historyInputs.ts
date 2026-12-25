@@ -1,8 +1,8 @@
 /**
  * @module
  * The inputs of a board's restore, of undoing one writer's changes (#454, #456, ADR-0244,
- * ADR-0245) and of listing what others changed since a point (#4348, ADR-0712). The history plugin
- * declares the five commands that take them (`@notorious/plugin-history`, ADR-0378); the inputs
+ * ADR-0245), of listing what others changed since a point (#4348, ADR-0712) and of the mark of where
+ * a person last looked (#4330, ADR-0719). The history plugin declares the commands that take them (`@notorious/plugin-history`, ADR-0378); the inputs
  * stay here, the core's, because the core reads them before it asks the history worker, as it
  * reads the render inputs before it asks a window for a picture (ADR-0375).
  */
@@ -13,6 +13,7 @@ import {
   BOARD_POINT,
   type BoardPoint,
   CHANGED_PAGE,
+  LOOK_SIGN,
   MAX_CHANGED_PAGE,
   MAX_CHANGED_ROWS,
   MAX_NAME,
@@ -105,6 +106,34 @@ export const CHANGED_LIST_INPUT = object({
  * What an agent's tool and its script are given for a list of changes: the page, as `value`.
  */
 export const CHANGED_LIST_ANSWER = object({ value: CHANGED_PAGE });
+
+/**
+ * What a sign of the person at a board takes: the board, and what the window saw them do (#4330,
+ * ADR-0719).
+ */
+export const LOOK_INPUT = object({
+  board: text({ max: 26, pattern: BOARD_ID_PATTERN, description: "The board's document id" }),
+  sign: describe(
+    LOOK_SIGN,
+    "`open` as the board opens in the window, `input` for a hand on it, `leave` as it closes",
+  ),
+});
+
+/**
+ * What clearing the changes since a person last looked takes: the board, and the point the list
+ * was read at, so a change made while they read it stays listed.
+ */
+export const LOOK_CLEAR_INPUT = object({
+  board: text({ max: 26, pattern: BOARD_ID_PATTERN, description: "The board's document id" }),
+  point: describe(BOARD_POINT, "The `point` the list being cleared was answered with"),
+});
+
+/**
+ * What taking the last clearing back takes: the board.
+ */
+export const LOOK_RESTORE_INPUT = object({
+  board: text({ max: 26, pattern: BOARD_ID_PATTERN, description: "The board's document id" }),
+});
 
 /**
  * A list of changes as the core asks for it, with what the caller left out filled in.

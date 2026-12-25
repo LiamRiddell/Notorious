@@ -105,6 +105,9 @@
   --connection-dot-size: 8px;
   --connection-dot-hover-size: 20px;
   --connection-dot-offset: 20px;
+  --connector-stretch-size: 8px;
+  --connector-segment-length: 12px;
+  --connector-label-width: 240px;
   --selection-offset-inset: 0px;
   --selection-offset-outset: 16px;
   --rotate-handle-size: 20px;

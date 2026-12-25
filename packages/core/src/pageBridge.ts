@@ -82,7 +82,7 @@ import { BOARD_COALESCING, rememberPatch } from "./boardEventCoalescing.ts";
 import { PageEventQueue } from "./pageEventQueue.ts";
 import { BoardUnavailable, BoardWorkerRestarted } from "./boardPool.ts";
 import { ReplayRefusal } from "./replayService.ts";
-import { VaultRestarted } from "./vaultThread.ts";
+import { VaultRestarted } from "./vaultRefusals.ts";
 
 /**
  * How many events the bridge keeps for a page that falls behind.

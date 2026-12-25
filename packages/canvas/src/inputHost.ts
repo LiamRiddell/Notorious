@@ -560,10 +560,16 @@ export interface InputHost {
    */
   quickCreate(block: string, side: ConnectorSide): void;
   /**
-   * The connection dot at a board point (#113): one of the four outside the hovered block or the
-   * one selected block, within 7 screen pixels; undefined otherwise.
+   * The connection dot at a board point (#113): one of the four outside the hovered block or, with
+   * the select tool, the one selected block, within 7 screen pixels; undefined otherwise.
    */
   dotAt(point: Point): { readonly block: string; readonly side: ConnectorSide } | undefined;
+  /**
+   * Whether a board point is on block `id` or between it and the connection dots it shows, so the
+   * Line tool keeps the dots up while the pointer crosses to one (ADR-0697). False inside a frame,
+   * which is board, and for a block that shows no dots. A host with no dots leaves it out.
+   */
+  nearDots?(id: string, point: Point): boolean;
   /**
    * Asks to edit a block, with the board point the caret goes nearest.
    */

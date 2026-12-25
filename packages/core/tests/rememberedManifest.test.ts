@@ -20,7 +20,7 @@ import {
   rememberEncrypted,
   type VaultFileFacts,
 } from "../src/vaultFiles.ts";
-import { VaultRefusal } from "../src/vaultThread.ts";
+import { VaultRefusal } from "../src/vaultRefusals.ts";
 import { recordOf } from "../testing.ts";
 
 const ID = "01JB8Q6Z3V4K5M6N7P8Q9R0S1T";

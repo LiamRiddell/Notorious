@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.60 (2026-12-25)
+
+### Changed
+
+- A line's handles now match a block's, and the Line tool shows a block's connection dots so you can start a line from a side.
+
 ## 0.35.59 (2026-12-25)
 
 ### Fixed

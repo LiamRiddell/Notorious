@@ -21,6 +21,7 @@ import {
 } from "./inputContext.ts";
 import { showGhost } from "./addToolInput.ts";
 import { followsOnClick } from "./pressInput.ts";
+import { endTarget } from "./connectorInput.ts";
 
 /**
  * The tool a press or a hover reads: the eraser while a pen's eraser end or button is in use
@@ -53,6 +54,10 @@ export function hover(context: InputContext, screen: Point): void {
     showGhost(context, "select", point);
   }
   if (context.state.space || tool === "hand") return setHover(context, null, null, "grab");
+  if (tool === "connect") {
+    hoverLineTool(context, point);
+    return showGhost(context, tool, point);
+  }
   if (tool !== "select") {
     setHover(context, null, null, toolCursor(context, tool));
     return showGhost(context, tool, point);
@@ -62,6 +67,25 @@ export function hover(context: InputContext, screen: Point): void {
     return setHover(context, null, null, cursorFor(handle), null, null, handle);
   }
   hoverSelecting(context, point);
+}
+
+/**
+ * The hover with the Line tool at board point `point` (ADR-0697): the block a line from here would
+ * start on, whose connection dots show, and the dot under the pointer. The block last hovered keeps
+ * its dots while the pointer crosses the gap to one, also over the border or the name of a frame
+ * that lies in the gap; a card there takes the hover.
+ */
+function hoverLineTool(context: InputContext, point: Point): void {
+  const host = context.host;
+  const cursor = toolCursor(context, "connect");
+  if (boardReadOnly(context)) return setHover(context, null, null, cursor);
+  const dot = host.dotAt(point);
+  if (dot !== undefined) return setHover(context, dot.block, null, cursor, null, dot);
+  const target = endTarget(context, point);
+  const last = context.hover.block;
+  const card = target !== undefined && host.rules(target)?.layer !== 0;
+  const kept = !card && last !== null && host.nearDots?.(last, point) === true;
+  setHover(context, kept ? last : target ?? null, null, cursor);
 }
 
 /**

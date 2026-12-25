@@ -4657,6 +4657,47 @@ Command `app.folder.show`, reads only.
 | ------ | -------- | ---------------------------------------------------------------- |
 | `path` | yes      | text, up to 32767 characters. A file or folder on this computer. |
 
+### `app_history_look`
+
+Say the person is at a board: Tells the device the person opened a board, touched it or left it,
+which moves the mark of where they last looked. The window's own signs: never in the vault, not for
+agents. Never offered to agents: the app, its vaults and its preferences are the person's.
+
+Command `app.history.look`, changes the board.
+
+| Field   | Required | Value                                                                                                              |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `board` | yes      | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`. The board's document id.                           |
+| `sign`  | yes      | "open", "input", "leave". `open` as the board opens in the window, `input` for a hand on it, `leave` as it closes. |
+
+### `app_history_look_clear`
+
+Clear what changed since I last looked: Moves the person's mark on a board to the `point` their list
+was read at, so nothing before it is listed again. Changes made after it stay listed. The person's
+own: not for agents. Never offered to agents: the app, its vaults and its preferences are the
+person's.
+
+Command `app.history.look.clear`, changes the board.
+
+| Field         | Required | Value                                                                                                    |
+| ------------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `board`       | yes      | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`. The board's document id.                 |
+| `point`       | yes      | object, fields below. The `point` the list being cleared was answered with.                              |
+| `point.heads` | yes      | list of 1 to 10000 (text, up to 31 characters, matching `^(0\|[1-9][0-9]{0,9})@(0\|[1-9][0-9]{0,19})$`). |
+| `point.at`    | yes      | whole number from 0 to 9007199254740991.                                                                 |
+
+### `app_history_look_restore`
+
+Bring back what I cleared: Takes back the last clearing of a board since it was opened. Does nothing
+when there is none. The person's own: not for agents. Never offered to agents: the app, its vaults
+and its preferences are the person's.
+
+Command `app.history.look.restore`, changes the board.
+
+| Field   | Required | Value                                                                                    |
+| ------- | -------- | ---------------------------------------------------------------------------------------- |
+| `board` | yes      | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`. The board's document id. |
+
 ### `app_home_sort`
 
 Sort the boards on Home: Orders the open vault's boards on Home by `opened` (last opened), `changed`

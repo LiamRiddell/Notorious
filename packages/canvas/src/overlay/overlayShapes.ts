@@ -4,7 +4,8 @@
  * The shapes the overlay draws for a selection and a hover, worked out in board space before they are drawn.
  */
 import type { Rect } from "../camera.ts";
-import { type OverlayConnectors } from "../overlayConnectors.ts";
+import { FALLBACK_LINE_TOKENS } from "../lineTokens.ts";
+import type { LineMarkLook, OverlayConnectors } from "../overlayConnectors.ts";
 import { boundsOf } from "../selectionGeometry.ts";
 import type { OverlayTokens, Translucent } from "../sceneTheme.ts";
 import { FALLBACK_OVERLAY } from "../sceneThemeFallback.ts";
@@ -92,6 +93,113 @@ export function clampAlpha(alpha: number | undefined): number {
  */
 export function handleRadius(size: number): number {
   return Number.isFinite(size) ? Math.max(0.5, (size - 1) / 2) : 0.5;
+}
+
+/**
+ * How a handle at rest is drawn, a block's or a line's: its fill, its one pixel edge, how wide it
+ * is in screen pixels and the drop under it.
+ */
+export interface HandleLook {
+  readonly fill: string;
+  readonly edge: string;
+  readonly size: number;
+  readonly drop: string;
+}
+
+/**
+ * The look of every handle at rest: `handle-size` circles in `selection-handle`, edged in
+ * `handle-stroke` over the `handle-shadow` drop.
+ */
+export function handleLook(style: OverlayStyle): HandleLook {
+  const marks = marksOf(style);
+  return {
+    fill: cssColor(style.handleFill),
+    edge: cssColor(marks.handleStroke),
+    size: marks.handleSize,
+    drop: translucentColor(marks.handleShadow),
+  };
+}
+
+/**
+ * The look of the marks on a selected or hovered line (#1831): the line in the selection blue, its
+ * handles as a block's, and its stretch marks at the line tokens' sizes.
+ */
+export function lineMarkLook(style: OverlayStyle): LineMarkLook {
+  const { stretchSize, segmentLength, edge } = style.line ?? FALLBACK_LINE_TOKENS;
+  const handle = handleLook(style);
+  return { line: cssColor(style.selection), handle, stretchSize, segmentLength, edge };
+}
+
+/**
+ * The part of a 2D context a handle is drawn with.
+ */
+export interface HandleContext {
+  beginPath(): void;
+  moveTo(x: number, y: number): void;
+  arc(x: number, y: number, radius: number, start: number, end: number): void;
+  stroke(): void;
+  fill(): void;
+  lineWidth: number;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  shadowColor: string;
+  shadowBlur: number;
+  shadowOffsetY: number;
+}
+
+/**
+ * The most handles drawn over a drop, as many as one block has. A drop is blurred for the whole
+ * path at once, which with hundreds of selected lines costs more than a frame has (ADR-0697).
+ */
+export const MOST_DROPS = 8;
+
+/**
+ * Draws handles at rest, all in one path: filled once, over a drop when there are few, and edged
+ * once. `centers` holds each handle's middle in screen pixels, x then y, one after another, so a
+ * caller can fill one array again for every frame. A middle that is no number is not drawn.
+ */
+export function drawRestHandles(
+  context: HandleContext,
+  centers: readonly number[],
+  look: HandleLook,
+): void {
+  const radius = handleRadius(look.size);
+  let drawn = 0;
+  context.beginPath();
+  for (let at = 0; at + 1 < centers.length; at += 2) {
+    const x = centers[at] ?? Number.NaN, y = centers[at + 1] ?? Number.NaN;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    context.moveTo(x + radius, y);
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    drawn++;
+  }
+  if (drawn === 0) return;
+  if (drawn <= MOST_DROPS) fillWithDrop(context, look);
+  else {
+    context.fillStyle = look.fill;
+    context.fill();
+  }
+  context.lineWidth = 1;
+  context.strokeStyle = look.edge;
+  context.stroke();
+}
+
+/**
+ * Fills the current path over the handle's drop, then clears the drop so the edge drawn next has
+ * none.
+ */
+export function fillWithDrop(
+  context: HandleContext,
+  look: Pick<HandleLook, "fill" | "drop">,
+): void {
+  context.shadowColor = look.drop;
+  context.shadowBlur = 2;
+  context.shadowOffsetY = 1;
+  context.fillStyle = look.fill;
+  context.fill();
+  // With no blur and no offset the drop draws nothing, so the edge stroked next has none.
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
 }
 
 /**

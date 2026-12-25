@@ -7,7 +7,7 @@
  */
 import type { CrdtDocument } from "@notorious/model";
 import type { VaultStorage } from "@notorious/storage";
-import type { DocumentKind } from "./document.ts";
+import type { DocumentKind } from "./documentManifest.ts";
 import type { ChunkBlob, ReadSnapshot, SkippedFile } from "./documentFiles.ts";
 import { type GatedChunks, holdForDependencies } from "./dependencyGate.ts";
 import { refuseFlooded } from "./registryGate.ts";

@@ -53,7 +53,7 @@ export {
   RESUMABLE_EVENTS,
 } from "./src/pageBridge.ts";
 export { routeOf } from "./src/pageEventRoutes.ts";
-export { VaultRestarted } from "./src/vaultThread.ts";
+export { VaultRestarted } from "./src/vaultRefusals.ts";
 export {
   answeredEntry,
   countsAt,

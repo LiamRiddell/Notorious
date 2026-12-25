@@ -397,6 +397,9 @@ Deno.test("command answer: any one command's answer, and nothing in between", ()
     // What others changed since a point (#4348): a page with a row, and a first look with none.
     CHANGED,
     { ...CHANGED, rows: [], total: 0, writers: [] },
+    // Where the person last looked at a board (#4330): a list that stands, and none.
+    { since: CHANGED.point },
+    { since: null },
   ];
   for (const answer of answers) {
     assertEquals(check(COMMAND_ANSWER, answer).ok, true, JSON.stringify(answer).slice(0, 40));
@@ -425,6 +428,9 @@ Deno.test("command answer: any one command's answer, and nothing in between", ()
       { ...CHANGED, total: -1 },
       { ...CHANGED, rows: [{ ...CHANGED.rows[0], kinds: ["painted"] }] },
       { ...CHANGED, folder: "/home/sam" },
+      { since: { ...CHANGED.point, heads: [] } },
+      { since: "7@1" },
+      { since: null, standing: true },
     ]
   ) {
     assertEquals(check(COMMAND_ANSWER, answer).ok, false, JSON.stringify(answer));

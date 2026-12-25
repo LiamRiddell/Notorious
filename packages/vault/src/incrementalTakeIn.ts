@@ -27,7 +27,7 @@
 import { type CrdtDocument, type FamilyName, liveSchemaOf } from "@notorious/model";
 import type { VaultStorage } from "@notorious/storage";
 import { gateChunks } from "./chunkGate.ts";
-import type { DocumentKind } from "./document.ts";
+import type { DocumentKind } from "./documentManifest.ts";
 import {
   type ChunkBlob,
   collectChunks,

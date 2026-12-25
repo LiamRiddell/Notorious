@@ -108,6 +108,45 @@ export function lockedLinesBoard(): HarnessBoard {
 }
 
 /**
+ * How many times larger the far group of the line marks board is than the near one.
+ */
+const FAR_SCALE = 8;
+
+/**
+ * The line marks board (#1831): a labeled line from a sticky "Ask" that bends once and ends free,
+ * with a sticky "Book" for a play to hold its end over. It is there twice: a near group small
+ * enough to show whole at 400%, its ids starting with `near-`, and a far group eight times as
+ * large to show at 25%, its ids starting with `far-`.
+ */
+export function lineMarksBoard(): HarnessBoard {
+  // Both groups are the same drawing, so a play finds its way in either by the ids alone.
+  const groups = [
+    { name: "near", left: 0, scale: 1 },
+    { name: "far", left: 4000, scale: FAR_SCALE },
+  ];
+  return {
+    blocks: groups.flatMap(({ name, left, scale }) => {
+      const size = { w: 70 * scale, h: 50 * scale };
+      return [
+        { ...sticky(`${name}-ask`, left, 0, "Ask"), ...size },
+        { ...sticky(`${name}-book`, left + 200 * scale, 0, "Book"), ...size },
+      ];
+    }),
+    connectors: groups.map(({ name, left, scale }) => ({
+      id: `${name}-line`,
+      from: `${name}-ask`,
+      to: { x: left + 200 * scale, y: 120 * scale },
+      label: "",
+      labels: [{ id: "l1", text: "Approved", position: 0.3 }],
+      waypoints: [{ x: left + 120 * scale, y: 100 * scale }],
+      fromAnchor: "bottom" as const,
+      style: { shape: "straight" as const },
+    })),
+    results: [],
+  };
+}
+
+/**
  * The widths the arrowheads sheet draws every cap at, in board units.
  */
 export const SHEET_WIDTHS = Object.freeze([1, 4, 12]);

@@ -9,7 +9,7 @@
  * whose manifest has not arrived), never a leftover, and is refused whole.
  */
 import { type CreatedShape, isSealedBytes } from "@notorious/storage";
-import { DOCUMENT_FORMAT } from "./document.ts";
+import { DOCUMENT_FORMAT } from "./documentManifest.ts";
 import { ID_PATTERN } from "./ids.ts";
 
 /**

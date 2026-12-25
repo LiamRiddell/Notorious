@@ -74,6 +74,26 @@ export const SCALE_TOKENS = /* @__PURE__ */ Object.freeze(
 );
 
 /**
+ * Measures of a line on the board, in multiples of its width.
+ */
+export const LINE_TOKENS = /* @__PURE__ */ Object.freeze(
+  {
+    /**
+     * How long a flowing line's moving dash is, in line widths (#1831).
+     */
+    "connector-flow-on": 2,
+    /**
+     * The gap between a flowing line's moving dashes, in line widths (#1831).
+     */
+    "connector-flow-off": 5,
+    /**
+     * How thick a flowing line's moving dash is, as a share of the line's width, so the line shows on both sides of it (#1831).
+     */
+    "connector-flow-thickness": 0.55,
+  } as const,
+);
+
+/**
  * Durations, in ms.
  */
 export const DURATION_TOKENS = /* @__PURE__ */ Object.freeze(

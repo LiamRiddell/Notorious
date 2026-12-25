@@ -37,7 +37,7 @@
 import { InvalidOperationError, isExpected } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { logFailure } from "./failureLog.ts";
-import { VAULT_WORKER_GONE } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import {
   type ChangedQuestion,
   HISTORY_WORKER_URL,

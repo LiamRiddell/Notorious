@@ -4,9 +4,9 @@
  * dot, #113), as the reference whiteboard snaps it: within 12 screen pixels of a side's middle it
  * takes that side; within 8 pixels of the outline elsewhere it takes that exact point; anywhere
  * else inside the block it attaches `auto`, center to center. Holding Ctrl (Cmd on a Mac) turns
- * snapping off: the end takes the exact point of the outline nearest the pointer. The block's five
- * snap points (its middle and its sides' middles) are what the overlay shows over the block under
- * the pointer.
+ * snapping off: the end takes the exact point of the outline nearest the pointer. The block's four
+ * snap points (its sides' middles) are what the overlay shows over the block under the pointer
+ * (ADR-0697).
  *
  * Over the empty board the end is free (ADR-0089), at the pointer. Holding Shift holds the line
  * to the nearest 45 degree step from its other end; a line so held that ends over a block attaches
@@ -75,11 +75,11 @@ export function fractionsOf(block: OutlinedBlock, point: PathPoint): { x: number
 }
 
 /**
- * The points a dragged end snaps to on a block, for the overlay: its middle, then each side's.
+ * The points a dragged end snaps to on a block, for the overlay: the middle of each side. The
+ * block's own middle takes an end too, as `auto`, with no point drawn there.
  */
 export function snapPoints(block: OutlinedBlock): PathPoint[] {
-  const sides = CONNECTOR_SIDES.flatMap((side) => fixedPoint(block, side) ?? []);
-  return [centerOf(block), ...sides];
+  return CONNECTOR_SIDES.flatMap((side) => fixedPoint(block, side) ?? []);
 }
 
 /**

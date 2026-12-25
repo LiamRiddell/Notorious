@@ -9,12 +9,7 @@ import { readHealth, readProblem } from "./vaultHealthRead.ts";
 import { installedDataVersions } from "@notorious/plugins";
 import { FLOORS, HELD_DOCUMENTS, VaultFloors } from "./vaultFloors.ts";
 import { DEVICE_ROWS, type DeviceRowView } from "./vaultDeviceRows.ts";
-import {
-  ArgumentError,
-  type ExpectedError,
-  FormatError,
-  InvalidOperationError,
-} from "@notorious/validation/errors";
+import { ArgumentError, FormatError } from "@notorious/validation/errors";
 import type { TreeEntry } from "@notorious/model";
 import {
   BRAND_COLORS_ANSWER,
@@ -46,52 +41,17 @@ import {
 import { check, nullable, object, oneOf, ownField, type Schema } from "@notorious/validation";
 import type { BoardHistoryCopy } from "./replayService.ts";
 import type { AssetMessage } from "./vaultAssetCalls.ts";
-import type { RestoreEntry, UnsavedChanges, VaultHealth, VaultProblem } from "@notorious/vault";
+import type { RestoreEntry, UnsavedChanges, VaultHealth } from "@notorious/vault";
 import { serveCompactions } from "./compactionHost.ts";
-import { ENCRYPT_PROGRESS, STYLE_PRESETS_ANSWER, TEMPLATES_ANSWER } from "./vaultAnswerSchemas.ts";
+import {
+  ENCRYPT_PROGRESS,
+  SAVED_HEADS_ANSWER,
+  STYLE_PRESETS_ANSWER,
+  TEMPLATES_ANSWER,
+} from "./vaultAnswerSchemas.ts";
 import { movable } from "./vaultTransfer.ts";
 import { VaultAnswerError } from "./vaultAnswerError.ts";
-
-/**
- * Why a vault was not opened: a problem the vault worker names, or `key_unreachable`, which the
- * core names itself when the key store holding an encrypted vault's key cannot be reached.
- */
-export type VaultRefusalProblem = VaultProblem | "key_unreachable";
-
-/**
- * A vault folder the worker would not open, with the reason by name.
- */
-export class VaultRefusal extends InvalidOperationError {
-  readonly problem: VaultRefusalProblem;
-
-  constructor(problem: VaultRefusalProblem, message: string) {
-    super({ code: "vault.refused", message: message.slice(0, 500), context: { problem } });
-    this.name = "VaultRefusal";
-    this.problem = problem;
-  }
-}
-
-/**
- * A request the worker never answered because it was stopped and started again while it ran
- * (ADR-0032, ADR-0601). Whether it did the work is not known, so the caller may try again.
- */
-export class VaultRestarted extends InvalidOperationError {
-  constructor(options: { cause?: unknown } = {}) {
-    super({
-      code: "vault.restarted",
-      message: "The vault restarted before it answered. Try again.",
-      ...options,
-    });
-    this.name = "VaultRestarted";
-  }
-}
-
-/**
- * The failures of a call that the worker's supervisor hears of already (a ProtocolError, or
- * VaultRestarted): a call with a fallback passes these over, so they are logged once.
- */
-export const VAULT_WORKER_GONE: readonly ExpectedError[] = [ProtocolError, VaultRestarted];
-
+import { VaultRefusal, VaultRestarted } from "./vaultRefusals.ts";
 import { CONTENT_STATE_ANSWER, CONTENT_VERSIONS_ANSWER } from "./contentReadAnswers.ts";
 import { VaultSpawn } from "./vaultSpawn.ts";
 import { readStart, type VaultStart } from "./vaultStart.ts";
@@ -857,6 +817,15 @@ export class VaultThread {
    */
   async flushBoard(board: string): Promise<void> {
     await this.#call({ type: "vault.board.flush", board }, [], VAULT_TIMEOUT_MS);
+  }
+
+  /**
+   * The heads of a loaded board's version on disk (ADR-0719), once what its board worker sent is
+   * saved, or null for a board the vault has not loaded. Rejects when the save fails.
+   */
+  async savedHeads(board: string): Promise<string[] | null> {
+    const reply = await this.#call({ type: "vault.board.saved", board }, [], VAULT_TIMEOUT_MS);
+    return readVaultAnswer(SAVED_HEADS_ANSWER, reply["value"], "saved heads");
   }
 
   /**

@@ -315,6 +315,8 @@
   "LOCK_KINDS",
   "LOCK_OWNER",
   "LOCK_VIEW",
+  "LOOK_SIGN",
+  "LOOK_SINCE",
   "LOOPBACK_HOSTS",
   "LaneQueue",
   "MAP_LAYOUTS",

@@ -71,6 +71,7 @@ import {
   lineAvoidBoard,
   lineJumpsBoard,
   lineLabelsBoard,
+  lineMarksBoard,
   lineStylesBoard,
   lockedLinesBoard,
 } from "./connectorFixtures.ts";
@@ -163,6 +164,7 @@ export interface BoardStoryArgs {
     | "elbowed"
     | "curved"
     | "line-labels"
+    | "line-marks"
     | "fitted-text"
     | "picture-text"
     | "frame-contents"
@@ -494,6 +496,8 @@ export function BoardStory(args: BoardStoryArgs): ReactNode {
     ? "Line styles"
     : args.fixture === "line-labels"
     ? "Connector labels"
+    : args.fixture === "line-marks"
+    ? "A selected line's marks"
     : args.fixture === "elbowed"
     ? "Elbowed connectors"
     : args.fixture === "curved"
@@ -702,6 +706,7 @@ function unstackedBoard(
   if (fixture === "elbowed") return elbowedBoard();
   if (fixture === "curved") return curvedBoard();
   if (fixture === "line-labels") return lineLabelsBoard();
+  if (fixture === "line-marks") return lineMarksBoard();
   if (fixture === "fitted-text") return stickyFitBoard();
   if (fixture === "picture-text") return pictureTextBoard();
   if (fixture === "frame-contents") return frameContentsBoard();

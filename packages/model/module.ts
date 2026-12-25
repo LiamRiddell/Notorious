@@ -21,6 +21,7 @@ export {
   type ImportResult,
   MAX_BLOB_BYTES,
 } from "./src/crdt.ts";
+export { headsOfVersion } from "./src/versionHeads.ts";
 export { copyOf } from "./src/documentCopy.ts";
 export { type ChunkTouches, chunkTouches } from "./src/chunkTouches.ts";
 export { forgeRegistryFlood, type RegistryFlood } from "./src/assets/registryFlood.ts";

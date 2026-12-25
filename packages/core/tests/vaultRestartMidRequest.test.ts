@@ -11,7 +11,8 @@ import { ProtocolError } from "@notorious/protocol";
 import { present, removeWithRetry } from "#test-kit";
 import { AppCore } from "../src/appCore.ts";
 import { refusalOf } from "../src/pageBridge.ts";
-import { VaultRestarted, VaultThread } from "../src/vaultThread.ts";
+import { VaultThread } from "../src/vaultThread.ts";
+import { VaultRestarted } from "../src/vaultRefusals.ts";
 import { treeChangeOf } from "../testing.ts";
 import { runBoardCommand } from "./projectKit.ts";
 

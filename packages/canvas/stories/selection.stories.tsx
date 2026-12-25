@@ -179,7 +179,8 @@ export const Colors: Story<BoardStoryArgs> = {
 /**
  * The selection tokens read from the page are the kit's (#1176): the blue, the ink on it, its
  * soft ground and the focus ring, with a label on the blue at 4.5:1 and a focus ring on the
- * current sidebar row at 3:1.
+ * current sidebar row at 3:1. The measures of a line's marks, label and flow are the kit's too
+ * (#1831).
  */
 export const KitTokens: Story<BoardStoryArgs> = {
   name: "Kit tokens",

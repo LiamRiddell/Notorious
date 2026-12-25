@@ -5,7 +5,9 @@
  * across, taken by a press within 7 pixels of its middle (a 14 pixel hit area). A block under 24
  * pixels on screen shows none; a frame shows them when it is selected, so it stays easy to click,
  * its top dot above the band its name is drawn in, so a double click on the name renames it rather
- * than pressing the dot. Dragging a dot draws a connector from that side.
+ * than pressing the dot. Dragging a dot draws a connector from that side. With the Line tool in
+ * hand the block under the pointer shows the same dots, and keeps them while the pointer crosses to
+ * one (ADR-0697).
  *
  * ```mermaid
  * flowchart LR
@@ -62,9 +64,8 @@ export interface ConnectionDot {
 export function dotsOf(rect: Rect, zoom: number, band = 0, line = 0): ConnectionDot[] {
   const usable = [rect.x, rect.y, rect.w, rect.h, zoom].every(Number.isFinite) && zoom > 0;
   if (!usable || rect.w * zoom < DOT_MIN_SIZE || rect.h * zoom < DOT_MIN_SIZE) return [];
-  const past = DOT_OFFSET + (Number.isFinite(line) && line > 0 ? Math.min(line, 64) : 0);
-  const away = past / zoom;
-  const above = (past + (Number.isFinite(band) && band > 0 ? band : 0)) / zoom;
+  const away = pastEdge(line) / zoom;
+  const above = (pastEdge(line) + usableBand(band)) / zoom;
   const middle = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
   const points: Readonly<Record<ConnectorSide, Point>> = {
     top: { x: middle.x, y: rect.y - above },
@@ -73,6 +74,35 @@ export function dotsOf(rect: Rect, zoom: number, band = 0, line = 0): Connection
     left: { x: rect.x - away, y: middle.y },
   };
   return CONNECTOR_SIDES.map((side) => ({ side, point: points[side] }));
+}
+
+/**
+ * How far past a block's edge its dots' middles sit, in screen pixels, its selection line `line`
+ * pixels out.
+ */
+function pastEdge(line: number): number {
+  return DOT_OFFSET + (Number.isFinite(line) && line > 0 ? Math.min(line, 64) : 0);
+}
+
+/**
+ * The height of a name band in screen pixels; 0 for one that is no height.
+ */
+function usableBand(band: number): number {
+  return Number.isFinite(band) && band > 0 ? band : 0;
+}
+
+/**
+ * Whether a board point is on a block drawn at `rect` or between it and its dots: inside the block
+ * grown to the far edge of where a press takes each dot. The Line tool keeps a block's dots up
+ * while this holds, so the pointer reaches a dot across the gap before it (ADR-0697). Asked on
+ * every move of the pointer, so it allocates nothing.
+ */
+export function nearDots(rect: Rect, point: Point, zoom: number, band = 0, line = 0): boolean {
+  if (!(zoom > 0) || rect.w * zoom < DOT_MIN_SIZE || rect.h * zoom < DOT_MIN_SIZE) return false;
+  const away = (pastEdge(line) + DOT_REACH) / zoom;
+  const above = away + usableBand(band) / zoom;
+  return point.x >= rect.x - away && point.x <= rect.x + rect.w + away &&
+    point.y >= rect.y - above && point.y <= rect.y + rect.h + away;
 }
 
 /**

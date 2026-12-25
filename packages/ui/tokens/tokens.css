@@ -514,6 +514,9 @@
   --connection-dot-size: 8px;
   --connection-dot-hover-size: 20px;
   --connection-dot-offset: 20px;
+  --connector-stretch-size: 8px;
+  --connector-segment-length: 12px;
+  --connector-label-width: 240px;
   --selection-offset-inset: 0px;
   --selection-offset-outset: 16px;
   --rotate-handle-size: 20px;
@@ -552,6 +555,9 @@
   --scale-pickup: 1.02;
   --scale-pickup-shadow: 1.8;
   --scale-icon-line: 0.0625;
+  --connector-flow-on: 2;
+  --connector-flow-off: 5;
+  --connector-flow-thickness: 0.55;
   --duration-fast: 120ms;
   --duration-swap: 160ms;
   --duration-base: 200ms;

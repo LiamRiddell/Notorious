@@ -60,12 +60,18 @@ export function endTarget(context: InputContext, point: Point): string | undefin
 }
 
 /**
- * Starts a line with the line tool at board point `point` (#73): from the block pressed, its
- * start snapped as a dragged end snaps (a side, the outline, or `auto` inside), or free on the
- * empty board. A press that does not travel DRAG_THRESHOLD pixels is a click.
+ * Starts a line with the line tool at board point `point` (#73): from the connection dot pressed,
+ * attached to its side (ADR-0697), else from the block pressed, its start snapped as a dragged end
+ * snaps (a side, the outline, or `auto` inside), or free on the empty board. A press that does not
+ * travel DRAG_THRESHOLD pixels is a click.
  */
 export function startLine(context: InputContext, point: Point, screen: Point): void {
   const host = context.host;
+  const dot = host.dotAt(point);
+  if (dot !== undefined) {
+    startConnect(context, dot.block, dot.side, screen, DRAG_THRESHOLD, true);
+    return;
+  }
   const id = endTarget(context, point);
   const block = id === undefined ? undefined : host.outlined(id);
   if (id === undefined || block === undefined) {

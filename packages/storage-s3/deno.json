@@ -1,6 +1,6 @@
 {
   "name": "@notorious/storage-s3",
-  "version": "0.35.59",
+  "version": "0.35.60",
   "exports": {
     ".": "./module.ts",
     "./fake": "./tests/fakeS3Server.ts"

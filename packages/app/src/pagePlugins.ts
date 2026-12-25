@@ -87,6 +87,14 @@ export const MIND_MAPS_FEATURE = "connectors.mindMap";
 export const EXAMPLES_FEATURE = "templates.examples";
 
 /**
+ * Whether `plugin` is on on this page, so the core has its commands. A plugin's board part lives
+ * whether its plugin is on or off, and reads this before it calls the core on its own.
+ */
+export function pagePluginIsOn(plugin: PluginId): boolean {
+  return PAGE_PLUGINS.isEnabled(plugin);
+}
+
+/**
  * Whether a feature held back inside a released plugin is on on this page (ADR-0421): its plugin
  * is on and the core's snapshot does not hold it back. A plugin's code reads it to hide what the
  * feature draws. Anything that is no feature's id is off.

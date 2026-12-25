@@ -10,6 +10,7 @@ import { type DraftPaint } from "../draftPreview.ts";
 import { type OverlayConnectors } from "../overlayConnectors.ts";
 import type { SelectionGesture } from "../inputDecorations.ts";
 import { type Handle, type HandlePoint } from "../selectionGeometry.ts";
+import type { LineTokens } from "../lineTokens.ts";
 import type { OverlayTokens } from "../sceneTheme.ts";
 import type { SnapGuide } from "../snapping.ts";
 import type { SizeGuide } from "../sizeGuides.ts";
@@ -355,6 +356,10 @@ export interface OverlayStyle {
    * The handles', fills' and previews' tokens (#1724); the light theme's when absent.
    */
   readonly marks?: OverlayTokens;
+  /**
+   * The sizes of a selected line's stretch marks (#1831); the light theme's when absent.
+   */
+  readonly line?: LineTokens;
   /**
    * The card's color, the ink on a pill of the guide color; the padlock's disc when absent.
    */

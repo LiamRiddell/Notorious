@@ -15,6 +15,7 @@ import { type ExchangeRatesSource } from "./exchangeRatesPort.ts";
 import { type ReleaseSource } from "./releasePort.ts";
 import type { CorePluginOptions } from "./corePluginOptions.ts";
 import { type ResidencyClock } from "./boardResidency.ts";
+import type { LookClock } from "./lastLooked.ts";
 import { type ReleaseNotes, type UpdateSource } from "./whatsNew.ts";
 import { type FolderDialogPort } from "./folderDialogPort.ts";
 import type { ModelSource } from "./modelSourcePort.ts";
@@ -187,4 +188,9 @@ export interface AppCoreOptions extends CorePluginOptions {
    * backend, started by the host; by default nowhere, so nothing syncs.
    */
   readonly syncs?: SyncPort;
+  /**
+   * The clocks that say how long a person was away from a board (#4330, ADR-0719): the device's
+   * own by default; a test moves its own on by hand.
+   */
+  readonly lookClock?: LookClock;
 }

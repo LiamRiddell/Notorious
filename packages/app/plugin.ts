@@ -416,9 +416,14 @@ export { kindIsShown } from "./src/blocks/pluginRows.ts";
 export { addBlock, connectBlocks } from "./src/edits.ts";
 export { band, type BandPoint } from "./src/blocks/shared/iconBands.ts";
 export { KeptSend, KeptSends, type KeptSendWords } from "./src/editing/keptSend.ts";
-// Whether a feature held back inside a released plugin is on (ADR-0421), for a plugin's code that
-// hides what the feature draws.
-export { pageFeatureIsOn, REACTIONS_FEATURE, usePagePluginVersion } from "./src/pagePlugins.ts";
+// Whether a plugin, or a feature held back inside a released one, is on (ADR-0421), for a plugin's
+// code that hides what the feature draws or calls the core on its own.
+export {
+  pageFeatureIsOn,
+  pagePluginIsOn,
+  REACTIONS_FEATURE,
+  usePagePluginVersion,
+} from "./src/pagePlugins.ts";
 // Copying text to the system clipboard and saying what came of it, for a plugin's Copy rows.
 export { copyText, pageClipboard } from "./src/clipboardText.ts";
 // Dragging a template's card out of a dialog onto the board with the rail's ghost (#3431).

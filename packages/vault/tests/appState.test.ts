@@ -171,3 +171,26 @@ Deno.test("KvAppState: closing twice does nothing, and the folder can be removed
     await removeWithRetry(folder);
   }
 });
+
+Deno.test("both stores drop the settings under a prefix and no other", async () => {
+  await bothStores(async (state) => {
+    const kept = ["lastLooked.va", "lastLooked.vab.b1", "lastLooked.v.b1", "boardCamera.b1"];
+    const dropped = ["lastLooked.va.b1", "lastLooked.va.b2", "lastLooked.va.b1.deeper"];
+    for (const key of [...kept, ...dropped]) await state.setSetting(key, key);
+    await state.dropSettings("lastLooked.va");
+    for (const key of kept) assertEquals(await state.getSetting(key), key);
+    for (const key of dropped) assertEquals(await state.getSetting(key), undefined);
+    // Dropping what is not there is no error.
+    await state.dropSettings("lastLooked.va");
+  });
+});
+
+Deno.test("both stores: hostile: a prefix that is no setting key drops nothing", async () => {
+  await bothStores(async (state) => {
+    await state.setSetting("lastLooked.va.b1", "kept");
+    for (const prefix of ["", ".", "lastLooked.", "last looked", "a/b", "x".repeat(101)]) {
+      await assertRejects(() => state.dropSettings(prefix), AppStateError);
+    }
+    assertEquals(await state.getSetting("lastLooked.va.b1"), "kept");
+  });
+});

@@ -41,7 +41,8 @@ import {
   type ReplaySessionView,
   type ReplayTimelineView,
 } from "./replayService.ts";
-import { VAULT_WORKER_GONE, VaultThread } from "./vaultThread.ts";
+import { VaultThread } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import type { McpGateway, ThreadDecision, ThreadMove } from "@notorious/mcp-gateway";
 import { readPreferences } from "./preferences.ts";
 import { lostVault } from "./lostVault.ts";
@@ -650,6 +651,7 @@ export class AppCore extends AppCoreBoards {
   protected override async detach(vault: AttachedVault): Promise<void> {
     // Taken out first, so nothing new reaches it while it closes, and its syncs stop.
     this.attached.delete(vault.id);
+    this.leaving.set(vault.id, vault);
     void this.refreshSyncs();
     const closing = this.closeDetached(vault);
     // The await below hears the close fail; the set only waits for it to settle.
@@ -658,6 +660,7 @@ export class AppCore extends AppCoreBoards {
     try {
       await closing;
     } finally {
+      this.leaving.delete(vault.id);
       this.detaching.delete(settled);
     }
   }
@@ -684,6 +687,8 @@ export class AppCore extends AppCoreBoards {
     vault.stop(this.supervisor);
     // A vault worker being replaced finishes first, so its boards close into the new one.
     await Promise.allSettled([vault.restart]);
+    // The marks name the version on disk, so they are kept while the boards are still loaded.
+    await this.lastLooked.settle(vault.id);
     const failing = vault.health.saveProblem !== null || vault.health.reach !== "ok";
     const boards = [...vault.boards];
     vault.boards.clear();

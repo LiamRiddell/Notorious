@@ -25,7 +25,8 @@ import {
   VAULT_FORMAT_VERSION,
   type VaultRecord,
 } from "@notorious/vault";
-import { type EncryptionState, VaultRefusal } from "./vaultThread.ts";
+import type { EncryptionState } from "./vaultThread.ts";
+import { VaultRefusal } from "./vaultRefusals.ts";
 
 /**
  * What a folder's vault file says before the vault is opened: its id, whether its files are

@@ -27,7 +27,8 @@ import {
 import { type ConnectionsRead, readConnectionsMessage } from "./connectionFeed.ts";
 import { AttachedVault } from "./attachedVault.ts";
 import { isVaultName } from "./vaultNames.ts";
-import { VAULT_WORKER_GONE, VaultRefusal, VaultThread } from "./vaultThread.ts";
+import { VaultThread } from "./vaultThread.ts";
+import { VAULT_WORKER_GONE, VaultRefusal } from "./vaultRefusals.ts";
 import { type BoardSummary, readSummary, readSummaryMessage, summaryKey } from "./boardSummary.ts";
 import { VaultEncryptions, vaultKeyBytes } from "./vaultEncryption.ts";
 import {

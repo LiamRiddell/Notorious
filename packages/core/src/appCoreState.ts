@@ -81,8 +81,16 @@ import { DeviceSeeds } from "./deviceSeeds.ts";
 import { VaultEncryptions } from "./vaultEncryption.ts";
 import { SyncPlugin } from "./syncPlugin.ts";
 import { ActivityLog } from "./activityLog.ts";
-import type { AgentSessions, AppEvent } from "./appCoreTypes.ts";
+import { type AgentSessions, type AppEvent, pointNotHeld, vaultClosed } from "./appCoreTypes.ts";
 import type { AppCoreOptions } from "./appCoreOptions.ts";
+import { LastLooked, type LastLookedPorts, SYSTEM_LOOK_CLOCK } from "./lastLooked.ts";
+
+/**
+ * Where the boards' previews are kept: in `folder` when there is one, in memory otherwise.
+ */
+function previewStoreIn(folder: string | undefined): MemoryPreviewStore | FolderPreviewStore {
+  return folder === undefined ? new MemoryPreviewStore() : new FolderPreviewStore(folder);
+}
 
 /**
  * The core's fields and its constructor, with no behavior of its own.
@@ -393,6 +401,17 @@ export abstract class AppCoreState {
   protected readonly detaching = new Set<Promise<void>>();
 
   /**
+   * The vaults of `detaching`, by id. Nothing new reaches one, but the marks of where the person
+   * last looked still ask its worker for the version they name (#4330).
+   */
+  protected readonly leaving = new Map<string, AttachedVault>();
+
+  /**
+   * Where the person last looked at each board, on this device (#4330, ADR-0719).
+   */
+  protected readonly lastLooked: LastLooked;
+
+  /**
    * The decision on each thread being made, by vault and thread: a discard or an accept waits
    * for the one before it on the same thread, so two never plan from the same state (#824).
    */
@@ -682,11 +701,7 @@ export abstract class AppCoreState {
       ? NO_RELATIONSHIP_FILES
       : new FolderRelationshipFiles(options.relationshipFolder);
     // Pictures kept for boards and embeds live in folders when given, in memory otherwise.
-    this.previews = new BoardPreviews(
-      options.previewFolder === undefined
-        ? new MemoryPreviewStore()
-        : new FolderPreviewStore(options.previewFolder),
-    );
+    this.previews = new BoardPreviews(previewStoreIn(options.previewFolder));
     this.painter = this.render === null
       ? null
       : new PreviewPainter(this.previewPorts(), options.previewTiming);
@@ -714,6 +729,39 @@ export abstract class AppCoreState {
       unload: (board, stillIdle) => this.unloadBoard(board, stillIdle),
     });
     this.watchBoardFailures(boards);
+    this.lastLooked = new LastLooked(this.lookPorts(options));
+  }
+
+  /**
+   * What the marks of where the person last looked need of the core.
+   */
+  private lookPorts(options: AppCoreOptions): LastLookedPorts {
+    const holding = (vault: string) => this.attached.get(vault) ?? this.leaving.get(vault);
+    return {
+      appState: options.appState,
+      clock: options.lookClock ?? SYSTEM_LOOK_CLOCK,
+      holds: (vault, board) => holding(vault)?.has(board) === true,
+      savedHeads: async (vault, board) => await holding(vault)?.thread.savedHeads(board) ?? null,
+      changedSince: async (vault, board, point) => {
+        // A vault being let go is not compared: closing never waits for the history worker, and
+        // the mark stays where it was until the board opens again.
+        const attached = this.attached.get(vault);
+        if (attached === undefined) throw vaultClosed("the vault closed");
+        const answer = await this.replay.changedSince(
+          vault,
+          () => attached.thread.boardHistory(board),
+          {
+            point,
+            until: null,
+            self: { kind: "person", name: options.person },
+            from: 0,
+            count: 1,
+          },
+        );
+        if (typeof answer === "string") throw pointNotHeld(answer);
+        return answer;
+      },
+    };
   }
 
   /**

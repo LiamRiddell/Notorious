@@ -25,6 +25,7 @@
  *   PAINTER --> PNG["convertToBlob image/png"]
  * ```
  */
+import { lineTokensOf } from "./lineTokens.ts";
 import { BackgroundBands } from "./imageBackground.ts";
 import { paintLiftShadows, type ShadowContext } from "./paperLift.ts";
 import { paintRichLine } from "./richLine.ts";
@@ -35,7 +36,7 @@ import { CLIPPED_LINE_ALPHA, type SceneBlock } from "./blockSprite/spriteTypes.t
 import type { PenPaint, PenStroke, ShapePen } from "./blocks/drawing.ts";
 import { drawingOf } from "./blocks/registry.ts";
 import type { Rect } from "./camera.ts";
-import { LABEL_WIDTH, labelScale, labelTextColor, type PlacedLabel } from "./connectorLabels.ts";
+import { labelScale, labelSize, labelTextColor, type PlacedLabel } from "./connectorLabels.ts";
 import { fontWidths, loadFontsForText, warmFontsForText } from "./fontWidths.ts";
 import { LinePainter } from "./lineSteps.ts";
 import type { StyledPath } from "./lineLooks.ts";
@@ -50,7 +51,7 @@ import {
   CHIP_ROW,
   chipRow,
 } from "./tagChips.ts";
-import { LINK_CARD, NOTE } from "@notorious/model/blocks";
+import { LABEL_DEFAULT_SIZE, LINK_CARD, NOTE } from "@notorious/model/blocks";
 import { paintBoardLinkPreview, paintLinkCardPicture } from "./linkExportPictures.ts";
 import { exportedTitleTop, fontBoxOf, type FontMetrics, glyphDrop } from "./lineBox.ts";
 import { type PaintedNote, paintNote } from "./notePicture.ts";
@@ -786,34 +787,27 @@ export function paintPin(
 }
 
 /**
- * The size a label's text is painted at and the height of each of its lines, in board units:
- * the kit's caption type at 100%.
- */
-const LABEL_TYPE = Object.freeze({ size: 13, line: 20, padX: 4, padY: 2, radius: 4 });
-
-/**
  * Paints one connector label (#67) as the board draws it: its lines centered on a chip in the
  * board's color, at its point, turned with it, at its size and in its color (#108).
  */
 export function paintLabel(context: ImageContext, label: PlacedLabel, theme: SceneTheme): void {
   const lines = label.text.split("\n");
   const scale = labelScale(label.size);
-  const size = LABEL_TYPE.size * scale;
-  const line = LABEL_TYPE.line * scale;
+  const tokens = lineTokensOf(theme);
+  const size = LABEL_DEFAULT_SIZE * scale;
+  const line = tokens.labelLine * scale;
   context.save();
   context.font = `${size}px ${theme.fontSans}`;
   // Measured as the board's text is (fontWidths.ts), so the chip fits it as on the board.
   const measure = fontWidths(theme.fontSans);
   const widthOf = (text: string) =>
     Array.from(text).reduce((sum, character) => sum + measure(character, false, size), 0) * size;
-  const widest = Math.max(...lines.map(widthOf));
-  const width = Math.min(LABEL_WIDTH * scale, widest + 2 * LABEL_TYPE.padX);
-  const height = lines.length * line + 2 * LABEL_TYPE.padY;
+  const { w: width, h: height } = labelSize(label.text, widthOf, label.size, tokens);
   context.translate(label.x, label.y);
   if (label.angle !== 0) context.rotate(label.angle * Math.PI / 180);
   context.fillStyle = cssHex(theme.canvas);
   context.beginPath();
-  context.roundRect(-width / 2, -height / 2, width, height, LABEL_TYPE.radius);
+  context.roundRect(-width / 2, -height / 2, width, height, tokens.labelRadius);
   context.fill();
   // Each line on its own row, centered, never wider than the chip.
   context.fillStyle = label.color === "auto"
@@ -821,9 +815,9 @@ export function paintLabel(context: ImageContext, label: PlacedLabel, theme: Sce
     : labelTextColor(label.color, theme);
   context.textAlign = "center";
   context.textBaseline = "middle";
-  const first = -height / 2 + LABEL_TYPE.padY + line / 2;
+  const first = -height / 2 + tokens.labelPadY + line / 2;
   lines.forEach((text, at) => {
-    context.fillText(text, 0, first + at * line, width - 2 * LABEL_TYPE.padX);
+    context.fillText(text, 0, first + at * line, width - 2 * tokens.labelPadX);
   });
   context.restore();
 }

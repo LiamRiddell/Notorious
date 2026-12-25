@@ -38,7 +38,8 @@ import type { BoardMessage } from "../boardMessage.ts";
 import type { ComponentType, RefObject } from "react";
 import type { Camera, HaloTone, Point, Rect, SceneBlock } from "@notorious/canvas";
 import type { NuiMenuItem } from "@notorious/ui/kit";
-import type { CommandPlugin, Schema } from "@notorious/commands";
+import type { CommandPlugin } from "@notorious/commands";
+import type { Schema } from "@notorious/validation";
 import type { ModelPart } from "@notorious/model/plugin";
 import type { PluginPart } from "@notorious/plugins";
 import type {

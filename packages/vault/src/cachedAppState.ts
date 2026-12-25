@@ -53,6 +53,8 @@ export class CachedAppState implements AppState {
   readonly #limit: number;
   readonly #kept = new Map<string, KeptSetting>();
   #writes = 0;
+  // Counts the times settings were dropped, so a read that began before one is not remembered.
+  #drops = 0;
 
   /**
    * @param store The app state that keeps everything on disk.
@@ -83,9 +85,11 @@ export class CachedAppState implements AppState {
     checkSettingKey(key);
     const known = this.#kept.get(key);
     if (known !== undefined) return known.value;
+    const drops = this.#drops;
     const value = await this.#store.getSetting(key);
-    // A write that came in while the store read already holds a newer value; keep that one.
-    if (!this.#kept.has(key)) this.#keep(key, value, 0);
+    // A write that came in while the store read already holds a newer value; keep that one. A drop
+    // may have removed what was read, so the next read asks the store again.
+    if (!this.#kept.has(key) && drops === this.#drops) this.#keep(key, value, 0);
     return value;
   }
 
@@ -104,9 +108,30 @@ export class CachedAppState implements AppState {
     }
   }
 
+  async dropSettings(prefix: string): Promise<void> {
+    checkSettingKey(prefix);
+    this.#forgetUnder(prefix);
+    try {
+      await this.#store.dropSettings(prefix);
+    } finally {
+      // What was read or written meanwhile may be gone from the store or not: the store says.
+      this.#forgetUnder(prefix);
+    }
+  }
+
   close(): void {
     this.#kept.clear();
     this.#store.close();
+  }
+
+  /**
+   * Forgets every setting in memory under `prefix.`, and has reads on their way not remembered.
+   */
+  #forgetUnder(prefix: string): void {
+    this.#drops += 1;
+    for (const key of [...this.#kept.keys()]) {
+      if (key.startsWith(`${prefix}.`)) this.#kept.delete(key);
+    }
   }
 
   /**

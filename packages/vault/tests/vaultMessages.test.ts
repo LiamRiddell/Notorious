@@ -15,7 +15,7 @@ import {
 import { handleVaultMessage, newId, type VaultReply, VaultWorkerState } from "../module.ts";
 import { failureCode, MAX_RESTORE_ENTRIES, parentsComeFirst } from "../src/vaultMessages.ts";
 import { SchemaError, ThreadIndexError, ThreadMessagesError, TreeError } from "@notorious/model";
-import { DocumentError } from "../src/document.ts";
+import { DocumentError } from "../src/documentManifest.ts";
 
 /**
  * What the worker does with `data` right away: false when the message is not the vault's, the

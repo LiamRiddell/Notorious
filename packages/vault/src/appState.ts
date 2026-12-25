@@ -53,6 +53,11 @@ export interface AppState {
   forgetVault(id: string): Promise<void>;
   getSetting(key: string): Promise<unknown>;
   setSetting(key: string, value: string | number | boolean | null): Promise<void>;
+  /**
+   * Removes every setting whose key goes on from `prefix` with a dot: `lastLooked.va` takes
+   * `lastLooked.va.b1`, and neither `lastLooked.va` itself nor `lastLooked.vab.b1`.
+   */
+  dropSettings(prefix: string): Promise<void>;
   close(): void;
 }
 
@@ -151,6 +156,14 @@ export class MemoryAppState implements AppState {
       this.#settings.set(key, value);
     });
   }
+  dropSettings(prefix: string): Promise<void> {
+    return Promise.try(() => {
+      checkSettingKey(prefix);
+      for (const key of [...this.#settings.keys()]) {
+        if (key.startsWith(`${prefix}.`)) this.#settings.delete(key);
+      }
+    });
+  }
   close(): void {}
 }
 
@@ -198,6 +211,12 @@ export class KvAppState implements AppState {
   async setSetting(key: string, value: string | number | boolean | null): Promise<void> {
     checkSettingKey(key);
     await this.#kv.set(["settings", key], value);
+  }
+  async dropSettings(prefix: string): Promise<void> {
+    checkSettingKey(prefix);
+    // A slash is the character after a dot, so this range is every key that starts `prefix.`.
+    const under = { start: ["settings", `${prefix}.`], end: ["settings", `${prefix}/`] };
+    for await (const entry of this.#kv.list(under)) await this.#kv.delete(entry.key);
   }
   /**
    * Lets the state file go. Closing twice does nothing, so the core and whoever opened the

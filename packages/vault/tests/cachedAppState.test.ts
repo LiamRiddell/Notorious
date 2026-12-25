@@ -62,6 +62,12 @@ class GatedStore implements AppState {
     if (fails) throw new AppStateError("the disk is full");
     await this.inner.setSetting(key, value);
   }
+  async dropSettings(prefix: string): Promise<void> {
+    const fails = this.failWrites;
+    await this.writeGate;
+    if (fails) throw new AppStateError("the disk is full");
+    await this.inner.dropSettings(prefix);
+  }
   close(): void {
     this.inner.close();
   }
@@ -216,4 +222,50 @@ Deno.test("over the state file, a setting survives the app closing", async () =>
   } finally {
     await removeWithRetry(folder);
   }
+});
+
+Deno.test("CachedAppState: dropped settings are gone from memory and store, and others stay", async () => {
+  const store = new GatedStore();
+  const state = new CachedAppState(store);
+  await state.setSetting("lastLooked.va.b1", "one");
+  await state.setSetting("lastLooked.vab.b1", "other vault");
+  await state.dropSettings("lastLooked.va");
+  assertEquals(await state.getSetting("lastLooked.va.b1"), undefined);
+  assertEquals(await store.inner.getSetting("lastLooked.va.b1"), undefined);
+  assertEquals(await state.getSetting("lastLooked.vab.b1"), "other vault");
+});
+
+Deno.test("CachedAppState: a read on its way when settings are dropped is not remembered", async () => {
+  const store = new GatedStore();
+  await store.inner.setSetting("lastLooked.va.b1", "one");
+  const state = new CachedAppState(store);
+  const read = gate();
+  store.readGate = read.shut;
+  const early = state.getSetting("lastLooked.va.b1");
+  await state.dropSettings("lastLooked.va");
+  read.open();
+  assertEquals(await early, "one");
+  assertEquals(await state.getSetting("lastLooked.va.b1"), undefined);
+});
+
+Deno.test("CachedAppState: a read made while the store still drops is not remembered", async () => {
+  const store = new GatedStore();
+  await store.inner.setSetting("lastLooked.va.b1", "one");
+  const state = new CachedAppState(store);
+  const commit = gate();
+  store.writeGate = commit.shut;
+  const dropping = state.dropSettings("lastLooked.va");
+  assertEquals(await state.getSetting("lastLooked.va.b1"), "one");
+  commit.open();
+  await dropping;
+  assertEquals(await state.getSetting("lastLooked.va.b1"), undefined);
+});
+
+Deno.test("CachedAppState: a drop the store fails rejects, and the store's value is still read", async () => {
+  const store = new GatedStore();
+  const state = new CachedAppState(store);
+  await state.setSetting("lastLooked.va.b1", "one");
+  store.failWrites = true;
+  await assertRejects(() => state.dropSettings("lastLooked.va"), AppStateError);
+  assertEquals(await state.getSetting("lastLooked.va.b1"), "one");
 });

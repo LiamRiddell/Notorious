@@ -11,10 +11,6 @@ import { NUMERIC_EDGES, present, PROTOTYPE_WORDS } from "#test-kit";
 import { CONNECTOR_WIDTH, connectorPath } from "@notorious/model/blocks";
 import {
   drawFlowLine,
-  FLOW_OFF,
-  FLOW_ON,
-  FLOW_PERIOD_MS,
-  FLOW_THICKNESS,
   type FlowCanvas,
   type FlowContext,
   flowDash,
@@ -25,6 +21,14 @@ import {
   flows,
   MAX_FLOWING,
 } from "../src/connectorFlow.ts";
+import { FALLBACK_LINE_TOKENS } from "../src/lineTokens.ts";
+
+const {
+  flowOn: FLOW_ON,
+  flowOff: FLOW_OFF,
+  flowThickness: FLOW_THICKNESS,
+  flowPeriodMs: FLOW_PERIOD_MS,
+} = FALLBACK_LINE_TOKENS;
 
 /**
  * A path from one block's right side to another's left side.
@@ -316,7 +320,19 @@ Deno.test("flow layer: a board of no size or a hostile camera still gets a canva
   assertEquals([canvas.width, canvas.height], [1, 1]);
 });
 
-Deno.test("flow offset: the period is the duration-flow token, 900 ms (#1831)", () => {
-  assertEquals(FLOW_PERIOD_MS, DURATION["duration-flow"]);
-  assertEquals(FLOW_PERIOD_MS, 900);
+Deno.test("flow layer: a frame is lit as the tokens it was begun with measure (#1831)", () => {
+  assertEquals(FLOW_PERIOD_MS, DURATION["duration-flow"], "one period is the kit's duration");
+  const context = recordingContext();
+  const layer = new FlowLayer(fakeHost(context).host);
+  const size = { width: 10, height: 10, resolution: 1 };
+  const tokens = { flowOn: 3, flowOff: 1, flowThickness: 0.25, flowPeriodMs: 200 };
+  layer.begin({ x: 0, y: 0, zoom: 1 }, size, tokens);
+  layer.line(samplePath(), { opacity: 1, flow: "backward" }, 2, "#fff", 50);
+  assertEquals(context.dash, [6, 2]);
+  assertEquals(context.lineDashOffset, 2, "a quarter of a period of eight");
+  assertEquals(context.lineWidth, 0.5);
+  // The next frame reads the theme of its own time.
+  layer.begin({ x: 0, y: 0, zoom: 1 }, size);
+  layer.line(samplePath(), { opacity: 1, flow: "backward" }, 2, "#fff", 0);
+  assertEquals(context.dash, [FLOW_ON * 2, FLOW_OFF * 2]);
 });

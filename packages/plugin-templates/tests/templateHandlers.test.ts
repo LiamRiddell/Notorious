@@ -14,6 +14,7 @@ import { assertEquals, assertThrows } from "@std/assert";
 import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
 import { InputError } from "@notorious/commands";
 import { MAX_LOCK_BLOCKS } from "@notorious/protocol";
+import { read } from "@notorious/validation";
 import { type BoardPartHost, PageCommandError, type PluginPort } from "@notorious/app/plugin";
 import { TEMPLATE_HANDLERS } from "../src/templateHandlers.ts";
 import {
@@ -76,7 +77,7 @@ function hostOf(
       request: (command, input, answer) => {
         recorded.requested.push(`${command} ${JSON.stringify(input)}`);
         if (fragment === null) return Promise.reject(new PageCommandError("No such template"));
-        return Promise.resolve(answer.read({ fragment }, "answer"));
+        return Promise.resolve(read(answer, { fragment }, "answer"));
       },
       paste: (pasted) => {
         recorded.pasted.push(pasted);

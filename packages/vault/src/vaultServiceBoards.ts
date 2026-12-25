@@ -403,6 +403,18 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   }
 
   /**
+   * The heads of a loaded board's version on disk, once its pending changes are saved, or null for
+   * a board that is not loaded. A change that comes in during the save may not be among them. They
+   * name only what a crash cannot take back, so a place somebody last looked can be kept as them
+   * (ADR-0719). Rejects when the save fails.
+   */
+  async savedHeads(board: string): Promise<string[] | null> {
+    this.assertBoard(board);
+    await this.flush(board);
+    return this.boards.get(board)?.store.savedHeads() ?? null;
+  }
+
+  /**
    * Saves a board's pending changes and lets it go. A board that cannot be saved is kept, with
    * its changes, so nothing is lost while the disk is full. From the moment it starts the board
    * takes no new batch (the board worker keeps what it sends), and it saves again until nothing

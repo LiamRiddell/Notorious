@@ -7,7 +7,7 @@
  */
 import { InvalidOperationError } from "@notorious/validation/errors";
 import type { VaultRecord } from "@notorious/vault";
-import type { VaultRefusalProblem } from "./vaultThread.ts";
+import type { VaultRefusalProblem } from "./vaultRefusals.ts";
 
 /**
  * Why a recent vault did not open the last time it was tried, as its row shows it.
