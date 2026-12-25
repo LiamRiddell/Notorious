@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { HistoryState } from "@notorious/app/plugin";
 import { HistoryBody, PastBanner } from "../src/historyPanel.tsx";
 import { historyPoints, viewingWords } from "../src/historyView.ts";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const NOON = Date.UTC(2026, 9, 15, 12, 0, 0);
 const THEMES = ["light", "dark"] as const;
@@ -27,7 +28,7 @@ function history(over: Partial<HistoryState> = {}): HistoryState {
         author: { kind: "person", name: "Ada" },
         note: null,
         thread: null,
-        blocks: 1,
+        counts: changedBlocks(1),
       },
       {
         index: 1,
@@ -35,7 +36,7 @@ function history(over: Partial<HistoryState> = {}): HistoryState {
         author: { kind: "agent", name: "Research agent" },
         note: "added 12 notes",
         thread: "t1",
-        blocks: 12,
+        counts: changedBlocks(12),
       },
     ],
     ...over,
@@ -101,7 +102,7 @@ Deno.test("history panel: hundreds of points draw a screenful, each named with i
     author: { kind: "person" as const, name: "Ada" },
     note: null,
     thread: null,
-    blocks: 1,
+    counts: changedBlocks(1),
   }));
   const state = history({ changes, total: 1_300, earlier: 500 });
   const html = renderToStaticMarkup(
@@ -126,7 +127,7 @@ Deno.test("history panel: a writer with a hostile name draws as text on the grap
           author: { kind: "agent", name: "<b onmouseover=x>constructor</b>" },
           note: "__proto__",
           thread: null,
-          blocks: 1,
+          counts: changedBlocks(1),
         }],
       })}
       selected={null}

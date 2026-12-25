@@ -35,7 +35,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 function entry(id: number, board: string): ActivityEntry {
   const author = { kind: "agent" as const, name: "Research" };
-  return { id, board, seq: id, at: id, author, thread: "t", note: null, blocks: [], blockCount: 0 };
+  return {
+    id,
+    board,
+    seq: id,
+    at: id,
+    author,
+    thread: "t",
+    note: null,
+    blocks: [],
+    blockCount: 0,
+    counts: {
+      blocks: { added: 0, changed: 0, removed: 0 },
+      connectors: { added: 0, changed: 0, removed: 0 },
+    },
+  };
 }
 
 /**

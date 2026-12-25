@@ -5,6 +5,7 @@
  */
 import type { InferReadonly } from "@notorious/validation";
 import { ITEM_ID_PATTERN, MAX_NOTE, THREAD_ID_PATTERN } from "./collaboration.ts";
+import { CHANGE_COUNTS } from "./replay.ts";
 import { list, nullable, object, text } from "./schema.ts";
 import { ACTIVITY_AUTHOR, COUNT, ID } from "./coreAppEntries.ts";
 import { THREAD_STATE } from "./coreAppThreads.ts";
@@ -43,6 +44,10 @@ const CHANGE_FIELDS = {
   note: nullable(text({ max: MAX_NOTE })),
   blocks: list(text({ max: 64, pattern: ITEM_ID_PATTERN }), { max: MAX_ACTIVITY_BLOCKS }),
   blockCount: COUNT,
+  /**
+   * How many blocks and connectors it added, changed and removed, as `replay.timeline` counts them.
+   */
+  counts: CHANGE_COUNTS,
 } as const;
 
 /**

@@ -14,6 +14,7 @@ import { useBoardStore } from "../src/store/boardStore.ts";
 import { BoardSidePanel } from "../src/boardPanel.tsx";
 import { Bridge } from "../src/bridge.ts";
 import { fakeCore } from "./fakeCore.ts";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const NOON = Date.UTC(2026, 9, 15, 12, 0, 0);
 const THEMES = ["light", "dark"] as const;
@@ -32,7 +33,7 @@ function activity(over: Partial<ActivityState> = {}): ActivityState {
       thread: "t1",
       note: "added 12 notes",
       blocks: ["n1"],
-      blockCount: 12,
+      counts: changedBlocks(12),
     }],
     ...over,
   };
@@ -132,7 +133,7 @@ Deno.test("activity panel: a writer with a hostile name is text, never markup", 
           thread: "t1",
           note: "<script>alert(1)</script>",
           blocks: [],
-          blockCount: 1,
+          counts: changedBlocks(1),
         }],
       })}
       feed={NO_FEED}
@@ -195,7 +196,7 @@ function many(count: number, name = "Ada"): ActivityState["entries"] {
     thread: null,
     note: `change ${count - at}`,
     blocks: [`n${at}`],
-    blockCount: 1,
+    counts: changedBlocks(1),
   }));
 }
 
@@ -298,7 +299,7 @@ Deno.test("activity panel: a new read of the log draws again only the lines it c
           author: ada,
           at: NOON - at * 1_000,
           blocks: ["b"],
-          blockCount: 1,
+          counts: changedBlocks(1),
           note: null,
           thread: null,
           board: "b",

@@ -437,6 +437,68 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "connectors": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "connectors"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -448,7 +510,8 @@
                 "thread",
                 "note",
                 "blocks",
-                "blockCount"
+                "blockCount",
+                "counts"
               ],
               "additionalProperties": false
             },
@@ -11934,7 +11997,7 @@
       }
     },
     "replay.timeline": {
-      "description": "A page of a replay's timeline: each change's time, author, note, thread and size",
+      "description": "A page of a replay's timeline: each change's time, author, note, thread and what it added, changed and removed",
       "remembered": false,
       "params": {
         "type": "object",
@@ -12101,6 +12164,68 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "connectors": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "connectors"
+                  ],
+                  "additionalProperties": false
+                },
                 "writer": {
                   "anyOf": [
                     {
@@ -12132,7 +12257,8 @@
                 "author",
                 "note",
                 "thread",
-                "blocks"
+                "blocks",
+                "counts"
               ],
               "additionalProperties": false
             },
@@ -12855,6 +12981,68 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "connectors": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "connectors"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -12866,7 +13054,8 @@
                 "thread",
                 "note",
                 "blocks",
-                "blockCount"
+                "blockCount",
+                "counts"
               ],
               "additionalProperties": false
             },
@@ -12979,6 +13168,68 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "blocks": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "connectors": {
+                      "type": "object",
+                      "properties": {
+                        "added": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "changed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "removed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "blocks",
+                    "connectors"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -12990,7 +13241,8 @@
                 "thread",
                 "note",
                 "blocks",
-                "blockCount"
+                "blockCount",
+                "counts"
               ],
               "additionalProperties": false
             },

@@ -74,6 +74,13 @@ export class ValueTrack<T> {
   }
 
   /**
+   * The latest value recorded, or null when there is none or the item was gone.
+   */
+  last(): T | null {
+    return this.#values.at(-1) ?? null;
+  }
+
+  /**
    * Every value it has held, in order, null ones included.
    */
   values(): readonly (T | null)[] {

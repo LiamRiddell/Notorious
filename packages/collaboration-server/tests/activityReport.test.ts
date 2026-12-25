@@ -197,6 +197,10 @@ Deno.test("activity: the report message carries at most its limit, newest kept",
     note: null,
     blocks: [],
     blockCount: 0,
+    counts: {
+      blocks: { added: 0, changed: 0, removed: 0 },
+      connectors: { added: 0, changed: 0, removed: 0 },
+    },
   });
   const many = Array.from({ length: MAX_ACTIVITY_CHANGES + 5 }, (_unused, index) => change(index));
   const message = activityMessage(BOARD, many);

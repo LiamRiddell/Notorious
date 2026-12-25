@@ -24,6 +24,8 @@ import {
   WRITER_NAME_MAX,
   writerOf,
 } from "../src/activityView.ts";
+import type { ChangeCounts } from "@notorious/protocol";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const NOON = Date.UTC(2026, 9, 15, 12, 0, 0);
 const UTC_FORMATS = createFormats("en", { timeZone: "UTC" });
@@ -49,7 +51,7 @@ function entry(id: number, over: Partial<LogEntry> = {}): LogEntry {
     thread: null,
     note: null,
     blocks: [`n${id}`],
-    blockCount: 1,
+    counts: changedBlocks(1),
     ...over,
   };
 }
@@ -66,15 +68,71 @@ Deno.test("activity view: a change reads as the writer, the note and the time", 
   assertEquals(rows[0]?.kind === "day" && rows[0].text, "Today");
 });
 
-Deno.test("activity view: a change with no note says how many blocks it touched", () => {
-  assertEquals(changeText({ note: null, blockCount: 1 }), "changed 1 block");
+Deno.test("activity view: a change with no note says how many blocks it changed", () => {
+  assertEquals(changeText({ note: null, counts: changedBlocks(1) }), "changed 1 block");
   assertEquals(
-    changeText({ note: "  ", blockCount: 2_500 }),
+    changeText({ note: "  ", counts: changedBlocks(2_500) }),
     "changed 2,500 blocks",
   );
   assertEquals(
-    changeText({ note: "x".repeat(500), blockCount: 0 }).length <= 160,
+    changeText({ note: "x".repeat(500), counts: changedBlocks(0) }).length <= 160,
     true,
+  );
+});
+
+/**
+ * Counts with only the numbers named, the rest zero.
+ */
+function counts(
+  blocks: Partial<ChangeCounts["blocks"]>,
+  connectors: Partial<ChangeCounts["connectors"]> = {},
+): ChangeCounts {
+  const none = changedBlocks(0);
+  return {
+    blocks: { ...none.blocks, ...blocks },
+    connectors: { ...none.connectors, ...connectors },
+  };
+}
+
+Deno.test("activity view: a change with no note says what it added, changed and deleted", () => {
+  const cases: [ChangeCounts, string][] = [
+    [counts({ added: 4 }), "added 4 blocks"],
+    [counts({ added: 1 }), "added 1 block"],
+    [counts({ removed: 1 }), "deleted 1 block"],
+    [counts({ removed: 13_000 }), "deleted 13,000 blocks"],
+    [counts({}, { added: 1 }), "added 1 line"],
+    [counts({}, { changed: 2 }), "changed 2 lines"],
+    [counts({ removed: 4 }, { removed: 1 }), "deleted 4 blocks and 1 line"],
+    [counts({ added: 2, changed: 1 }), "added 2 blocks and changed 1 block"],
+    [
+      counts({ added: 2, changed: 1, removed: 3 }),
+      "added 2 blocks, changed 1 block, and deleted 3 blocks",
+    ],
+    [counts({}), "changed the board"],
+  ];
+  for (const [done, said] of cases) assertEquals(changeText({ note: null, counts: done }), said);
+  // What the writer said about a change is said in place of its counts.
+  assertEquals(
+    changeText({ note: "Clear the plan", counts: counts({ removed: 4 }) }),
+    "Clear the plan",
+  );
+});
+
+Deno.test("activity view: a burst adds up what its changes did", () => {
+  const rows = logRows(
+    [
+      entry(3, { counts: counts({ removed: 1 }, { removed: 1 }) }),
+      entry(2, { counts: counts({}, { added: 1 }) }),
+      entry(1, { counts: counts({ added: 4 }) }),
+    ],
+    NOON,
+    true,
+  );
+  const burst = rows[1];
+  assert(burst?.kind === "burst");
+  assertEquals(
+    burst.text,
+    "made 3 changes: added 4 blocks and 1 line and deleted 1 block and 1 line",
   );
 });
 
@@ -93,7 +151,7 @@ Deno.test("activity view: changes by one writer close together are a burst", () 
   const rows = logRows(entries, NOON, true);
   const burst = rows[1];
   assert(burst?.kind === "burst");
-  assertEquals(burst.text, "made 3 changes to 3 blocks");
+  assertEquals(burst.text, "made 3 changes: changed 3 blocks");
   // A click goes to the newest change's blocks first.
   assertEquals(burst.blocks, ["n3", "n2", "n1"]);
   assertEquals(burst.entries.map((one) => one.id), [3, 2, 1]);

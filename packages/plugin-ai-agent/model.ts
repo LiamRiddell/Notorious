@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const AI_AGENT_MODEL: ModelPart = Object.freeze({
   plugin: "aiAgent",
-  release: "0.35.52",
+  release: "0.35.53",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([

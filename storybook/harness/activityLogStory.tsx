@@ -20,6 +20,7 @@ import {
   REFRESH_AFTER_MS,
 } from "../../packages/app/src/boardRecord.ts";
 import type { LogEntry } from "../../packages/app/src/activityView.ts";
+import type { ChangeCounts } from "../../packages/protocol/module.ts";
 import { FollowedActivity, PanelShell } from "../../packages/app/src/boardPanel.tsx";
 import { BoardStory } from "./boardStory.tsx";
 import { MAX_GENERATED_BLOCKS } from "./fixtures/baseBoards.ts";
@@ -48,8 +49,8 @@ const WRITERS: readonly LogEntry["author"][] = [
 ];
 
 /**
- * What the changes say: short, long enough to wrap, shaped like a script, or nothing (the count
- * of blocks is said then).
+ * What the changes say: short, long enough to wrap, shaped like a script, or nothing (what it
+ * added, changed and deleted is said then).
  */
 const NOTES: readonly (string | null)[] = [
   "moved a sticky",
@@ -57,6 +58,29 @@ const NOTES: readonly (string | null)[] = [
   "<script>alert(1)</script>",
   null,
   "added 12 notes",
+];
+
+/**
+ * Counts holding `blocks` and `connectors`, and nothing in what they leave out.
+ */
+export function storyCounts(
+  blocks: Partial<ChangeCounts["blocks"]>,
+  connectors: Partial<ChangeCounts["connectors"]> = {},
+): ChangeCounts {
+  const none = { added: 0, changed: 0, removed: 0 };
+  return { blocks: { ...none, ...blocks }, connectors: { ...none, ...connectors } };
+}
+
+/**
+ * What the changes did, for the rows whose note says nothing: each verb, lines, and neither.
+ */
+const DONE: readonly ChangeCounts[] = [
+  storyCounts({ added: 4 }),
+  storyCounts({}, { added: 1 }),
+  storyCounts({ removed: 4 }, { removed: 1 }),
+  storyCounts({ changed: 12 }),
+  storyCounts({}),
+  storyCounts({ added: 2, changed: 1, removed: 3 }, { added: 1 }),
 ];
 
 /**
@@ -77,7 +101,7 @@ export function storyEntry(id: number, at: number): LogEntry {
     thread: writer?.kind === "agent" ? `t${id % 3}` : null,
     note: NOTES[id % NOTES.length] ?? null,
     blocks: [`block-${id % 50}`],
-    blockCount: 1 + (id % 4),
+    counts: DONE[id % DONE.length] ?? storyCounts({}),
   };
 }
 

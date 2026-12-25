@@ -37,6 +37,10 @@ function change(
     note: null,
     blocks: [`n${seq}`],
     blockCount: 1,
+    counts: {
+      blocks: { added: 0, changed: 1, removed: 0 },
+      connectors: { added: 0, changed: 0, removed: 0 },
+    },
   };
 }
 

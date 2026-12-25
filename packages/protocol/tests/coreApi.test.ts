@@ -354,6 +354,10 @@ const SERVER: CoreServerMessage[] = [
         note: "Lay out the plan",
         blocks: ["n1"],
         blockCount: 1,
+        counts: {
+          blocks: { added: 0, changed: 1, removed: 0 },
+          connectors: { added: 0, changed: 0, removed: 0 },
+        },
       }],
     },
   },
@@ -1054,7 +1058,15 @@ Deno.test("activity: an added entry is read whole, and anything past its limits 
   assert(readCoreServerMessage(withEntry({ author: null, thread: null, note: null })).ok);
   // Markup in a note is text the page shows as text.
   assert(readCoreServerMessage(withEntry({ note: "<img src=x onerror=alert(1)>" })).ok);
+  const none = { added: 0, changed: 0, removed: 0 };
   const refused: Record<string, unknown>[] = [
+    { counts: undefined },
+    { counts: { blocks: none } },
+    { counts: { blocks: { added: 1, changed: 0 }, connectors: none } },
+    { counts: { blocks: { ...none, added: -1 }, connectors: none } },
+    { counts: { blocks: none, connectors: { ...none, removed: 0.5 } } },
+    { counts: { blocks: { ...none, changed: "4" }, connectors: none } },
+    { counts: { blocks: { ...none, moved: 1 }, connectors: none } },
     { blocks: [...blocks, "n-extra"] },
     { thread: "a b" },
     { id: -1 },

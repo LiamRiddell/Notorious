@@ -137,6 +137,11 @@ export async function recordContentWrite(
       note,
       blocks,
       blockCount: blocks.length,
+      // The document was written, and the blocks that show it were there before and still are.
+      counts: {
+        blocks: { added: 0, changed: blocks.length, removed: 0 },
+        connectors: { added: 0, changed: 0, removed: 0 },
+      },
     });
   }
   if (changes.length > 0) parts.record(vault.id, changes);

@@ -17,6 +17,7 @@ import { lockedHint, lockedSkipped } from "../src/lockSelection.ts";
 import { pasteTooLong } from "../src/editing/pasteEditing.ts";
 import { removalMessage } from "../src/editing/removalMessage.ts";
 import { appTranslator, formatsFor, showLanguage } from "../src/language.ts";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const PAGE = { documentElement: { lang: "en", dir: "ltr" } };
 
@@ -40,7 +41,7 @@ function sentences(): string[] {
   return [
     blocksPhrase(1),
     blocksPhrase(12_000),
-    changeText({ note: "", blockCount: 2 }),
+    changeText({ note: "", counts: changedBlocks(2) }),
     emptyActivity(),
     decisionRefusal(undefined, "accept"),
     zoomWords(1.25) ?? "",
@@ -58,7 +59,7 @@ Deno.test("helper messages: English keeps the sentences the helpers always said"
   // Plurals and grouping.
   assertEquals(blocksPhrase(1), "1 block");
   assertEquals(blocksPhrase(12_000), "12,000 blocks");
-  assertEquals(changeText({ note: "", blockCount: 2 }), "changed 2 blocks");
+  assertEquals(changeText({ note: "", counts: changedBlocks(2) }), "changed 2 blocks");
   assertEquals(blocksLine(1), "1 block");
   assertEquals(blocksLine(12_000), "12,000 blocks");
   assertEquals(lockedHint("macos"), "Locked. Press Cmd+Shift+L to unlock");

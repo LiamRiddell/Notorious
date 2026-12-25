@@ -40,6 +40,15 @@ Deno.test("replay tracks: a value track answers any point, null when absent", ()
   assertEquals(track.values(), ["a", null, "c"]);
 });
 
+Deno.test("replay tracks: a value track's last value is null before the first and once gone", () => {
+  const track = new ValueTrack<string>();
+  assertEquals(track.last(), null);
+  track.add(2, "a");
+  assertEquals(track.last(), "a");
+  track.add(5, null);
+  assertEquals(track.last(), null);
+});
+
 Deno.test("replay tracks: a splice turns one text into another, surrogates and all", () => {
   const random = seededRandom(11);
   const pieces = ["a", FACE, "\u0430", "\uD800", "", "x".repeat(50), "<script>", "\n"];

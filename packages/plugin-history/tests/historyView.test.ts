@@ -16,6 +16,7 @@ import {
   viewingWords,
 } from "../src/historyView.ts";
 import type { TimelineChange } from "@notorious/app/plugin";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const NOON = Date.UTC(2026, 9, 15, 12, 0, 0);
 const person = { kind: "person", name: "Ada" } as const;
@@ -43,7 +44,7 @@ function change(
     author: person,
     note: null,
     thread: null,
-    blocks: 1,
+    counts: changedBlocks(1),
     ...over,
   };
 }

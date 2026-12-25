@@ -113,7 +113,7 @@ export function indexOfPoint(id: string): number | null {
  * The words for a change on its row, "moved 40 blocks".
  */
 function wordsOf(change: TimelineChange): string {
-  const words = changeText({ note: change.note, blockCount: change.blocks });
+  const words = changeText({ note: change.note, counts: change.counts });
   // The author a change names is its writer's word; the device that signed it is the ledger's,
   // so the row says which device it was added on (ADR-0404 §4, the security review's S3).
   const device = change.device === undefined || change.device === null

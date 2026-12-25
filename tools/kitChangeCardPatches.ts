@@ -47,7 +47,7 @@ const WORDS_FORM =
         'div',
         {
           ref: box[1],
-          className: 'nui-change-card__words text-small nui-focus-inside',
+          className: 'nui-change-card__words text-small nui-focus',
           'data-held': held ? 'true' : undefined,
           'data-waiting': props.text ? undefined : 'true',
           // Only a text that scrolls is a stop for the keyboard, and then it says which side it is.

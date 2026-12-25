@@ -32,6 +32,7 @@ import {
 } from "@notorious/protocol";
 import { readViews } from "./readViews.ts";
 import { applyBring } from "./bringPlans.ts";
+import { onlyChanged } from "./changeCounts.ts";
 import { changeMessages } from "./changeParts.ts";
 import { gateFloating } from "./floatingGate.ts";
 import { REFUSED_VOTE, stepOf, writeCommitMessage } from "./commitMessage.ts";
@@ -317,6 +318,7 @@ export class BoardActor extends BoardActorChanges {
     const author = { kind: client.peer.kind, name: client.peer.name };
     const thread = client.thread ?? null;
     const step = stepOf(this.openStep, client.peer.session, null, this.internalSeq + 1);
+    // The mark is where the board goes back to when one count is refused.
     const mark = this.board.document.mark();
     try {
       for (const [block, count] of counts) this.board.setVotes(block, count);
@@ -330,7 +332,14 @@ export class BoardActor extends BoardActorChanges {
     this.textLog.append(this.internalSeq, [], client.peer.session, null);
     const changed = [...counts.keys()];
     this.commits.push(commitOf(client.peer.session, id, this.internalSeq, changed, note, []));
-    this.record({ author, thread, note, blocks: changed, at: this.clock.now() });
+    this.record({
+      author,
+      thread,
+      note,
+      blocks: changed,
+      counts: onlyChanged(changed.length),
+      at: this.clock.now(),
+    });
     this.persistNow();
     this.scheduleFlush();
   }

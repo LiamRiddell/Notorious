@@ -24,6 +24,7 @@ import { type BoardTransaction, NO_SEQS } from "./boardTransaction.ts";
 import { keptReplies } from "./keptReplies.ts";
 import { connectorsNamed, leaveOutAbsent, missingConnector } from "./absentItems.ts";
 import { connectorKey } from "./blockWriters.ts";
+import { countsOfEdits, readdedBy } from "./changeCounts.ts";
 import { stepOf, writeCommitMessage } from "./commitMessage.ts";
 import { type Entry, type RecordPlace, WriterHistory } from "./history.ts";
 import {
@@ -295,23 +296,9 @@ export abstract class BoardActorChanges extends BoardActorState {
     // The message names the change's step, so only an open edit session's changes merge.
     const step = stepOf(this.openStep, client.peer.session, group, this.internalSeq + 1);
     const message = writeCommitMessage(author, note, thread, step.step, this.internalRun.link);
-    let inverse: BoardOperation[];
-    try {
-      inverse = applyOperations(
-        this.board,
-        operations,
-        message,
-        { ...author, now, grants: this.internalRun.grants },
-        historyStep !== null,
-      );
-    } catch (error) {
-      if (!(error instanceof OperationError)) throw error;
-      this.tellRefused(refusedFromOperations(operations, error.reason));
-      // A person who pressed undo sent no edits, so the edit's number would mean nothing to them.
-      const reason = historyStep === null ? error.message : stepRefusal(historyStep, error.message);
-      this.refuse(member, refusal(id, error.reason, reason));
-      return null;
-    }
+    const readded = readdedBy(this.board, operations);
+    const inverse = this.applyOrRefuse(member, id, operations, message, now, historyStep);
+    if (inverse === null) return null;
     this.openStep = step.open;
     this.internalSeq++;
     this.textLog.append(this.internalSeq, operations, client.peer.session, undoes);
@@ -326,7 +313,14 @@ export abstract class BoardActorChanges extends BoardActorState {
     // The connectors it drew, changed or removed, with those a removed block took with it (#839).
     this.writers.wrote(connectorsNamed([...operations, ...inverse]).map(connectorKey), writer);
     this.tellConnections(connectionEventsOf(operations, inverse));
-    this.record({ author, thread, note, blocks: withEditedTables(changed, operations), at: now });
+    this.record({
+      author,
+      thread,
+      note,
+      blocks: withEditedTables(changed, operations),
+      counts: countsOfEdits(this.board, operations, inverse, readded),
+      at: now,
+    });
     this.holdMentions(client.peer.session, operations, author, now);
     // The writer is now editing what it changed (a grouped connection closes with its run, so not).
     const edited = changed.filter((block) => this.board.hasBlock(block));
@@ -336,6 +330,37 @@ export abstract class BoardActorChanges extends BoardActorState {
     this.persistNow();
     this.scheduleFlush();
     return { inverse, seq: this.internalSeq, expectations };
+  }
+
+  /**
+   * Applies edits to the board and answers the edits that undo them; or tells the writer why the
+   * board refuses them and answers null.
+   */
+  protected applyOrRefuse(
+    member: Member,
+    id: number,
+    operations: readonly BoardOperation[],
+    message: string,
+    now: number,
+    historyStep: HistoryStep | null,
+  ): BoardOperation[] | null {
+    const { kind, name } = member.client.peer;
+    try {
+      return applyOperations(
+        this.board,
+        operations,
+        message,
+        { kind, name, now, grants: this.internalRun.grants },
+        historyStep !== null,
+      );
+    } catch (error) {
+      if (!(error instanceof OperationError)) throw error;
+      this.tellRefused(refusedFromOperations(operations, error.reason));
+      // A person who pressed undo sent no edits, so the edit's number would mean nothing to them.
+      const reason = historyStep === null ? error.message : stepRefusal(historyStep, error.message);
+      this.refuse(member, refusal(id, error.reason, reason));
+      return null;
+    }
   }
 
   /**

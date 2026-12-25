@@ -228,12 +228,34 @@ const THREAD = text({ max: 64, pattern: THREAD_ID_PATTERN });
 export const REPLAY_THREAD_FILTER = THREAD;
 
 /**
+ * How many blocks or connectors a restore adds, changes and removes.
+ */
+export const RESTORE_COUNTS = object({ added: COUNT, changed: COUNT, removed: COUNT });
+
+/**
+ * How many blocks or connectors a restore adds, changes and removes.
+ */
+export type RestoreCountsView = Infer<typeof RESTORE_COUNTS>;
+
+/**
+ * How many blocks and connectors one change added, changed and removed. An item the change both
+ * added and removed is in none of them, and one it moved is a changed one.
+ */
+export const CHANGE_COUNTS = object({ blocks: RESTORE_COUNTS, connectors: RESTORE_COUNTS });
+
+/**
+ * How many blocks and connectors one change added, changed and removed.
+ */
+export type ChangeCounts = Infer<typeof CHANGE_COUNTS>;
+
+/**
  * One change in a board's history, as the timeline lists it. `time` is when it was made, in ms
  * since the epoch on the writer's clock, 0 when not recorded. `author` is who made it, or null
  * for a change with no author recorded (the board's creation, or a change from an older
  * build). `thread` is the thread it was made in, or null for a change outside any thread (a
  * person's edits, the board's creation, a change from an older build). `blocks` counts the
- * blocks it touched.
+ * blocks it touched, and `counts` says how many blocks and connectors it added, changed and
+ * removed.
  */
 const TIMELINE_ENTRY = object({
   index: COUNT,
@@ -242,6 +264,7 @@ const TIMELINE_ENTRY = object({
   note: nullable(text({ max: MAX_NOTE })),
   thread: nullable(THREAD),
   blocks: COUNT,
+  counts: CHANGE_COUNTS,
   /**
    * The tag of the replica whose peer made the change (ADR-0404 §4), as the history worker reads
    * it from the change's peer id; null for a peer that carries none.
@@ -801,16 +824,6 @@ export const REPLAY_DISCARDED_REPLY = object({
  * How to take a thread's work back off the session's board.
  */
 export type ReplayDiscardedReply = Infer<typeof REPLAY_DISCARDED_REPLY>;
-
-/**
- * How many blocks or connectors a restore adds, changes and removes.
- */
-export const RESTORE_COUNTS = object({ added: COUNT, changed: COUNT, removed: COUNT });
-
-/**
- * How many blocks or connectors a restore adds, changes and removes.
- */
-export type RestoreCountsView = Infer<typeof RESTORE_COUNTS>;
 
 /**
  * How to put the session's board back as it was at one point: the commands to run in order, the

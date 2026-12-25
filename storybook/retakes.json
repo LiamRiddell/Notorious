@@ -2771,5 +2771,33 @@
     ],
     "reason": "New stories, whose first pictures the release took on Windows in both themes",
     "issue": 4378
+  },
+  {
+    "stories": [
+      "kit-change-card--focus"
+    ],
+    "reason": "New story: the focus ring stands around a long text of the change card, off its words and its name; first pictures",
+    "issue": 4440
+  },
+  {
+    "stories": [
+      "kit-change-card--words",
+      "kit-change-card--old-words-late",
+      "kit-change-card--long-text",
+      "kit-change-card--markup-is-words"
+    ],
+    "reason": "Every text of the change card has 4 px of room above it for its focus ring, so a card with two texts is 8 px taller",
+    "issue": 4440
+  },
+  {
+    "stories": [
+      "board-record-panel--activity-decided-elsewhere",
+      "board-record-panel--activity-keyboard",
+      "board-record-panel--activity-long",
+      "board-record-panel--activity-over-board",
+      "board-record-panel--activity-thread"
+    ],
+    "reason": "Activity says what each change added, changed and deleted, in place of one count of blocks. Viewed in both themes",
+    "issue": 4262
   }
 ]

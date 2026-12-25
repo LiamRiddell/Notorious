@@ -435,6 +435,10 @@ Deno.test("search sealing: a worker that stopped is told how every vault keeps i
         note: null,
         blocks: ["s0"],
         blockCount: 1,
+        counts: {
+          blocks: { added: 0, changed: 1, removed: 0 },
+          connectors: { added: 0, changed: 0, removed: 0 },
+        },
       }]);
       await service.idle();
       await new Promise((resolve) => setTimeout(resolve, 20));

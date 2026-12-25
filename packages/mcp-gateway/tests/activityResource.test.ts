@@ -46,6 +46,10 @@ function logged(
     note: options.note ?? null,
     blocks,
     blockCount: blocks.length,
+    counts: {
+      blocks: { added: 0, changed: blocks.length, removed: 0 },
+      connectors: { added: 0, changed: 0, removed: 0 },
+    },
   };
 }
 

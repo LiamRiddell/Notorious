@@ -13,7 +13,7 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const SYNC_MODEL: ModelPart = Object.freeze({
   plugin: "sync",
-  release: "0.35.52",
+  release: "0.35.53",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([], [

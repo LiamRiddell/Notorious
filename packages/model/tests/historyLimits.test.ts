@@ -153,6 +153,10 @@ Deno.test("history limits: a change stamped past 2^53 ms reads as one with no ti
       note: null,
       thread: null,
       blocks: change.blocks.size,
+      counts: {
+        blocks: { added: 0, changed: change.blocks.size, removed: 0 },
+        connectors: { added: 0, changed: change.connectors.size, removed: 0 },
+      },
     })),
   });
   assert(timeline.ok, timeline.ok ? "" : timeline.problem.message);

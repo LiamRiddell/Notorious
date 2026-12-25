@@ -85,6 +85,12 @@ function rowsListed(world: World): string[] {
 }
 
 /**
+ * How far ahead of the clock the board can keep the time of a change, in milliseconds. A move at 23.6
+ * seconds is kept as 24.
+ */
+const KEPT_TO_MS = 500;
+
+/**
  * Adds to `steps` the board, its point, and what the agent alone changed after it.
  */
 function agentChangedSteps(steps: StepTable<World>): void {
@@ -158,6 +164,9 @@ function othersChangedSteps(steps: StepTable<World>): void {
         { command: "board.block.move", input },
         THIRD,
       );
+      // The board keeps the time of a change to the nearest second, so her move can be kept up to half a
+      // second ahead of the clock. Sam's point is a later one by more than that.
+      await new Promise((done) => setTimeout(done, KEPT_TO_MS));
       // The point is Sam's later one, so the move came before it and had not reached it.
       for (const x of [10, 20, 30]) {
         await world.sets([{ command: "board.block.move", input: { id: FIRST, x, y: 0 } }]);

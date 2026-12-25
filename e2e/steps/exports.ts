@@ -50,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * What the agent's last answer holds: its words, and its fields when it has some.
  */
-function answerOf(world: World): { said: string; fields: Record<string, unknown> } {
+export function answerOf(world: World): { said: string; fields: Record<string, unknown> } {
   const result: unknown = JSON.parse(world.agentAnswer.text);
   const parts = isRecord(result) && Array.isArray(result["content"]) ? result["content"] : [];
   const said = parts.filter(isRecord).map((part) => String(part["text"] ?? "")).join("\n");

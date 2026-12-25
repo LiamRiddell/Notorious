@@ -40,6 +40,10 @@ function change(blocks: string[], count = blocks.length): ActivityChange {
     note: null,
     blocks,
     blockCount: count,
+    counts: {
+      blocks: { added: 0, changed: count, removed: 0 },
+      connectors: { added: 0, changed: 0, removed: 0 },
+    },
   };
 }
 

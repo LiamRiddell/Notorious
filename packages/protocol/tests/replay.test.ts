@@ -83,7 +83,18 @@ const REPLIES: ReplayReply[] = [
     session: "r1",
     total: 3,
     entries: [
-      { index: 0, time: 0, author: null, note: null, thread: null, blocks: 0 },
+      {
+        index: 0,
+        time: 0,
+        author: null,
+        note: null,
+        thread: null,
+        blocks: 0,
+        counts: {
+          blocks: { added: 0, changed: 0, removed: 0 },
+          connectors: { added: 0, changed: 0, removed: 0 },
+        },
+      },
       {
         index: 1,
         time: 1000,
@@ -91,6 +102,10 @@ const REPLIES: ReplayReply[] = [
         note: "add",
         thread: null,
         blocks: 1,
+        counts: {
+          blocks: { added: 0, changed: 1, removed: 0 },
+          connectors: { added: 0, changed: 0, removed: 0 },
+        },
       },
       {
         index: 2,
@@ -99,6 +114,10 @@ const REPLIES: ReplayReply[] = [
         note: "tidy",
         thread: "t-agent_1",
         blocks: 3,
+        counts: {
+          blocks: { added: 0, changed: 3, removed: 0 },
+          connectors: { added: 0, changed: 0, removed: 0 },
+        },
       },
     ],
   },

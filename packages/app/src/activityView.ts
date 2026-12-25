@@ -16,7 +16,7 @@
  *   THREADS --> PANEL
  * ```
  */
-import type { THREAD_STATES } from "@notorious/protocol";
+import type { ChangeCounts, THREAD_STATES } from "@notorious/protocol";
 import { plainText } from "./boardMirror.ts";
 import { formatsFor, translate } from "./language.ts";
 
@@ -39,7 +39,7 @@ export interface LogEntry {
   readonly thread: string | null;
   readonly note: string | null;
   readonly blocks: readonly string[];
-  readonly blockCount: number;
+  readonly counts: ChangeCounts;
 }
 
 /**
@@ -202,15 +202,60 @@ export function blocksPhrase(count: number): string {
 }
 
 /**
- * What one change says after its writer's name: its note, cleaned, else the count of blocks it
- * touched.
+ * Several phrases as one, "added 4 blocks and deleted 1 block" in English. One phrase is itself:
+ * a formatter is made each time one is asked for, and most changes do one thing.
  */
-export function changeText(
-  entry: Pick<LogEntry, "note" | "blockCount">,
-): string {
+function joined(phrases: readonly string[]): string {
+  return phrases.length === 1 ? phrases[0] ?? "" : formatsFor().list(phrases);
+}
+
+/**
+ * What a change did, "added 2 blocks and deleted 1 line": what it added, then changed, then
+ * deleted, leaving out what it did not do. A change that reached no block and no line, such as a
+ * new background, changed the board.
+ */
+export function countsText(counts: ChangeCounts): string {
+  const { blocks, connectors } = counts;
+  const done = [
+    { key: "act.added", blocks: blocks.added, lines: connectors.added },
+    { key: "act.changed", blocks: blocks.changed, lines: connectors.changed },
+    { key: "act.deleted", blocks: blocks.removed, lines: connectors.removed },
+  ] as const;
+  const phrases = done.flatMap((one) => {
+    const things = [
+      ...(one.blocks > 0 ? [blocksPhrase(one.blocks)] : []),
+      ...(one.lines > 0 ? [translate("act.lines", { n: one.lines })] : []),
+    ];
+    return things.length === 0 ? [] : [translate(one.key, { things: joined(things) })];
+  });
+  return phrases.length === 0 ? translate("act.changedBoard") : joined(phrases);
+}
+
+/**
+ * The counts of several changes added up.
+ */
+function countsOf(entries: readonly LogEntry[]): ChangeCounts {
+  const blocks = { added: 0, changed: 0, removed: 0 };
+  const connectors = { added: 0, changed: 0, removed: 0 };
+  for (const { counts } of entries) {
+    blocks.added += counts.blocks.added;
+    blocks.changed += counts.blocks.changed;
+    blocks.removed += counts.blocks.removed;
+    connectors.added += counts.connectors.added;
+    connectors.changed += counts.connectors.changed;
+    connectors.removed += counts.connectors.removed;
+  }
+  return { blocks, connectors };
+}
+
+/**
+ * What one change says after its writer's name: its note, cleaned, else what it added, changed
+ * and deleted.
+ */
+export function changeText(entry: Pick<LogEntry, "note" | "counts">): string {
   const note = plainText(entry.note, 160);
   if (note !== "") return note;
-  return translate("act.changed", { blocks: blocksPhrase(entry.blockCount) });
+  return countsText(entry.counts);
 }
 
 /**
@@ -301,7 +346,7 @@ function blocksOf(newestFirst: readonly LogEntry[]): string[] {
 }
 
 /**
- * One group as a row: a change, or a burst saying how many changes and blocks it holds. Its
+ * One group as a row: a change, or a burst saying how many changes it holds and what they did. Its
  * words, times, entries and blocks are worked out when they are first read, so a log of 10,000
  * entries is grouped without writing a time for any row the panel never draws (#1446); a class,
  * whose getters live once on its prototype, is made far faster than an object with getters of
@@ -330,8 +375,8 @@ class EntryRow {
   get text(): string {
     const first = this.#group[0];
     if (this.kind === "change" && first !== undefined) return changeText(first);
-    const total = this.#group.reduce((sum, entry) => sum + entry.blockCount, 0);
-    return translate("act.burst", { n: this.#group.length, blocks: blocksPhrase(total) });
+    const what = countsText(countsOf(this.#group));
+    return translate("act.burst", { n: this.#group.length, what });
   }
 
   /**

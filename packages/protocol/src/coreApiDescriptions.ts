@@ -86,7 +86,7 @@ export const CORE_METHOD_DESCRIPTIONS: Readonly<Record<CoreMethodName, string>> 
   "replay.open": "Open a replay of a board's history, on a copy that live editing never waits on",
   "replay.seek": "Move a replay's playhead; the frame arrives on its replay topic",
   "replay.timeline":
-    "A page of a replay's timeline: each change's time, author, note, thread and size",
+    "A page of a replay's timeline: each change's time, author, note, thread and what it added, changed and removed",
   "replay.compare": "How a board differs between two points of a replay",
   "replay.close": "Close a replay; closing one that is not open does nothing",
   "content.window.open":

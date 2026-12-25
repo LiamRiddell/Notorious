@@ -16,6 +16,7 @@ import {
   standingsWithHeld,
 } from "../src/boardRecord.ts";
 import type { LogEntry } from "../src/activityView.ts";
+import { changedBlocks } from "./changedBlocks.ts";
 import { fakeCore, settle } from "./fakeCore.ts";
 
 const BOARD = "01JB8Q00000000000000000BRD";
@@ -35,6 +36,7 @@ function entry(id: number) {
     note: null,
     blocks: ["n1"],
     blockCount: 1,
+    counts: changedBlocks(1),
   };
 }
 
@@ -42,7 +44,7 @@ function entry(id: number) {
  * Entry `id` as the log reads it.
  */
 function held(id: number): LogEntry {
-  const { seq: _seq, ...rest } = entry(id);
+  const { seq: _seq, blockCount: _blockCount, ...rest } = entry(id);
   return rest;
 }
 

@@ -5,6 +5,7 @@
  * boardRecord.ts) is the page's, as the change log it reads is the core's; the history plugin
  * draws what it reads as the History panel's lane graph (`@notorious/plugin-history`, ADR-0378).
  */
+import type { ChangeCounts } from "@notorious/protocol";
 
 /**
  * One change of the timeline, as `replay.timeline` lists it.
@@ -17,7 +18,10 @@ export interface TimelineChange {
     | null;
   readonly note: string | null;
   readonly thread: string | null;
-  readonly blocks: number;
+  /**
+   * How many blocks and lines it added, changed and removed.
+   */
+  readonly counts: ChangeCounts;
   /**
    * The name the vault's ledger gives the device that signed the change, or null when the core
    * named none: authorship is the device's word (ADR-0404 §4).

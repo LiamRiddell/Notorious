@@ -404,7 +404,7 @@ function logEntryOf(entry: ActivityEntry): LogEntry {
     thread: entry.thread,
     note: entry.note,
     blocks: entry.blocks,
-    blockCount: entry.blockCount,
+    counts: entry.counts,
   };
 }
 

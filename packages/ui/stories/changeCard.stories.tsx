@@ -14,9 +14,11 @@ import {
   expectTrue,
 } from "../../../storybook/harness/assertions.ts";
 import { waitUntil } from "../../../storybook/harness/editSteps.ts";
+import { fitsWithin, grownBy, shadowLayers } from "../../../storybook/harness/ringGeometry.ts";
 import { withReducedMotion } from "../../../storybook/harness/storyMotion.ts";
 import type { PlayContext, Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts";
 import { type ChangeCardProps, Nui } from "../kit.ts";
+import { ringDrawn } from "./kitRing.ts";
 
 /**
  * Which scene a story draws.
@@ -258,6 +260,70 @@ export const LongText: Story<CardArgs> = {
       box.scrollTop = box.scrollHeight;
       expectEqual(box.scrollTop, 200 * 20 - 6 * 20, "scrolled to the last line");
       box.scrollTop = 0;
+    });
+  },
+};
+
+/**
+ * Checks that the ring around `box` is the kit's one outer ring, and that it stands clear of the
+ * side's name, of the side below and of the card's edge. An outer ring never lies on the words of
+ * the box it stands around.
+ */
+function expectRingClear(card: HTMLElement, box: HTMLElement, where: string): void {
+  const style = getComputedStyle(box);
+  const probe = document.createElement("span");
+  probe.style.color = "var(--ring)";
+  probe.style.width = "calc(var(--focus-ring-gap) + var(--focus-ring-width))";
+  probe.style.position = "absolute";
+  card.append(probe);
+  const { color, width } = getComputedStyle(probe);
+  probe.remove();
+  expectTrue(ringDrawn(shadowLayers(style.boxShadow), color, false), `${where}: one outer ring`);
+  expectTrue(Number.parseFloat(style.outlineOffset) >= 0, `${where}: nothing drawn on the words`);
+  const ring = grownBy(box.getBoundingClientRect(), Number.parseFloat(width));
+  const [above, below] = [...card.querySelectorAll(".nui-change-card__side-name")]
+    .map((name) => name.getBoundingClientRect());
+  const top = expectDefined(above, "the name above").bottom;
+  const bottom = expectDefined(below, "the name below").top;
+  const { left, right } = card.getBoundingClientRect();
+  expectTrue(
+    fitsWithin(ring, { left, right, top, bottom }),
+    `${where}: the ring from ${ring.top} to ${ring.bottom} between ${top} and ${bottom}`,
+  );
+}
+
+/**
+ * The keyboard on a text of two hundred lines: its ring stands whole around it, off its words and
+ * off the names, wherever the text is scrolled to, and neither the text nor the card moves (#4440).
+ */
+export const Focus: Story<CardArgs> = {
+  name: "The ring stands around a long text",
+  args: { scene: "long" },
+  play: async ({ canvasElement }: Play) => {
+    await withReducedMotion(async () => {
+      await waitUntil(() => cardsIn(canvasElement).length === 2, "the cards");
+      const card = expectDefined(cardsIn(canvasElement)[1], "the card");
+      const box = wordsOf(card, "before");
+      await waitUntil(() => box.tabIndex === 0, "the long text a stop for the keyboard");
+      const resting = [placeOf(card), placeOf(box)];
+      box.focus({ focusVisible: true });
+      await waitUntil(() => getComputedStyle(box).boxShadow !== "none", "the ring");
+      const end = box.scrollHeight - box.clientHeight;
+      // Partway stops with a line half cut, where an inside ring would cross whole words.
+      for (const [where, to] of [["the start", 0], ["partway", 1947], ["the end", end]] as const) {
+        box.scrollTop = to;
+        expectEqual(box.scrollTop, to, `scrolled to ${where}`);
+        expectRingClear(card, box, where);
+      }
+      box.scrollTop = 0;
+      expectSameList([placeOf(card), placeOf(box)], resting, "the card and the text did not move");
+      const name = expectDefined(box.previousElementSibling ?? undefined, "the name");
+      expectEqual(
+        box.getBoundingClientRect().left + box.clientLeft +
+          Number.parseFloat(getComputedStyle(box).paddingLeft),
+        name.getBoundingClientRect().left,
+        "the text in line with its name",
+      );
     });
   },
 };

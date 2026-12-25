@@ -29,6 +29,7 @@ import type { TextFormat } from "@notorious/model/blocks";
 import type {
   AuthorFilter,
   BlockView,
+  ChangeCounts,
   ConnectorTarget,
   ConnectorView,
   Layer,
@@ -36,6 +37,7 @@ import type {
   Tag,
   TimelineEntry,
 } from "@notorious/protocol";
+import { countItem, noCounts } from "./changeCounts.ts";
 import { type CommitAuthorship, readCommitGroup, readCommitMessage } from "./commitMessage.ts";
 import { FormatTrack, PLAIN } from "./formatTrack.ts";
 import { lastAtOrBefore, TextTrack, ValueTrack } from "./replayTracks.ts";
@@ -64,6 +66,10 @@ interface Point extends CommitAuthorship {
   readonly connectors: readonly string[];
   readonly tags: readonly string[];
   readonly layers: readonly string[];
+  /**
+   * How many blocks and connectors the change added, changed and removed.
+   */
+  readonly counts: ChangeCounts;
 }
 
 /**
@@ -170,8 +176,11 @@ export class ReplayIndex {
     // Each track gets this change's value, and the frame and connector indexes learn who named whom.
     const index = this.#points.length;
     this.#settled = null;
+    const counts = noCounts();
     for (const [id, fields] of change.blocks) {
-      this.#trackOf(this.#blocks, id).add(index, fields);
+      const track = this.#trackOf(this.#blocks, id);
+      countItem(counts.blocks, track.last() !== null, fields !== null);
+      track.add(index, fields);
       if (fields?.parent !== null && fields?.parent !== undefined) {
         addTo(this.#children, fields.parent, id);
       }
@@ -183,7 +192,9 @@ export class ReplayIndex {
       this.#addFormat(id, index, change.formats?.get(id));
     }
     for (const [id, fields] of change.connectors) {
-      this.#trackOf(this.#connectors, id).add(index, fields);
+      const track = this.#trackOf(this.#connectors, id);
+      countItem(counts.connectors, track.last() !== null, fields !== null);
+      track.add(index, fields);
       if (fields === null) continue;
       for (const end of [fields.from, fields.to]) {
         if (typeof end === "string") addTo(this.#attached, end, id);
@@ -202,6 +213,7 @@ export class ReplayIndex {
       connectors: [...change.connectors.keys()],
       tags: [...(change.tags?.keys() ?? [])],
       layers: [...(change.layers?.keys() ?? [])],
+      counts,
     });
     this.#latestTime.push(Math.max(this.#latestTime.at(-1) ?? 0, change.time));
   }
@@ -279,6 +291,7 @@ export class ReplayIndex {
         note: point.note,
         thread: point.thread,
         blocks: point.blocks.length,
+        counts: point.counts,
         writer: point.writer,
       });
     }

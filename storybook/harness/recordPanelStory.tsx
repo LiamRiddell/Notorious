@@ -18,7 +18,12 @@ import { ActivityBody, PanelShell } from "../../packages/app/src/boardPanel.tsx"
 import { HistoryBody, PastBanner } from "../../packages/plugin-history/src/historyPanel.tsx";
 import type { ActivityState, HistoryState } from "../../packages/app/src/boardRecord.ts";
 import type { PageCall } from "../../packages/app/src/toolSlots.ts";
-import { ActivityOverBoardStory, LONG_LOG, LongActivity } from "./activityLogStory.tsx";
+import {
+  ActivityOverBoardStory,
+  LONG_LOG,
+  LongActivity,
+  storyCounts,
+} from "./activityLogStory.tsx";
 
 /**
  * The states the story draws.
@@ -72,7 +77,7 @@ function activityState(over: Partial<ActivityState> = {}): ActivityState {
         thread: null,
         note: "renamed the frame",
         blocks: ["f1"],
-        blockCount: 1,
+        counts: storyCounts({ changed: 1 }),
       },
       {
         id: 3,
@@ -82,7 +87,7 @@ function activityState(over: Partial<ActivityState> = {}): ActivityState {
         thread: "t1",
         note: null,
         blocks: ["n3"],
-        blockCount: 12,
+        counts: storyCounts({ changed: 12 }),
       },
       {
         id: 2,
@@ -92,7 +97,7 @@ function activityState(over: Partial<ActivityState> = {}): ActivityState {
         thread: "t1",
         note: null,
         blocks: ["n2"],
-        blockCount: 28,
+        counts: storyCounts({ changed: 28 }),
       },
       {
         id: 1,
@@ -102,7 +107,7 @@ function activityState(over: Partial<ActivityState> = {}): ActivityState {
         thread: null,
         note: "added a sticky",
         blocks: ["s1"],
-        blockCount: 1,
+        counts: storyCounts({ changed: 1 }),
       },
     ],
     ...over,
@@ -127,7 +132,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         author: ada,
         note: "added a sticky",
         thread: null,
-        blocks: 1,
+        counts: storyCounts({ changed: 1 }),
         // Signed on another device: the row says which (ADR-0404 §4).
         device: "Ada's phone",
       },
@@ -137,7 +142,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         author: research,
         note: "added 12 notes",
         thread: "t1",
-        blocks: 12,
+        counts: storyCounts({ changed: 12 }),
       },
       {
         index: 2,
@@ -145,7 +150,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         author: research,
         note: "moved 28 blocks",
         thread: "t1",
-        blocks: 28,
+        counts: storyCounts({ changed: 28 }),
       },
       {
         index: 3,
@@ -153,7 +158,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         author: ada,
         note: "renamed the frame",
         thread: null,
-        blocks: 1,
+        counts: storyCounts({ changed: 1 }),
         device: "Ada's laptop",
       },
     ],
@@ -171,7 +176,7 @@ function manyChanges(): HistoryState["changes"] {
     author: { kind: "person" as const, name: "Ada" },
     note: null,
     thread: null,
-    blocks: 1,
+    counts: storyCounts({ changed: 1 }),
   }));
 }
 
@@ -238,7 +243,7 @@ function Body(props: { readonly state: RecordPanelState }): ReactNode {
               thread: "t1",
               note: "<script>alert(1)</script>",
               blocks: [],
-              blockCount: 3,
+              counts: storyCounts({ changed: 3 }),
             }],
           })}
           feed={feed}
@@ -301,7 +306,7 @@ function Body(props: { readonly state: RecordPanelState }): ReactNode {
               author: { kind: "agent", name: HOSTILE },
               note: "__proto__",
               thread: null,
-              blocks: 1,
+              counts: storyCounts({ changed: 1 }),
             }],
           })}
           selected={null}

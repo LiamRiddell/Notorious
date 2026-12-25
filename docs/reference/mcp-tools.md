@@ -8326,7 +8326,7 @@ latest unless you name a message to read before.
 ### `activity_read`
 
 Read the activity log: Reads what changed on the boards you may use, newest first, with who changed
-it and in which thread.
+it, in which thread, and how many blocks and connectors each change added, changed and removed.
 
 | Field    | Required | Value                                                                                                                             |
 | -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |

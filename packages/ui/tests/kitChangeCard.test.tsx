@@ -8,6 +8,8 @@ import { assertEquals } from "@std/assert";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { type ChangeCardProps, Nui } from "../kit.ts";
+import { CHANGE_CARD_WORDS_CSS } from "../src/kitChangeCard.ts";
+import { focusRing } from "../src/kitFocus.ts";
 import { PROTOTYPE_WORDS } from "#test-kit";
 
 /**
@@ -148,7 +150,7 @@ Deno.test("change card, sum form: a note and actions written as one string", () 
 function side(kind: "before" | "after", name: string, drawn: string, waiting = false): string {
   return `<div class="nui-change-card__side" data-kind="${kind}">` +
     `<div class="nui-change-card__side-name text-caption">${name}</div>` +
-    '<div class="nui-change-card__words text-small nui-focus-inside"' +
+    '<div class="nui-change-card__words text-small nui-focus"' +
     `${waiting ? ' data-held="true" data-waiting="true"' : ""}>${drawn}</div></div>`;
 }
 
@@ -170,6 +172,15 @@ function sides(...drawn: readonly string[]): string {
 }
 
 const ON_ITS_WAY = "The old text is on its way";
+
+Deno.test("change card, words form: every text has the room its focus ring takes above it", () => {
+  const rules = CHANGE_CARD_WORDS_CSS.split("\n");
+  const rule = rules.filter((each) => each.startsWith(":root .nui-change-card__words {"));
+  assertEquals(rule.length, 1);
+  const room = /[{;] margin-top: ([^;]+);/.exec(rule[0] ?? "")?.[1] ?? "no room";
+  // The same reach as the outer ring's own, so the two can never drift apart.
+  assertEquals(focusRing("var(--card)").includes(`0 0 0 ${room} var(--ring)`), true, room);
+});
 
 Deno.test("change card, words form: each side is drawn as plain text under its own name", () => {
   assertEquals(

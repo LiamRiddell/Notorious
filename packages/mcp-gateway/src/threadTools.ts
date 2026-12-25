@@ -160,7 +160,8 @@ export function threadTools(): Tool[] {
       name: THREAD_TOOLS.activity,
       title: "Read the activity log",
       description: "Reads what changed on the boards you may use, newest first, with who " +
-        "changed it and in which thread.",
+        "changed it, in which thread, and how many blocks and connectors each change added, " +
+        "changed and removed.",
       inputSchema: ACTIVITY.json,
       annotations: { readOnlyHint: true },
     },

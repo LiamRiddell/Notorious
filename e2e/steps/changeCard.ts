@@ -1,10 +1,11 @@
 /**
  * @module
- * The steps of the scenarios about the card of one change and the mark of a removed block (#4329).
+ * The steps of the scenarios about the card of one change and the mark of a removed block (#4329,
+ * #4440).
  */
 import { assert, assertEquals } from "@std/assert";
 import { eventually, present } from "#test-kit";
-import { type Box, ChangeCardHands, type SeenLine } from "../hands/changeCard.ts";
+import { type Box, ChangeCardHands, type RingSeen, type SeenLine } from "../hands/changeCard.ts";
 import { numberAt, type StepTable, textAt } from "../runner/steps.ts";
 import { firstSeen } from "../runner/watch.ts";
 import type { World } from "../runner/world.ts";
@@ -28,6 +29,11 @@ const MORE_THAN_FITS = 20;
  * The fewest dashes along an edge of a sticky's place for it to look dashed.
  */
 const FEWEST_DASHES = 6;
+
+/**
+ * The least of an edge a side of a focus ring covers, as its corners are round.
+ */
+const WHOLE_SIDE = 0.75;
 
 /**
  * The card's box as it was before something that must not change it.
@@ -115,6 +121,7 @@ export function changeCardSteps(steps: StepTable<World>): void {
   );
   lateSteps(steps);
   longSteps(steps);
+  keyboardSteps(steps);
   markSteps(steps);
 }
 
@@ -175,6 +182,59 @@ function longSteps(steps: StepTable<World>): void {
       await keepsBox(world);
     },
   );
+}
+
+/**
+ * Adds the steps of a long text read with the keyboard (#4440).
+ */
+function keyboardSteps(steps: StepTable<World>): void {
+  steps.defineStep("a change card whose old text has {int} lines", async (world, args) => {
+    await world.makeVault();
+    await world.hands(ChangeCardHands).showsCard({
+      before: lines(numberAt(args, 0)),
+      after: NEW_TEXT,
+    });
+  });
+  steps.defineStep("a person moves the keyboard to the old text", async (world) => {
+    await seenWith(world, dayLine(1));
+    await world.hands(ChangeCardHands).tabsToText();
+  });
+  steps.defineStep("a focus ring stands around the old text", async (world) => {
+    assertEquals(await world.hands(ChangeCardHands).focusedName(), "Before");
+    const { sides } = await ringSeen(world);
+    assert(sides.every((side) => side >= WHOLE_SIDE), `the ring's sides are ${sides.join(", ")}`);
+  });
+  steps.defineStep("the ring crosses none of its words", async (world) => {
+    const hands = world.hands(ChangeCardHands);
+    await clearOfWords(world, "at the start");
+    // The words pass under the ring's edges as they scroll, so it is looked at partway too.
+    await hands.presses("PageDown");
+    await eventually(
+      async () => !wordsOf(await hands.linesSeen()).includes(dayLine(1)),
+      "the text partway",
+    );
+    await clearOfWords(world, "partway");
+    await hands.presses("End");
+    await seenWith(world, dayLine(200));
+    await clearOfWords(world, "at the end");
+  });
+}
+
+/**
+ * The focus ring of the old text, once the text is still.
+ */
+function ringSeen(world: World): Promise<RingSeen> {
+  return eventually(() => world.hands(ChangeCardHands).ringOf("Before"), "a still text");
+}
+
+/**
+ * Checks that the old text has its whole ring and that no letter is under it. `where` says how far
+ * the text is scrolled.
+ */
+async function clearOfWords(world: World, where: string): Promise<void> {
+  const { sides, crossed } = await ringSeen(world);
+  assert(sides.every((side) => side >= WHOLE_SIDE), `${where}, the ring is ${sides.join(", ")}`);
+  assertEquals(crossed, 0, `pixels of letters under the ring ${where}`);
 }
 
 /**

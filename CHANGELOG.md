@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.53 (2026-12-25)
+
+### Fixed
+
+- History and the activity log now say whether a change added, changed or deleted blocks, and count lines too. Before, every change read as "changed", so a deletion looked the same as an addition.
+
 ## 0.35.52 (2026-12-25)
 
 ### Fixed

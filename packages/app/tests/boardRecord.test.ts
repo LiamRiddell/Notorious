@@ -9,6 +9,7 @@ import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
 import { Bridge, BridgeError } from "../src/bridge.ts";
 import { ActivityFeed, HistoryReader, reasonOf, REFRESH_AFTER_MS } from "../src/boardRecord.ts";
 import { type FakeCore, fakeCore, settle } from "./fakeCore.ts";
+import { changedBlocks } from "./changedBlocks.ts";
 
 const BOARD = "01JB8Q00000000000000000BRD";
 const OTHER = "01JB8Q00000000000000000OTH";
@@ -25,6 +26,7 @@ function entry(id: number, over: Record<string, unknown> = {}) {
     note: null,
     blocks: ["n1"],
     blockCount: 1,
+    counts: changedBlocks(1),
     ...over,
   };
 }
@@ -82,6 +84,7 @@ function script(
             note: null,
             thread: null,
             blocks: 1,
+            counts: changedBlocks(1),
           })),
         });
       default:
