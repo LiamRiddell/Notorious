@@ -15,6 +15,7 @@ import {
   chipsByPointer,
   chipsFollowTheSelection,
   draftSurvivesEveryShape,
+  keyboardRing,
   limitsAndNotes,
   ninthPinIsRefused,
   overflowMenu,
@@ -45,6 +46,11 @@ export default meta;
 export const ChipsAtRest: Story<ChatStoryArgs> = {
   name: "The panel at rest with its chips",
   play: chipsAtRest,
+};
+
+export const KeyboardRing: Story<ChatStoryArgs> = {
+  name: "The keyboard in the field draws the one ring round the card",
+  play: keyboardRing,
 };
 
 export const ChipsFollowTheSelection: Story<ChatStoryArgs> = {

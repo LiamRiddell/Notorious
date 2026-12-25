@@ -20,6 +20,7 @@ import {
 import { checkJson, dictionary, number, object } from "@notorious/validation";
 import { checkTypeFloor, typeFloorIsChecked } from "./typeFloor.ts";
 import { checkDesign, planned } from "./designPlan.ts";
+import { checkControlStates, readShippedSheet } from "./controlStates.ts";
 import { checkTimerCleanup, timerCleanupIsChecked } from "./timerCleanup.ts";
 import { designSourceIsChecked } from "./designSource.ts";
 import { checkTypeRamp, typeRampIsChecked } from "./typeRamp.ts";
@@ -196,6 +197,7 @@ export async function checkRepository(root: string): Promise<Violation[]> {
     if (timerCleanupIsChecked(path)) out.push(...planned(checkTimerCleanup(path, source)));
   }
   out.push(...staleEntries(oversized, sized));
+  out.push(...checkControlStates(await readShippedSheet(root)));
   out.push(...staleHandMade(handMade, partsRead));
   return out;
 }

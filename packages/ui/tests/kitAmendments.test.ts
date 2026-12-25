@@ -133,6 +133,17 @@ Deno.test("kit amendments: every inset focus ring and focus halo of the kit's sh
   );
 });
 
+Deno.test("kit amendments: every outer ring the kit draws with no gap is replaced", () => {
+  const gapless = /(?<!inset )0 0 0 var\(--focus-ring-width\) var\(--ring\)/;
+  const flat = kit.filter((rule) =>
+    !rule.within.includes("forced-colors") && gapless.test(rule.body) &&
+    rule.selectors.some((selector) => selector.includes("focus"))
+  );
+  assert(flat.length >= 1, "the kit draws a list row's ring with no gap");
+  const missing = flat.flatMap((rule) => rule.selectors).filter((selector) => !amended(selector));
+  assertEquals(missing, [], "each is drawn as the one outer ring");
+});
+
 Deno.test("kit amendments: every disabled control takes opacity-disabled in place of 0.5", () => {
   const dimmed = kit.filter((rule) =>
     rule.selectors.some((selector) => selector.includes("disabled")) &&

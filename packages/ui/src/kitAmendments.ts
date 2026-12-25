@@ -120,6 +120,8 @@ export const FLYOUT_CSS: string = [
   ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) { --nui-flyout-grid: calc(var(--swatch-sticky) * 2 + var(--space-2) + var(--space-1) + var(--flyout-padding) * 2); }',
   ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) .nui-tool-flyout__row { justify-content: center; border-radius: var(--radius-md); background: var(--secondary); }',
   ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) .nui-tool-flyout__row:hover { background: var(--accent); }',
+  // Said here as well as in the pressed table, whose rule is weaker than the hover above.
+  ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) .nui-tool-flyout__row:is(:active, [data-key-press="true"]) { background: var(--accent-pressed); }',
   ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) .nui-tool-flyout__row-icon { display: none; }',
   ':root .nui-tool-flyout:has(.nui-tool-flyout__swatch-cell[data-cols="2"]) .nui-tool-flyout__row-label.text-body { font-size: var(--text-body-medium-size); line-height: var(--text-body-medium-line); font-weight: 600; }',
   ":root .nui-tool-flyout__swatches { grid-template-columns: repeat(3, var(--swatch-sticky)); gap: var(--space-2); }",
@@ -334,12 +336,15 @@ export const VISUAL_PASS_CSS: string = [
  * labels of the rows a person reads down (sidebar rows, list rows, the board switcher's and the
  * command palette's) are
  * `text-small` 14/20 at weight 400 where the kit draws `text-body-medium` 15/20 at 500, and a
- * primary button's label is 14/20 at 600 in the kit's pill. Titles (a notice's, a toast's) keep
- * their weight; 500 stays for a label that names a group.
+ * primary button's label is 14/20 at 600 in the kit's pill. Every button in a dialog's or a side
+ * sheet's footer is set as the primary one is, so the row reads as one (ADR-0692). Titles (a
+ * notice's, a toast's) keep their weight; 500 stays for a label that names a group.
  */
 export const CHROME_TYPE_CSS: string = [
   ":root :is(.nui-sidebar-item__label, .nui-list-row__title, .nui-board-switcher-list__name, .nui-command-palette__label).text-body-medium { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 400; }",
   ':root .nui-button[data-variant="default"]:is(.text-body-medium, .text-label) { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }',
+  // A rule of its own: the website keeps a rule only when its pages use every class it names.
+  ":root :is(.nui-dialog__footer, .nui-sheet__actions) .nui-button:is(.text-body-medium, .text-label) { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }",
 ].join("\n");
 
 /**

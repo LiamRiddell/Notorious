@@ -4,7 +4,7 @@
  * Tests of the website build (tools/site/build.ts): the template language, the release and
  * settings files, and the built pages in `site/`, whose links are all followed.
  */
-import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertFalse, assertStringIncludes, assertThrows } from "@std/assert";
 import { dirname, fromFileUrl, join } from "@std/path";
 import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
 import { check, read } from "@notorious/validation";
@@ -401,6 +401,14 @@ Deno.test("site: no page says one platform is the only one tested, and the teste
   ) {
     assert(download.includes(fact), fact);
   }
+});
+
+Deno.test("site: a primary button's label is set as the app sets it", async () => {
+  const css = (await buildSiteFiles(siteFolder)).get("assets/kit/components.css") ?? "";
+  assertStringIncludes(
+    css,
+    ':root .nui-button[data-variant="default"]:is(.text-body-medium, .text-label) {\n  font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600;',
+  );
 });
 
 Deno.test("site: the built pages are up to date with their sources", async () => {

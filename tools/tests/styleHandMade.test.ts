@@ -6,7 +6,7 @@
  * Ordinary, boundary and hostile values.
  */
 import { assert, assertEquals } from "@std/assert";
-import { join } from "@std/path";
+import { dirname, join } from "@std/path";
 import { PATH_ESCAPES, PROTOTYPE_WORDS, TEXT_EDGES } from "#test-kit";
 import {
   checkHandMade,
@@ -15,6 +15,7 @@ import {
   nuiPartsAreChecked,
   staleHandMade,
 } from "../style/handMade.ts";
+import { KIT_SHEET } from "../style/controlStates.ts";
 import { checkRepository, readHandMade, REPOSITORY_ROOT } from "../style/main.ts";
 
 const PLUGIN_FILE = "packages/plugin-layers/src/layersPanel.tsx";
@@ -190,6 +191,9 @@ Deno.test("Someone makes a control by hand", async () => {
       join(root, PLUGIN_FILE),
       'export const Row = () => <button type="button">Hide</button>;\n',
     );
+    // The style check reads the kit's sheet too, and refuses a repository without one.
+    await Deno.mkdir(join(root, dirname(KIT_SHEET)), { recursive: true });
+    await Deno.copyFile(join(REPOSITORY_ROOT, KIT_SHEET), join(root, KIT_SHEET));
     // When the style check runs.
     const found = (await checkRepository(root)).filter((one) => one.rule === "nui-parts");
     // Then it is refused, and the message names the Nui part to use or how to add one.

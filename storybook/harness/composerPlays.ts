@@ -54,6 +54,37 @@ function chip(context: Context, id: string): HTMLElement | null {
 }
 
 /**
+ * The keyboard in the field draws the kit's one ring round the card, 2 pixels wide after a gap of 2,
+ * and the field draws none of its own (#4181). A button in the card draws its own ring, so the card
+ * draws none for it.
+ */
+export async function keyboardRing(context: Context): Promise<void> {
+  expectTrue(await settledIn(context, "floating"), "the chat floats");
+  const card = context.canvasElement.querySelector<HTMLElement>("[data-chat-composer]");
+  const area = field(context);
+  expectTrue(card !== null && area !== null, "the chat has a composer");
+  const probe = context.canvasElement.ownerDocument.createElement("span");
+  probe.style.color = "var(--ring)";
+  context.canvasElement.append(probe);
+  const ring = getComputedStyle(probe).color;
+  probe.remove();
+  const drawn = () => {
+    const style = getComputedStyle(card);
+    return `${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset} ${style.outlineColor}`;
+  };
+  area.focus({ focusVisible: true });
+  await until(() => drawn() === `solid 2px 2px ${ring}`);
+  expectEqual(drawn(), `solid 2px 2px ${ring}`, "the card's ring");
+  expectEqual(getComputedStyle(area).outlineStyle, "none", "the field draws no ring of its own");
+  const button = card.querySelector<HTMLButtonElement>("button:not(:disabled)");
+  expectTrue(button !== null, "the card has a button");
+  button.focus({ focusVisible: true });
+  await until(() => getComputedStyle(card).outlineStyle === "none");
+  expectEqual(getComputedStyle(card).outlineStyle, "none", "the card draws no ring for a button");
+  area.focus({ focusVisible: true });
+}
+
+/**
  * The body button of a chip.
  */
 function body(from: HTMLElement | null): HTMLButtonElement | null {

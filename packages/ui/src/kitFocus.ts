@@ -6,9 +6,10 @@
  * still draws elsewhere: the inset 2px ring (the title bar, tabs, segmented controls, the icon
  * picker, the caption buttons, the find field), the selection halo as focus (fields, the Ask bar,
  * the prompt box, the context toolbar's field, a tone swatch) and the inset ring on a chosen list
- * option, where a row's highlight is the focus, as in a menu. In a row that scrolls (the icon
- * picker's grid, the title bar's tabs) the ring of a cell at the row's edge is cut where the row
- * clips; the cells inside show it whole in the gap between them, and the layout never moves for it.
+ * option, where a row's highlight is the focus, as in a menu. They also give a list row's ring its
+ * gap, which the kit leaves out. In a row that scrolls (the icon picker's grid, the title bar's
+ * tabs) the ring of a cell at the row's edge is cut where the row clips; the cells inside show it
+ * whole in the gap between them, and the layout never moves for it.
  */
 
 /**
@@ -21,7 +22,8 @@ export function focusRing(ground: string, color = "var(--ring)"): string {
 }
 
 /**
- * Controls drawn on a card, a popover or the floating material whose ring the kit draws inset.
+ * Controls drawn on a card, a popover or the floating material whose ring the kit draws inset, and
+ * the list row, whose ring it draws outside with no gap.
  */
 export const INSET_RING_CONTROLS: readonly string[] = Object.freeze([
   ".nui-segmented-control__item[data-variant]:focus-visible",
@@ -30,6 +32,7 @@ export const INSET_RING_CONTROLS: readonly string[] = Object.freeze([
   '.nui-tabs__tab[data-variant="pill"][data-state="active"]:focus-visible',
   ".nui-icon-picker__cell:focus-visible",
   '.nui-icon-picker__cell[data-state="checked"]:focus-visible',
+  ".nui-list-row__hit:focus-visible::after",
 ]);
 
 /**
@@ -152,6 +155,9 @@ ${raise(INVALID_FIELDS)} { box-shadow: ${focusRing("var(--card)", "var(--danger)
   box-shadow: var(--shadow-float), ${focusRing("var(--card)")};
 }
 ${raise(ROW_FOCUS)} { box-shadow: none; }
+:root .nui-list-row[data-surface="ground"] .nui-list-row__hit:focus-visible::after {
+  box-shadow: ${focusRing("var(--background)")};
+}
 :root .nui-tone-picker__swatch:focus-visible { box-shadow: ${focusRing("var(--card)")}; }
 :root .nui-tone-picker__swatch[data-state="checked"]:focus-visible {
   box-shadow: var(--nui-tone-ring),

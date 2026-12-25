@@ -16,7 +16,10 @@ themes, and fast.
   in the app: say which value you need and why in the pull request, and a maintainer adds it to the token
   file.
 - **Every interactive part has every state:** default, hover, pressed, focus, disabled, and loading,
-  empty or error where they apply.
+  empty or error where they apply. A new class a person can press needs a hover rule, a held rule in
+  `packages/ui/src/kitPressed.ts` and a focus story in `Kit/States`, or an entry in
+  `packages/ui/src/kitStatesOwed.ts` that says which part answers for it. `deno task style` and a test fail
+  without them (the control states check).
 - **Every surface that appears has an enter and an exit,** and motion follows the app's one motion policy,
   including the reduce motion setting.
 - **Anything on the board that is about a block holds its size on screen at every zoom.**

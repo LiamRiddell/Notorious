@@ -9,6 +9,9 @@
  * A control is pressed while the pointer holds it (`:active`), or while Enter or Space holds it
  * (`data-key-press="true"`, which `markKeyPresses` sets, since a browser shows no `:active` for a
  * key, #1808); a story sets the same attribute to show a press.
+ *
+ * The `control-states` rule of `deno task style` compares these tables with the sheet the app
+ * ships, so a new control without a row here fails by name (ADR-0692).
  */
 import { GLASS_HOVER_CSS } from "./kitGlassHover.ts";
 
@@ -33,12 +36,15 @@ export const CARD_PRESSES: readonly (readonly [string, string])[] = Object.freez
   ['.nui-list-row[data-interactive="true"]:not([data-selected="true"])', "background"],
   ['.nui-select__option:not([data-state="checked"])', "background"],
   [
-    '.nui-segmented-control__item[data-variant="pill"]:not([data-state="active"]):not([data-unavailable="true"])',
+    '.nui-segmented-control__item:not(:disabled)[data-variant="pill"]:not([data-state="active"]):not([data-unavailable="true"])',
     "background",
   ],
-  ['.nui-tabs__tab:not([data-state="active"])', "background"],
+  ['.nui-tabs__tab:not([data-state="active"]):not(:disabled)', "background"],
   ['.nui-icon-picker__cell:not([data-state="checked"])', "background"],
   ['.nui-tool-flyout__swatch-cell:not([data-current="true"])', "background"],
+  ['.nui-tool-flyout__row:not([data-current="true"])', "background"],
+  ['.nui-tool-flyout__tile:not([data-current="true"])', "background"],
+  [".nui-select:not(:disabled)", "background"],
   ['.nui-board-switcher-list__row:not([data-current="true"])', "background"],
   // A radio not chosen shows a press in its circle's fill, as hover shows its edge (#3609).
   ['.nui-radio-group__radio:not([data-state="checked"])', "background"],
@@ -57,8 +63,11 @@ export const GROUND_PRESSES: readonly (readonly [string, string])[] = Object.fre
   [".nui-title-search .nui-search-trigger", "--nui-button-bg"],
   [".nui-title-bar__tab", "--nui-tab-bg"],
   [".nui-title-bar__tab", "--nui-tab-fill"],
-  [".nui-sidebar-item", "background"],
-  ['.nui-segmented-control__item[data-variant="nav"]:not([data-unavailable="true"])', "background"],
+  ['.nui-sidebar-item:not([data-disabled="true"])', "background"],
+  [
+    '.nui-segmented-control__item:not(:disabled)[data-variant="nav"]:not([data-unavailable="true"])',
+    "background",
+  ],
   [".nui-breadcrumb__link", "background"],
   [
     '.nui-list-row[data-interactive="true"][data-surface="ground"]:not([data-selected="true"])',
@@ -79,6 +88,8 @@ export const SELECTED_PRESSES: readonly (readonly [string, string])[] = Object.f
   ['.nui-select__option[data-state="checked"]', "background"],
   ['.nui-icon-picker__cell[data-state="checked"]', "background"],
   ['.nui-tool-flyout__swatch-cell[data-current="true"]', "background"],
+  ['.nui-tool-flyout__row[data-current="true"]', "background"],
+  ['.nui-tool-flyout__tile[data-current="true"]', "background"],
   ['.nui-board-switcher-list__row[data-current="true"]', "background"],
 ]);
 
@@ -108,10 +119,18 @@ function fills(presses: readonly (readonly [string, string])[], fill: string): s
 }
 
 /**
- * The pressed fills and scales, the swatch hover, the scale dropped under reduced motion and the
- * glass button's hover.
+ * A select's trigger fills under the pointer as an outline button does. The kit moves its edge
+ * alone, which is one step of gray on a one pixel line (#4181).
  */
-export const PRESSED_CSS = `${fills(CARD_PRESSES, "var(--accent-pressed)")}
+const SELECT_HOVER_CSS = `:root .nui-select:hover:not(:disabled) { background: var(--accent); }
+:root .nui-select { transition-property: background-color, border-color, box-shadow; }`;
+
+/**
+ * The select's hover, the pressed fills and scales, the swatch hover, the scale dropped under
+ * reduced motion and the glass button's hover.
+ */
+export const PRESSED_CSS = `${SELECT_HOVER_CSS}
+${fills(CARD_PRESSES, "var(--accent-pressed)")}
 ${fills(GROUND_PRESSES, "var(--accent-on-ground-pressed)")}
 ${fills(SELECTED_PRESSES, "var(--selection-soft-pressed)")}
 ${SCALED_PRESSES.map((selector) => `:root ${selector}`).join(",\n")} {

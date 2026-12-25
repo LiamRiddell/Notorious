@@ -5,7 +5,7 @@
  * whether a press also scales it. Not a story file of its own; kitStates.stories.tsx draws these.
  */
 import type { ReactNode } from "react";
-import { Nui } from "../kit.ts";
+import { Nui, type NuiFlyoutSection } from "../kit.ts";
 import { nothing } from "./kitPlay.ts";
 
 /**
@@ -25,7 +25,7 @@ export interface StatePart {
  * A button of `variant`, with an icon and a label.
  */
 const button = (variant: "ghost" | "outline" | "default", surface?: "ground") => () => (
-  <Nui.Button variant={variant} surface={surface} icon="download" onClick={nothing}>
+  <Nui.Button variant={variant} surface={surface ?? "panel"} icon="download" onClick={nothing}>
     Export board
   </Nui.Button>
 );
@@ -49,6 +49,58 @@ const tools = () => (
     <Nui.ToolbarButton icon="mouse-pointer-2" label="Select" kbd="V" active />
     <Nui.ToolbarButton icon="notepad-text" label="Note" kbd="D" />
   </Nui.Toolbar>
+);
+
+/**
+ * A flyout of `sections` with the row, tile or color `value` chosen, as the rail opens one.
+ */
+const flyout = (sections: NuiFlyoutSection[], value: string) => () => (
+  <Nui.ToolFlyout
+    sections={sections}
+    value={value}
+    label="Tool choices"
+    anchor={{ left: 64, top: 64, right: 104, bottom: 104 }}
+    autoFocus={false}
+    onSelect={nothing}
+    onClose={nothing}
+  />
+);
+
+/**
+ * The Sticky note tool's flyout: its colors two to a row, then a row that rests on a fill of its own.
+ */
+const stickyFlyout = flyout([
+  ...Nui.ToolFlyout.presets.sticky().map((section) => ({ ...section, cols: 2 })),
+  { kind: "list", items: [{ id: "bulk", label: "Bulk add" }] },
+], "yellow");
+
+/**
+ * A dialog with two buttons, drawn alone, the primary last as the app orders them.
+ */
+const dialog = () => (
+  <Nui.Dialog
+    open
+    scrim={false}
+    autoFocus={false}
+    title="Export Trip budget"
+    description="The board is saved to Documents."
+    actions={[{ label: "Cancel", variant: "ghost" }, { label: "Export", variant: "default" }]}
+    onAction={nothing}
+    onClose={nothing}
+  />
+);
+
+/**
+ * A side sheet with two buttons, drawn alone. The primary is the last of the row (#1281).
+ */
+const sheet = () => (
+  <Nui.Sheet
+    scrim={false}
+    title="What's new in 0.12.0"
+    actions={[{ label: "All releases", variant: "outline" }, { label: "Done", variant: "default" }]}
+    onAction={nothing}
+    onClose={nothing}
+  />
 );
 
 /**
@@ -123,6 +175,68 @@ export const STATE_PARTS: Readonly<Record<string, StatePart>> = {
     control: ".nui-sidebar-item",
     pressed: "accent-on-ground-pressed",
   },
+  FlyoutRow: {
+    draw: flyout(Nui.ToolFlyout.presets.shapes(), "oval"),
+    control: ".nui-tool-flyout__row:not([data-current='true'])",
+    pressed: "accent-pressed",
+  },
+  CurrentFlyoutRow: {
+    draw: flyout(Nui.ToolFlyout.presets.shapes(), "oval"),
+    control: ".nui-tool-flyout__row[data-current='true']",
+    pressed: "selection-soft-pressed",
+  },
+  FlyoutTile: {
+    draw: flyout(Nui.ToolFlyout.presets.frame(), ""),
+    control: ".nui-tool-flyout__tile",
+    pressed: "accent-pressed",
+  },
+  StickyFlyoutRow: {
+    draw: stickyFlyout,
+    control: ".nui-tool-flyout__row",
+    pressed: "accent-pressed",
+  },
+  SelectTrigger: {
+    draw: () => (
+      <Nui.Select
+        label="Format"
+        value="Markdown"
+        options={["Markdown", "PDF", "PNG"]}
+        onValueChange={nothing}
+      />
+    ),
+    control: ".nui-select",
+    pressed: "accent-pressed",
+  },
+  DialogFooter: {
+    draw: dialog,
+    control: ".nui-dialog__footer .nui-button",
+    pressed: "accent-pressed",
+    scales: true,
+  },
+  SheetFooter: {
+    draw: sheet,
+    control: ".nui-sheet__actions .nui-button",
+    scales: true,
+  },
+  SidePanelButton: {
+    draw: () => (
+      <Nui.SidePanel
+        variant="floating"
+        view="activity"
+        views="activity|history"
+        heading="Activity"
+        resizable={false}
+        label="Board record"
+        onViewChange={nothing}
+        onHide={nothing}
+      >
+        <p className="m-0">Research agent moved 3 blocks.</p>
+      </Nui.SidePanel>
+    ),
+    control: ".nui-side-panel .nui-button",
+    pressed: "accent-pressed",
+    scales: true,
+  },
   Segment: {
     draw: () => (
       <Nui.SegmentedControl
@@ -161,11 +275,11 @@ export const STATE_PARTS: Readonly<Record<string, StatePart>> = {
   },
   Checkbox: {
     draw: () => <Nui.Checkbox label="Remember for this agent" onCheckedChange={nothing} />,
-    control: "[role='checkbox']",
+    control: ".nui-checkbox__box",
   },
   Switch: {
     draw: () => <Nui.Switch checked={false} onCheckedChange={nothing}>Reduce motion</Nui.Switch>,
-    control: "[role='switch']",
+    control: ".nui-switch",
   },
   Input: {
     draw: () => (
@@ -178,7 +292,7 @@ export const STATE_PARTS: Readonly<Record<string, StatePart>> = {
   },
   Textarea: {
     draw: () => <Nui.Textarea rows={3} defaultValue="Three boats" aria-label="Alt text" />,
-    control: "textarea",
+    control: ".nui-textarea",
   },
   CopyField: {
     draw: () => (

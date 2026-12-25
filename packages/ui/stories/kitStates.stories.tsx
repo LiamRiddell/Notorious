@@ -9,7 +9,7 @@
  * import only their own package and the harness (ADR-0020).
  */
 import type { ReactNode } from "react";
-import { expectDefined, expectTrue } from "../../../storybook/harness/assertions.ts";
+import { expectDefined, expectEqual, expectTrue } from "../../../storybook/harness/assertions.ts";
 import type { PlayContext, Story, StoryMeta } from "../../../storybook/harness/storyTypes.ts";
 import { waitFor } from "./kitPlay.ts";
 import { hasInsideRing, ringDrawn } from "./kitRing.ts";
@@ -112,7 +112,8 @@ const layers = (shadow: string): string[] =>
   shadow.split(/,(?![^(]*\))/).map((part) => part.trim());
 
 /**
- * Focuses the part's control from the keyboard and checks its ring is the one outer ring.
+ * Every control shows the one focus ring: focuses the part's control from the keyboard and checks its
+ * ring is the one outer ring, 2 pixels wide after a gap of 2 (#4181).
  */
 async function checkFocus(
   root: HTMLElement,
@@ -197,6 +198,55 @@ async function checkToggle(root: HTMLElement, hovered: boolean): Promise<void> {
 }
 
 /**
+ * Checks both buttons in the footer of the part `name` are set in one size, line height and weight
+ * (#4181).
+ */
+function checkFooterType(root: HTMLElement, name: string): void {
+  const set = [...root.ownerDocument.querySelectorAll(partNamed(name).control)]
+    .map((button) => getComputedStyle(button))
+    .map((style) => `${style.fontSize}/${style.lineHeight} ${style.fontWeight}`);
+  expectTrue(set.length === 2, `the footer has two buttons, and ${set.length} were found`);
+  expectTrue(
+    set.every((one) => one === "14px/20px 600"),
+    `both labels are 14px/20px 600, and they are ${set.join(" and ")}`,
+  );
+}
+
+/**
+ * Turns the part's control off, checks it is dimmed to `opacity-disabled`, and checks a press held on
+ * it changes neither its fill nor its scale (design specification 2.1.7, #4181).
+ */
+async function checkDisabled(root: HTMLElement, name: string): Promise<void> {
+  const part = partNamed(name);
+  const control = find(root, part.control);
+  // A form control is off by its own attribute; a row and a field's box say so in `data-disabled`.
+  const dimmed = part.ring === undefined ? control : find(root, part.ring);
+  const mark = dimmed.matches("button, textarea") && name !== "SidebarRow"
+    ? "disabled"
+    : "data-disabled";
+  const look = () => {
+    const style = getComputedStyle(dimmed);
+    return `${style.backgroundColor} ${style.scale}`;
+  };
+  const token = getComputedStyle(root).getPropertyValue("--opacity-disabled").trim();
+  dimmed.setAttribute(mark, "true");
+  try {
+    await waitFor(
+      () => Number(getComputedStyle(dimmed).opacity) === Number(token),
+      `${name} is dimmed to ${token} while it is off`,
+    );
+    const rest = look();
+    control.setAttribute("data-key-press", "true");
+    // Longer than the fade of a fill, so a press that did answer is seen.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expectEqual(look(), rest, `${name} does not answer a press while it is off`);
+  } finally {
+    control.removeAttribute("data-key-press");
+    dimmed.removeAttribute(mark);
+  }
+}
+
+/**
  * The pressed story of the part named `name`.
  */
 function pressed(name: string, reduced = false): Story<StateArgs> {
@@ -204,6 +254,17 @@ function pressed(name: string, reduced = false): Story<StateArgs> {
     name: reduced ? `${name}, pressed, reduced motion` : `${name}, pressed`,
     args: { part: name },
     play: (context: PlayContext<StateArgs>) => checkPressed(context.canvasElement, name, reduced),
+  };
+}
+
+/**
+ * The disabled story of the part named `name`.
+ */
+function disabled(name: string): Story<StateArgs> {
+  return {
+    name: `${name}, disabled`,
+    args: { part: name },
+    play: (context: PlayContext<StateArgs>) => checkDisabled(context.canvasElement, name),
   };
 }
 
@@ -289,10 +350,47 @@ export const ToolPressedReducedMotion = pressed("Tool", true);
 export const ToolFocus = focused("Tool");
 export const ArmedToolPressed = pressed("ArmedTool");
 export const ArmedToolPressedReducedMotion = pressed("ArmedTool", true);
+export const ArmedToolFocus = focused("ArmedTool");
 export const MenuRowPressed = pressed("MenuRow");
 export const SidebarRowPressed = pressed("SidebarRow");
 export const SidebarRowFocus = focused("SidebarRow");
 export const CurrentSidebarRowPressed = pressed("CurrentSidebarRow");
+export const CurrentSidebarRowFocus = focused("CurrentSidebarRow");
+export const FlyoutRowPressed = pressed("FlyoutRow");
+export const FlyoutRowFocus = focused("FlyoutRow");
+export const CurrentFlyoutRowPressed = pressed("CurrentFlyoutRow");
+export const CurrentFlyoutRowFocus = focused("CurrentFlyoutRow");
+export const FlyoutTilePressed = pressed("FlyoutTile");
+export const FlyoutTileFocus = focused("FlyoutTile");
+export const StickyFlyoutRowPressed = pressed("StickyFlyoutRow");
+export const StickyFlyoutRowFocus = focused("StickyFlyoutRow");
+export const SelectTriggerPressed = pressed("SelectTrigger");
+export const SelectTriggerFocus = focused("SelectTrigger");
+export const DialogFooterPressed = pressed("DialogFooter");
+export const DialogFooterPressedReducedMotion = pressed("DialogFooter", true);
+export const DialogFooterFocus = focused("DialogFooter");
+export const DialogFooterType: Story<StateArgs> = {
+  name: "A dialog footer is set in one style",
+  args: { part: "DialogFooter" },
+  play: (context: PlayContext<StateArgs>) => {
+    checkFooterType(context.canvasElement, "DialogFooter");
+    return Promise.resolve();
+  },
+};
+export const SheetFooterPressed = pressed("SheetFooter");
+export const SheetFooterPressedReducedMotion = pressed("SheetFooter", true);
+export const SheetFooterFocus = focused("SheetFooter");
+export const SheetFooterType: Story<StateArgs> = {
+  name: "A side sheet footer is set in one style",
+  args: { part: "SheetFooter" },
+  play: (context: PlayContext<StateArgs>) => {
+    checkFooterType(context.canvasElement, "SheetFooter");
+    return Promise.resolve();
+  },
+};
+export const SidePanelButtonPressed = pressed("SidePanelButton");
+export const SidePanelButtonPressedReducedMotion = pressed("SidePanelButton", true);
+export const SidePanelButtonFocus = focused("SidePanelButton");
 export const SegmentPressed = pressed("Segment");
 export const SegmentFocus = focused("Segment");
 export const TabPressed = pressed("Tab");
@@ -309,3 +407,11 @@ export const InputFocus = focused("Input");
 export const TextareaFocus = focused("Textarea");
 export const CopyFieldFocus = focused("CopyField");
 export const CaptionButtonFocus = focused("CaptionButton");
+export const InputDisabled = disabled("Input");
+export const TextareaDisabled = disabled("Textarea");
+export const SelectTriggerDisabled = disabled("SelectTrigger");
+export const SwitchDisabled = disabled("Switch");
+export const CheckboxDisabled = disabled("Checkbox");
+export const SegmentDisabled = disabled("Segment");
+export const TabDisabled = disabled("Tab");
+export const SidebarRowDisabled = disabled("SidebarRow");

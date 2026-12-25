@@ -11,7 +11,7 @@ import { ArgumentError } from "@notorious/validation/errors";
  * The checks, in the order a full run makes them. Each is one thing a person does on a board,
  * driven on the real page.
  */
-export const CHECK_NAMES = ["sticky", "export", "undo"] as const;
+export const CHECK_NAMES = ["sticky", "export", "undo", "control-states", "dialog-footer"] as const;
 
 /**
  * One of the checks.

@@ -60,6 +60,7 @@ export type RuleName =
   | "token-opacity"
   | "token-scale"
   | "file-size"
+  | "control-states"
   | "nui-parts";
 
 /**

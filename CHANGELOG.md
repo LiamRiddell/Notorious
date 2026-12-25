@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.59 (2026-12-25)
+
+### Fixed
+
+- Tool menu rows and dropdowns now show when you press them. The two buttons at the bottom of a dialog match, and the ring around the chat box stands clear of its edge while you type.
+
 ## 0.35.58 (2026-12-25)
 
 ### Fixed

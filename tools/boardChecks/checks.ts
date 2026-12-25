@@ -4,8 +4,10 @@
  * what must be on screen afterwards. A sticky made with the Sticky note tool takes typing and opens
  * its editor from Enter, F2 and a double press (#3856); each Export as row of the Board menu opens
  * the export dialog on its own format (#3855); and the tool rail's Undo is the person's own, so it
- * leaves an agent turn alone and the turn's own Undo takes the turn (#3857, ADR-0653). Each check
- * opens a fresh demo vault, and one that fails keeps a picture of the page.
+ * leaves an agent turn alone and the turn's own Undo takes the turn (#3857, ADR-0653). A flyout row,
+ * a select, a menu row and a sidebar row each answer the pointer and the press, and a dialog's footer
+ * is one type (#4181, ADR-0692). Each check opens a fresh demo vault, and one that fails keeps a
+ * picture of the page.
  *
  * ```mermaid
  * flowchart LR
@@ -28,6 +30,13 @@ import {
   type ShotRun,
   wait,
 } from "../launchMedia/shotKit.ts";
+import {
+  controlFaults,
+  CONTROLS,
+  footerFault,
+  footerLabels,
+  opensExportDialog,
+} from "./controlStates.ts";
 import type { CheckName } from "./options.ts";
 
 /**
@@ -296,8 +305,38 @@ async function checkUndo(page: MediaPage): Promise<CheckResult> {
 }
 
 /**
- * Opens the page a check works on: the sprint board for the sticky and the export, the hero board
- * with the chat docked for the undo.
+ * Every control answers hover and press: each one's fill changes under the pointer, and its fill or
+ * its scale changes again while the button is held, in both themes (#4181, ADR-0692).
+ */
+async function checkControlStates(page: MediaPage): Promise<CheckResult> {
+  const faults = await controlFaults(page);
+  if (faults.length > 0) return fail("control-states", faults.join("; "));
+  return {
+    name: "control-states",
+    ok: true,
+    detail: `${CONTROLS.join(", ")}: each answered hover and press in both themes`,
+  };
+}
+
+/**
+ * A dialog footer is set in one style: the export dialog's buttons share one size, line height and
+ * weight (#4181, ADR-0692).
+ */
+async function checkDialogFooter(page: MediaPage): Promise<CheckResult> {
+  await opensExportDialog(page);
+  const labels = await footerLabels(page);
+  const fault = footerFault(labels);
+  if (fault !== null) return fail("dialog-footer", fault);
+  return {
+    name: "dialog-footer",
+    ok: true,
+    detail: `${labels.map(({ label }) => label).join(" and ")} are both ${labels[0]?.type}`,
+  };
+}
+
+/**
+ * Opens the page a check works on: the hero board with the chat docked for the undo, the sprint
+ * board for every other.
  */
 async function openFor(name: CheckName, run: ShotRun): Promise<Opened> {
   if (name !== "undo") {
@@ -317,6 +356,8 @@ const CHECKS: Readonly<Record<CheckName, (page: MediaPage) => Promise<CheckResul
   sticky: checkSticky,
   export: checkExport,
   undo: checkUndo,
+  "control-states": checkControlStates,
+  "dialog-footer": checkDialogFooter,
 };
 
 /**

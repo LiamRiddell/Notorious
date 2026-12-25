@@ -126,11 +126,13 @@ const REFUSAL_WORDS: Readonly<Record<SendRefusal, WordId | null>> = Object.freez
 });
 
 /**
- * The card's classes: the kit's focus ring and edge when the keyboard is anywhere inside.
+ * The card's classes: the kit's one focus ring, a gap off the card, while the caret is in its field
+ * (#4181). A button in the card draws its own ring, so the card draws none for it.
  */
 const CARD_CLASSES =
-  "focus-within:border-[var(--border-strong)] focus-within:ring-[length:var(--focus-ring-width)] " +
-  "focus-within:ring-selection";
+  "has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-[var(--ring)] " +
+  "has-[textarea:focus-visible]:outline-[length:var(--focus-ring-width)] " +
+  "has-[textarea:focus-visible]:outline-offset-[var(--focus-ring-gap)]";
 
 /**
  * The field's style: a single line in the bar, and in the other shapes as many lines as the text

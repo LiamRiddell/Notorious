@@ -24,9 +24,17 @@ export function hasInsideRing(name: string): boolean {
 }
 
 /**
- * Whether one of `layers` (the parts of a computed `box-shadow`) is a ring of color `ring`, inset
- * when `inside` is true and outer when it is false.
+ * Whether `layers` (the parts of a computed `box-shadow`) draw the one ring in color `ring`, inset
+ * when `inside` is true and outer when it is false: a gap 2 pixels wide (`focus-ring-gap`), then a
+ * ring that reaches 4, so 2 pixels of it show (`focus-ring-width`). A ring of another size, or one
+ * with no gap, reads as not drawn, and so does a ring with a second layer of its color beside it.
  */
 export function ringDrawn(layers: readonly string[], ring: string, inside: boolean): boolean {
-  return layers.some((layer) => layer.startsWith(ring) && layer.includes("inset") === inside);
+  const reaches = (spread: number) => (layer: string) =>
+    layer.includes(` 0px 0px 0px ${spread}px`) && layer.includes("inset") === inside;
+  const gap = layers.findIndex((layer) => reaches(2)(layer) && !layer.startsWith(ring));
+  const drawn = layers.findIndex((layer) => reaches(4)(layer) && layer.startsWith(ring));
+  // The first layer is painted on top, so the gap must come before the ring it cuts.
+  const one = layers.filter((layer) => layer.startsWith(ring)).length === 1;
+  return one && gap !== -1 && gap < drawn;
 }

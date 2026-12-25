@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-drawings",
-  "version": "0.35.58",
+  "version": "0.35.59",
   "exports": {
     ".": "./module.ts",
     "./words": "./words.ts",
