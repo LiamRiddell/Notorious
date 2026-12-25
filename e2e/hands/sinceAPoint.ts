@@ -2,8 +2,8 @@
  * @module
  * The hands of a scenario about what others changed since a point (#4327, ADR-0712): the point it
  * took, the page it was answered, a second person on the board, and that person's own device on a
- * copy of the vault, which edits while it is offline and syncs later. Nothing outside the core can
- * ask for the list yet (#4348), so the question goes to the core itself.
+ * copy of the vault, which edits while it is offline and syncs later. No screen shows Sam the list
+ * yet (#4333), so the question goes to the core itself.
  */
 import { join } from "@std/path";
 import { eventually } from "#test-kit";

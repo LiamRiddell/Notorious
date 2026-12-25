@@ -890,6 +890,7 @@ Deno.test("agents: an agent scoped to the whole vault makes boards; a scoped one
       tool.name.startsWith("vault_") || tool.name.startsWith("app_")
     );
     assertEquals(reaching.map((tool) => tool.name), [
+      "vault_board_changed_list",
       "vault_board_restore",
       "vault_board_restore_plan",
       "vault_board_writer_undo",

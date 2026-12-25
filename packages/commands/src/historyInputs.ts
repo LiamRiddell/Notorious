@@ -1,13 +1,24 @@
 /**
  * @module
- * The inputs of a board's restore and of undoing one writer's changes (#454, #456, ADR-0244,
- * ADR-0245). The history plugin declares the four commands that take them
- * (`@notorious/plugin-history`, ADR-0378); the inputs stay here, the core's, because the core
- * reads them before it asks the history worker for a plan, as it reads the render inputs before
- * it asks a window for a picture (ADR-0375).
+ * The inputs of a board's restore, of undoing one writer's changes (#454, #456, ADR-0244,
+ * ADR-0245) and of listing what others changed since a point (#4348, ADR-0712). The history plugin
+ * declares the five commands that take them (`@notorious/plugin-history`, ADR-0378); the inputs
+ * stay here, the core's, because the core reads them before it asks the history worker, as it
+ * reads the render inputs before it asks a window for a picture (ADR-0375).
  */
-import { number, object, oneOf, optional, text } from "./schema.ts";
-import { BOARD_ID_PATTERN, MAX_NAME, MAX_UNDO_SINCE, WRITER_KINDS } from "@notorious/protocol";
+import { describe } from "@notorious/validation";
+import { InputError, number, object, oneOf, optional, text } from "./schema.ts";
+import {
+  BOARD_ID_PATTERN,
+  BOARD_POINT,
+  type BoardPoint,
+  CHANGED_PAGE,
+  MAX_CHANGED_PAGE,
+  MAX_CHANGED_ROWS,
+  MAX_NAME,
+  MAX_UNDO_SINCE,
+  WRITER_KINDS,
+} from "@notorious/protocol";
 
 /**
  * What restoring a board takes: the board, and the point in its history, by a change's number or
@@ -46,3 +57,80 @@ export const WRITER_UNDO_INPUT = object({
     description: "A time in milliseconds since 1970: the writer's changes made after it are undone",
   }),
 });
+
+/**
+ * How many rows a page of changes holds when the caller names no count.
+ */
+export const DEFAULT_CHANGED_PAGE = 50;
+
+/**
+ * What listing the changes since a point takes: the board, the point to list from and which page.
+ * A schema of fields can't say that `until` needs `point`, so `changedListInput` does.
+ */
+export const CHANGED_LIST_INPUT = object({
+  board: text({ max: 26, pattern: BOARD_ID_PATTERN, description: "The board's document id" }),
+  point: optional(
+    describe(
+      BOARD_POINT,
+      "The `point` an earlier answer gave: changes made after it are listed. Without it, no " +
+        "changes are listed and the answer holds the board's present point",
+    ),
+  ),
+  until: optional(
+    describe(
+      BOARD_POINT,
+      "For a later page: the `point` the first page answered, so the pages agree while others " +
+        "write. Needs `point`",
+    ),
+  ),
+  from: optional(
+    number({
+      min: 0,
+      max: MAX_CHANGED_ROWS,
+      whole: true,
+      description: "How many changes to pass over, newest first; 0 when left out",
+    }),
+  ),
+  count: optional(
+    number({
+      min: 1,
+      max: MAX_CHANGED_PAGE,
+      whole: true,
+      description: `The most changes to answer; ${DEFAULT_CHANGED_PAGE} when left out`,
+    }),
+  ),
+});
+
+/**
+ * What an agent's tool and its script are given for a list of changes: the page, as `value`.
+ */
+export const CHANGED_LIST_ANSWER = object({ value: CHANGED_PAGE });
+
+/**
+ * A list of changes as the core asks for it, with what the caller left out filled in.
+ */
+export interface ChangedListQuestion {
+  readonly board: string;
+  readonly point: BoardPoint | null;
+  readonly page: {
+    readonly until: BoardPoint | null;
+    readonly from: number;
+    readonly count: number;
+  };
+}
+
+/**
+ * Reads the input of a list of changes. An `until` without a `point` is refused by name: it ends a
+ * list that has no start, and answering it as a first look would hide what the caller asked for.
+ */
+export function changedListInput(raw: unknown): ChangedListQuestion {
+  const { board, point, until, from, count } = CHANGED_LIST_INPUT.read(raw, "input");
+  if (until !== undefined && point === undefined) {
+    throw new InputError("input.until", "needs `point`, the point to list the changes from");
+  }
+  return {
+    board,
+    point: point ?? null,
+    page: { until: until ?? null, from: from ?? 0, count: count ?? DEFAULT_CHANGED_PAGE },
+  };
+}

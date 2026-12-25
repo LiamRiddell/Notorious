@@ -1,7 +1,7 @@
 /**
  * @module
- * Stand-ins for the history plugin's four board commands (`vault.board.restore`, its plan,
- * `vault.board.writer.undo` and its plan), which its package declares and the app composes
+ * Stand-ins for the history plugin's five board commands (`vault.board.restore`, its plan,
+ * `vault.board.writer.undo`, its plan and `vault.board.changed.list`), which its package declares and the app composes
  * (`@notorious/plugin-history`, ADR-0378). No package under `packages/` imports a plugin package,
  * so the gateway's tests hand its registry these, made from the inputs the core owns; the core's
  * answer to each is the core's, and the plugin's own commands are tested in its package and
@@ -9,6 +9,8 @@
  */
 import {
   BOARD_RESTORE_INPUT,
+  CHANGED_LIST_ANSWER,
+  CHANGED_LIST_INPUT,
   type CommandPlugin,
   type CommandRegistry,
   createRegistry,
@@ -37,6 +39,10 @@ export const HISTORY_STAND_INS: CommandPlugin = Object.freeze({
     board("vault.board.restore", BOARD_RESTORE_INPUT, "write"),
     board("vault.board.writer.undo.plan", WRITER_UNDO_INPUT, "read"),
     board("vault.board.writer.undo", WRITER_UNDO_INPUT, "write"),
+    {
+      ...board("vault.board.changed.list", CHANGED_LIST_INPUT, "read"),
+      output: CHANGED_LIST_ANSWER,
+    },
   ]),
 });
 

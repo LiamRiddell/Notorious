@@ -13,10 +13,11 @@ import { pluginCommands } from "@notorious/plugins";
  */
 export const HISTORY_MODEL: ModelPart = Object.freeze({
   plugin: "history",
-  release: "0.35.55",
+  release: "0.35.56",
   version: 1,
   blockKinds: Object.freeze([]),
   commands: pluginCommands([
+    "vault.board.changed.list",
     "vault.board.restore",
     "vault.board.restore.plan",
     "vault.board.writer.undo",

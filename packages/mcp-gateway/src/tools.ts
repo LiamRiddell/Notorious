@@ -633,7 +633,9 @@ async function callVaultCommand(
   const made = spent.answer;
   const refusal = writeRefusal(made);
   if (refusal !== null) return refused(refusal.code, refusal.message);
-  return isToolResult(made) ? made : structured({ value: made ?? null }, "Done.");
+  if (isToolResult(made)) return made;
+  // What a read found is its whole answer, so a client that reads only the text is told it too.
+  return structured({ value: made ?? null }, command.effect === "read" ? undefined : "Done.");
 }
 
 /**

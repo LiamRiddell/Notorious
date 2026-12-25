@@ -1,5 +1,5 @@
 {
   "name": "@notorious/commands",
-  "version": "0.35.55",
+  "version": "0.35.56",
   "exports": "./module.ts"
 }

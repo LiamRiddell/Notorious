@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.56 (2026-12-25)
+
+### Added
+
+- An agent can ask what other people and agents changed on a board since it last looked. It gets one line for each change, newest first, without its own changes. What an agent reads from your vault is now in the answer's text too, for apps that show only text.
+
 ## 0.35.55 (2026-12-25)
 
 ### Changed

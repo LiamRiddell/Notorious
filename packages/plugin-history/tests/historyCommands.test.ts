@@ -1,6 +1,7 @@
 /**
- * The history plugin's commands (ADR-0378): the four restore and writer-undo commands an agent
- * scoped to one board is offered, the plans only reading, and the History panel's three view
+ * The history plugin's commands (ADR-0378): the four restore and writer-undo commands and the list
+ * of changes (#4348), which an agent scoped to one board is offered, the plans and the list only
+ * reading, and the History panel's three view
  * commands; every one owned by the history manifest, so its switch gates them for people and
  * agents alike; and their inputs, the core's, refusing a hostile board, point, writer or time by
  * name without touching Object.prototype.
@@ -24,13 +25,14 @@ import {
 
 const BOARD = "01JB8Q00000000000000000BRD";
 
-Deno.test("history commands: the four board commands and the three view commands, all the plugin's", () => {
+Deno.test("history commands: the five board commands and the three view commands, all the plugin's", () => {
   assertEquals(HISTORY_COMMANDS.plugin, "history");
   assertEquals(HISTORY_VAULT_COMMANDS.map((command) => [command.name, command.effect]), [
     ["vault.board.restore.plan", "read"],
     ["vault.board.restore", "write"],
     ["vault.board.writer.undo.plan", "read"],
     ["vault.board.writer.undo", "write"],
+    ["vault.board.changed.list", "read"],
   ]);
   assert(HISTORY_VAULT_COMMANDS.every((command) => command.boardScoped === true));
   assertEquals(HISTORY_VIEW_COMMANDS.map((command) => command.name), [

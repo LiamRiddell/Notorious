@@ -3491,6 +3491,30 @@ Command `vault.asset.trash`, changes the board.
 | -------- | -------- | ---------------------------------------------------------------------------------- |
 | `assets` | yes      | list of 1 to 100 (text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`). |
 
+### `vault_board_changed_list`
+
+List what others changed: Lists what others changed on a board since a point. Takes the board and
+the `point` an earlier answer gave. Answers the changes newest first, one for each writer and block
+or line, with the total, a count for each writer and the board's present point. Your own changes are
+left out. Without a point it answers the present point and no changes: keep it and send it next
+time. For more than one page, send the first answer's `point` as `until` and move `from` on. If the
+board doesn't hold the point, read the board again and start from a new point. Offered to every
+agent that may run it; a board outside its scope is refused.
+
+Command `vault.board.changed.list`, reads only.
+
+| Field         | Required | Value                                                                                                                                                                         |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `board`       | yes      | text, up to 26 characters, matching `^[0-9A-HJKMNP-TV-Z]{26}$`. The board's document id.                                                                                      |
+| `point`       | no       | object, fields below. The `point` an earlier answer gave: changes made after it are listed. Without it, no changes are listed and the answer holds the board's present point. |
+| `point.heads` | yes      | list of 1 to 10000 (text, up to 31 characters, matching `^(0\|[1-9][0-9]{0,9})@(0\|[1-9][0-9]{0,19})$`).                                                                      |
+| `point.at`    | yes      | whole number from 0 to 9007199254740991.                                                                                                                                      |
+| `until`       | no       | object, fields below. For a later page: the `point` the first page answered, so the pages agree while others write. Needs `point`.                                            |
+| `until.heads` | yes      | list of 1 to 10000 (text, up to 31 characters, matching `^(0\|[1-9][0-9]{0,9})@(0\|[1-9][0-9]{0,19})$`).                                                                      |
+| `until.at`    | yes      | whole number from 0 to 9007199254740991.                                                                                                                                      |
+| `from`        | no       | whole number from 0 to 10000000. How many changes to pass over, newest first; 0 when left out.                                                                                |
+| `count`       | no       | whole number from 1 to 200. The most changes to answer; 50 when left out.                                                                                                     |
+
 ### `vault_board_create`
 
 New board: Makes an empty board inside a project. `parent`, the project's id, is required: a board

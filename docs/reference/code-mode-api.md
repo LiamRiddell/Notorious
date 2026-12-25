@@ -21,12 +21,12 @@ To find blocks and lay them out, use board.query and board.layout:
 
 Types are checked before the run (not in a session run): a mistake is refused with its line and nothing runs, and a call with wrong input is refused when it runs. A refusal throws a NotoriousError with a code (not_allowed, locked, missing, invalid) and says what would help. All edits of one run are one change and one undo step on one board, or nothing if the script fails. Pass preview: true to see the change without applying it. Pass session: true to keep the script's top-level variables, functions and classes for your next run here (a failed run ends the session). Pass recipe: an id from vault_recipe_list in place of script to run a saved script, under your own scope. A script cannot change the vault itself (make, rename, move or delete a board or project, save a recipe, store a picture): the vault_ tools beside notorious_run do that. One run hands back at most 65536 characters of output and as many of its return value, and says when it left some out. For a board's whole Markdown, CSV or JSON Canvas files, call the board_export_files tool beside notorious_run. The script runs in a small sandbox: no import, fetch, timer or file, and a trimmed standard library (Object.hasOwn is there; Object.groupBy, Object.getOwnPropertyDescriptors and toLocaleString are not).
 
-The API has 245 commands. Find what you need before you write the script:
+The API has 246 commands. Find what you need before you write the script:
   notorious_api_search({ query: "move blocks into a frame" })  ranked commands, one line each
   notorious_api_search({ query: "board.block.*" })             one namespace
   notorious_api_describe({ names: ["board.frame.wrap"] })      declarations and an example
 
-Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.entry (6), vault.template (6), board.vote (5), vault.board (5), vault.brand (5), app.window (4), board.export (4), board.tag (4), vault.style (4), board.blocks (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1), vault.thread (1).
+Namespaces: board.block (43), board.table (20), board.selection (16), board.comment (12), board.connector (12), board.mindmap (10), board.frame (9), vault.asset (8), vault.recipe (8), board.text (7), board.image (6), board.layer (6), vault.agent (6), vault.board (6), vault.entry (6), vault.template (6), board.vote (5), vault.brand (5), app.window (4), board.export (4), board.tag (4), vault.style (4), board.blocks (3), board.lock (3), board.sticky (3), board.clipboard (2), board.history (2), board.link (2), board.mermaid (2), board.presence (2), board.shape (2), board.startview (2), board.style (2), vault.content (2), board.background (1), board.connectors (1), board.find (1), board.flow (1), board.graph (1), board.note (1), board.stroke (1), vault.file (1), vault.image (1), vault.project (1), vault.search (1), vault.thread (1).
 ```
 
 ## The declarations
@@ -3418,6 +3418,76 @@ interface VaultApi {
       /** A project or board, by its id in the vault's tree (at most 32 characters, matches /^\d{1,10}@\d{1,20}$/). */
       parent: string;
     }): Promise<unknown>;
+    readonly changed: {
+      /**
+       * List what others changed. Lists what others changed on a board since a point. Takes the board and the `point` an earlier answer gave. Answers the changes newest first, one for each writer and block or line, with the total, a count for each writer and the board's present point. Your own changes are left out. Without a point it answers the present point and no changes: keep it and send it next time. For more than one page, send the first answer's `point` as `until` and move `from` on. If the board doesn't hold the point, read the board again and start from a new point.
+       * Reads only. Tool: vault_board_changed_list.
+       * @example console.log(await notorious.vault.board.changed.list({ board: "01JD3Z8Q4M5N6P7R8S9T0V1W2X" }));
+       */
+      list(input: {
+        /** The board's document id (at most 26 characters, matches /^[0-9A-HJKMNP-TV-Z]{26}$/). */
+        board: string;
+        /** The `point` an earlier answer gave: changes made after it are listed. Without it, no changes are listed and the answer holds the board's present point. */
+        point?: {
+          /** (1 to 10000 items). */
+          heads: string[];
+          /** (0 to 9007199254740991). */
+          at: number;
+        };
+        /** For a later page: the `point` the first page answered, so the pages agree while others write. Needs `point`. */
+        until?: {
+          /** (1 to 10000 items). */
+          heads: string[];
+          /** (0 to 9007199254740991). */
+          at: number;
+        };
+        /** How many changes to pass over, newest first; 0 when left out (0 to 10000000). */
+        from?: number;
+        /** The most changes to answer; 50 when left out (1 to 200). */
+        count?: number;
+      }): Promise<{
+        value: {
+          /** (at most 200 items). */
+          rows: Array<{
+            /** (1 to 256 characters). */
+            id: string;
+            writer: {
+              kind: "person" | "agent";
+              /** (at most 80 characters). */
+              name: string;
+            } | null;
+            of: "block" | "connector";
+            /** (1 to 64 characters, matches /^[A-Za-z0-9_-]{1,64}$/). */
+            item: string;
+            /** (1 to 4 items). */
+            kinds: Array<"added" | "changed" | "moved" | "removed">;
+            /** (0 to 9007199254740991). */
+            at: number;
+            note: string | null;
+          }>;
+          /** (0 to 10000000). */
+          total: number;
+          /** (at most 200 items). */
+          writers: Array<{
+            writer: {
+              kind: "person" | "agent";
+              /** (at most 80 characters). */
+              name: string;
+            } | null;
+            /** (0 to 10000000). */
+            rows: number;
+          }>;
+          point: {
+            /** (1 to 10000 items). */
+            heads: string[];
+            /** (0 to 9007199254740991). */
+            at: number;
+          };
+          /** (0 to 10000000). */
+          unplaced: number;
+        };
+      }>;
+    };
     readonly restore: {
       /**
        * Restore this version. Puts a board back as it was at a point in its history, as one new change by whoever asks (or two when it puts tags back on a block it brings back), with a note naming the point, so history is never rewritten and Undo takes the restore back. Name the point by `index` or by `time`, one of them, as `vault.board.restore.plan` does; plan first to see what it would change. A block another writer holds a lock on, that the restore would change, refuses the whole restore. Answers what was added, changed and removed, or why the board refused.

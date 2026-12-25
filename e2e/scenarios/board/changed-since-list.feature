@@ -35,3 +35,23 @@ Feature: What others changed since a point
     And "Ana" moved a sticky before that point on a device that was offline
     When her device syncs and Sam's changes since that point are listed
     Then the sticky "Ana" moved is listed
+
+  Scenario: An agent asks what changed since it last read a board
+    Given the agent "Research" may use the board "Plan" and holds the point of its last listing
+    When it lists the changes since that point
+    Then it gets what others changed since, and a new point for the next time
+
+  Scenario: An agent can't list a board outside its scope
+    Given the agent "Research" may use the board "Plan" and no other board
+    When it lists the changes on the board "Private"
+    Then it is refused and learns nothing about "Private"
+
+  Scenario: An agent is not told of its own changes
+    Given the agent "Research" may use the board "Plan" and is the only one to change it since its last listing
+    When it lists the changes since that point
+    Then it gets no changes
+
+  Scenario: A point from another board is refused, not answered as no changes
+    Given the agent "Research" may use the board "Plan" and holds a point of another board
+    When it lists the changes since that point
+    Then it is told that the board doesn't hold that point

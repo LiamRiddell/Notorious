@@ -7,6 +7,7 @@ import { logFailure } from "./failureLog.ts";
 import { ArgumentError, NotFoundError } from "@notorious/validation/errors";
 import type { CrashLogRead } from "@notorious/protocol/crashLog";
 import {
+  changedListInput,
   CONTENT_ADD_INPUT,
   type ContentAddInput,
   isAgentCommand,
@@ -18,9 +19,12 @@ import {
   type AgentAnswer,
   type BoardAuthorUndoView,
   type BoardCameraView,
+  type BoardPoint,
   type BoardPreviewView,
   type BoardRestoreView,
   type BrandColor,
+  type ChangedPage,
+  type ChangedWriter,
   type DeviceStateRead,
   type EmbedPreviewView,
   type HistoryStep,
@@ -88,6 +92,13 @@ export abstract class AppCoreTree extends AppCoreSessions {
   ): Promise<WriteResultView>;
   abstract askAgent(input: AgentQuestion, window?: string): Promise<AgentAnswer>;
   protected abstract builtIn(): McpGateway;
+  abstract changedSince(
+    board: string,
+    point: BoardPoint | null,
+    page: { readonly until: BoardPoint | null; readonly from: number; readonly count: number },
+    caller: ChangedWriter,
+    vault?: string | null,
+  ): Promise<ChangedPage>;
   abstract discardThread(thread: string, vault: string | null): Promise<ThreadDiscardedView>;
   abstract exportBoard(
     board: string,
@@ -246,6 +257,19 @@ export abstract class AppCoreTree extends AppCoreSessions {
   }
 
   /**
+   * Answers `vault.board.changed.list` for `caller`, whose own changes are left out. The caller is
+   * the person or the agent itself, so each side of the core says who is asking (#4348).
+   */
+  protected async listChanged(
+    input: unknown,
+    vault: string | null,
+    caller: ChangedWriter,
+  ): Promise<ChangedPage> {
+    const { board, point, page } = changedListInput(input);
+    return await this.changedSince(board, point, page, caller, vault);
+  }
+
+  /**
    * Runs a registered vault or app command, from the page or from an agent, reading its input
    * against the command's schema. Answers what the command made: the tree after a vault
    * command, the app after an app command. A vault command runs in the vault on screen, or in
@@ -279,6 +303,7 @@ export abstract class AppCoreTree extends AppCoreSessions {
     | ThreadDiscardedView
     | BoardRestoreView
     | BoardAuthorUndoView
+    | ChangedPage
     | ThreadStateView
     | ImageAsset
     | { readonly file: RowFile }
@@ -395,6 +420,8 @@ export abstract class AppCoreTree extends AppCoreSessions {
           vault,
           name === "vault.board.restore",
         );
+      case "vault.board.changed.list":
+        return await this.listChanged(input, vault, { kind: "person", name: this.options.person });
       case "vault.content.add":
         return await this.addContent(CONTENT_ADD_INPUT.read(raw, "input"), vault, window, null);
       case "vault.image.store":

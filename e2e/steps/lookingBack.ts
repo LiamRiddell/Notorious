@@ -179,6 +179,13 @@ const SAID = "[...document.querySelectorAll('[role=status], [role=alert], [data-
   ".map((each) => each.innerText).join(' ').split(/\\s+/).join(' ')";
 
 /**
+ * How long the board has to say something. The two seconds of `WATCH_MS` are for what must not come,
+ * and these words must. The core refuses a press on a locked list before the board can say so, which
+ * on a busy computer has taken longer than that (#4493).
+ */
+const SAYS_WITHIN_MS = 15_000;
+
+/**
  * Adds to `steps` the lists whose boxes are pressed in an earlier version.
  */
 function taskSteps(steps: StepTable<World>): void {
@@ -235,11 +242,14 @@ function pressedSteps(steps: StepTable<World>): void {
   );
   steps.defineStep("the board says {string}", async ({ person: { page } }, args) => {
     const words = textAt(args, 0);
+    // A message goes by itself after some seconds, so a wrong one is kept for what the failure says.
+    const heard = new Set<string>();
     const said = await firstSeen(async () => {
       const all = await page.evaluate<string>(SAID);
+      heard.add(all);
       return all.includes(words) ? all : null;
-    });
-    assertStringIncludes(said ?? await page.evaluate<string>(SAID), words);
+    }, SAYS_WITHIN_MS);
+    assertStringIncludes(said ?? [...heard].join("\n"), words);
   });
   steps.defineStep("I press Back to now", (world) => backToNow(world.person.page));
   steps.defineStep("the board holds the same tasks, ticked as I left them", async (world) => {

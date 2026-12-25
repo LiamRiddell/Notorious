@@ -346,6 +346,25 @@ const AGENT = {
   createdAt: "2026-11-18T09:00:00.000Z",
 };
 
+/**
+ * A page of what others changed as `vault.board.changed.list` answers it (#4348).
+ */
+const CHANGED = {
+  rows: [{
+    id: "block:n1:person:Sam",
+    writer: { kind: "person", name: "Sam" },
+    of: "block",
+    item: "n1",
+    kinds: ["added"],
+    at: 1_766_600_000_000,
+    note: null,
+  }],
+  total: 1,
+  writers: [{ writer: { kind: "person", name: "Sam" }, rows: 1 }],
+  point: { heads: ["7@1"], at: 1_766_600_000_000 },
+  unplaced: 0,
+};
+
 Deno.test("command answer: any one command's answer, and nothing in between", () => {
   const answers: unknown[] = [
     { entries: [ENTRY], created: null, board: null },
@@ -373,6 +392,9 @@ Deno.test("command answer: any one command's answer, and nothing in between", ()
     { done: true, blocks: 8, kept: 1, nothing: false, refused: null },
     { done: false, blocks: 0, kept: 0, nothing: true, refused: null },
     { done: false, blocks: 0, kept: 0, nothing: false, refused: "another writer holds a lock" },
+    // What others changed since a point (#4348): a page with a row, and a first look with none.
+    CHANGED,
+    { ...CHANGED, rows: [], total: 0, writers: [] },
   ];
   for (const answer of answers) {
     assertEquals(check(COMMAND_ANSWER, answer).ok, true, JSON.stringify(answer).slice(0, 40));
@@ -397,6 +419,10 @@ Deno.test("command answer: any one command's answer, and nothing in between", ()
       { done: true, blocks: -1, kept: 0, nothing: false, refused: null },
       { done: true, blocks: 8, kept: 0, nothing: false },
       { done: true, blocks: 8, kept: 0, nothing: false, refused: "x".repeat(401) },
+      { ...CHANGED, point: null },
+      { ...CHANGED, total: -1 },
+      { ...CHANGED, rows: [{ ...CHANGED.rows[0], kinds: ["painted"] }] },
+      { ...CHANGED, folder: "/home/sam" },
     ]
   ) {
     assertEquals(check(COMMAND_ANSWER, answer).ok, false, JSON.stringify(answer));

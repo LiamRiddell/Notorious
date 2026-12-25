@@ -441,7 +441,15 @@ export {
   type ExportSvgInput,
   IMAGE_SCALES,
 } from "./src/renderCommands.ts";
-export { BOARD_RESTORE_INPUT, WRITER_UNDO_INPUT } from "./src/historyInputs.ts";
+export {
+  BOARD_RESTORE_INPUT,
+  CHANGED_LIST_ANSWER,
+  CHANGED_LIST_INPUT,
+  changedListInput,
+  type ChangedListQuestion,
+  DEFAULT_CHANGED_PAGE,
+  WRITER_UNDO_INPUT,
+} from "./src/historyInputs.ts";
 export {
   AGENT_RUN_ANSWER_INPUT,
   AGENT_RUN_INPUT,

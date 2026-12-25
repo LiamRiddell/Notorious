@@ -11465,6 +11465,198 @@
                 "additionalProperties": false
               }
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 256,
+                      "minLength": 1
+                    },
+                    "writer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "person",
+                                "agent"
+                              ],
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 80
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "of": {
+                      "enum": [
+                        "block",
+                        "connector"
+                      ],
+                      "type": "string"
+                    },
+                    "item": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "kinds": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "added",
+                          "changed",
+                          "moved",
+                          "removed"
+                        ],
+                        "type": "string"
+                      },
+                      "maxItems": 4,
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "writer",
+                    "of",
+                    "item",
+                    "kinds",
+                    "at",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 200
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "writers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "writer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "person",
+                                "agent"
+                              ],
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 80
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    }
+                  },
+                  "required": [
+                    "writer",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 200
+              },
+              "point": {
+                "type": "object",
+                "properties": {
+                  "heads": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 31,
+                      "minLength": 3,
+                      "pattern": "^(0|[1-9][0-9]{0,9})@(0|[1-9][0-9]{0,19})$"
+                    },
+                    "maxItems": 10000,
+                    "minItems": 1
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "heads",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              "unplaced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000
+              }
+            },
+            "required": [
+              "rows",
+              "total",
+              "writers",
+              "point",
+              "unplaced"
+            ],
+            "additionalProperties": false
           }
         ]
       }

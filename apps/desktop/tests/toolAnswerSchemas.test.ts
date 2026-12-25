@@ -39,6 +39,8 @@ const CALLS: ReadonlyMap<string, Example> = new Map([
     holds: "Harbor plan.md",
   }],
   ["board_graph_read", { input: (board: string) => ({ board }), holds: "Harbor plan" }],
+  // With no point to list from, the point the board is at is all there is to hold.
+  ["vault_board_changed_list", { input: (board: string) => ({ board }), holds: "heads" }],
   ["vault_search", { input: () => ({ query: "harbor" }), holds: "Harbor plan" }],
 ]);
 
@@ -333,12 +335,12 @@ Deno.test("tool answers: the example of the export comes back whole from a board
   });
 });
 
-Deno.test("tool answers: a command that declares no answer keeps its value and its Done", async () => {
+Deno.test("tool answers: a read that declares no answer tells its value in its text too", async () => {
   await withRig(async ({ open, call }) => {
     const result = await call(open("tools"), "vault_recipe_list", {});
     const structured = result["structuredContent"];
     assert(isRecord(structured));
     assertEquals(Object.keys(structured), ["value"]);
-    assertEquals(result["content"], [{ type: "text", text: "Done." }]);
+    assertEquals(result["content"], [{ type: "text", text: JSON.stringify(structured) }]);
   });
 });

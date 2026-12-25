@@ -219,15 +219,9 @@ export abstract class AppCoreAgents extends AppCoreExports {
   }
 
   /**
-   * Runs a vault command for an agent, in the vault its scope names.
+   * Refuses a command that is not a vault command an agent may run.
    */
-  override async runAgentCommand(
-    name: string,
-    input: unknown,
-    vault: string | null,
-    scope: RunnerScope | null = null,
-    agent: string | null = null,
-  ): Promise<unknown> {
+  protected refuseUnlessAgents(name: string): void {
     if (this.registry.get(name)?.kind !== "vault" || isAgentCommand(name)) {
       throw new NotFoundError({
         message: `${String(name).slice(0, 64)} is not a vault command`,
@@ -244,6 +238,19 @@ export abstract class AppCoreAgents extends AppCoreExports {
         context: { what: "command" },
       });
     }
+  }
+
+  /**
+   * Runs a vault command for an agent, in the vault its scope names.
+   */
+  override async runAgentCommand(
+    name: string,
+    input: unknown,
+    vault: string | null,
+    scope: RunnerScope | null = null,
+    agent: string | null = null,
+  ): Promise<unknown> {
+    this.refuseUnlessAgents(name);
     try {
       if (vault !== null) await this.agentVault(vault);
       // An agent is answered the brand colors alone, never the app, which names the person's
@@ -265,6 +272,12 @@ export abstract class AppCoreAgents extends AppCoreExports {
         const read = command.input.read(input, "input");
         const thread = (await this.agentVault(vault)).thread;
         return await runRecipeCommand(thread, name, read, agentCaller(scope, agent), newId);
+      }
+      // Asked as the agent, by the name its writes are signed with: run as the person's command, it
+      // would leave out the person's changes and list the agent's own.
+      if (name === "vault.board.changed.list") {
+        const self = { kind: "agent", name: agentCaller(scope, agent).name } as const;
+        return await this.listChanged(input, vault, self);
       }
       if (name === "vault.content.add") {
         return await this.addContent(

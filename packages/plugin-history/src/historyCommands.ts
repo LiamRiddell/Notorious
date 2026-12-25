@@ -2,14 +2,18 @@
  * @module
  * The history plugin's commands (#453, #454, #456, ADR-0244, ADR-0245, ADR-0378): restoring a
  * board to a point of its history and undoing one writer's changes since a time, each with its
- * plan, which an agent and the person call and the core answers; and the History panel's three
- * view commands, which the page runs. They are data only, read by the core, its MCP gateway and the
- * page alike, so this file imports nothing but the command interface. The inputs the core's
- * answer reads (`BOARD_RESTORE_INPUT`, `WRITER_UNDO_INPUT`) are the core's (`@notorious/commands`),
- * as the board's change log, the history worker that plans from it and the person's own undo are.
+ * plan, and listing what others changed since a point (#4348, ADR-0712), which an agent and the
+ * person call and the core answers; and the History panel's three view commands, which the page
+ * runs. They are data only, read by the core, its MCP gateway and the page alike, so this file
+ * imports nothing but the command interface. The inputs the core's answer reads
+ * (`BOARD_RESTORE_INPUT`, `WRITER_UNDO_INPUT`, `CHANGED_LIST_INPUT`) are the core's
+ * (`@notorious/commands`), as the board's change log, the history worker that reads it and the
+ * person's own undo are.
  */
 import {
   BOARD_RESTORE_INPUT,
+  CHANGED_LIST_ANSWER,
+  CHANGED_LIST_INPUT,
   type CommandPlugin,
   number,
   object,
@@ -35,7 +39,8 @@ const NOTHING = object({});
 
 /**
  * Builds one of the board's vault commands: it names one board, so an agent scoped to that board
- * is offered it (`boardScoped`), and it writes unless it only plans.
+ * is offered it (`boardScoped`), and it writes unless it only plans or lists. `output` is what its
+ * tool answers, for one that says so.
  */
 function boardVault<Input>(
   name: string,
@@ -43,8 +48,18 @@ function boardVault<Input>(
   description: string,
   input: Schema<Input>,
   effect: "read" | "write",
+  output?: Schema<unknown>,
 ): VaultCommand<Input> {
-  return { kind: "vault", name, title, description, effect, input, boardScoped: true };
+  return {
+    kind: "vault",
+    name,
+    title,
+    description,
+    effect,
+    input,
+    boardScoped: true,
+    ...(output === undefined ? {} : { output }),
+  };
 }
 
 /**
@@ -60,8 +75,8 @@ function view<Input>(
 }
 
 /**
- * Restoring a board and undoing one writer's changes, each with its plan, in the order the tool
- * list shows them.
+ * Restoring a board and undoing one writer's changes, each with its plan, and listing what others
+ * changed, in the order the tool list shows them.
  */
 export const HISTORY_VAULT_COMMANDS: readonly VaultCommand[] = Object.freeze([
   boardVault(
@@ -117,6 +132,20 @@ export const HISTORY_VAULT_COMMANDS: readonly VaultCommand[] = Object.freeze([
       "why the board refused.",
     WRITER_UNDO_INPUT,
     "write",
+  ),
+  boardVault(
+    "vault.board.changed.list",
+    "List what others changed",
+    "Lists what others changed on a board since a point. Takes the board and the `point` an " +
+      "earlier answer gave. Answers the changes newest first, one for each writer and block or " +
+      "line, with the total, a count for each writer and the board's present point. Your own " +
+      "changes are left out. Without a point it answers the present point and no changes: keep " +
+      "it and send it next time. For more than one page, send the first answer's `point` as " +
+      "`until` and move `from` on. If the board doesn't hold the point, read the board again " +
+      "and start from a new point.",
+    CHANGED_LIST_INPUT,
+    "read",
+    CHANGED_LIST_ANSWER,
   ),
 ]);
 

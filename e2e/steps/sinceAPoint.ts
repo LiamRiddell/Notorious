@@ -2,7 +2,8 @@
  * @module
  * The steps about what others changed on a board since a point (#4327, ADR-0712). The agent works
  * through its own tools, Sam through the board's commands, and Ana as a second person on the board
- * or on her own device. No screen and no tool shows the list yet (#4348), so listing asks the core.
+ * or on her own device. No screen shows Sam the list yet (#4333), so listing asks the core. An
+ * agent that lists the changes itself is in `changedSince.ts`.
  */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import type { BlockView } from "@notorious/protocol";
