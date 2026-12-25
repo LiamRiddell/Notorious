@@ -7,7 +7,7 @@ import type { InferReadonly } from "@notorious/validation";
 import { MAX_REFUSAL_MESSAGE, THREAD_ID_PATTERN } from "./collaboration.ts";
 import { boolean, list, nullable, object, oneOf, optional, text } from "./schema.ts";
 import { ACTIVITY_AUTHOR, COUNT, ID } from "./coreAppEntries.ts";
-import { LEFT_OUT_NAMES } from "./coreAppExport.ts";
+import { LEFT_OUT_NAMES, PICTURES_LEFT_OUT } from "./coreAppExport.ts";
 
 /**
  * Where a thread's work stands (ADR-0058): `open` until someone accepts or discards it,
@@ -179,6 +179,7 @@ const THREAD_DISCARD_BOARD = object({
   tagsLeftOut: optional(LEFT_OUT_NAMES),
   layersLeftOut: optional(LEFT_OUT_NAMES),
   reactionsLeftOut: optional(COUNT),
+  picturesLeftOut: optional(PICTURES_LEFT_OUT),
 });
 
 /**

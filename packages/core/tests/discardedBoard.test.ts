@@ -23,6 +23,7 @@ function plan(fields: Partial<ReplayDiscardPlan> = {}): ReplayDiscardPlan {
     tagsLeftOut: [],
     layersLeftOut: [],
     reactionsLeftOut: 0,
+    picturesLeftOut: { count: 0, blocks: [] },
     ...fields,
   };
 }

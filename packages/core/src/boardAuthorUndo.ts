@@ -14,6 +14,7 @@ import {
   type WriterKind,
 } from "@notorious/protocol";
 import type { ContentGroups } from "./contentGroups.ts";
+import { picturesLeftOutView } from "./picturesLeftOut.ts";
 import type { ReplayAuthorUndoPlan, ReplayService } from "./replayService.ts";
 
 /**
@@ -66,8 +67,8 @@ export function authorUndoIsNothing(plan: ReplayAuthorUndoPlan): boolean {
 /**
  * What undoing an author's changes planned or did on `board`, as the Core API answers it.
  * `undone` is true once the plan ran and the board took it; `refused` says why it did not. The
- * names of the tags and layers left out, and the count of reactions, are left out of the answer
- * when there is none.
+ * names of the tags and layers left out, the count of reactions and the pictures left out are left
+ * out of the answer when there is none.
  */
 export function authorUndoView(
   board: string,
@@ -95,6 +96,7 @@ export function authorUndoView(
     ...(tagsLeftOut.length === 0 ? {} : { tagsLeftOut: [...tagsLeftOut] }),
     ...(layersLeftOut.length === 0 ? {} : { layersLeftOut: [...layersLeftOut] }),
     ...(reactionsLeftOut === 0 ? {} : { reactionsLeftOut }),
+    ...picturesLeftOutView(plan.picturesLeftOut),
   };
 }
 

@@ -131,12 +131,14 @@ function countOf(
 /**
  * Works out how to put the board `index` holds back as it was after change `at` names, or before
  * its first change. A playhead outside the history is moved to its edge: past the last change
- * there is nothing to do, and the plan says so with no commands.
+ * there is nothing to do, and the plan says so with no commands. A picture whose file is in `gone`
+ * stays away.
  */
 export function planRestore(
   index: ReplayIndex,
   at: Playhead,
   self: Reactor | null = null,
+  gone: ReadonlySet<string> = new Set(),
 ): RestorePlan {
   const { index: point, clamped } = index.resolve(at);
   // Everything touched after the point is claimed as it was at the point; the plan writer
@@ -145,7 +147,7 @@ export function planRestore(
   const touched = index.touchedBetween(point, index.length - 1);
   for (const id of touched.blocks) claims.claimBlock(id, "exists", point);
   for (const id of touched.connectors) claims.claimConnector(id, point);
-  const plan = planClaims(index, claims, self, 0);
+  const plan = planClaims(index, claims, self, 0, gone);
   const time = index.timeOf(point);
   return {
     calls: plan.calls,
@@ -154,6 +156,8 @@ export function planRestore(
     tagsLeftOut: plan.tagsLeftOut,
     layersLeftOut: plan.layersLeftOut,
     reactionsLeftOut: plan.reactionsLeftOut,
+    pictures: plan.pictures,
+    picturesLeftOut: plan.picturesLeftOut,
     point,
     clamped,
     time,

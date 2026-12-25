@@ -17,6 +17,7 @@ import {
   type AssetView,
   MAX_ASSET_BATCH,
 } from "@notorious/protocol/assets";
+import { PICTURE_NAMES } from "@notorious/protocol";
 import { ArgumentError } from "@notorious/validation/errors";
 import {
   boolean,
@@ -85,6 +86,18 @@ export async function readFileAsset(
   const value = await vault.assetRequest({ type: "vault.assets.file", asset });
   const file = readVaultAnswer(STORED_FILE, value, "file");
   return { bytes: file.bytes, type: file.type };
+}
+
+/**
+ * Which of the pictures named in `assets` the vault has no file for now (#4352). The names are
+ * those a block's `image` holds.
+ */
+export async function missingPictures(
+  vault: Pick<VaultThread, "assetRequest">,
+  assets: readonly string[],
+): Promise<readonly string[]> {
+  const value = await vault.assetRequest({ type: "vault.assets.missing", assets });
+  return readVaultAnswer(PICTURE_NAMES, value, "missing pictures");
 }
 
 /**

@@ -85,7 +85,8 @@ function madeBy(change: ChangeTouched, author: UndoAuthor): boolean {
  * Works out how to take `author`'s changes after `since` (milliseconds since 1970) back off the
  * board `index` holds. An author with no changes in the span, a time after the last change, or
  * work every other writer has since changed, gets a plan with no commands. With a `thread`, only
- * the author's changes made in that thread are taken back (ADR-0542).
+ * the author's changes made in that thread are taken back (ADR-0542). A picture whose file is in
+ * `gone` stays away.
  */
 export function planAuthorUndo(
   index: ReplayIndex,
@@ -93,6 +94,7 @@ export function planAuthorUndo(
   since: number,
   self: Reactor | null = null,
   thread: string | null = null,
+  gone: ReadonlySet<string> = new Set(),
 ): AuthorUndoPlan {
   // A thread names its changes exactly, so the whole history is the span and the time only names
   // the note: a change a second before `since` is not missed (ADR-0542).
@@ -101,7 +103,7 @@ export function planAuthorUndo(
     : { index: -1, clamped: false };
   const ours = (change: ChangeTouched): boolean =>
     madeBy(change, author) && (thread === null || change.thread === thread);
-  const plan = planChangesBy(index, point, ours, self);
+  const plan = planChangesBy(index, point, ours, self, gone);
   const { connectorsRestored, ...rest } = plan;
   return {
     ...rest,

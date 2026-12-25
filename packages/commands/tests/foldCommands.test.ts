@@ -67,6 +67,25 @@ Deno.test("fold command: folding a block no flow leaves is refused; unfolding it
   assertEquals(fold(["gone"], true, board), [{ action: "fold", id: "gone", folded: true }]);
 });
 
+Deno.test("fold command: a connector the run drew before the fold counts as a flow", () => {
+  const board = flowBoard();
+  const folded = [{ action: "fold" as const, id: "z", folded: true }];
+  assertEquals(foldEdits(board, ["z"], true, [{ id: "n", from: "z", to: "a" }]), folded);
+  // A loop, a free end and another block's connector still lead nowhere.
+  for (
+    const drawn of [
+      { id: "n", from: "z", to: "z" },
+      { id: "n", from: "z", to: { x: 0, y: 0 } },
+      { id: "n", from: "a", to: "z" },
+    ]
+  ) {
+    assertThrows(() => foldEdits(board, ["z"], true, [drawn]), CommandError, leadsNowhere("z"));
+  }
+  // One drawn again under its id is read as drawn, not as the board still holds it.
+  const again = [{ id: "c2", from: "a", to: "c" }];
+  assertThrows(() => foldEdits(board, ["b"], true, again), CommandError, leadsNowhere("b"));
+});
+
 Deno.test("fold command: hostile: the input is one to 10,000 blocks, none twice, and a boolean", () => {
   const command = createRegistry().edit("board.block.fold");
   assert(command !== undefined);

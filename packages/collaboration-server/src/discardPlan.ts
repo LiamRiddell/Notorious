@@ -53,6 +53,16 @@ export interface DiscardPlan {
    * discards go back, as that person's.
    */
   readonly reactionsLeftOut: number;
+  /**
+   * The names of the picture files the commands put back on the board, each once, in name order:
+   * what the core asks the vault about before it runs them (#4352).
+   */
+  readonly pictures: readonly string[];
+  /**
+   * The blocks whose picture stays away because the vault doesn't have its file (#4352): how many,
+   * and the first MAX_LEFT_OUT_PICTURES of their ids, in id order.
+   */
+  readonly picturesLeftOut: { readonly count: number; readonly blocks: readonly string[] };
 }
 
 /**

@@ -133,8 +133,8 @@ export interface HistoryMark {
   readonly redo: number;
   readonly label: string | null;
   /**
-   * How many steps of the person's history the Undo took (one, or two when tags went back), which
-   * Redo takes back the same number of.
+   * How many steps of the person's history the Undo took (one, or two when tags, a link card's
+   * size or a changed block's lock went back), which Redo takes back the same number of.
    */
   readonly steps: number;
 }

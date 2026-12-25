@@ -7,6 +7,7 @@ import {
   MAX_CHANGED_PAGE,
   MAX_DISCARD_CALLS,
   MAX_LAYER_NAME,
+  MAX_LEFT_OUT_PICTURES,
   MAX_REPLAY_ARCHIVE_PIECES,
   MAX_REPLAY_BYTES,
   MAX_REPLAY_SESSIONS,
@@ -210,6 +211,8 @@ const REPLIES: ReplayReply[] = [
     tagsLeftOut: ["Gone"],
     layersLeftOut: [],
     reactionsLeftOut: 1,
+    pictures: [`${"a".repeat(64)}.png`],
+    picturesLeftOut: { count: 2, blocks: ["p1", "p2"] },
   },
 ];
 
@@ -570,6 +573,30 @@ Deno.test("replay protocol: a discard's reactor and the reactions it left out re
     }, { ...plan, reactionsLeftOut: "1" }]
   ) {
     assertEquals(parseReplayReply(value).ok, false);
+  }
+});
+
+Deno.test("replay protocol: the pictures of a plan are names of picture files, within limits", () => {
+  const asked = { type: "replay.discard", id: 1, session: "r1", thread: "t-1" };
+  const name = `${"a".repeat(64)}.png`;
+  assert(parseReplayRequest({ ...asked, gonePictures: [name] }).ok);
+  const plan = REPLIES.at(-1);
+  assert(plan?.type === "replay.discarded");
+  for (const names of [["../../x.png"], [""], [5], name, ["__proto__"]]) {
+    const words = JSON.stringify(names);
+    assertEquals(parseReplayRequest({ ...asked, gonePictures: names }).ok, false, words);
+    assertEquals(parseReplayReply({ ...plan, pictures: names }).ok, false, words);
+  }
+  const blocks = Array.from({ length: MAX_LEFT_OUT_PICTURES + 1 }, (_, at) => `p${at}`);
+  for (
+    const picturesLeftOut of [
+      undefined,
+      { count: -1, blocks: [] },
+      { count: 101, blocks },
+      { count: 1, blocks: ["not an id"] },
+    ]
+  ) {
+    assertEquals(parseReplayReply({ ...plan, picturesLeftOut }).ok, false);
   }
 });
 

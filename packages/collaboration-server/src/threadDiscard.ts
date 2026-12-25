@@ -41,12 +41,13 @@ import { type ChangeTouched, type ReplayIndex } from "./replayIndex.ts";
 
 /**
  * Works out how to take thread `thread`'s work back off the board `index` holds. A thread
- * with no changes on the board gets an empty plan.
+ * with no changes on the board gets an empty plan. A picture whose file is in `gone` stays away.
  */
 export function planDiscard(
   index: ReplayIndex,
   thread: string,
   self: Reactor | null = null,
+  gone: ReadonlySet<string> = new Set(),
 ): DiscardPlan {
   // A thread's discard answers the plan alone: its groups are for an undo by author.
   const { groups: _groups, ...plan } = planChangesBy(
@@ -54,6 +55,7 @@ export function planDiscard(
     -1,
     (change) => change.thread === thread,
     self,
+    gone,
   );
   return plan;
 }
@@ -68,6 +70,7 @@ export function planChangesBy(
   after: number,
   ours: (change: ChangeTouched) => boolean,
   self: Reactor | null = null,
+  gone: ReadonlySet<string> = new Set(),
 ): ChangesByPlan {
   const claims = new Claims();
   let changes = 0;
@@ -86,7 +89,10 @@ export function planChangesBy(
     for (const id of change.connectors) noteConnector(index, claims, id, point, mine);
     noteDefinitions(index, claims.definitions, point, change, mine);
   }
-  return { ...planClaims(index, claims, self, changes), groups: takenGroups(claims, grouped) };
+  return {
+    ...planClaims(index, claims, self, changes, gone),
+    groups: takenGroups(claims, grouped),
+  };
 }
 
 /**
@@ -116,13 +122,14 @@ function takenGroups(
 /**
  * Turns decided `claims` into the commands that put every claimed part back, checked against the
  * board at the end of `index`'s history. Taking a thread back and restoring a board to a point
- * (ADR-0244) both end here.
+ * (ADR-0244) both end here. A picture whose file is in `gone` is left out and named (#4352).
  */
 export function planClaims(
   index: ReplayIndex,
   claims: Claims,
   self: Reactor | null,
   changes: number,
+  gone: ReadonlySet<string>,
 ): DiscardPlan {
-  return new PlanWriter(index, claims, self).write(changes);
+  return new PlanWriter(index, claims, self, gone).write(changes);
 }

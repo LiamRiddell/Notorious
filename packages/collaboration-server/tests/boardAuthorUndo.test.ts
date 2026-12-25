@@ -337,6 +337,34 @@ function randomEdit(board: Board, random: () => number, step: number): void {
   }
 }
 
+Deno.test("author undo: an embed's size waits for a further run only when its view goes back", () => {
+  const video = {
+    id: "v",
+    kind: "linkCard" as const,
+    x: 0,
+    y: 0,
+    w: 322,
+    h: 258,
+    text: "",
+    href: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  };
+  const embedded = () =>
+    new Scenario()
+      .by(null, (board) => board.addBlock(video))
+      .by(AGENT, (board) => {
+        board.setStyle("v", { linkView: "embed" });
+        board.resizeBlock("v", 640, 360);
+      });
+  const runs = (scenario: Scenario) => {
+    const plan = planAuthorUndo(scenario.index(), RESEARCH, 0);
+    return [plan.calls, plan.afterwards].map((calls) => calls.map((call) => call.command));
+  };
+  assertEquals(runs(embedded()), [["board.block.style"], ["board.block.resize"]]);
+  // A person's color since keeps the view, so a hold on the card has to refuse the first run.
+  const colored = embedded().by(null, (board) => board.setStyle("v", { fill: "#ff0000" }));
+  assertEquals(runs(colored), [["board.block.resize"], []]);
+});
+
 Deno.test("author undo: the note names the author and the time", () => {
   assertEquals(
     undoAuthorNote(RESEARCH, Date.UTC(2026, 9, 1, 12)),

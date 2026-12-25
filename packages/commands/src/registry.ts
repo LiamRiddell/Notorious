@@ -44,6 +44,7 @@
  */
 import { InvalidOperationError } from "@notorious/validation/errors";
 import type { Block, Board, Connector, VaultBoards } from "@notorious/model";
+import type { FlowEdge } from "@notorious/model/blocks";
 import {
   type BlocksMessage,
   type BoardOperation,
@@ -227,6 +228,11 @@ export interface PlanPlace {
    * nobody does or the place keeps no such locks.
    */
   held?(block: string): LockOwner | undefined;
+  /**
+   * The connectors the commands before this one in the same run draw, which the board does not
+   * hold yet (#4486). Undefined where a command is planned on its own.
+   */
+  readonly drawn?: readonly FlowEdge[];
   /**
    * Where a command that reports (a replace) writes what it changed and what it left alone.
    */

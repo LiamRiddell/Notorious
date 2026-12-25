@@ -5,6 +5,7 @@
  */
 import { ArgumentError } from "@notorious/validation/errors";
 import type { BoardRestoreView, Playhead } from "@notorious/protocol";
+import { picturesLeftOutView } from "./picturesLeftOut.ts";
 import type { ReplayRestorePlan } from "./replayService.ts";
 
 /**
@@ -36,7 +37,8 @@ export function isNothing(plan: ReplayRestorePlan): boolean {
 /**
  * What a restore planned or did on `board`, as the Core API answers it. `restored` is true once
  * the plan ran and the board took it; `refused` says why it did not. The names of the tags and
- * layers left out, and the count of reactions, are left out of the answer when there is none.
+ * layers left out, the count of reactions and the pictures left out are left out of the answer
+ * when there is none.
  */
 export function restoreView(
   board: string,
@@ -59,5 +61,6 @@ export function restoreView(
     ...(tagsLeftOut.length === 0 ? {} : { tagsLeftOut: [...tagsLeftOut] }),
     ...(layersLeftOut.length === 0 ? {} : { layersLeftOut: [...layersLeftOut] }),
     ...(reactionsLeftOut === 0 ? {} : { reactionsLeftOut }),
+    ...picturesLeftOutView(plan.picturesLeftOut),
   };
 }

@@ -4,9 +4,9 @@
  * docs/features/agent-chat.md section 5.13). Undo is the board writer's author undo
  * (`vault.board.writer.undo`, ADR-0245) scoped to the turn's thread, so it puts back exactly what
  * the agent changed in that turn and keeps every part another writer changed since, which it counts
- * and the chat names. It runs as one change by the person (or two when tags go back), so the
- * person's own Undo can also take it back. Redo is that step taken back, and is allowed only while
- * the Undo is still the last step of the person's history, so Redo can never undo something else:
+ * and the chat names. It runs as one change by the person (or two when tags, a link card's size
+ * or a changed block's lock go back), so the person's own Undo can also take it back. Redo is
+ * that step taken back, and is allowed only while the Undo is still the last step of the person's history, so Redo can never undo something else:
  * the depth and the label the history showed right after the Undo must be what it shows now.
  *
  * The page names a turn and nothing else. The core looks the board and the author up from what it

@@ -150,7 +150,7 @@ export const EDIT_BLOCK_COMMANDS = [
       }),
       folded: boolean("True to fold away what they lead to, false to show it again"),
     }),
-    (input, board) => foldEdits(board, input.ids, input.folded),
+    (input, board, place) => foldEdits(board, input.ids, input.folded, place.drawn),
   ),
   edit(
     "board.block.react",

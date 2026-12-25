@@ -14,6 +14,7 @@
  * | `vault.assets.trash` | `assets` (1 to 100), `trashed` | the assets as they now read |
  * | `vault.assets.store` | `bytes` (a file of any type, at most 100 MB), `name`, `addedBy`, `project`, `added` | the asset it is, once stored, or a refusal by name |
  * | `vault.assets.file` | `asset` | the file's `bytes`, its `type` sniffed again and whether it is a `picture` the page may draw |
+ * | `vault.assets.missing` | `assets` (pictures' names, as blocks hold them) | those whose file the vault doesn't have now |
  */
 import {
   boolean,
@@ -30,8 +31,9 @@ import {
   text,
   variant,
 } from "@notorious/validation";
-import { errorReply, TREE_ENTRY_PATTERN } from "@notorious/protocol";
+import { errorReply, PICTURE_NAMES, TREE_ENTRY_PATTERN } from "@notorious/protocol";
 import { ASSET_ID, ASSET_QUERY, MAX_ASSET_BATCH, MAX_ASSET_NAME } from "@notorious/protocol/assets";
+import { missingPictures } from "./vaultFiles.ts";
 import type { VaultService } from "./vaultService.ts";
 
 /**
@@ -70,6 +72,7 @@ const ASSET_MESSAGE = variant("type", [
     added: number({ min: 0, max: Number.MAX_SAFE_INTEGER, whole: true }),
   }),
   object({ type: literal("vault.assets.file"), id: REQUEST_ID, asset: ASSET_ID }),
+  object({ type: literal("vault.assets.missing"), id: REQUEST_ID, assets: PICTURE_NAMES }),
   object({
     type: literal("vault.assets.trash"),
     id: REQUEST_ID,
@@ -94,6 +97,7 @@ export const ASSET_MESSAGE_TYPES = [
   "vault.assets.trash",
   "vault.assets.store",
   "vault.assets.file",
+  "vault.assets.missing",
 ] as const;
 
 const ASSET_MESSAGE_TYPE = oneOf(ASSET_MESSAGE_TYPES);
@@ -118,6 +122,8 @@ async function runAssetMessage(vault: VaultService, message: AssetMessage): Prom
       return await assets.storeFile(message.bytes, message);
     case "vault.assets.file":
       return await assets.readFile(message.asset);
+    case "vault.assets.missing":
+      return await missingPictures(vault, message.assets);
   }
 }
 

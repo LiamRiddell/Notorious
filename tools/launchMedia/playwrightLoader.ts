@@ -38,7 +38,7 @@ export interface MediaVideo {
 export interface MediaPage {
   goto(
     url: string,
-    options?: { readonly waitUntil?: "load"; readonly timeout?: number },
+    options?: { readonly waitUntil?: "load" | "commit"; readonly timeout?: number },
   ): Promise<unknown>;
   reload(options?: { readonly waitUntil?: "load" }): Promise<unknown>;
   evaluate<Result>(script: string): Promise<Result>;

@@ -82,6 +82,7 @@ import { VaultEncryptions } from "./vaultEncryption.ts";
 import { SyncPlugin } from "./syncPlugin.ts";
 import { ActivityLog } from "./activityLog.ts";
 import { type AgentSessions, type AppEvent, pointNotHeld, vaultClosed } from "./appCoreTypes.ts";
+import { missingPictures } from "./vaultAssetCalls.ts";
 import type { AppCoreOptions } from "./appCoreOptions.ts";
 import { LastLooked, type LastLookedPorts, SYSTEM_LOOK_CLOCK } from "./lastLooked.ts";
 
@@ -430,6 +431,11 @@ export abstract class AppCoreState {
     notify: (notice) => this.emit(notice),
     devicesOf: async (vault) =>
       deviceNamesOf(await this.attached.get(vault)?.thread.devices() ?? []),
+    missingPictures: async (vault, pictures) => {
+      const thread = this.attached.get(vault)?.thread;
+      if (thread === undefined) throw vaultClosed("the vault is not open");
+      return await missingPictures(thread, pictures);
+    },
   });
 
   protected readonly contentPool = new LazyContentPool(() => this.supervisor, () => this.replica);

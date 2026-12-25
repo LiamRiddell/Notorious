@@ -117,6 +117,62 @@ export async function getImageFile(vault: FileSource, asset: string): Promise<Ui
 }
 
 /**
+ * How many files the listing lacks are looked for at once.
+ */
+const LOOKED_FOR_AT_ONCE = 16;
+
+/**
+ * Those of the pictures `names` whose file the vault doesn't have now (#4352): deleted, not synced
+ * here yet, or never known to the registry. One listing answers for every file that is there, so
+ * no picture's bytes are read for it.
+ *
+ * A file the listing lacks is read before it is called missing, for two reasons. While a vault is
+ * being encrypted, a file being sealed is answered by `read` from the bytes held for it, and the
+ * listing doesn't have it; and a blob given its keyed name after the listing is under a name the
+ * listing never had. Only a file the storage says is missing counts: any other failure is thrown,
+ * so a vault that can't be read never passes for one whose pictures are gone.
+ */
+export async function missingPictures(
+  vault: FileSource,
+  names: readonly string[],
+): Promise<string[]> {
+  const listed = new Set(
+    (await vault.storage.list("blobs")).filter((entry) => !entry.isFolder).map((entry) =>
+      entry.name
+    ),
+  );
+  const assets = await vault.assets();
+  const blobOf = (name: string): string | null => {
+    const id = registryIdOf(name);
+    return id === null ? name : assets.blobOf(id);
+  };
+  const isThere = async (name: string): Promise<boolean> => {
+    const blob = blobOf(name);
+    if (blob === null) return false;
+    try {
+      await vault.storage.read(`blobs/${blob}`);
+      return true;
+    } catch (error) {
+      if (!(error instanceof StorageMissingError)) throw error;
+      // The registry is saved with a blob's new name before the old file goes, so a name that
+      // changed meanwhile means the file is there.
+      return blobOf(name) !== blob;
+    }
+  };
+  const unlisted = names.filter((name) => {
+    const blob = blobOf(name);
+    return blob === null || !listed.has(blob);
+  });
+  const missing: string[] = [];
+  for (let start = 0; start < unlisted.length; start += LOOKED_FOR_AT_ONCE) {
+    const some = unlisted.slice(start, start + LOOKED_FOR_AT_ONCE);
+    const there = await Promise.all(some.map(isThere));
+    missing.push(...some.filter((_, at) => !there[at]));
+  }
+  return missing;
+}
+
+/**
  * Stores a file a table's row is given as an asset once (#1411, ADR-0331, ADR-0486), after
  * reading its kind again from its bytes and its name: a file past 100 MB, a picture its header
  * refuses, a kind the vault does not keep or bytes that are not the kind the name says are refused

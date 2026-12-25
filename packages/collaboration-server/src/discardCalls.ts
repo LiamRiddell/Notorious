@@ -90,7 +90,10 @@ export function takesPart(kind: string, aspect: Aspect, target: HistoryBlock): b
  * True when block `now` is a link card in embed view that `target` was not: its size goes back only
  * once the run has taken the embed view off it.
  */
-export function leavesEmbed(target: HistoryBlock, now: HistoryBlock): boolean {
+export function leavesEmbed(
+  target: Parameters<typeof linkCardView>[0],
+  now: HistoryBlock,
+): boolean {
   return linkCardView(now) === "embed" && linkCardView(target) !== "embed";
 }
 

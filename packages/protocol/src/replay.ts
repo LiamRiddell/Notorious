@@ -81,7 +81,7 @@ import { HREF } from "./blockHref.ts";
 import { ROTATION_VIEW } from "./rotation.ts";
 import { FLIP_FLAG } from "./flip.ts";
 import { STROKE_POINTS } from "./strokePoints.ts";
-import { IMAGE_ASSET } from "./imageAsset.ts";
+import { IMAGE_ASSET, IMAGE_ASSET_FIELDS } from "./imageAsset.ts";
 import { BLOCK_REACTIONS, REACTOR } from "./blockReaction.ts";
 import { BLOCK_TAGS, MAX_BOARD_TAGS } from "./blockTag.ts";
 import { TEXT_LINES, TEXT_MARKS } from "./richText.ts";
@@ -522,6 +522,26 @@ export const REPLAY_CLOSE_REQUEST = object({
 export type ReplayCloseRequest = Infer<typeof REPLAY_CLOSE_REQUEST>;
 
 /**
+ * The names of picture files, as a block's `image` holds them (#4352): those a plan puts back on
+ * the board, which the core asks the vault about, and those whose file the vault doesn't have
+ * (`gonePictures`), which a plan leaves out.
+ */
+export const PICTURE_NAMES = list(IMAGE_ASSET_FIELDS.asset, { max: MAX_DISCARD_CALLS });
+
+/**
+ * The most blocks an answer names among those whose picture was left out. It counts them all.
+ */
+export const MAX_LEFT_OUT_PICTURES = 100;
+
+/**
+ * The blocks whose picture a plan leaves out: how many, and the ids of the first of them.
+ */
+const PICTURES_LEFT_OUT_COUNT = object({
+  count: COUNT,
+  blocks: list(ITEM_ID, { max: MAX_LEFT_OUT_PICTURES }),
+});
+
+/**
  * Plan taking one thread's work back off the session's board: the commands that put back what
  * the thread changed while keeping every other writer's work (ADR-0055).
  */
@@ -536,6 +556,7 @@ export const REPLAY_DISCARD_REQUEST = object({
    * behalf. Left out, no reaction goes back.
    */
   self: optional(REACTOR),
+  gonePictures: optional(PICTURE_NAMES),
 });
 
 /**
@@ -558,6 +579,7 @@ export const REPLAY_RESTORE_REQUEST = object({
    * back, as for a discard (ADR-0184). Left out, no reaction goes back.
    */
   self: optional(REACTOR),
+  gonePictures: optional(PICTURE_NAMES),
 });
 
 /**
@@ -594,6 +616,7 @@ export const REPLAY_UNDO_AUTHOR_REQUEST = object({
    * back, as for a discard (ADR-0184). Left out, no reaction goes back.
    */
   self: optional(REACTOR),
+  gonePictures: optional(PICTURE_NAMES),
 });
 
 /**
@@ -818,6 +841,8 @@ export const REPLAY_DISCARDED_REPLY = object({
    * ADR-0184): a reaction is its reactor's own, and only the one who discards may put back theirs.
    */
   reactionsLeftOut: COUNT,
+  pictures: PICTURE_NAMES,
+  picturesLeftOut: PICTURES_LEFT_OUT_COUNT,
 });
 
 /**
@@ -849,6 +874,8 @@ export const REPLAY_RESTORED_REPLY = object({
   tagsLeftOut: LEFT_OUT_NAMES,
   layersLeftOut: LEFT_OUT_NAMES,
   reactionsLeftOut: COUNT,
+  pictures: PICTURE_NAMES,
+  picturesLeftOut: PICTURES_LEFT_OUT_COUNT,
 });
 
 /**
@@ -885,6 +912,8 @@ export const REPLAY_AUTHOR_UNDONE_REPLY = object({
   tagsLeftOut: LEFT_OUT_NAMES,
   layersLeftOut: LEFT_OUT_NAMES,
   reactionsLeftOut: COUNT,
+  pictures: PICTURE_NAMES,
+  picturesLeftOut: PICTURES_LEFT_OUT_COUNT,
   groups: list(DOCUMENT_GROUP, { max: MAX_DISCARD_CALLS }),
 });
 

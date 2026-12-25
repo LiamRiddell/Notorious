@@ -2,6 +2,13 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.62 (2026-12-25)
+
+### Fixed
+
+- Restoring a board or undoing someone's changes no longer fails when a folded block has to get its connector back first. The connector comes back, and the block is folded again.
+- Restoring a board or undoing someone's changes no longer fails or leaves an empty block when a picture's file is missing. Everything else comes back, and the answer names the picture that was left out.
+
 ## 0.35.61 (2026-12-25)
 
 ### Fixed

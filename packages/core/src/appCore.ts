@@ -421,9 +421,9 @@ export class AppCore extends AppCoreBoards {
    * Plans, and when `run` is set also runs, putting `board` back as it was at `at` (#454,
    * ADR-0244): the history worker works out from the board's history, as the core's copy of the
    * board holds it, the commands that turn the board as it is into the board as it was, and they
-   * run as the person's one change (or two, when tags go back on blocks it brings back) with a
-   * note naming the point, so it is checked, broadcast and undone like any edit. Nothing is run
-   * when the board already is as it was. A lock another writer holds on a block the restore
+   * run as the person's one change (or two, when tags, a link card's size or a changed block's
+   * lock go back) with a note naming the point, so it is checked, broadcast and undone like any
+   * edit. Nothing is run when the board already is as it was. A lock another writer holds on a block the restore
    * would change refuses it, with nothing changed; a plan the board finds stale, because it
    * changed between the plan and the run, is made again once, and a second time is refused.
    * Runs in the vault on screen, or in `vault` when an agent's scope names one.
@@ -446,9 +446,10 @@ export class AppCore extends AppCoreBoards {
    * Plans, and when `run` is set also runs, taking one author's changes on `board` since `since`
    * back off it (#456, ADR-0245), as `restoreBoard` does for a point: the history worker plans
    * it part by part, keeping every part another writer changed since, and the commands run as the
-   * person's one change (or two, when tags go back) with a note naming the author and the time,
-   * so it is checked, broadcast and undone like any edit. Nothing is run when the author made no
-   * change in the span or all of it is already changed by others. A lock another writer holds on
+   * person's one change (or two, when tags, a link card's size or a changed block's lock go
+   * back) with a note naming the author and the time, so it is checked, broadcast and undone like
+   * any edit. Nothing is run when the author made no change in the span or all of it is already
+   * changed by others. A lock another writer holds on
    * a block the undo would change refuses it, with nothing changed.
    */
   override async undoAuthor(

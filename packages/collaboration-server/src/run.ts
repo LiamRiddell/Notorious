@@ -1,11 +1,14 @@
 /**
  * @module
  * Planning a `run`: each command call is looked up in the registry, its input read against
- * the command's schema, and the command planned against the board as it is before the run.
+ * the command's schema, and the command planned against the board as it is before the run. A
+ * command is also told the connectors the calls before it draw, so a run can draw a connector and
+ * fold the block it leaves (#4486).
  * The edits of every call, in order, become one change. Anything wrong with any call
  * refuses the whole run, naming the call.
  */
 import type { Board } from "@notorious/model";
+import type { FlowEdge } from "@notorious/model/blocks";
 import {
   CommandError,
   type CommandRegistry,
@@ -74,10 +77,16 @@ export function planRun(
   place: PlanPlace = UNKNOWN_PLACE,
 ): BoardOperation[] {
   const operations: BoardOperation[] = [];
+  const drawn: FlowEdge[] = [];
+  const within: PlanPlace = { ...place, drawn };
   calls.forEach((call, at) => {
     // A run of 30,000 calls is planned in one task, which pulses as it goes (#1436).
     pulse();
-    operations.push(...planCall(registry, board, call, at, place));
+    const planned = planCall(registry, board, call, at, within);
+    operations.push(...planned);
+    for (const operation of planned) {
+      if (operation.action === "connect") drawn.push(operation);
+    }
     if (operations.length > MAX_RUN_OPERATIONS) {
       throw new OperationError("too_large", `a run makes at most ${MAX_RUN_OPERATIONS} edits`);
     }

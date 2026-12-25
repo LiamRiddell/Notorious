@@ -37,6 +37,7 @@
 import { InvalidOperationError, isExpected } from "@notorious/validation/errors";
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { logFailure } from "./failureLog.ts";
+import { picturesLeftOutView } from "./picturesLeftOut.ts";
 import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import {
   type ChangedQuestion,
@@ -130,6 +131,15 @@ export type ReplayNotice =
   };
 
 /**
+ * The blocks whose picture a plan leaves out because the vault doesn't have its file (#4352): how
+ * many, and the ids of the first of them.
+ */
+export interface PicturesLeftOut {
+  readonly count: number;
+  readonly blocks: readonly string[];
+}
+
+/**
  * How to take a thread's work back off one board: the commands to run, in order, the commands
  * to run after them as a further change (the tags of the blocks it adds back, then their
  * locks), what they put back and keep, and the names of the tags and layers the blocks it adds
@@ -145,6 +155,7 @@ export interface ReplayDiscardPlan {
   readonly tagsLeftOut: readonly string[];
   readonly layersLeftOut: readonly string[];
   readonly reactionsLeftOut: number;
+  readonly picturesLeftOut: PicturesLeftOut;
 }
 
 /**
@@ -165,6 +176,7 @@ export interface ReplayRestorePlan {
   readonly tagsLeftOut: readonly string[];
   readonly layersLeftOut: readonly string[];
   readonly reactionsLeftOut: number;
+  readonly picturesLeftOut: PicturesLeftOut;
 }
 
 /**
@@ -188,6 +200,7 @@ export interface ReplayAuthorUndoPlan {
   readonly tagsLeftOut: readonly string[];
   readonly layersLeftOut: readonly string[];
   readonly reactionsLeftOut: number;
+  readonly picturesLeftOut: PicturesLeftOut;
   /**
    * The groups of the author's changes the plan takes back whole: their content documents are
    * stepped back after the board's commands run (ADR-0404 section 5, #2730).
@@ -198,7 +211,8 @@ export interface ReplayAuthorUndoPlan {
 /**
  * What a discard plan that `board` took did there, as the Core API answers it: the counts, and
  * the names of the tags and layers the blocks it added back come back without, each left out
- * when there is none (#834). The names are copied, so the answer holds none of the plan.
+ * when there is none (#834), as are the pictures left out (#4352). The names are copied, so the
+ * answer holds none of the plan.
  */
 export function discardedBoard(
   board: string,
@@ -213,6 +227,7 @@ export function discardedBoard(
     ...(tagsLeftOut.length === 0 ? {} : { tagsLeftOut: [...tagsLeftOut] }),
     ...(layersLeftOut.length === 0 ? {} : { layersLeftOut: [...layersLeftOut] }),
     ...(reactionsLeftOut === 0 ? {} : { reactionsLeftOut }),
+    ...picturesLeftOutView(plan.picturesLeftOut),
   };
 }
 
@@ -254,6 +269,15 @@ export interface ReplayServiceOptions {
    * when not given (the tests), and a vault that cannot say names none.
    */
   readonly devicesOf?: (vault: string) => Promise<ReadonlyMap<string, string>>;
+  /**
+   * Which of these pictures the vault `vault` has no file for (#4352), asked only when a plan puts
+   * a picture back. None when not given (the tests). A vault that cannot say fails the plan: an
+   * unreadable vault is no reason to leave a picture out.
+   */
+  readonly missingPictures?: (
+    vault: string,
+    pictures: readonly string[],
+  ) => Promise<readonly string[]>;
 }
 
 /**
@@ -342,6 +366,7 @@ export class ReplayService {
   readonly #clock: Pick<ResidencyClock, "schedule">;
   readonly #newSession: () => string;
   readonly #devicesOf: (vault: string) => Promise<ReadonlyMap<string, string>>;
+  readonly #missingPictures: NonNullable<ReplayServiceOptions["missingPictures"]>;
   readonly #replays = new Map<string, OpenReplay>();
   /**
    * The replays being opened now, counted against MAX_REPLAY_SESSIONS so a burst of opens
@@ -360,6 +385,7 @@ export class ReplayService {
     this.#clock = options.clock ?? SYSTEM_CLOCK;
     this.#newSession = options.newSession ?? (() => crypto.randomUUID());
     this.#devicesOf = options.devicesOf ?? (() => Promise.resolve(new Map()));
+    this.#missingPictures = options.missingPictures ?? (() => Promise.resolve([]));
   }
 
   /**
@@ -521,10 +547,10 @@ export class ReplayService {
       async () => ({ state: await read(), archive: [] }),
     );
     try {
-      const worker = this.#use(opened.session);
-      const plan = await this.#guard(
-        worker,
-        () => worker.client.discard(opened.session, thread, self),
+      const plan = await this.#withoutMissing(
+        opened.session,
+        vault,
+        (client, gone) => client.discard(opened.session, thread, self, gone),
       );
       return {
         calls: plan.calls,
@@ -535,6 +561,7 @@ export class ReplayService {
         tagsLeftOut: plan.tagsLeftOut,
         layersLeftOut: plan.layersLeftOut,
         reactionsLeftOut: plan.reactionsLeftOut,
+        picturesLeftOut: plan.picturesLeftOut,
       };
     } finally {
       await this.close(opened.session);
@@ -558,11 +585,12 @@ export class ReplayService {
       async () => ({ state: await read(), archive: [] }),
     );
     try {
-      const worker = this.#use(opened.session);
-      const { type: _type, id: _id, session: _session, ...plan } = await this.#guard(
-        worker,
-        () => worker.client.restore(opened.session, at, self),
-      );
+      const { type: _type, id: _id, session: _session, pictures: _pictures, ...plan } = await this
+        .#withoutMissing(
+          opened.session,
+          vault,
+          (client, gone) => client.restore(opened.session, at, self, gone),
+        );
       return plan;
     } finally {
       await this.close(opened.session);
@@ -588,15 +616,36 @@ export class ReplayService {
       async () => ({ state: await read(), archive: [] }),
     );
     try {
-      const worker = this.#use(opened.session);
-      const { type: _type, id: _id, session: _session, ...plan } = await this.#guard(
-        worker,
-        () => worker.client.undoAuthor(opened.session, author, since, self, thread),
-      );
+      const { type: _type, id: _id, session: _session, pictures: _pictures, ...plan } = await this
+        .#withoutMissing(
+          opened.session,
+          vault,
+          (client, gone) => client.undoAuthor(opened.session, author, since, self, thread, gone),
+        );
       return plan;
     } finally {
       await this.close(opened.session);
     }
+  }
+
+  /**
+   * The plan `plan` makes on the replay `session`, leaving out the pictures the vault `vault` has
+   * no file for (#4352). The history worker can't see the vault's files, so it plans as if each
+   * were there and says which pictures it puts back; only when some are gone is it asked again.
+   */
+  async #withoutMissing<Plan extends { readonly pictures: readonly string[] }>(
+    session: string,
+    vault: string,
+    plan: (client: ReplayClient, gone: readonly string[]) => Promise<Plan>,
+  ): Promise<Plan> {
+    const ask = (gone: readonly string[]): Promise<Plan> => {
+      const worker = this.#use(session);
+      return this.#guard(worker, () => plan(worker.client, gone));
+    };
+    const whole = await ask([]);
+    if (whole.pictures.length === 0) return whole;
+    const gone = await this.#missingPictures(vault, whole.pictures);
+    return gone.length === 0 ? whole : await ask(gone);
   }
 
   /**

@@ -35,11 +35,12 @@ import {
   MAX_REPLAY_SESSIONS,
   parseReplayRequest,
   type Playhead,
-  type Reactor,
   type ReplayChangedRequest,
+  type ReplayDiscardRequest,
   type ReplayOpenRequest,
   type ReplayReply,
   type ReplayRequest,
+  type ReplayRestoreRequest,
   type ReplayUndoAuthorRequest,
 } from "@notorious/protocol";
 import { changedSince } from "./changedSince.ts";
@@ -49,6 +50,7 @@ import { ReplaySession } from "./replaySession.ts";
 import { planRestore } from "./boardRestore.ts";
 import { planAuthorUndo } from "./boardAuthorUndo.ts";
 import { planDiscard } from "./threadDiscard.ts";
+import type { DiscardPlan } from "./discardPlan.ts";
 
 /**
  * How many changes are read before the event loop is given back while a session opens.
@@ -60,6 +62,13 @@ export const BUILD_SLICE = 200;
  * again reads only the changes made since (ADR-0143).
  */
 export const KEPT_HISTORIES = 2;
+
+/**
+ * The blocks whose picture `plan` leaves out, as an answer sends them.
+ */
+function leftOut(plan: Pick<DiscardPlan, "picturesLeftOut">): { count: number; blocks: string[] } {
+  return { count: plan.picturesLeftOut.count, blocks: [...plan.picturesLeftOut.blocks] };
+}
 
 /**
  * Runs `work` on a later turn of the event loop.
@@ -190,7 +199,7 @@ export class ReplayHost {
       return;
     }
     if (request.type === "replay.discard") {
-      this.#discard(request.id, request.session, session.index, request.thread, request.self);
+      this.#discard(request, session.index);
       return;
     }
     if (request.type === "replay.undoAuthor") {
@@ -198,7 +207,7 @@ export class ReplayHost {
       return;
     }
     if (request.type === "replay.restore") {
-      this.#restore(request.id, request.session, session.index, request.at, request.self);
+      this.#restore(request, session.index);
       return;
     }
     const compared = session.compare(request.from, request.to);
@@ -206,59 +215,59 @@ export class ReplayHost {
   }
 
   /**
-   * Answers how to take `thread`'s work back off the session's board, or refuses a plan too
+   * Answers how to take a thread's work back off the session's board, or refuses a plan too
    * long to send. The plan's two runs count together against the limit.
    */
-  #discard(
-    id: number,
-    session: string,
-    index: ReplayIndex,
-    thread: string,
-    self: Reactor | undefined,
-  ): void {
-    const { connectorsRestored: _connectors, ...plan } = planDiscard(index, thread, self ?? null);
+  #discard(request: ReplayDiscardRequest, index: ReplayIndex): void {
+    const gone = new Set(request.gonePictures);
+    const { connectorsRestored: _connectors, ...plan } = planDiscard(
+      index,
+      request.thread,
+      request.self ?? null,
+      gone,
+    );
     if (plan.calls.length + plan.afterwards.length > MAX_DISCARD_CALLS) {
-      this.#refuse(id, "that thread changed too much to take back at once");
+      this.#refuse(request.id, "that thread changed too much to take back at once");
       return;
     }
+    // The lists are copied, since a plan's are read-only and a message's are not.
     this.#post({
       type: "replay.discarded",
-      id,
-      session,
+      id: request.id,
+      session: request.session,
       ...plan,
       calls: [...plan.calls],
       afterwards: [...plan.afterwards],
       tagsLeftOut: [...plan.tagsLeftOut],
       layersLeftOut: [...plan.layersLeftOut],
+      pictures: [...plan.pictures],
+      picturesLeftOut: leftOut(plan),
       reactionsLeftOut: plan.reactionsLeftOut,
     });
   }
 
   /**
-   * Answers how to put the session's board back as it was at `at`, or refuses a plan too long
+   * Answers how to put the session's board back as it was at a point, or refuses a plan too long
    * to send (ADR-0244).
    */
-  #restore(
-    id: number,
-    session: string,
-    index: ReplayIndex,
-    at: Playhead,
-    self: Reactor | undefined,
-  ): void {
-    const plan = planRestore(index, at, self ?? null);
+  #restore(request: ReplayRestoreRequest, index: ReplayIndex): void {
+    const gone = new Set(request.gonePictures);
+    const plan = planRestore(index, request.at, request.self ?? null, gone);
     if (plan.calls.length + plan.afterwards.length > MAX_DISCARD_CALLS) {
-      this.#refuse(id, "that restore changes too much to run at once");
+      this.#refuse(request.id, "that restore changes too much to run at once");
       return;
     }
     this.#post({
       type: "replay.restored",
-      id,
-      session,
+      id: request.id,
+      session: request.session,
       ...plan,
       calls: [...plan.calls],
       afterwards: [...plan.afterwards],
       tagsLeftOut: [...plan.tagsLeftOut],
       layersLeftOut: [...plan.layersLeftOut],
+      pictures: [...plan.pictures],
+      picturesLeftOut: leftOut(plan),
     });
   }
 
@@ -273,11 +282,13 @@ export class ReplayHost {
       request.since,
       request.self ?? null,
       request.thread ?? null,
+      new Set(request.gonePictures),
     );
     if (plan.calls.length + plan.afterwards.length > MAX_DISCARD_CALLS) {
       this.#refuse(request.id, "that author changed too much to take back at once");
       return;
     }
+    // The lists are copied, since a plan's are read-only and a message's are not.
     this.#post({
       type: "replay.authorUndone",
       id: request.id,
@@ -287,6 +298,8 @@ export class ReplayHost {
       afterwards: [...plan.afterwards],
       tagsLeftOut: [...plan.tagsLeftOut],
       layersLeftOut: [...plan.layersLeftOut],
+      pictures: [...plan.pictures],
+      picturesLeftOut: leftOut(plan),
       groups: [...plan.groups],
     });
   }

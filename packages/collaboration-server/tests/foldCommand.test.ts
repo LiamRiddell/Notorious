@@ -2,7 +2,8 @@
  * @module
  * Folds through the board actor (#550, ADR-0139): a person folds a block that leads to another and
  * an agent reads it folded; undo unfolds it and redo folds it again; a block locked in place
- * refuses a fold by name; folding a block no flow leaves is refused as invalid; a raw fold of a
+ * refuses a fold by name; folding a block no flow leaves is refused as invalid; one run draws a
+ * connector and folds the block it leaves, all or none (#4486); a raw fold of a
  * block the board does not hold is refused as missing, and one that is not true or false is
  * refused before it reaches the board. Hostile: a block named like an inherited property folds as
  * any other, and `Object.prototype` is untouched.
@@ -138,4 +139,27 @@ Deno.test("folds: hostile: a block named like an inherited property folds as any
     assert(done.type === "done" && done.seq !== null, JSON.stringify(done));
     assertEquals(actor.board?.block("constructor")?.folded, true);
   });
+});
+
+Deno.test("fold command: one run draws a connector and folds the block it leaves, all or none", async () => {
+  const { actor, person, agent, send } = await setup();
+  const connect = call("board.connector.add", { id: "c3", from: "b", to: "constructor" });
+  const fold = call("board.block.fold", { ids: ["b"], folded: true });
+  // The fold counts only what is drawn before it.
+  const early = await send(person.run(BOARD, [fold, connect]));
+  assert(early.type === "refused" && early.code === "invalid", JSON.stringify(early));
+  // A lock on the folded block refuses the connector with the fold.
+  await send(agent.lock(BOARD, ["b"]));
+  const held = await send(person.run(BOARD, [connect, fold]));
+  assert(held.type === "refused" && held.code === "locked", JSON.stringify(held));
+  assertEquals([...actor.board.connectors().keys()].sort(), ["c1", "c2"]);
+  await send(agent.unlock(BOARD, ["b"]));
+  const done = await send(person.run(BOARD, [connect, fold]));
+  assert(done.type === "done", JSON.stringify(done));
+  assertEquals(actor.board.block("b")?.folded, true);
+  assertEquals(actor.board.connectors().has("c3"), true);
+  // It is one change, so one undo takes both back.
+  await send(person.history(BOARD, "undo"));
+  assertEquals(actor.board.block("b")?.folded ?? false, false);
+  assertEquals(actor.board.connectors().has("c3"), false);
 });

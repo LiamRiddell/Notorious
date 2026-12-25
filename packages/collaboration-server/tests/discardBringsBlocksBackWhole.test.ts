@@ -3,7 +3,8 @@
  * bold, links, bullets and ticks (#3999), its style, turn, link, board link target, frame options, points, picture, fold, lock, layer and tags, as
  * it was just before the thread removed it. Its tags go on in a further run with its lock after
  * them; a tag the board no longer has is left out and named, and a layer the board no longer has
- * or that is locked leaves the block on Default and is named. The plan reads back through the
+ * or that is locked leaves the block on Default and is named. A fold goes back in
+ * the run that draws the connector it needs (#4486). The plan reads back through the
  * history worker's schema, a thinned board names its tags from the cut, and hostile ids are data.
  */
 import "#sticky-kind";
@@ -28,6 +29,8 @@ import { ReplayIndex } from "../src/replayIndex.ts";
 import { planRun } from "../src/run.ts";
 import { addInput, FOLLOW_UP_BLOCKS, idCalls } from "../src/discardCalls.ts";
 import type { DiscardPlan } from "../src/discardPlan.ts";
+import { planAuthorUndo } from "../src/boardAuthorUndo.ts";
+import { planRestore } from "../src/boardRestore.ts";
 import { planDiscard } from "../src/threadDiscard.ts";
 import { ReplayHost } from "../module.ts";
 
@@ -285,6 +288,92 @@ Deno.test("discard whole: a folded block comes back folded, with the flow it fol
   assertEquals(after, before);
   assertEquals(after[0]?.folded, true);
   assert(scenario.board.connector("c") !== undefined);
+});
+
+/**
+ * A sticky folded over another, which the agent then unfolded before it made `edit`.
+ */
+function unfoldedThen(edit: (board: Board) => void): Scenario {
+  return new Scenario()
+    .by(false, (board) => {
+      board.addBlock(sticky("a"));
+      board.addBlock(sticky("b", 400));
+      board.addConnector("c", "a", "b");
+      board.setFolded("a", true);
+    })
+    .by(true, (board) => {
+      board.setFolded("a", false);
+      edit(board);
+    });
+}
+
+Deno.test("discard whole: a block still there gets its fold back with the connector it needs, in one run", () => {
+  const planners = {
+    restore: (index: ReplayIndex) => planRestore(index, { index: index.length - 2 }),
+    undo: (index: ReplayIndex) => planAuthorUndo(index, { kind: "agent", name: AGENT }, 0),
+    discard: (index: ReplayIndex) => planDiscard(index, AGENT),
+  };
+  const losses = {
+    "the connector alone": (board: Board) => board.removeConnector("c"),
+    "the block at its other end": (board: Board) => board.removeBlock("b"),
+  };
+  for (const [planner, plan] of Object.entries(planners)) {
+    for (const [loss, edit] of Object.entries(losses)) {
+      const scenario = unfoldedThen(edit);
+      const { calls, afterwards } = plan(scenario.index());
+      // One run, so a lock that refuses the fold refuses the connector with it.
+      assertEquals(afterwards, [], `${planner}, ${loss}`);
+      scenario.run(calls);
+      const { board } = scenario;
+      assertEquals([...board.blocks().keys()].sort(), ["a", "b"], `${planner}, ${loss}`);
+      assertEquals([...board.connectors().keys()], ["c"], `${planner}, ${loss}`);
+      assertEquals(board.block("a")?.folded, true, `${planner}, ${loss}`);
+    }
+  }
+});
+
+Deno.test("discard whole: a restore counts a block folded again over its connector", () => {
+  const index = unfoldedThen((board) => board.removeConnector("c")).index();
+  const plan = planRestore(index, { index: index.length - 2 });
+  assertEquals(plan.blocks, { added: 0, changed: 1, removed: 0 });
+  assertEquals(plan.connectors, { added: 1, changed: 0, removed: 0 });
+});
+
+Deno.test("discard whole: a fold whose connector stayed goes back alone", () => {
+  const scenario = unfoldedThen(() => {});
+  const plan = scenario.discard();
+  assertEquals(plan.calls.map((call) => call.command), ["board.block.fold"]);
+  assertEquals(plan.afterwards, []);
+  assertEquals(scenario.board.block("a")?.folded, true);
+  assertEquals([...scenario.board.connectors().keys()], ["c"]);
+});
+
+Deno.test("discard whole: a fold goes back before its block's lock", () => {
+  const { before, after, plan } = removedAndBack((board) => {
+    board.addBlock(sticky("a"));
+    board.addBlock(sticky("b", 400));
+    board.addConnector("c", "a", "b");
+    board.setFolded("a", true);
+    board.setLocked("a", true, PERSON);
+  }, ["a", "b"]);
+  assertEquals(after, before);
+  assertEquals(plan.calls.slice(-2).map((call) => call.command), [
+    "board.block.fold",
+    "board.block.lock",
+  ]);
+  assertEquals(plan.afterwards, []);
+});
+
+Deno.test("discard whole: a fold goes back in a plan too large for one change", () => {
+  // The blocks fill the first change, so the connector and the fold would share the second.
+  const ids = Array.from({ length: MAX_OPERATIONS }, (_, at) => `s${1000 + at}`);
+  const { after } = removedAndBack((board) => {
+    for (const [at, id] of ids.entries()) board.addBlock(sticky(id, at * 300));
+    board.addConnector("c", "s1000", "s1001");
+    board.setFolded("s1000", true);
+  }, ids);
+  assertEquals(after.length, ids.length);
+  assertEquals(after.find((block) => block.id === "s1000")?.folded, true);
 });
 
 Deno.test("discard whole: a tagged, locked sticky gets its tags in a further run, then its lock", () => {

@@ -21,7 +21,7 @@ import { DEVICE_STATE_KEPT, DEVICE_STATE_READ } from "./deviceState.ts";
 import { COUNT, FOLDER, ID, OPEN_SOURCE_NOTICES } from "./coreAppEntries.ts";
 import { APP_SNAPSHOT, TREE_CHANGE } from "./coreAppSnapshots.ts";
 import { THREAD_DISCARDED, THREAD_STATE } from "./coreAppThreads.ts";
-import { EXPORT_RESULT, LEFT_OUT_NAMES } from "./coreAppExport.ts";
+import { EXPORT_RESULT, LEFT_OUT_NAMES, PICTURES_LEFT_OUT } from "./coreAppExport.ts";
 
 /**
  * What `vault.board.restore.plan` and `vault.board.restore` answer (#454, ADR-0244): the board,
@@ -31,7 +31,8 @@ import { EXPORT_RESULT, LEFT_OUT_NAMES } from "./coreAppExport.ts";
  * (`kept`), the note its change carries, and whether there is `nothing` to do (the board already
  * is as it was). `restored` is true once the restore ran, always false for the plan; `refused`
  * says why the board did not take it, or is null. The tags and layers a block added back comes
- * back without, and the reactions of other people it does not put back, are left out when none.
+ * back without, the reactions of other people it does not put back, and the pictures whose file
+ * the vault doesn't have (`picturesLeftOut`, #4352), are left out when none.
  */
 export const BOARD_RESTORE = object({
   board: ID,
@@ -48,6 +49,7 @@ export const BOARD_RESTORE = object({
   tagsLeftOut: optional(LEFT_OUT_NAMES),
   layersLeftOut: optional(LEFT_OUT_NAMES),
   reactionsLeftOut: optional(COUNT),
+  picturesLeftOut: optional(PICTURES_LEFT_OUT),
 });
 
 /**
@@ -64,8 +66,9 @@ export type BoardRestoreView = InferReadonly<typeof BOARD_RESTORE>;
  * how many it leaves as they are because another writer changed them since (`kept`), the note its
  * change carries, and whether there is `nothing` to do. `undone` is true once the change ran,
  * always false for the plan; `refused` says why the board did not take it, or is null. The tags
- * and layers a block added back comes back without, and the reactions of other people it does
- * not put back, are left out when none.
+ * and layers a block added back comes back without, the reactions of other people it does not
+ * put back, and the pictures whose file the vault doesn't have (`picturesLeftOut`, #4352), are
+ * left out when none.
  */
 export const BOARD_AUTHOR_UNDO = object({
   board: ID,
@@ -85,6 +88,7 @@ export const BOARD_AUTHOR_UNDO = object({
   tagsLeftOut: optional(LEFT_OUT_NAMES),
   layersLeftOut: optional(LEFT_OUT_NAMES),
   reactionsLeftOut: optional(COUNT),
+  picturesLeftOut: optional(PICTURES_LEFT_OUT),
 });
 
 /**

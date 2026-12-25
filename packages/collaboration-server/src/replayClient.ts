@@ -92,38 +92,52 @@ export class ReplayClient {
 
   /**
    * How to take a thread's work back off the session's board: the commands to run, and what
-   * they put back and keep. Planning reads the whole history, so it may take as long as
-   * opening did.
+   * they put back and keep, leaving out each picture named in `gone`. Planning reads the whole
+   * history, so it may take as long as opening did.
    */
   async discard(
     session: string,
     thread: string,
     self: Reactor | null = null,
+    gone: readonly string[] = [],
   ): Promise<ReplayDiscardedReply> {
-    const message = { type: "replay.discard", session, thread, ...(self === null ? {} : { self }) };
+    const message = {
+      type: "replay.discard",
+      session,
+      thread,
+      ...(self === null ? {} : { self }),
+      ...(gone.length === 0 ? {} : { gonePictures: [...gone] }),
+    };
     const reply = await this.#channel.call(message, [], OPEN_TIMEOUT_MS);
     return this.#expect(reply, "replay.discarded");
   }
 
   /**
    * How to put the session's board back as it was at `at`: the commands to run, and what they
-   * add, change and remove. Planning reads the whole history, so it may take as long as opening
-   * did.
+   * add, change and remove, leaving out each picture named in `gone`. Planning reads the whole
+   * history, so it may take as long as opening did.
    */
   async restore(
     session: string,
     at: Playhead,
     self: Reactor | null = null,
+    gone: readonly string[] = [],
   ): Promise<ReplayRestoredReply> {
-    const message = { type: "replay.restore", session, at, ...(self === null ? {} : { self }) };
+    const message = {
+      type: "replay.restore",
+      session,
+      at,
+      ...(self === null ? {} : { self }),
+      ...(gone.length === 0 ? {} : { gonePictures: [...gone] }),
+    };
     const reply = await this.#channel.call(message, [], OPEN_TIMEOUT_MS);
     return this.#expect(reply, "replay.restored");
   }
 
   /**
    * How to take `author`'s changes on the session's board since `since` (ms since 1970) back off
-   * it: the commands to run, and the counts for the preview. Planning reads the whole history, so
-   * it may take as long as opening did.
+   * it: the commands to run, and the counts for the preview, leaving out each picture named in
+   * `gone`. Planning reads the whole history, so it may take as long as opening did.
    */
   async undoAuthor(
     session: string,
@@ -131,6 +145,7 @@ export class ReplayClient {
     since: number,
     self: Reactor | null = null,
     thread: string | null = null,
+    gone: readonly string[] = [],
   ): Promise<ReplayAuthorUndoneReply> {
     const message = {
       type: "replay.undoAuthor",
@@ -139,6 +154,7 @@ export class ReplayClient {
       since,
       ...(thread === null ? {} : { thread }),
       ...(self === null ? {} : { self }),
+      ...(gone.length === 0 ? {} : { gonePictures: [...gone] }),
     };
     const reply = await this.#channel.call(message, [], OPEN_TIMEOUT_MS);
     return this.#expect(reply, "replay.authorUndone");

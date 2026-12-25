@@ -4,7 +4,9 @@
  * (#4286, ADR-0404, ADR-0486): a restore brings back more pictures than one run may vouch for, with
  * the blocks beside them; a discard brings back a picture an agent deleted while the agent still
  * holds a lock; a replaced picture and one in the trash come back too. An agent still can't point a
- * block at a file its board never held, whatever it sends.
+ * block at a file its board never held, whatever it sends. A picture whose file the vault no longer
+ * has is left out and named by a restore, an undo of a writer's changes and a discard, and comes
+ * back once the file does (#4352).
  */
 import { allowSlowThreadStart, ask } from "@notorious/core/testing";
 import "../plugins/modelJoin.ts";
@@ -13,7 +15,13 @@ import { encodeBase64 } from "@std/encoding";
 import { join } from "@std/path";
 import { eventually, present, removeWithRetry } from "#test-kit";
 import { CollaborationClient } from "@notorious/collaboration-server";
-import { type BlockView, type CommandCall, THREAD_DISCARDED } from "@notorious/protocol";
+import {
+  type BlockView,
+  BOARD_AUTHOR_UNDO,
+  BOARD_RESTORE,
+  type CommandCall,
+  THREAD_DISCARDED,
+} from "@notorious/protocol";
 import { MAX_POINTER_GRANTS } from "@notorious/protocol/contentPointer";
 import { ownField } from "@notorious/validation";
 import { MemoryAppState, newId } from "@notorious/vault";
@@ -62,7 +70,9 @@ async function makeBoard(core: AppCore, name: string): Promise<string> {
 /**
  * Runs `run` against a core with an open vault and an empty board, then closes and removes both.
  */
-async function withBoard(run: (core: AppCore, board: string) => Promise<void>): Promise<void> {
+async function withBoard(
+  run: (core: AppCore, board: string) => Promise<void>,
+): Promise<void> {
   const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-pictures-back-" }));
   try {
     const core = await startCore(root, new MemoryAppState());
@@ -273,6 +283,237 @@ Deno.test("pictures come back: a picture whose file was moved to the trash comes
     await restore(core, board, point);
 
     assertEquals(await filesOf(core, board), before);
+  });
+});
+
+/**
+ * Takes the file of every picture the open vault has away, and answers how to put them back.
+ */
+async function loseFiles(core: AppCore): Promise<() => Promise<void>> {
+  const kept: { path: string; bytes: Uint8Array }[] = [];
+  const folder = join(present((await core.snapshot()).vault, "open vault").path, "blobs");
+  for await (const { name } of Deno.readDir(folder)) {
+    const path = join(folder, name);
+    kept.push({ path, bytes: await Deno.readFile(path) });
+    await Deno.remove(path);
+  }
+  assert(kept.length > 0, "the vault held no file to lose");
+  return async () => {
+    for (const { path, bytes } of kept) await Deno.writeFile(path, bytes);
+  };
+}
+
+Deno.test("pictures come back: a restore leaves out a picture whose file is gone, and brings it back once the file is there", async () => {
+  await withBoard(async (core, board) => {
+    await asPerson(core, board, [sticky("a"), await picture(core, "shot", 40)]);
+    const before = await filesOf(core, board);
+    const point = await lastChange(core, board);
+    await asPerson(core, board, [remove("shot"), remove("a")]);
+    const putBack = await loseFiles(core);
+    // The plan counts the sticky alone, and the restore does what its plan said.
+
+    await eventually(async () => {
+      const made = await core.runCommand("vault.board.restore.plan", { board, index: point });
+      const plan = BOARD_RESTORE.read(made, "plan");
+      return plan.blocks.added === 1 && plan.picturesLeftOut?.blocks[0] === "shot";
+    }, "the plan to name the picture");
+    const answer = BOARD_RESTORE.read(
+      await core.runCommand("vault.board.restore", { board, index: point }),
+      "restore",
+    );
+
+    assertEquals([answer.restored, answer.refused, answer.kept], [true, null, 0]);
+    assertEquals([answer.picturesLeftOut?.count, answer.picturesLeftOut?.blocks], [1, ["shot"]]);
+    assertEquals((await blocksOf(core, board)).map((block) => block.id), ["a"]);
+
+    // The history still holds the picture, so the same restore brings it back with its file.
+    await putBack();
+    await restore(core, board, point);
+    assertEquals(await filesOf(core, board), before);
+  });
+});
+
+for (const command of ["vault.board.restore", "vault.board.writer.undo"]) {
+  Deno.test(`pictures come back: after ${command} left a picture out, a restore brings back the fold over it`, async () => {
+    await withBoard(async (core, board) => {
+      const person = await writer(core, board);
+      const agent = await writer(core, board, THREAD);
+      try {
+        await by(core, person, board, [sticky("a"), await picture(core, "one", 40)]);
+        const connector = { id: "c", from: "a", to: "one" };
+        await by(core, person, board, [{ command: "board.connector.add", input: connector }]);
+        const fold = { ids: ["a"], folded: true };
+        await by(core, person, board, [{ command: "board.block.fold", input: fold }]);
+        await person.unlock(board, ["a", "one"]);
+        const point = await lastChange(core, board);
+        await by(core, agent, board, [remove("one"), remove("a")]);
+
+        // Without the file only the sticky comes back, open, since it leads nowhere.
+        const putBack = await loseFiles(core);
+        const input = command === "vault.board.restore"
+          ? { board, index: point }
+          : { board, kind: "agent", name: "Research", since: 0 };
+        const answer = await core.runCommand(command, input);
+        assertEquals(ownField(answer, "refused"), null, JSON.stringify(answer));
+        const open = (await blocksOf(core, board)).map((each) => [each.id, each.folded ?? false]);
+        assertEquals(open, [["a", false]]);
+
+        // With the file there again, the picture, the connector and the fold all come back.
+        await putBack();
+        await restore(core, board, point);
+        const { blocks, connectors } = await core.openBoard(board);
+        assertEquals(blocks.map((block) => block.id).sort(), ["a", "one"]);
+        assertEquals(blocks.find((block) => block.id === "a")?.folded, true);
+        assertEquals(connectors.map((each) => [each.from, each.to]), [["a", "one"]]);
+      } finally {
+        agent.close();
+        person.close();
+      }
+    });
+  });
+}
+
+for (const command of ["vault.board.restore", "vault.board.writer.undo"]) {
+  for (const lost of [false, true]) {
+    const how = lost ? "whose connector went" : "whose connector stayed";
+    Deno.test(`pictures come back: ${command} is refused whole by a lock on a folded block ${how}, and is one change without it`, async () => {
+      await withBoard(async (core, board) => {
+        const person = await writer(core, board);
+        const agent = await writer(core, board, THREAD);
+        try {
+          const connector = { id: "c", from: "a", to: "b" };
+          const fold = (folded: boolean): CommandCall => ({
+            command: "board.block.fold",
+            input: { ids: ["a"], folded },
+          });
+          await by(core, person, board, [sticky("a"), sticky("b"), sticky("d")]);
+          await by(core, person, board, [{ command: "board.connector.add", input: connector }]);
+          await by(core, person, board, [fold(true)]);
+          await person.unlock(board, ["a", "b", "d"]);
+          const point = await lastChange(core, board);
+          await by(core, agent, board, [fold(false)]);
+          await by(core, agent, board, [remove("d")]);
+          if (lost) {
+            const gone = { command: "board.connector.remove", input: { id: "c" } };
+            await by(core, agent, board, [gone]);
+          }
+
+          // The agent still holds "a", so nothing at all may change.
+          const changed = await lastChange(core, board);
+          const input = command === "vault.board.restore"
+            ? { board, index: point }
+            : { board, kind: "agent", name: "Research", since: 0 };
+          const done = command === "vault.board.restore" ? "restored" : "undone";
+          const held = await core.runCommand(command, input);
+          assertEquals([ownField(held, done), ownField(held, "refused")], [
+            false,
+            "Research has a locked",
+          ]);
+          assertEquals(await lastChange(core, board), changed);
+          assertEquals((await blocksOf(core, board)).map((block) => block.id).sort(), ["a", "b"]);
+
+          // Once it lets go, everything comes back as one change.
+          await agent.unlock(board, ["a"]);
+          const free = await core.runCommand(command, input);
+          assertEquals([ownField(free, done), ownField(free, "refused")], [true, null]);
+          assertEquals(await lastChange(core, board), changed + 1);
+          const { blocks, connectors } = await core.openBoard(board);
+          assertEquals(blocks.map((block) => block.id).sort(), ["a", "b", "d"]);
+          assertEquals(blocks.find((block) => block.id === "a")?.folded, true);
+          assertEquals(connectors.map((each) => each.id), ["c"]);
+        } finally {
+          agent.close();
+          person.close();
+        }
+      });
+    });
+  }
+}
+
+Deno.test("pictures come back: an undo that only locks a block again is refused whole while an agent holds it", async () => {
+  await withBoard(async (core, board) => {
+    const person = await writer(core, board);
+    const agent = await writer(core, board, THREAD);
+    const lock = (name: string) => ({ command: `board.block.${name}`, input: { ids: ["a"] } });
+    const undo = () =>
+      core.runCommand("vault.board.writer.undo", { board, kind: "person", name: "Sam", since: 0 });
+    try {
+      await by(core, agent, board, [sticky("a"), sticky("d")]);
+      await by(core, agent, board, [lock("lock")]);
+      await agent.unlock(board, ["a", "d"]);
+      await by(core, person, board, [lock("unlock")]);
+      await by(core, person, board, [remove("d")]);
+      await person.unlock(board, ["a"]);
+
+      // The agent holds "a", so "d" may not come back without the lock.
+      assertEquals((await agent.lock(board, ["a"])).type, "done");
+      const changed = await lastChange(core, board);
+      const held = await undo();
+      assertEquals([ownField(held, "undone"), ownField(held, "refused")], [
+        false,
+        "Research has a locked",
+      ]);
+      assertEquals(await lastChange(core, board), changed);
+
+      await agent.unlock(board, ["a"]);
+      const free = await undo();
+      assertEquals([ownField(free, "undone"), ownField(free, "refused")], [true, null]);
+      assertEquals(await lastChange(core, board), changed + 1);
+      const blocks = await blocksOf(core, board);
+      assertEquals(blocks.map((block) => [block.id, block.locked === true]).sort(), [
+        ["a", true],
+        ["d", false],
+      ]);
+    } finally {
+      agent.close();
+      person.close();
+    }
+  });
+});
+
+Deno.test("pictures come back: undoing a writer's changes and a discard leave out a picture whose file is gone", async () => {
+  await withBoard(async (core, board) => {
+    const person = await writer(core, board);
+    const agent = await writer(core, board, THREAD);
+    const bridge = new PageBridge(core);
+    try {
+      await by(core, person, board, [sticky("a"), await picture(core, "shot", 40)]);
+      await person.unlock(board, ["a", "shot"]);
+      await by(core, agent, board, [remove("shot"), remove("a")]);
+      await loseFiles(core);
+
+      // Taking back what Research did brings the sticky and names the picture.
+      const undo = { board, kind: "agent", name: "Research", since: 0 };
+      const planned = BOARD_AUTHOR_UNDO.read(
+        await core.runCommand("vault.board.writer.undo.plan", undo),
+        "plan",
+      );
+      assertEquals([planned.undone, planned.blocks, planned.kept], [false, 1, 0]);
+      assertEquals(planned.picturesLeftOut?.blocks, ["shot"]);
+      const undone = BOARD_AUTHOR_UNDO.read(
+        await core.runCommand("vault.board.writer.undo", undo),
+        "undo",
+      );
+      assertEquals([undone.undone, undone.refused], [true, null]);
+      assertEquals(undone.picturesLeftOut?.blocks, ["shot"]);
+      assertEquals((await blocksOf(core, board)).map((block) => block.id), ["a"]);
+
+      // The discard after it finds only the picture still away, and names it too.
+      const answer = await ask(bridge, {
+        type: "command.run",
+        command: "vault.thread.discard",
+        input: { thread: THREAD },
+      });
+      const { boards } = THREAD_DISCARDED.read(answer, "discarded");
+      assertEquals(boards.map((each) => [each.refused, each.picturesLeftOut?.blocks]), [
+        [null, ["shot"]],
+      ]);
+      assertEquals((await blocksOf(core, board)).map((block) => block.id), ["a"]);
+    } finally {
+      bridge.close();
+      agent.close();
+      person.close();
+    }
   });
 });
 

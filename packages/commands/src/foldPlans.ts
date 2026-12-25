@@ -16,7 +16,7 @@
  * ```
  */
 import type { Board } from "@notorious/model";
-import { FlowGraph } from "@notorious/model/blocks";
+import { type FlowEdge, FlowGraph } from "@notorious/model/blocks";
 import type { BoardOperation } from "@notorious/protocol";
 import { CommandError } from "./registry.ts";
 
@@ -38,12 +38,15 @@ export function leadsNowhere(id: string): string {
  * block already folded that way is left as it is, so folding a folded block changes nothing.
  * Folding a block no flow leaves for another block is refused with `invalid` naming it, since it would hide nothing;
  * unfolding one is allowed, so a fold left behind when its connectors went can be cleared. A block
- * the board does not have is kept, for the board to refuse by name.
+ * the board does not have is kept, for the board to refuse by name. `drawn` are the connectors the
+ * same run draws before the fold: they count as flows, so one run can draw a connector and fold the
+ * block it leaves (#4486).
  */
 export function foldEdits(
   board: Board,
   ids: readonly string[],
   folded: boolean,
+  drawn: readonly FlowEdge[] = [],
 ): BoardOperation[] {
   // The graph is read once, and only when something is folded.
   let graph: FlowGraph | undefined;
@@ -52,7 +55,8 @@ export function foldEdits(
     if (block === undefined) return [{ action: "fold", id, folded }];
     if ((block.folded === true) === folded) return [];
     if (folded) {
-      graph ??= new FlowGraph([...board.connectors().values()]);
+      // The graph keeps the first of two edges with one id: a connector drawn again is as drawn.
+      graph ??= new FlowGraph([...drawn, ...board.connectors().values()]);
       if (!graph.outgoers(id).some((to) => to !== id)) {
         throw new CommandError("invalid", leadsNowhere(id));
       }

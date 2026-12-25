@@ -4,12 +4,13 @@
  * The export formats, results and progress the core reports.
  */
 import type { InferReadonly } from "@notorious/validation";
-import { MAX_NAME } from "./collaboration.ts";
+import { ITEM_ID_PATTERN, MAX_NAME } from "./collaboration.ts";
 import { WINDOW_EXPORT_FORMATS } from "./pictureTypes.ts";
 import { boolean, list, number, object, optional, text } from "./schema.ts";
 import { MAX_BOARD_TAGS } from "./blockTag.ts";
 import { MAX_LAYER_NAME } from "./boardLayer.ts";
 import { FOLDER } from "./coreAppEntries.ts";
+import { MAX_LEFT_OUT_PICTURES } from "./replay.ts";
 
 /**
  * The most files one export writes.
@@ -119,6 +120,17 @@ export const CLOSE_CHECK = object({
  * shows it, or the id of one whose name the history does not hold.
  */
 export const LEFT_OUT_NAMES = list(text({ max: MAX_LAYER_NAME }), { max: MAX_BOARD_TAGS });
+
+/**
+ * The pictures a restore, an undo of a writer's changes or a discard left out on one board because
+ * the vault doesn't have their files (#4352): how many blocks, the ids of the first of them, and
+ * why, in a sentence a person can read.
+ */
+export const PICTURES_LEFT_OUT = object({
+  count: number({ min: 1, max: Number.MAX_SAFE_INTEGER, whole: true }),
+  blocks: list(text({ max: 64, pattern: ITEM_ID_PATTERN }), { max: MAX_LEFT_OUT_PICTURES }),
+  reason: text({ max: 200 }),
+});
 
 /**
  * What an export answers, typed from `EXPORT_RESULT`.

@@ -5,7 +5,12 @@
  * back, parts back in the order the board accepts them, connectors back, then the further run. Split
  * from `threadDiscard.ts`, which decides the claims.
  */
-import { blockDefinition, type HistoryBlock, holdsBlocks } from "@notorious/model";
+import {
+  blockDefinition,
+  type HistoryBlock,
+  type HistoryConnector,
+  holdsBlocks,
+} from "@notorious/model";
 import { sliceFormat } from "@notorious/model/blocks";
 import {
   type CommandCall,
@@ -15,6 +20,7 @@ import {
   type Layer,
   MAX_BOARD_TAGS,
   MAX_LAYERS,
+  MAX_LEFT_OUT_PICTURES,
   type Reactor,
   sameReactor,
 } from "@notorious/protocol";
@@ -78,6 +84,11 @@ export class PlanWriter {
    */
   readonly #unlocks = new Set<string>();
   readonly #relocks = new Set<string>();
+  /**
+   * The blocks the plan only locks again. They are not locked as the run starts, so they need no
+   * further run, where a hold on one would refuse the lock once the rest had gone back.
+   */
+  readonly #onlyLocks = new Set<string>();
   readonly #readds = new Map<string, Readd>();
   readonly #restores: CommandCall[] = [];
   /**
@@ -86,6 +97,11 @@ export class PlanWriter {
    */
   readonly #layerMoves: { readonly depth: number; readonly calls: CommandCall[] }[] = [];
   readonly #connects: CommandCall[] = [];
+  /**
+   * The connectors the plan takes off or draws, each as it is once the plan has run: null for one
+   * taken off.
+   */
+  readonly #redrawn = new Map<string, HistoryConnector | null>();
   /**
    * Each block's frame once the plan has run, for the loop check.
    */
@@ -98,13 +114,22 @@ export class PlanWriter {
   readonly #folds: string[] = [];
   /**
    * The resizes of link cards that leave their embed view: a resize keeps a card in embed view at
-   * 16:9, and the board decides that before the run starts, so these go in the further run.
+   * 16:9, and the board decides that before the run starts, so these go in the further run. The
+   * first run changes each of these cards, so a hold on one refuses it before anything goes back.
    */
   readonly #resizes: CommandCall[] = [];
+  readonly #leaving = new Set<string>();
   readonly #locks: string[] = [];
   readonly #tagged = new Map<string, { readonly name: string; readonly ids: string[] }>();
   readonly #tagsLeftOut = new Set<string>();
   readonly #layersLeftOut = new Set<string>();
+  /**
+   * The pictures whose file the vault doesn't have, those the plan puts back, and the blocks whose
+   * picture it leaves out because its file is gone (#4352).
+   */
+  readonly #gone: ReadonlySet<string>;
+  readonly #pictures = new Set<string>();
+  readonly #picturesLeftOut = new Set<string>();
   /**
    * The reactions of the one who discards that the blocks added back held, one `board.block.react`
    * call each, and how many of other people's were left off (#894, ADR-0184).
@@ -116,10 +141,16 @@ export class PlanWriter {
   #connectorsRestored = 0;
   #kept = 0;
 
-  constructor(index: ReplayIndex, claims: Claims, self: Reactor | null = null) {
+  constructor(
+    index: ReplayIndex,
+    claims: Claims,
+    self: Reactor | null = null,
+    gone: ReadonlySet<string> = new Set(),
+  ) {
     this.#index = index;
     this.#claims = claims;
     this.#self = self;
+    this.#gone = gone;
     this.#last = index.length - 1;
   }
 
@@ -149,11 +180,12 @@ export class PlanWriter {
    * connectors back.
    */
   write(changes: number): DiscardPlan {
-    // Existence is decided first, since the other parts and the connectors depend on it.
+    // Existence is decided first, since the connectors and the other parts depend on it, and the
+    // connectors before the parts, since a fold goes back only on a block that leads somewhere.
     for (const [id, parts] of this.#claims.blocks) this.#decideExistence(id, parts);
-    for (const [id, parts] of this.#claims.blocks) this.#decideParts(id, parts);
     for (const [id, claim] of this.#claims.connectors) this.#decideConnector(id, claim);
     this.#connectSwapped();
+    for (const [id, parts] of this.#claims.blocks) this.#decideParts(id, parts);
     const readds = this.#readdCalls();
     const { run, afterwards } = this.#followUpCalls();
     // The tags and layers go last: a tag or a layer the thread made is taken off the board only
@@ -175,6 +207,7 @@ export class PlanWriter {
       ),
       ...this.#connects,
       ...run,
+      ...idCalls("board.block.lock", [...this.#onlyLocks], {}),
       ...definitions.calls,
     ];
     return {
@@ -193,7 +226,26 @@ export class PlanWriter {
       tagsLeftOut: [...this.#tagsLeftOut].sort().slice(0, MAX_BOARD_TAGS),
       layersLeftOut: [...this.#layersLeftOut].sort().slice(0, MAX_LAYERS),
       reactionsLeftOut: this.#reactionsLeftOut,
+      pictures: [...this.#pictures].sort(),
+      picturesLeftOut: {
+        count: this.#picturesLeftOut.size,
+        blocks: [...this.#picturesLeftOut].sort().slice(0, MAX_LEFT_OUT_PICTURES),
+      },
     };
+  }
+
+  /**
+   * True when `image` may go back on block `id`, and notes it as one the plan puts back. When its
+   * file is gone the block is noted as left out instead.
+   */
+  #pictureBack(id: string, image: HistoryBlock["image"]): boolean {
+    if (image === undefined) return true;
+    if (this.#gone.has(image.asset)) {
+      this.#picturesLeftOut.add(id);
+      return false;
+    }
+    this.#pictures.add(image.asset);
+    return true;
   }
 
   /**
@@ -224,6 +276,39 @@ export class PlanWriter {
   }
 
   /**
+   * Draws connector `id` as `fields` says, after the blocks are back.
+   */
+  #connect(id: string, fields: HistoryConnector): void {
+    this.#connects.push(connectCall(id, fields));
+    this.#redrawn.set(id, fields);
+  }
+
+  /**
+   * Takes connector `id` off, before any block goes.
+   */
+  #disconnect(id: string): void {
+    this.#disconnects.push({ command: "board.connector.remove", input: { id } });
+    this.#redrawn.set(id, null);
+  }
+
+  /**
+   * True when a connector leads from block `id` to another block once the plan has run. The board
+   * refuses to fold a block that leads nowhere, and with it the whole run.
+   */
+  #leadsOn(id: string): boolean {
+    return [...this.#index.connectorsOf(id)].some((connector) => {
+      const redrawn = this.#redrawn.get(connector);
+      const after = redrawn === undefined
+        ? this.#index.connectorFieldsAt(connector, this.#last)
+        : redrawn;
+      if (after === null || after.from !== id) return false;
+      if (typeof after.to !== "string" || after.to === id) return false;
+      // A block the plan takes off takes its connectors with it, but for those drawn again.
+      return redrawn !== undefined || !(this.#removes.has(id) || this.#removes.has(after.to));
+    });
+  }
+
+  /**
    * Decides whether a block the thread added or removed is removed or added back. A block that
    * exists before and after with the same kind is left to its parts.
    */
@@ -238,14 +323,15 @@ export class PlanWriter {
       this.#kept++;
       return;
     }
+    const readd = before === null ? null : this.#readdOf(id, parts, claim.from, before);
+    // A picture is nothing without its file, so its block stays away, or as the kind it is now.
+    if (readd !== null && !this.#pictureBack(id, readd.fields.image)) return;
     this.#restored++;
     if (now !== null) this.#removes.add(id);
     // A block the thread locked refuses its removal until it is unlocked.
     if (now !== null && now.locked) this.#unlocks.add(id);
-    if (before !== null) {
-      this.#readds.set(id, this.#readdOf(id, parts, claim.from, before));
-    }
-    if (now !== null && before !== null) this.#swapped.add(id);
+    if (readd !== null) this.#readds.set(id, readd);
+    if (now !== null && readd !== null) this.#swapped.add(id);
   }
 
   /**
@@ -264,8 +350,8 @@ export class PlanWriter {
         drawn.add(connector);
         const exists = (end: ConnectorTarget) => typeof end !== "string" || this.#existsAfter(end);
         if (!exists(now.from) || !exists(now.to)) continue;
-        this.#disconnects.push({ command: "board.connector.remove", input: { id: connector } });
-        this.#connects.push(connectCall(connector, now));
+        this.#disconnect(connector);
+        this.#connect(connector, now);
       }
     }
   }
@@ -321,7 +407,7 @@ export class PlanWriter {
    * from before; a block the thread added that another writer took up is left whole.
    */
   #decideParts(id: string, parts: ReadonlyMap<Aspect, Claim>): void {
-    if (this.#removes.has(id) || this.#readds.has(id)) return;
+    if (this.#removes.has(id) || this.#readds.has(id) || this.#picturesLeftOut.has(id)) return;
     const whole = parts.get("exists");
     if (whole !== undefined && this.#index.fieldsAt(id, whole.from) === null) return;
     // Which parts to look at: all of them from before a same-kind swap, else each one claimed.
@@ -335,9 +421,13 @@ export class PlanWriter {
     const lock = parts.get("locked");
     const lockIsOurs = lock !== undefined && !lock.spoiled;
     const guarded = now !== null && now.locked && !lockIsOurs;
+    if (now !== null && this.#leavesEmbed(id, claimed, now)) this.#leaving.add(id);
     let restored = false;
     let kept = false;
     for (const [aspect, claim] of inRunOrder(claimed)) {
+      // The picture is decided first. One left out keeps the size and the alt text that go with it.
+      const withPicture = aspect === "size" || aspect === "text";
+      if (withPicture && this.#picturesLeftOut.has(id)) continue;
       const target = this.#index.fieldsAt(id, claim.from);
       if (now === null || target === null) {
         kept = true;
@@ -376,15 +466,36 @@ export class PlanWriter {
       claim.spoiled || guarded || !takesPart(now.kind, aspect, target) ||
       (aspect === "parent" && !this.#canHold(target.parent, id))
     ) return { restored: false, kept: true };
+    if (
+      (aspect === "picture" && !this.#pictureBack(id, target.image)) ||
+      (aspect === "folded" && target.folded === true && !this.#leadsOn(id))
+    ) return { restored: false, kept: false };
     if (aspect === "parent") this.#parents.set(id, target.parent);
     // A fold goes back after the connectors it follows, which the run draws last.
     if (aspect === "folded" && target.folded === true) this.#folds.push(id);
-    else if (aspect === "size" && leavesEmbed(target, now)) this.#resizes.push(...calls);
+    else if (aspect === "size" && this.#leaving.has(id)) this.#resizes.push(...calls);
     else if (aspect === "layer") {
       const depth = this.#index.framesAbove(id, this.#last).length;
       this.#layerMoves.push({ depth, calls });
     } else this.#restores.push(...calls);
     return { restored: true, kept };
+  }
+
+  /**
+   * True when the plan takes link card `id` out of its embed view: by its style or its address,
+   * whichever of them goes back. One that someone else changed since stays, and the view with it.
+   */
+  #leavesEmbed(
+    id: string,
+    claimed: readonly (readonly [Aspect, Claim])[],
+    now: HistoryBlock,
+  ): boolean {
+    const after = (part: Aspect): HistoryBlock => {
+      const claim = claimed.find(([aspect]) => aspect === part)?.[1];
+      if (claim === undefined || claim.spoiled) return now;
+      return this.#index.fieldsAt(id, claim.from) ?? now;
+    };
+    return leavesEmbed({ style: after("style").style, href: after("link").href }, now);
   }
 
   /**
@@ -408,7 +519,8 @@ export class PlanWriter {
   #lockBack(id: string, lock: Claim, now: HistoryBlock, changed: boolean): boolean {
     const wasLocked = this.#index.fieldsAt(id, lock.from)?.locked === true;
     if (now.locked && (changed || !wasLocked)) this.#unlocks.add(id);
-    if (wasLocked && (!now.locked || changed)) this.#relocks.add(id);
+    if (wasLocked && changed) this.#relocks.add(id);
+    else if (wasLocked && !now.locked) this.#onlyLocks.add(id);
     return wasLocked !== now.locked;
   }
 
@@ -554,7 +666,7 @@ export class PlanWriter {
    */
   #noteFollowUps(readd: Readd): void {
     const { id, kind, tags, folded, locked } = readd.fields;
-    if (folded === true) this.#folds.push(id);
+    if (folded === true && this.#leadsOn(id)) this.#folds.push(id);
     if (locked) this.#locks.push(id);
     this.#noteReactions(id, readd.fields.reactions);
     if (tags === undefined || blockDefinition(kind)?.fields.tags !== true) return;
@@ -605,7 +717,11 @@ export class PlanWriter {
     }
     const exists = (end: ConnectorTarget) => typeof end !== "string" || this.#existsAfter(end);
     if (before !== null && !(exists(before.from) && exists(before.to))) {
-      this.#kept++;
+      // An end that is a picture left out is told with the picture: nobody changed the connector.
+      const leftOut = [before.from, before.to].some((end) =>
+        typeof end === "string" && !exists(end) && this.#picturesLeftOut.has(end)
+      );
+      if (!leftOut) this.#kept++;
       return;
     }
     // A connector already gone with a removed end needs no command of its own, unless it comes
@@ -613,9 +729,9 @@ export class PlanWriter {
     const removed = (end: ConnectorTarget) => typeof end === "string" && this.#removes.has(end);
     const endsGone = now !== null && (removed(now.from) || removed(now.to));
     if (now !== null && (!endsGone || before !== null)) {
-      this.#disconnects.push({ command: "board.connector.remove", input: { id } });
+      this.#disconnect(id);
     }
-    if (before !== null) this.#connects.push(connectCall(id, before));
+    if (before !== null) this.#connect(id, before);
     this.#restored++;
     this.#connectorsRestored++;
   }

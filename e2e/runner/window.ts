@@ -25,6 +25,7 @@ import { answer, BINDINGS_SHIM } from "../../tools/pageDev.ts";
 import { TabBridges } from "../../tools/pageDevTabs.ts";
 import { type Picture, readPicture } from "../../tools/smoke/pictureFile.ts";
 import { ScenarioError } from "./gherkin.ts";
+import { opensPage, workOf } from "./pageOpening.ts";
 import type { OpeningWay, Person } from "./person.ts";
 import type { ScenarioRun, Theme } from "./select.ts";
 import { undimmedRowsOf } from "./dimming.ts";
@@ -120,6 +121,10 @@ export function ensureBundle(root: string): Promise<void> {
  */
 interface ServedApp {
   readonly origin: string;
+  /**
+   * How many requests of the page it has taken so far.
+   */
+  answered(): number;
   close(): Promise<void>;
 }
 
@@ -128,9 +133,14 @@ interface ServedApp {
  */
 async function servePage(core: AppCore): Promise<ServedApp> {
   let ends: Parameters<typeof answer>[1] | null = null;
+  // A page that still asks for something is on its way, however slow the computer (pageOpening.ts).
+  let answered = 0;
   const server = Deno.serve(
     { hostname: "127.0.0.1", port: 0, onListen: () => {} },
-    (request) => ends === null ? new Response("starting", { status: 503 }) : answer(request, ends),
+    (request) => {
+      answered++;
+      return ends === null ? new Response("starting", { status: 503 }) : answer(request, ends);
+    },
   );
   const origin = `http://127.0.0.1:${server.addr.port}`;
   const tabs = new TabBridges(() => new PageBridge(core, { build: () => source.build }));
@@ -138,6 +148,7 @@ async function servePage(core: AppCore): Promise<ServedApp> {
     tabs.close();
     await server.shutdown();
   };
+  // The page is made for the address it is served from, so the server is there before it.
   let source: PageSource;
   try {
     source = await PageSource.open({
@@ -148,7 +159,7 @@ async function servePage(core: AppCore): Promise<ServedApp> {
     throw error;
   }
   ends = { source, bridgeOf: (tab) => tabs.of(tab) };
-  return { origin, close };
+  return { origin, answered: () => answered, close };
 }
 
 /**
@@ -228,10 +239,11 @@ export class PagePerson implements Person {
    */
   async #opensHome({ theme, hasVault }: WindowPlace): Promise<void> {
     const page = this.#page;
-    await page.goto(this.#app.origin, { waitUntil: "load" });
-    await page.waitForFunction(
-      "window.bindings && typeof window.bindings.notoriousRequest === 'function'",
-    );
+    const devtools = await this.#context.newCDPSession(page);
+    await opensPage(page, this.#app.origin, {
+      answered: () => this.#app.answered(),
+      worked: await workOf(devtools),
+    });
     const first = hasVault
       ? this.#settingsButton()
       : page.getByRole("button", { name: "Get started", exact: true });

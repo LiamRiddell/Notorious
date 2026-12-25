@@ -317,6 +317,14 @@ export class VaultAssets {
   }
 
   /**
+   * The name of the blob an asset's file is kept in, or null when the registry names no such asset
+   * or the asset is a document.
+   */
+  blobOf(id: string): string | null {
+    return this.#registry.get(id)?.blob ?? null;
+  }
+
+  /**
    * One asset as it is read, or null when the registry names none.
    */
   async get(id: string): Promise<AssetView | null> {
