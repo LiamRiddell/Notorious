@@ -8,7 +8,7 @@
  * agent run at once; and hostile ids are refused before the actor sees them.
  */
 import { assert, assertEquals } from "@std/assert";
-import { Board } from "@notorious/model";
+import { Board, boardVersion, CrdtDocument } from "@notorious/model";
 import type { CommandCall, ServerMessage, Writer } from "@notorious/protocol";
 import {
   BATCH_MS,
@@ -24,10 +24,19 @@ import { AT_ONCE, settle, SimulatedClock } from "./simulatedClock.ts";
 const BOARD = "01JB8Q00000000000000000TXN";
 
 /**
- * A server with one board holding notes a and b, and subscribed clients for a person and for two
- * sessions of one agent.
+ * `board` as it opens once its history was thinned at its newest version (ADR-0064).
  */
-async function setup() {
+function thinnedOf(board: Board): Board {
+  const thinned = CrdtDocument.create();
+  thinned.import(board.document.exportThinnedSnapshot(boardVersion(board.document)));
+  return Board.open(thinned);
+}
+
+/**
+ * A server with one board holding notes a and b, its history thinned when `thinned`, and
+ * subscribed clients for a person and for two sessions of one agent.
+ */
+async function setup(thinned = false) {
   const clock = new SimulatedClock();
   const server = new CollaborationServer({ clock, scheduleWork: AT_ONCE });
   const board = Board.create();
@@ -35,7 +44,7 @@ async function setup() {
     board.addBlock({ id, kind: "note", x: 0, y: 0, w: 320, h: 120, text: "hello" });
   }
   board.commit();
-  server.openBoard(BOARD, board);
+  server.openBoard(BOARD, thinned ? thinnedOf(board) : board);
   const writers: Writer[] = [
     { kind: "person", name: "Sam" },
     { kind: "agent", name: "Rae" },
@@ -153,6 +162,39 @@ Deno.test("run transaction: a call refused halfway leaves the copy as it was, an
   // A dropped run cannot be committed after, and dropping it again is done.
   assertEquals(codeOf(await send(agent.transaction(BOARD, "run-2", "commit"))), "missing");
   seqOf(await send(agent.transaction(BOARD, "run-2", "drop")));
+  server.close();
+});
+
+Deno.test("run transaction: a run on a board with thinned history is one change and one undo step (#4389)", async () => {
+  const { server, actor, person, agent, send } = await setup(true);
+  const before = actor.seq;
+  seqOf(await send(agent.runIn(BOARD, "run-t", [addNote("n1"), move("a", 50)])));
+  seqOf(await send(agent.runIn(BOARD, "run-t", [addNote("n2", 200)])));
+  assertEquals(actor.seq, before);
+  assertEquals(actor.board.hasBlock("n1"), false);
+  assertEquals(seqOf(await send(agent.transaction(BOARD, "run-t", "commit"))), before + 1);
+  for (const board of [actor.board, person.replica(BOARD)]) {
+    assertEquals(board?.blockIds().toSorted(), ["a", "b", "n1", "n2"]);
+    assertEquals(board?.block("a")?.x, 50);
+  }
+  seqOf(await send(agent.history(BOARD, "undo")));
+  assertEquals(actor.board.blockIds().toSorted(), ["a", "b"]);
+  assertEquals(actor.board.block("a")?.x, 0);
+  assertEquals(codeOf(await send(agent.history(BOARD, "undo"))), "missing");
+  server.close();
+});
+
+Deno.test("run transaction: a refused call and a drop leave a board with thinned history as it was (#4389)", async () => {
+  const { server, actor, agent, send } = await setup(true);
+  const before = actor.board.document.version();
+  const refused = await send(agent.runIn(BOARD, "run-t", [addNote("x1"), move("nope", 1)]));
+  assertEquals(codeOf(refused), "missing");
+  seqOf(await send(agent.runIn(BOARD, "run-t", [addNote("x2")])));
+  const read = await send(agent.readIn(BOARD, "run-t", ["a", "x1", "x2"]));
+  assert(read.type === "blocks");
+  assertEquals(read.blocks.map((block) => block.id), ["a", "x2"]);
+  seqOf(await send(agent.transaction(BOARD, "run-t", "drop")));
+  assertEquals(actor.board.document.version(), before);
   server.close();
 });
 

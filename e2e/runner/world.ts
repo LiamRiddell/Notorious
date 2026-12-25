@@ -584,8 +584,10 @@ export class World {
   }
 
   /**
-   * How many blocks of the board the agent's find answers for `query`. The search index reads a
-   * change a moment after it lands, so a step asks again until it holds.
+   * How many stickies of the board the agent's find answers for `query`. It counts the matches, which
+   * are read from the board, and never the total, which the search index gives even for a board that
+   * holds nothing. The index reads a change a moment after it lands, so a step asks again until it
+   * holds.
    */
   async agentFinds(query: string): Promise<number> {
     const answer = await this.agentCalls("board.find", { query });
@@ -593,11 +595,14 @@ export class World {
       throw new ScenarioError("scenario.invalid", `The agent's find was refused: ${answer.text}`);
     }
     const said = Reflect.get(JSON.parse(answer.text), "structuredContent");
-    const total = isRecord(said) ? said["total"] : undefined;
-    if (typeof total !== "number") {
-      throw new ScenarioError("scenario.invalid", `The agent's find gave no total: ${answer.text}`);
+    const matches = isRecord(said) ? said["matches"] : undefined;
+    if (!Array.isArray(matches)) {
+      throw new ScenarioError(
+        "scenario.invalid",
+        `The agent's find gave no matches: ${answer.text}`,
+      );
     }
-    return total;
+    return matches.filter((match) => isRecord(match) && match["kind"] === "sticky").length;
   }
 
   /**

@@ -1,5 +1,6 @@
 import "#sticky-kind";
 import { assert, assertEquals, assertFalse, assertThrows } from "@std/assert";
+import { decodeImportBlobMeta } from "loro-crdt";
 import { TEXT_EDGES } from "#test-kit";
 import { Board, boardVersion, CrdtDocument, CrdtError, generateBoard } from "../module.ts";
 import { loroOf } from "../src/crdt.ts";
@@ -268,6 +269,58 @@ Deno.test("crdt: a thinned document's canonical snapshot is the same bytes after
   other.import(base);
   other.import(board.document.exportSince(other.version()));
   assert(sameBytes(before, other.exportCanonicalSnapshot(base)));
+});
+
+/**
+ * A board of four notes whose history is kept only after the second, and that thinned snapshot.
+ */
+function thinnedNotes(): { document: CrdtDocument; bytes: Uint8Array } {
+  const board = Board.create();
+  let cut = boardVersion(board.document);
+  for (let index = 0; index < 4; index++) {
+    board.addBlock({ id: `n${index}`, kind: "note", x: index, y: 0, w: 10, h: 10, text: "x" });
+    board.commit(`add ${index}`);
+    if (index === 1) cut = boardVersion(board.document);
+  }
+  const bytes = board.document.exportThinnedSnapshot(cut);
+  const document = CrdtDocument.create();
+  document.import(bytes);
+  return { document, bytes };
+}
+
+Deno.test("crdt: the whole of a thinned document is read by an empty one (#4389)", () => {
+  const { document } = thinnedNotes();
+  const copy = CrdtDocument.create();
+  assertEquals(copy.import(document.exportSince(null)), { pending: false });
+  assertEquals(Board.open(copy).blockIds().toSorted(), ["n0", "n1", "n2", "n3"]);
+  assertEquals(copy.version(), document.version());
+});
+
+Deno.test("crdt: a whole document, and changes since a version, still leave as an update (#4389)", () => {
+  const { document } = thinnedNotes();
+  const copy = CrdtDocument.create();
+  copy.import(document.exportSince(null));
+  const since = document.version();
+  const board = Board.open(document);
+  board.moveBlock("n0", 50, 0);
+  board.commit("moved");
+  const update = document.exportSince(since);
+  assertEquals(decodeImportBlobMeta(update, false).mode, "update");
+  assertEquals(copy.import(update), { pending: false });
+  assertEquals(Board.open(copy).block("n0")?.x, 50);
+  const whole = generateBoard({ blocks: 3, seed: 1 }).document.exportSince(null);
+  assertEquals(decodeImportBlobMeta(whole, false).mode, "update");
+});
+
+Deno.test("crdt: a thinned snapshot cut short is refused and changes nothing (#4389)", () => {
+  const { bytes } = thinnedNotes();
+  const document = generateBoard({ blocks: 3, seed: 1 }).document;
+  const before = document.version();
+  for (const length of [0, 1, 20, bytes.length >> 1, bytes.length - 1]) {
+    assertThrows(() => document.import(bytes.slice(0, length)), CrdtError);
+    assertEquals(document.version(), before);
+    assertEquals(Board.open(document).blockIds().length, 3);
+  }
 });
 
 Deno.test("crdt: a canonical snapshot keeps every change, its time and its message", () => {

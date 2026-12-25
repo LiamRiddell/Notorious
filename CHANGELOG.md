@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.50 (2026-12-25)
+
+### Fixed
+
+- A board with edits older than your history setting opens again. It could say it was not a board, though its files were safe.
+
 ## 0.35.49 (2026-12-24)
 
 ### Fixed

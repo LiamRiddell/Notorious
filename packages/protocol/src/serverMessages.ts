@@ -398,8 +398,9 @@ const WELCOME_MESSAGE = object({ type: literal("welcome"), id: REQUEST_ID, peer:
 export type WelcomeMessage = InferReadonly<typeof WELCOME_MESSAGE>;
 
 /**
- * The answer to subscribe: the board as Loro update bytes, the change counter they include,
- * its locks and who is there.
+ * The answer to subscribe: the board as a Loro snapshot, which an empty document can read even when
+ * the board's history was thinned (ADR-0064), the change counter it includes, its locks and who is
+ * there.
  */
 const SUBSCRIBED_MESSAGE = object({
   type: literal("subscribed"),

@@ -30,9 +30,10 @@ export interface DocumentTip {
 }
 
 /**
- * The longest tip said whole; a longer one is a mistake, not a sentence.
+ * The longest tip said whole, the length the kit cuts its own full-text titles at, so a long name
+ * cut on its row can be read here (#4328); a longer one is a mistake, not a name.
  */
-const LONGEST_TIP = 200;
+const LONGEST_TIP = 1_000;
 
 /**
  * The buttons the kit draws itself, which take no `data-tip` from the app: the title bar's mark and

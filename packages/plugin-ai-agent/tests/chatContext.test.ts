@@ -336,7 +336,9 @@ Deno.test("settling 10,000 selected blocks takes under 2 ms (chat.context.settle
   const selection = blocks.map((each) => each.id);
   const open = board(blocks, selection);
   const times: number[] = [];
-  for (let round = 0; round < 60; round++) {
+  // One settle takes half a millisecond. Of 60 only the two slowest may miss, which one other program
+  // on the computer is enough to break. 600 say what the 95th percentile really is.
+  for (let round = 0; round < 600; round++) {
     const started = performance.now();
     const result = derive(open);
     times.push(performance.now() - started);

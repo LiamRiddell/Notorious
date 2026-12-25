@@ -8,7 +8,10 @@
  * owner is in docs/product/ui/tokens.md, "What the kit's build does not carry yet".
  */
 import { BREATH_CSS } from "./kitBreath.ts";
+import { CHANGE_ROW_CSS } from "./parts/changeRowCss.ts";
 import { DOCKED_PANEL_CSS } from "./parts/dockedPanelCss.ts";
+import { RETURN_PILL_CSS } from "./parts/returnPillCss.ts";
+import { WRITER_LINE_CSS } from "./parts/writerLineCss.ts";
 import { MORE_CONTRAST_CSS } from "./kitContrast.ts";
 import { FOCUS_CSS } from "./kitFocus.ts";
 import { MATERIAL_CSS } from "./kitMaterial.ts";
@@ -925,7 +928,10 @@ export const KIT_AMENDMENTS_CSS: string = [
   TOOLS_PANEL_CSS,
   TOOLS_ORDER_CSS,
   BOARD_TITLE_CSS,
+  CHANGE_ROW_CSS,
   DOCKED_PANEL_CSS,
+  RETURN_PILL_CSS,
+  WRITER_LINE_CSS,
   SHORTCUTS_SHEET_CSS,
   COMMENT_PIN_CSS,
   COMPOSER_CSS,

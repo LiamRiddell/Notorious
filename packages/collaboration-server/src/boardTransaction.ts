@@ -12,7 +12,7 @@
  * the whole run. Dropping it, or the writer leaving, forgets the copy.
  */
 import type { CommandRegistry, PlanPlace } from "@notorious/commands";
-import { Board, RelationshipKeeper } from "@notorious/model";
+import { Board, copyOf, RelationshipKeeper } from "@notorious/model";
 import {
   type BoardOperation,
   type CommandCall,
@@ -145,20 +145,11 @@ export class BoardTransaction {
   }
 
   /**
-   * The working copy edits land on, forked from `board` at its first write. Throws an
-   * OperationError when the board's document cannot be forked.
+   * The working copy edits land on, forked from `board` at its first write.
    */
   writable(board: Board): Board {
     if (this.#fork !== null) return this.#fork;
-    board.document.commit();
-    const copy = board.document.at(board.document.version());
-    if (copy === null) {
-      throw new OperationError(
-        "invalid",
-        "the board could not be copied for the run; run it again",
-      );
-    }
-    this.#fork = Board.open(copy);
+    this.#fork = Board.open(copyOf(board.document));
     this.#forkVersion = this.#fork.document.version();
     // The copy is gated by the board's vault floors, so a run is refused at the edit, not the end.
     shareKindFloors(board, this.#fork);

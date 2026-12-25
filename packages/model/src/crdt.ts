@@ -338,9 +338,11 @@ export class CrdtDocument {
   }
 
   /**
-   * The changes made since `version` (or all of them), as one update.
+   * The changes made since `version`, or the whole document, as one update. A thinned document is
+   * whole only as a snapshot: an update leaves out what it starts from (#4389).
    */
   exportSince(version: Uint8Array | null): Uint8Array {
+    if (version === null && this.#document.isShallow()) return this.exportSnapshot();
     this.#document.commit();
     if (version === null) return this.#document.export({ mode: "update" });
     return this.#document.export({ mode: "update", from: VersionVector.decode(version) });

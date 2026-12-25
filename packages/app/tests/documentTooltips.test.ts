@@ -41,18 +41,34 @@ Deno.test("document tooltips: a control says its words, then why it is dimmed, t
     { label: "Search", kbd: "Ctrl O" },
   );
   assertEquals(documentTip(element({ "data-tip": "   " })), null);
-  assertEquals(documentTip(element({ "data-tip": "x".repeat(201) })), null, "a mistake, not words");
   assertEquals(
-    documentTip(element({ "data-tip": "Bold", "data-tip-note": "n".repeat(201) }))?.label,
+    documentTip(element({ "data-tip": "x".repeat(1001) })),
+    null,
+    "a mistake, not words",
+  );
+  assertEquals(
+    documentTip(element({ "data-tip": "Bold", "data-tip-note": "n".repeat(1001) }))?.label,
     "Bold",
     "an absurd note is left out",
   );
 });
 
+Deno.test("document tooltips: a long name cut on its row is said whole, up to 1,000 characters (#4328)", () => {
+  for (const length of [200, 201, 300, 1000]) {
+    const name = "b".repeat(length);
+    assertEquals(documentTip(element({ "data-tip": name }))?.label, name, String(length));
+    assertEquals(
+      documentTip(element({ "data-tip": "Undo", "data-tip-note": name }))?.label,
+      `Undo, ${name}`,
+      String(length),
+    );
+  }
+});
+
 Deno.test("document tooltips: hostile words stay text and inherited names say nothing", () => {
   for (const text of TEXT_EDGES) {
     const tip = documentTip(element({ "data-tip": text }));
-    if (text.trim() === "" || text.trim().length > 200) assertEquals(tip, null);
+    if (text.trim() === "" || text.trim().length > 1000) assertEquals(tip, null);
     else assertEquals(tip?.label, text.trim());
   }
   for (const word of PROTOTYPE_WORDS) {

@@ -100,7 +100,8 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
   }
 
   /**
-   * Loads a board for the board worker: its whole state as Loro update bytes.
+   * Loads a board for the board worker: its whole state as a snapshot, which an
+   * empty document can read whether or not the board's history was thinned (ADR-0064).
    */
   async loadBoard(board: string): Promise<Uint8Array> {
     this.assertBoard(board);
@@ -111,7 +112,7 @@ export abstract class VaultServiceBoards extends VaultServiceTree {
       this.loading.set(board, loading);
     }
     const loaded = await loading;
-    return loaded.store.document.exportSince(null);
+    return loaded.store.document.exportSnapshot();
   }
 
   /**

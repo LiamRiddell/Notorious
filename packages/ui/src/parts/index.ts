@@ -6,12 +6,15 @@
  * ships a part of the same name the kit's wins, and `tests/madeParts.test.ts` fails until the made
  * one is taken out. `deno task kit:sync` writes `src/kit/` only, so a sync never touches these.
  */
+import { ChangeRow } from "./changeRow.tsx";
 import { DockedPanel } from "./dockedPanel.tsx";
+import { ReturnPill } from "./returnPill.tsx";
+import { WriterLine } from "./writerLine.tsx";
 
 /**
  * The made parts, by the name each is reached under on `Nui`.
  */
-export const MADE_PARTS = Object.freeze({ DockedPanel });
+export const MADE_PARTS = Object.freeze({ ChangeRow, DockedPanel, ReturnPill, WriterLine });
 
 /**
  * The made parts' types.

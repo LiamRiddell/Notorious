@@ -1,6 +1,6 @@
 {
   "name": "@notorious/core",
-  "version": "0.35.49",
+  "version": "0.35.50",
   "exports": {
     ".": "./module.ts",
     "./testing": "./testing.ts"

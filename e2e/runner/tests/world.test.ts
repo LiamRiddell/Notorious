@@ -149,3 +149,37 @@ Deno.test("world: an agent's work is undone and the person's stays, and a pictur
     await world.close();
   }
 });
+
+Deno.test("world: an agent finds the stickies it is answered with, never what the index counts", async () => {
+  const world = await World.start();
+  try {
+    await world.makeBoard("Plan");
+    const text = { id: "b", kind: "textBlock", x: 300, y: 0, w: 200, h: 80, text: "Budget" };
+    await world.sets([
+      added("a", "Budget"),
+      { command: "board.block.add", input: { block: text } },
+    ]);
+    await world.connectAgent("Planner", "writer");
+    // The index has read both once the answer names both, and only one of them is a sticky.
+    await eventually(async () => {
+      const { text } = await world.agentCalls("board.find", { query: "Budget" });
+      return JSON.parse(text).structuredContent.matches.length === 2;
+    }, "the index reading both blocks");
+    assertEquals(await world.agentFinds("Budget"), 1);
+
+    const finds = async (found: unknown) => {
+      const text = JSON.stringify({ structuredContent: found });
+      world.agentCalls = () => Promise.resolve({ refused: false, text });
+      return await world.agentFinds("Budget");
+    };
+    // What an agent is told of a board served empty, while the index still knows its notes (#4389).
+    assertEquals(await finds({ ids: [], total: 1, matches: [] }), 0);
+    assertEquals(await finds({ total: 3, matches: [null, "sticky", { kind: "note" }] }), 0);
+    for (const answer of [{ total: 1 }, { total: 1, matches: "sticky" }, null]) {
+      const error = await assertRejects(() => finds(answer), ScenarioError, "gave no matches");
+      assertEquals(error.problem, "scenario.invalid");
+    }
+  } finally {
+    await world.close();
+  }
+});

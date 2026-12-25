@@ -4,55 +4,15 @@
  * history worker the board's kept changes and the archive of what came before its cut, so a
  * page replays every change, and the board from the cut on, as it would on the whole history.
  */
-import { boardInProject } from "./projectKit.ts";
-import { assert, assertEquals } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import { join } from "@std/path";
 import { REPLAY_FRAME, REPLAY_SESSION, REPLAY_TIMELINE } from "@notorious/protocol";
-import {
-  boardFolder,
-  buildArchivePiece,
-  DocumentStore,
-  encodeSnapshot,
-  MemoryAppState,
-  newId,
-  openVault,
-  trustOf,
-  writeArchivePiece,
-} from "@notorious/vault";
-import { coreDevice } from "#vault-devices";
+import { boardFolder, MemoryAppState, newId } from "@notorious/vault";
 import { AppCore } from "../src/appCore.ts";
-import { type AppCoreOptions } from "../src/appCoreOptions.ts";
 import { PageBridge } from "../src/pageBridge.ts";
 import { ask, cursorNow, follow, nextEvent } from "../testing.ts";
 import { removeWithRetry } from "#test-kit";
-
-/**
- * Thins a board on disk as compaction will: the archive of its first `cut` changes, then a
- * snapshot of the board holding its history only after them, covering every chunk.
- */
-async function thinOnDisk(
-  folder: string,
-  board: string,
-  cut: number,
-  appState: MemoryAppState,
-): Promise<void> {
-  // As the core's own device, so the snapshot carries a signature the core's ledger accepts.
-  const device = await coreDevice(appState, folder);
-  const { storage } = await openVault(folder, null, device);
-  const store = await DocumentStore.open(storage, boardFolder(board), device.replica);
-  const piece = buildArchivePiece(store.document.exportSnapshot(), cut);
-  await writeArchivePiece(storage, store.folder, piece);
-  const snapshot = await encodeSnapshot(
-    store.coverage(),
-    store.document.exportThinnedSnapshot(piece.to),
-  );
-  await storage.create(`${store.folder}/snapshots/${snapshot.name}`, snapshot.bytes);
-  await trustOf(storage)?.signSnapshot(store.folder, snapshot.name);
-  // The board now opens thinned, as the vault worker will open it.
-  const thinned = await DocumentStore.open(storage, boardFolder(board), device.replica);
-  assertEquals(thinned.document.historyStart(), piece.to);
-  assert(Object.keys(piece.to).length > 0);
-}
+import { sixNotes, thinOnDisk } from "./thinnedKit.ts";
 
 /**
  * The replay of `board` through a page: how many changes it holds, every timeline entry's
@@ -93,27 +53,6 @@ async function replayOf(core: AppCore, board: string) {
 }
 
 /**
- * A vault holding a six-note board, one change a note, made through a core that is then
- * closed; with the board's replay as it was before anything was thinned.
- */
-async function sixNotes(options: AppCoreOptions, location: string) {
-  const core = await AppCore.start(options, () => newId());
-  try {
-    const created = await core.createVault("Thinned", location);
-    const folder = created.vault?.path ?? "";
-    const board = (await boardInProject(core, "Plan")).board ?? "";
-    for (let index = 0; index < 6; index++) {
-      const block = { id: `n${index}`, kind: "note", x: index, y: 0, w: 320, h: 120 };
-      const add = [{ command: "board.block.add", input: { block } }];
-      assert((await core.run(board, add, null)).ok);
-    }
-    return { folder, board, whole: await replayOf(core, board) };
-  } finally {
-    await core.close();
-  }
-}
-
-/**
  * The replay of a six-note board before and after it is thinned at its first four changes,
  * with its archive removed first when `dropArchive` is set (a piece not synced yet).
  */
@@ -123,7 +62,7 @@ async function beforeAndAfter(dropArchive: boolean) {
   const options = { appState: new MemoryAppState(), person: "Sam", defaultLocation: location };
   try {
     // Make the board, thin it on disk while no core holds it, then open it again.
-    const { folder, board, whole } = await sixNotes(options, location);
+    const { folder, board, seen: whole } = await sixNotes(options, location, replayOf);
     await thinOnDisk(folder, board, 4, options.appState);
     if (dropArchive) {
       await removeWithRetry(join(folder, boardFolder(board), "history"));

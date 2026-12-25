@@ -21,6 +21,7 @@
  */
 import type { ContentEdit, ContentTypePart, PlanDocument, PlanEntry } from "@notorious/plugins";
 import { CrdtDocument } from "../crdt.ts";
+import { copyOf } from "../documentCopy.ts";
 import {
   applyContentEdits,
   contentVersion,
@@ -57,8 +58,7 @@ function stepped(
   installed: number,
   contract: boolean,
 ): CrdtDocument {
-  const copy = CrdtDocument.create();
-  copy.import(document.exportSince(null));
+  const copy = copyOf(document);
   for (let version = contentVersion(copy); version < installed; version += 1) {
     const step = part.steps.find((each) => each.from === version);
     if (step === undefined) break;

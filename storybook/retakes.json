@@ -2713,5 +2713,31 @@
     ],
     "reason": "The note over an earlier version says how to get blocks back (copy them, go back to now and paste) in place of saying that editing is off, on the same two lines; the picture also takes the selection blue (ADR-0624). Viewed in both themes",
     "issue": 3999
+  },
+  {
+    "stories": [
+      "app-change-rows--arrow-keys",
+      "app-change-rows--long-name",
+      "kit-change-row--focus",
+      "kit-change-row--keyboard",
+      "kit-change-row--pressed",
+      "kit-change-row--reduced-motion",
+      "kit-change-row--says-put-back",
+      "kit-change-row--says-who-what-when",
+      "kit-change-row--says-why",
+      "kit-change-row--states",
+      "kit-return-pill--keyboard",
+      "kit-return-pill--no-focus-on-press",
+      "kit-return-pill--no-place-known",
+      "kit-return-pill--open-or-put-away",
+      "kit-return-pill--reduced-motion",
+      "kit-return-pill--states",
+      "kit-writer-line--count-and-action",
+      "kit-writer-line--keyboard",
+      "kit-writer-line--reduced-motion",
+      "kit-writer-line--states"
+    ],
+    "reason": "New stories: the row for a change, the line for a writer and the pill that offers the list, in every state at the narrowest panel's width, and ten rows in the app's list; first pictures, viewed in both themes",
+    "issue": 4328
   }
 ]

@@ -1,6 +1,6 @@
 {
   "name": "@notorious/plugin-sub-boards",
-  "version": "0.35.49",
+  "version": "0.35.50",
   "exports": {
     ".": "./module.ts",
     "./commands": "./commands.ts",

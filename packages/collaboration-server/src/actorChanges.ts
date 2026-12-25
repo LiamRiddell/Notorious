@@ -127,7 +127,7 @@ export abstract class BoardActorChanges extends BoardActorState {
       id,
       board: this.id,
       seq: this.internalSeq,
-      state: this.board.document.exportSince(null),
+      state: this.board.document.exportSnapshot(),
       locks: this.internalLocks.list(),
       presence: this.internalPresence(),
     });

@@ -12,13 +12,19 @@ import { expectPrototypeUntouched, PROTOTYPE_WORDS } from "#test-kit";
 import { MADE_PARTS, Nui, withMadeParts } from "../kit.ts";
 import { KIT } from "../src/kitLoaded.ts";
 import { KIT_AMENDMENTS_CSS } from "../src/kitAmendments.ts";
+import { CHANGE_ROW_CSS } from "../src/parts/changeRowCss.ts";
 import { DOCKED_PANEL_CSS } from "../src/parts/dockedPanelCss.ts";
+import { RETURN_PILL_CSS } from "../src/parts/returnPillCss.ts";
+import { WRITER_LINE_CSS } from "../src/parts/writerLineCss.ts";
 
 /**
  * The style of each made part, by the part's name. A part added to `MADE_PARTS` is added here.
  */
 const MADE_PART_CSS: Readonly<Record<keyof typeof MADE_PARTS, string>> = {
+  ChangeRow: CHANGE_ROW_CSS,
   DockedPanel: DOCKED_PANEL_CSS,
+  ReturnPill: RETURN_PILL_CSS,
+  WriterLine: WRITER_LINE_CSS,
 };
 
 /**

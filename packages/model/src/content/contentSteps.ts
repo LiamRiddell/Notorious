@@ -24,7 +24,8 @@
  */
 import { yieldToEventLoop } from "@notorious/common";
 import { CONTENT_CAPS, type ContentStep, type ContentTypePart } from "@notorious/plugins";
-import { CrdtDocument, loroOf } from "../crdt.ts";
+import { type CrdtDocument, loroOf } from "../crdt.ts";
+import { copyOf } from "../documentCopy.ts";
 import {
   applyContentEdits,
   contentVersion,
@@ -80,9 +81,7 @@ export function contracted(document: CrdtDocument, version: number): boolean {
  * read-only: nothing writes the document meanwhile, so the peer never makes two changes at once.
  */
 function forkOf(document: CrdtDocument): CrdtDocument {
-  // The CRDT's own fork at the document's version: no copy through bytes.
-  const fork = document.at(document.version()) ?? CrdtDocument.create();
-  if (fork.changeCount() === 0) fork.import(document.exportSince(null));
+  const fork = copyOf(document);
   loroOf(fork).setPeerId(BigInt(loroOf(document).peerIdStr));
   return fork;
 }
