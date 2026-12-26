@@ -250,44 +250,175 @@ Deno.test("history view: the banner says when, and that it is read only", () => 
   );
 });
 
-Deno.test("history view: a change says the device it was added on, the ledger's word beside the writer's", () => {
-  const points = historyPoints([
-    // The change says Grace wrote it; the ledger says the phone signed it.
+/**
+ * The words on the row of one change.
+ */
+function rowText(over: Partial<TimelineChange>): string {
+  const point = historyPoints([change(0, over)], { now: NOON, utc: true })
+    .find((each) => each.id === "change-0");
+  return point?.text ?? "";
+}
+
+const NOTHING = { added: 0, changed: 0, removed: 0 };
+const ADDED_FOUR = { blocks: { ...NOTHING, added: 4 }, connectors: NOTHING };
+const DELETED_FOUR = {
+  blocks: { ...NOTHING, removed: 4 },
+  connectors: { ...NOTHING, removed: 1 },
+};
+
+Deno.test("history view: a row says what the change did and which device it is from (#4448)", () => {
+  assertEquals(
+    rowText({ counts: ADDED_FOUR, device: null, thisDevice: true }),
+    "added 4 blocks · from this device",
+  );
+  assertEquals(
+    rowText({ counts: DELETED_FOUR, device: null, thisDevice: true }),
+    "deleted 4 blocks and 1 line · from this device",
+  );
+  assertEquals(
+    rowText({ counts: ADDED_FOUR, device: "Sam's laptop", thisDevice: false }),
+    "added 4 blocks · from Sam's laptop",
+  );
+  // This device is told as this one, whatever it is named.
+  assertEquals(
+    rowText({ counts: ADDED_FOUR, device: "Sam's laptop", thisDevice: true }),
+    "added 4 blocks · from this device",
+  );
+});
+
+Deno.test("history view: the ledger's device stands beside the writer's name", () => {
+  // The change says Grace wrote it; the ledger says the phone signed it.
+  const [point] = historyPoints([
     change(0, {
       author: { kind: "person", name: "Grace" },
       note: "added 2 notes",
       device: "Phone",
+      thisDevice: false,
     }),
-    change(1, { note: "moved a note", device: null }),
-    change(2, { note: "renamed a frame" }),
-  ], { now: NOON, utc: true });
-  const text = (id: string) => points.find((point) => point.id === id)?.text;
-  assertEquals(text("change-0"), "added 2 notes · added on Phone");
-  // A change the core named no device for says only what it did.
-  assertEquals(text("change-1"), "moved a note");
-  assertEquals(text("change-2"), "renamed a frame");
-  assertEquals(points.find((point) => point.id === "change-0")?.author?.startsWith("Grace"), true);
+  ], { now: NOON, utc: true }).filter((each) => each.id === "change-0");
+  assertEquals(point?.text, "added 2 notes · from Phone");
+  assertEquals(point?.author?.startsWith("Grace"), true);
+});
+
+Deno.test("history view: another device with no name is another device, and one nobody vouches for is not told", () => {
+  for (
+    const device of [null, undefined, "", "   ", "\u200b\u202e", "\u3164", "\u2800", "\ufe0f"]
+  ) {
+    const why = JSON.stringify(device);
+    assertEquals(
+      rowText({ note: "moved", device, thisDevice: false }),
+      "moved · from another device",
+      why,
+    );
+    assertEquals(rowText({ note: "moved", device }), "moved", why);
+  }
+});
+
+Deno.test("history view: a name keeps the characters its emoji and its script need", () => {
+  for (const device of ["Ada's \u2764\ufe0f phone", "\u0645\u06cc \ufe0f", "\uff30\uff23 2"]) {
+    assertEquals(
+      rowText({ note: "moved", device, thisDevice: false }),
+      `moved · from ${device}`,
+    );
+  }
+});
+
+Deno.test("history view: security: another device named as this one never passes for it", () => {
+  for (
+    const device of [
+      "This device",
+      "THIS DEVICE",
+      "this device",
+      "  this device  ",
+      "th\u200bis device",
+      "\u202ethis device",
+      // Characters that draw nothing, which a shown name may keep: an emoji needs some of them.
+      "this\u034f device",
+      "this\ufe0f device",
+      "this\u{e0020} device",
+      "this\u115f device",
+      // Characters that draw a gap, beside the space or in its place.
+      "this device\u3164",
+      "this device\u2800",
+      "this\u2800device",
+      "this\u3164device",
+      "this\u00a0device",
+      // A format sign no emoji needs, and a musical sign whose picture is blank.
+      "this\ufff9 device",
+      "this\u{1d159} device",
+      // Wide letters, which are the same letters.
+      "\uff54\uff48\uff49\uff53 device",
+    ]
+  ) {
+    assertEquals(
+      rowText({ note: "moved", device, thisDevice: false }),
+      "moved · from another device",
+      JSON.stringify(device),
+    );
+  }
+});
+
+Deno.test("history view: security: a name padded until it is cut never passes for this device", () => {
+  for (const unseen of ["\u034f", "\u3164", "\u2800", "\ufe0f", "\u{e0020}"]) {
+    for (let length = 1; length <= 200; length++) {
+      const pad = unseen.repeat(length);
+      for (
+        const device of [
+          pad,
+          `this device${pad}`,
+          `${pad}this device`,
+          `this${pad} device`,
+          `this devic${pad}e`,
+        ]
+      ) {
+        assertEquals(
+          rowText({ note: "moved", device, thisDevice: false }),
+          "moved · from another device",
+          `${length} of ${JSON.stringify(unseen)} in ${JSON.stringify(device.replace(pad, "_"))}`,
+        );
+      }
+    }
+  }
+  // What the cut leaves, typed out.
+  for (const device of ["this device\u2026", "This dev\u2026", "this device..."]) {
+    assertEquals(
+      rowText({ note: "moved", device, thisDevice: false }),
+      "moved · from another device",
+      device,
+    );
+  }
+});
+
+Deno.test("history view: a name that only starts like this device's words is shown", () => {
+  for (const device of ["This", "this device 2", "Thistle\u2026"]) {
+    assertEquals(rowText({ note: "moved", device, thisDevice: false }), `moved · from ${device}`);
+  }
+  const long = `This device belongs to ${"Sam ".repeat(20)}`;
+  assertEquals(
+    rowText({ note: "moved", device: long, thisDevice: false }),
+    `moved · from ${long.slice(0, 47).trimEnd()}\u2026`,
+  );
+});
+
+Deno.test("history view: boundary: the longest note keeps the whole of the longest device name", () => {
+  const device = "d".repeat(48);
+  const text = rowText({ note: "n".repeat(160), device, thisDevice: false });
+  assertEquals(text, `${"n".repeat(160)} · from ${device}`);
 });
 
 Deno.test("history view: a hostile device name is said as plain, short text", () => {
   for (
     const device of [
       "<script>alert(1)</script>",
-      "Phone‮enohp",
-      "Ph​one\n\tx",
+      "Phone\u202eenohp",
+      "Ph\u200bone\n\tx",
       "x".repeat(500),
       ...PROTOTYPE_WORDS,
-      "",
-      "   ",
     ]
   ) {
-    const [point] = historyPoints([change(0, { note: "moved", device })], { now: NOON, utc: true })
-      .filter((each) => each.id === "change-0");
-    const text = point?.text ?? "";
+    const text = rowText({ note: "moved", device, thisDevice: false });
     assert(!hasHidden(text), JSON.stringify(device));
-    assert([...text].length <= 200, JSON.stringify(device));
-    // An empty or blank name says no device at all.
-    if (device.trim() === "") assertEquals(text, "moved");
-    else assert(text.startsWith("moved · added on "), JSON.stringify(device));
+    assert([...text].length <= "moved · from ".length + 48, JSON.stringify(device));
+    assert(text.startsWith("moved · from "), JSON.stringify(device));
   }
 });

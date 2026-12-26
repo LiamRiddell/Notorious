@@ -17,6 +17,7 @@ import {
   keepsEach,
 } from "../hands.ts";
 import { registerScenarios, type StepContext } from "../register.ts";
+import type { RunKind } from "../select.ts";
 import { StepTable } from "../steps.ts";
 import { PagePerson } from "../window.ts";
 import { World } from "../world.ts";
@@ -34,8 +35,11 @@ async function exists(path: string): Promise<boolean> {
 /**
  * Runs `test` in a world of its own, which is closed after it.
  */
-async function inWorld(test: (world: World) => Promise<void>, kind?: "window"): Promise<void> {
-  const world = await World.start(kind);
+async function inWorld(
+  test: (world: World) => Promise<void>,
+  kind: RunKind = "core",
+): Promise<void> {
+  const world = await World.start({ kind, theme: "light", opensHeld: false });
   try {
     await test(world);
   } finally {
@@ -382,7 +386,7 @@ async function withStandInWindows(
 Deno.test("hands: a window still opening when its step fails is kept as evidence and closed", () =>
   withStandInWindows(async (opening, closed) => {
     const evidence = await Deno.makeTempDir({ prefix: "notorious-evidence-" });
-    const world = await World.start("window");
+    const world = await World.start({ kind: "window", theme: "light", opensHeld: false });
     const { place } = world.hands(Shown);
     const breaks = () => Promise.reject(new Error("the step breaks"));
     try {
@@ -421,7 +425,7 @@ Deno.test("hands: a window still opening when its step fails is kept as evidence
 
 Deno.test("hands: the end of a scenario waits for a window that is opening, and none starts after it", () =>
   withStandInWindows(async (opening, closed) => {
-    const world = await World.start("window");
+    const world = await World.start({ kind: "window", theme: "light", opensHeld: false });
     const { place } = world.hands(Shown);
     const breaks = () => Promise.reject(new Error("the step breaks"));
     // The person's own window is as good as any other here.

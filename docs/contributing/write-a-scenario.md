@@ -47,7 +47,22 @@ pointer or the keyboard fails in a run with no window and tells you to tag the s
 | --- | --- |
 | `@window` | Run in the app's window. On a feature it covers every scenario in the file. |
 | `@both-themes` | Run once in light and once in dark. Only with `@window`, and only where the theme could change the outcome. |
-| `@held:<feature id>` | For a feature held back from release (ADR-0421). The runner refuses it today; it does not skip it. |
+| `@held:<id>` | For a feature or a whole plugin held back from release (ADR-0421). The scenario runs with the developer switch on, with or without a window, and the switch stays on when the core restarts. |
+
+The id is the feature's row in `packages/plugins/src/featureTable.ts`:
+
+```gherkin
+@held:arranging.separate
+Feature: An agent moves overlapping blocks apart
+```
+
+For a plugin that is held back whole it is the plugin's id, as in `@held:layers`. The switch lets such a
+plugin be turned on, and it stays off until a step turns it on, as a person does in Settings.
+
+The switch opens everything held back at once, as it does in a development run, so the tag says why the
+switch is on and does not limit what is open. An id that is not held back today is refused with its file
+and line. The change that releases a feature or a plugin therefore takes the tag off its scenarios, which
+then run as every person has the app.
 
 There are no other tags. A scenario with any other fails, since a tag that means nothing to the runner is
 how a scenario ends up passed over.
@@ -266,8 +281,7 @@ What the place (`HandsPlace` in `e2e/runner/hands.ts`) gives:
 
   Three things are refused: one option with two values, since two features cannot each give their own; a folder or
   a file that is not under `world.root`, since the next scenario would find what is written there; and
-  `unreleasedPlugins`, since a held back feature is opened by the tag `@held:<feature id>` and nothing else, once
-  the runner takes that tag (a request).
+  `unreleasedPlugins`, since what is held back is opened by the tag `@held:<id>` and nothing else.
 - **Release notes.** With `notes` of a version the app has not shown, What's new opens over Home and covers the
   boards there, so `Sam has a board "Plan"` waits 30 seconds and fails. Start from an empty vault
   (`world.makeVault()`) and close What's new. Then make the board with `world.makeBoardBeside(name)`, say `isAbout`

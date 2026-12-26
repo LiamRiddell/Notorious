@@ -22,7 +22,9 @@ export const HISTORY_WORDS = {
     "his.hidden":
       "{n, plural, one {# earlier change is not shown} other {# earlier changes are not shown}}",
     "his.merge": "accepted {name}'s work",
-    "his.addedOn": "{change} · added on {device}",
+    "his.fromHere": "{change} · from this device",
+    "his.fromDevice": "{change} · from {device}",
+    "his.fromElsewhere": "{change} · from another device",
     "his.viewingEarlier": "Viewing an earlier version · read only",
     "his.viewing": "Viewing {when} · read only",
     "his.empty": "This board has no changes yet.",

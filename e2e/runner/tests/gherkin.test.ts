@@ -363,3 +363,16 @@ Deno.test("gherkin: only the parser's own module names the Gherkin library", asy
   await walk(e2e);
   assertEquals(naming, ["runner/gherkin.ts"]);
 });
+
+Deno.test("gherkin: a held tag is read when its feature is held back, and refused with its line when not", () => {
+  const tagged = (tag: string) => `Feature: F\n\n  ${tag}\n  Scenario: S\n    When a\n    Then b\n`;
+  const [scenario] = read(tagged("@held:arranging.separate"), "f.feature");
+  assertEquals(scenario?.tags, ["@held:arranging.separate"]);
+  const error = assertThrows(
+    () => read(tagged("@held:nobody.knows"), "f.feature"),
+    ScenarioError,
+    "@held:nobody.knows, and no feature held back",
+  );
+  assertEquals(error.problem, "scenario.tag.unsupported");
+  assert(error.message.includes("f.feature:3"), error.message);
+});

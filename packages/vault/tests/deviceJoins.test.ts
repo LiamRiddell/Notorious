@@ -10,12 +10,12 @@ import { assert, assertEquals, assertNotEquals, assertRejects } from "@std/asser
 import { join } from "@std/path";
 import type { VaultStorage } from "@notorious/storage";
 import type { DeviceIdentity } from "../src/trust.ts";
-import { trustOf } from "../src/trust.ts";
+import { trustOf, UNNAMED_DEVICE } from "../src/trust.ts";
 import { createVault, openVault } from "../src/vault.ts";
 import { createBoard, openBoard } from "../src/boards.ts";
 import { boardFolder } from "../src/document.ts";
 import { DeviceKeyError } from "../src/deviceKeys.ts";
-import { revokeDevice } from "../src/vaultDevices.ts";
+import { deviceRows, revokeDevice } from "../src/vaultDevices.ts";
 import { removeWithRetry } from "#test-kit";
 
 /**
@@ -136,6 +136,30 @@ Deno.test("hostile: a record signed with another key than the one it names joins
     assertEquals(trust?.ledger.device(SECOND.replica), undefined);
     assert(trust?.ledger.device(THIRD.replica) !== undefined);
   });
+});
+
+Deno.test("joins: a computer given no name is listed without one, on every computer", async () => {
+  await withVault(async (folder, first) => {
+    const unnamed: DeviceIdentity = { replica: SECOND.replica, seed: SECOND.seed };
+    const { storage: second } = await openVault(folder, null, unnamed);
+    // Its record still holds a name, since every build before this one needs one there.
+    assertEquals(trustOf(second)?.ledger.device(SECOND.replica)?.name, UNNAMED_DEVICE);
+    await trustOf(first)?.refresh();
+    const listed = (storage: VaultStorage, replica: string) =>
+      deviceRows(storage, replica).map((row) => [row.name, row.thisDevice]);
+    assertEquals(listed(first, FIRST.replica), [["Laptop", true], [null, false]]);
+    assertEquals(listed(second, SECOND.replica), [["Laptop", false], [null, true]]);
+  });
+});
+
+Deno.test("joins: edge: only the exact words an unnamed computer signs read as no name", async () => {
+  for (const name of ["this device", "This device ", "constructor"]) {
+    await withVault(async (folder, first) => {
+      await openVault(folder, null, computer("B", 2, name));
+      await trustOf(first)?.refresh();
+      assertEquals(deviceRows(first, FIRST.replica).map((row) => row.name), ["Laptop", name]);
+    });
+  }
 });
 
 Deno.test("joins: every computer reads the same devices, whatever order it met them in", async () => {

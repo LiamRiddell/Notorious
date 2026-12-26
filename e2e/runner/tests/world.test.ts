@@ -13,6 +13,7 @@ import {
 import { ScenarioError } from "../gherkin.ts";
 import { join } from "@std/path";
 import { eventually } from "#test-kit";
+import type { HandsPlace } from "../hands.ts";
 import { World } from "../world.ts";
 
 /**
@@ -87,12 +88,104 @@ Deno.test("world: the agent comes in over the endpoint, and a key nobody gave is
 });
 
 Deno.test("world: a window run has no person until there is a vault to open", async () => {
-  const world = await World.start("window", "dark");
+  const world = await World.start({ kind: "window", theme: "dark", opensHeld: false });
   try {
     const error = assertThrows(() => world.person, ScenarioError);
     assertEquals(error.problem, "scenario.invalid");
     await world.keepsEvidence(join(world.root, "evidence"), "nothing failed");
     assertEquals(await exists(join(world.root, "evidence")), false);
+  } finally {
+    await world.close();
+  }
+});
+
+/**
+ * What an agent is answered when it moves two stickies that overlap apart, which is held back
+ * (`arranging.separate`).
+ */
+async function separates(world: World): Promise<string> {
+  await world.connectAgent("Planner", "writer");
+  return (await world.agentCalls("board.block.separate", { ids: ["one", "two"] })).text;
+}
+
+Deno.test("world: held features are open when asked for, also after a restart, and no unreleased plugin is on", async () => {
+  const world = await World.start({ kind: "core", theme: "light", opensHeld: true });
+  try {
+    await world.makeBoard("Plan");
+    await world.person.addsBlocks(world.board, [
+      { id: "one", kind: "sticky", x: 0, y: 0, w: 200, h: 200, text: "Red" },
+      { id: "two", kind: "sticky", x: 40, y: 0, w: 200, h: 200, text: "Blue" },
+    ]);
+    // Sam still holds the sticky he just placed, so the board itself answers, not the hold.
+    assert(!(await separates(world)).includes("feature.unreleased"));
+    await world.restartCore();
+    assertStringIncludes(await separates(world), "Done");
+    const vote = await world.agentCalls("board.vote.start", {});
+    assert(vote.refused && vote.text.includes("unknown tool"), vote.text);
+  } finally {
+    await world.close();
+  }
+});
+
+Deno.test("world: held features stay held back when nobody asked for them", async () => {
+  const world = await World.start();
+  try {
+    await world.makeBoard("Plan");
+    assertStringIncludes(await separates(world), "feature.unreleased");
+    await world.restartCore();
+    assertStringIncludes(await separates(world), "feature.unreleased");
+  } finally {
+    await world.close();
+  }
+});
+
+/**
+ * Hands that turn a plugin on, as Settings does.
+ */
+class PluginSwitch {
+  readonly #place: HandsPlace;
+
+  constructor(place: HandsPlace) {
+    this.#place = place;
+  }
+
+  async turnsOn(name: string): Promise<void> {
+    await this.#place.core().runCommand("app.plugin.set", { name, value: "on" });
+  }
+}
+
+/**
+ * What an agent is answered when it adds a layer, which only the held back plugin Layers can do.
+ */
+async function layers(world: World): Promise<string> {
+  await world.connectAgent("Planner", "writer");
+  return (await world.agentCalls("board.layer.add", {})).text;
+}
+
+Deno.test("world: a held plugin can be turned on when asked for, and is still on after a restart", async () => {
+  const world = await World.start({ kind: "core", theme: "light", opensHeld: true });
+  try {
+    await world.makeBoard("Plan");
+    assertStringIncludes(await layers(world), "unknown tool");
+    await world.hands(PluginSwitch).turnsOn("layers");
+    assert(!(await layers(world)).includes("unknown tool"));
+    await world.restartCore();
+    assert(!(await layers(world)).includes("unknown tool"));
+  } finally {
+    await world.close();
+  }
+});
+
+Deno.test("world: a held plugin cannot be turned on when nobody asked for it", async () => {
+  const world = await World.start();
+  try {
+    await world.makeBoard("Plan");
+    await assertRejects(
+      () => world.hands(PluginSwitch).turnsOn("layers"),
+      Error,
+      "coming in a later release",
+    );
+    assertStringIncludes(await layers(world), "unknown tool");
   } finally {
     await world.close();
   }

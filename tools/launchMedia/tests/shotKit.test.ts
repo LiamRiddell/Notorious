@@ -94,6 +94,7 @@ function control(without: number): MediaLocator {
     click: () => Promise.resolve(),
     waitFor: () => Promise.resolve(),
     first: () => self,
+    or: () => self,
     count: () => Promise.resolve(1),
   };
   return self;
@@ -135,6 +136,7 @@ function moving(leftAt: (frames: number, moves: number) => number | null): {
     click: () => Promise.resolve(),
     waitFor: () => Promise.resolve(),
     first: () => target,
+    or: () => target,
     count: () => Promise.resolve(left() === null ? 0 : 1),
   };
   const page: PointedPage = {
@@ -193,6 +195,7 @@ Deno.test("pointing: a control that goes between being counted and being measure
   const leaving: MediaLocator = {
     ...target,
     first: () => leaving,
+    or: () => leaving,
     boundingBox: () => measured++ === 0 ? target.boundingBox() : new Promise(() => {}),
   };
   const started = performance.now();

@@ -21,11 +21,12 @@ import { folderName, type PagePerson } from "./window.ts";
 import type { World } from "./world.ts";
 
 /**
- * What hands never start a core with. The world gives every core its own folders, person and parts,
- * and only a scenario's tag opens a held back feature.
+ * What hands never start a core with. The world gives every core its own folders, person, parts and
+ * the plugins a new person has on, and only a scenario's tag opens a held back feature.
  */
 type WorldsOwn =
   | "unreleasedPlugins"
+  | "pluginDefaults"
   | "appState"
   | "person"
   | "defaultLocation"

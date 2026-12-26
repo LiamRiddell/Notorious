@@ -135,6 +135,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         counts: storyCounts({ changed: 1 }),
         // Signed on another device: the row says which (ADR-0404 §4).
         device: "Ada's phone",
+        thisDevice: false,
       },
       {
         index: 1,
@@ -143,6 +144,9 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         note: "added 12 notes",
         thread: "t1",
         counts: storyCounts({ changed: 12 }),
+        // Signed on another device, which was given no name.
+        device: null,
+        thisDevice: false,
       },
       {
         index: 2,
@@ -160,6 +164,7 @@ function historyState(over: Partial<HistoryState> = {}): HistoryState {
         thread: null,
         counts: storyCounts({ changed: 1 }),
         device: "Ada's laptop",
+        thisDevice: true,
       },
     ],
     ...over,

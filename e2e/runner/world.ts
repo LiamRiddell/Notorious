@@ -41,7 +41,7 @@ import {
 import { HistoryBenchmark } from "./historyBenchmark.ts";
 import { CorePerson, needsWindow, type Person } from "./person.ts";
 import { PersonsPage } from "./personsPage.ts";
-import type { RunKind, Theme } from "./select.ts";
+import type { RunKind, ScenarioRun, Theme } from "./select.ts";
 import { PagePerson } from "./window.ts";
 
 /**
@@ -73,17 +73,32 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The world as it is before any step: a folder, the app's state and nothing else.
+ * What a run asks of its world: a window or none, the window's theme, and whether the features held
+ * back from release are open.
+ */
+export type WorldAsked = Pick<ScenarioRun, "kind" | "theme" | "opensHeld">;
+
+/**
+ * What a scenario with no tag asks: no window, and nothing held back opened.
+ */
+const PLAIN: WorldAsked = { kind: "core", theme: "light", opensHeld: false };
+
+/**
+ * The world as it is before any step: a folder, the app's state, and whether every core started on
+ * it opens the held back features.
  */
 interface Ground {
   readonly root: string;
   readonly journalFolder: string;
   readonly appState: AppState;
+  readonly opensHeld: boolean;
 }
 
 /**
  * The core on `ground`'s folders, as the app composes it: the plugin packages' commands and the
- * app's board worker, with `change` beside it. No held back feature is opened.
+ * app's board worker, with `change` beside it and the plugins on that the app has on for a new
+ * person. The developer switch opens what is held back (ADR-0421) only on a ground that asks for
+ * it, and an unreleased plugin stays off even then until somebody turns it on.
  */
 function startCore(ground: Ground, change: CoreChange = {}): Promise<AppCore> {
   return AppCore.start({
@@ -93,6 +108,8 @@ function startCore(ground: Ground, change: CoreChange = {}): Promise<AppCore> {
     person: "Sam",
     defaultLocation: join(ground.root, "Documents"),
     journalFolder: ground.journalFolder,
+    pluginDefaults: "public",
+    unreleasedPlugins: ground.opensHeld,
     pluginCommands: CORE_PLUGIN_PACKAGES,
     boardWorker: BOARD_WORKER_URL,
   }, () => newId());
@@ -250,17 +267,17 @@ export class World {
   }
 
   /**
-   * A world with a running core on a new temporary folder. The folder is removed if the core
-   * does not start.
+   * The world `asked` for, with a running core on a new temporary folder. The folder is removed if
+   * the core does not start.
    */
-  static async start(kind: RunKind = "core", theme: Theme = "light"): Promise<World> {
+  static async start(asked: WorldAsked = PLAIN): Promise<World> {
     const root = await Deno.realPath(await Deno.makeTempDir({ prefix: "notorious-scenario-" }));
     const appData = join(root, "app data");
     const appState = await KvAppState.open(appData);
     const journalFolder = join(appData, "journal");
-    const ground = { root, journalFolder, appState };
+    const ground = { root, journalFolder, appState, opensHeld: asked.opensHeld };
     try {
-      return new World(ground, await startCore(ground), kind, theme);
+      return new World(ground, await startCore(ground), asked.kind, asked.theme);
     } catch (error) {
       appState.close();
       await removeWithRetry(root);

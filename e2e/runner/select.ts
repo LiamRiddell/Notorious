@@ -5,7 +5,7 @@
  * a misspelled tag never passes as a green run of no scenarios.
  */
 import { type Scenario, ScenarioError } from "./gherkin.ts";
-import { BOTH_THEMES_TAG, WINDOW_TAG } from "./tags.ts";
+import { BOTH_THEMES_TAG, HELD_TAG, WINDOW_TAG } from "./tags.ts";
 
 /**
  * The two kinds of run: the real core with no window, and the app's page in a browser on it.
@@ -18,13 +18,15 @@ export type RunKind = "core" | "window";
 export type Theme = "light" | "dark";
 
 /**
- * One run of a scenario: its test's name, and the theme its window has.
+ * One run of a scenario: its test's name, the theme its window has, and whether its core opens the
+ * features and plugins held back from release, as a scenario tagged `@held:<id>` needs.
  */
 export interface ScenarioRun {
   readonly scenario: Scenario;
   readonly name: string;
   readonly kind: RunKind;
   readonly theme: Theme;
+  readonly opensHeld: boolean;
 }
 
 /**
@@ -42,7 +44,10 @@ export function kindOf(scenario: Scenario): RunKind {
 export function runsOf(scenario: Scenario): ScenarioRun[] {
   const kind = kindOf(scenario);
   const name = `${scenario.feature}: ${scenario.name}`;
-  if (!scenario.tags.includes(BOTH_THEMES_TAG)) return [{ scenario, name, kind, theme: "light" }];
+  const opensHeld = scenario.tags.some((tag) => tag.startsWith(HELD_TAG));
+  if (!scenario.tags.includes(BOTH_THEMES_TAG)) {
+    return [{ scenario, name, kind, theme: "light", opensHeld }];
+  }
   if (kind !== "window") {
     throw new ScenarioError(
       "scenario.invalid",
@@ -51,7 +56,13 @@ export function runsOf(scenario: Scenario): ScenarioRun[] {
     );
   }
   const themes: readonly Theme[] = ["light", "dark"];
-  return themes.map((theme) => ({ scenario, name: `${name} (${theme})`, kind, theme }));
+  return themes.map((theme) => ({
+    scenario,
+    name: `${name} (${theme})`,
+    kind,
+    theme,
+    opensHeld,
+  }));
 }
 
 /**

@@ -2810,6 +2810,14 @@
   },
   {
     "stories": [
+      "board-record-panel--history-graph",
+      "board-record-panel--history-viewing"
+    ],
+    "reason": "A History row says where a change is from, this device or another, in place of \"added on\". Viewed in both themes",
+    "issue": 4448
+  },
+  {
+    "stories": [
       "app-change-rows--arrow-keys",
       "app-change-rows--long-name",
       "kit-change-row--focus",

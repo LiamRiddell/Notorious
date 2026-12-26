@@ -520,6 +520,20 @@ Deno.test("replay protocol: a timeline names each change's thread, and narrows t
   assertEquals(parseReplayReply({ ...page, entries: [older] }).ok, false);
 });
 
+Deno.test("replay protocol: a timeline entry may say whether its device is this one, as true or false only", () => {
+  const page = REPLIES[1];
+  assert(page?.type === "replay.timeline");
+  const entry = present(page.entries[2], "entry");
+  const reads = (over: Record<string, unknown>) =>
+    parseReplayReply({ ...page, entries: [{ ...entry, ...over }] }).ok;
+  assertEquals(reads({ device: null }), true, "a change no device is vouched for");
+  assertEquals(reads({ device: null, thisDevice: false }), true);
+  assertEquals(reads({ device: "Sam's laptop", thisDevice: true }), true);
+  for (const thisDevice of ["true", 1, 0, null, {}, []]) {
+    assertEquals(reads({ thisDevice }), false, JSON.stringify(thisDevice));
+  }
+});
+
 Deno.test("replay archive: pieces named by their hash, within the limits, or refused", () => {
   const name = `${"0".repeat(63)}f.hist`;
   const piece = { name, bytes: new Uint8Array([1]) };

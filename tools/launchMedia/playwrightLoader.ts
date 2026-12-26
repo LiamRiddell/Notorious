@@ -22,6 +22,7 @@ export interface MediaLocator {
     options?: { readonly timeout?: number; readonly state?: "visible" | "hidden" },
   ): Promise<void>;
   first(): MediaLocator;
+  or(other: MediaLocator): MediaLocator;
   count(): Promise<number>;
 }
 

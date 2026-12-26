@@ -90,3 +90,15 @@ Deno.test("select: a scenario is one run, or one per theme, and a theme needs a 
   assertEquals(refused.problem, "scenario.invalid");
   assert(refused.message.includes("p.feature:1"), refused.message);
 });
+
+Deno.test("select: a run opens the held features only when a tag names one", () => {
+  const opened = (...tags: string[]) =>
+    runsOf(scenario("s", "p.feature", tags)).map((run) => run.opensHeld);
+  assertEquals(opened(), [false]);
+  assertEquals(opened("@window"), [false]);
+  assertEquals(opened("@window", "@both-themes"), [false, false]);
+  assertEquals(opened("@held:arranging.separate"), [true]);
+  assertEquals(opened("@window", "@held:arranging.separate"), [true]);
+  assertEquals(opened("@held:arranging.separate", "@both-themes", "@window"), [true, true]);
+  assertEquals(opened("held:arranging.separate", "@upheld:x", ...PROTOTYPE_WORDS), [false]);
+});

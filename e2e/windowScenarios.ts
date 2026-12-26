@@ -20,7 +20,7 @@ registerScenarios(
   await loadSelected("window", Deno.args, steps.takenBy),
   steps,
   {
-    start: (run) => World.start("window", run.theme),
+    start: (run) => World.start(run),
     close: (world) => world.close(),
     failed: (world, run, said) =>
       world.keepsEvidence(evidenceOf(ROOT, run), `${run.name}\n${said}\n`),

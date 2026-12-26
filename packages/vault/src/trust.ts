@@ -69,6 +69,12 @@ export interface DeviceIdentity {
 }
 
 /**
+ * What a device that was given no name signs as its name. A device's record must hold a name, and
+ * every computer without one signs these same words, so they never tell which device it is.
+ */
+export const UNNAMED_DEVICE = "This device";
+
+/**
  * The trust each storage the vault worker opened for a device carries.
  */
 const TRUSTS = new WeakMap<VaultStorage, VaultTrust>();
@@ -311,7 +317,7 @@ export class VaultTrust {
     const own = this.#ledger.device(this.replica);
     const waiting = this.#ledger.waiting.some((device) => device.replica === this.replica);
     const plugins = this.#identity.plugins ?? {};
-    const name = this.#identity.name ?? "This device";
+    const name = this.#identity.name ?? UNNAMED_DEVICE;
     const fresh = own === undefined
       ? !waiting
       : own.name !== name || !samePlugins(own.plugins, plugins);

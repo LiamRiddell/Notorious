@@ -20,7 +20,7 @@ function runOf(feature: string, name: string, theme: Theme = "light", line = 1):
     tags: ["@window"],
     steps: [],
   };
-  return { scenario, name: `${feature}: ${name}`, kind: "window", theme };
+  return { scenario, name: `${feature}: ${name}`, kind: "window", theme, opensHeld: false };
 }
 
 Deno.test("window: evidence is kept by feature, scenario and theme", () => {

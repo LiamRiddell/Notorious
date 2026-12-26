@@ -265,13 +265,16 @@ export class PagePerson implements Person {
   }
 
   /**
-   * Opens the board `name` from Home.
+   * Opens the board `name` from Home, or stays on it when the app opened on it, as it does after a
+   * restart. The board's card is a link; a starting point with the same name is not one.
    */
   async #opensBoard(name: string): Promise<void> {
     const page = this.#page;
-    const card = page.getByText(name, { exact: true }).first();
-    await card.waitFor({ state: "visible", timeout: SHOWN_MS });
-    await card.click();
+    const card = page.getByRole("link", { name, exact: true }).first();
+    const board = page.getByRole("main", { name: `Board: ${name}`, exact: true });
+    await card.or(board).first().waitFor({ state: "visible", timeout: SHOWN_MS });
+    if (await card.count() > 0) await card.click();
+    await board.waitFor({ state: "visible", timeout: SHOWN_MS });
     await page.getByRole("button", { name: "Sticky note", exact: true }).first().waitFor({
       state: "visible",
       timeout: SHOWN_MS,
@@ -305,6 +308,12 @@ export class PagePerson implements Person {
     );
     // A sticky just made is open for writing: the words go straight in.
     await this.types(text);
+    await eventually(
+      async () => (await this.stickies()).includes(text),
+      `the new sticky to read "${text}"`,
+      SHOWN_MS,
+      50,
+    );
   }
 
   /**

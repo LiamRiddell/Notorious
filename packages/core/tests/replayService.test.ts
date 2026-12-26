@@ -654,13 +654,42 @@ Deno.test("replay service: each change names the device that signed it, as the v
       "Sam's laptop",
       null,
     ]);
-    assert(page.entries.every((entry) => !("writer" in entry)), "the page is told names only");
+    assertEquals(page.entries.map((entry) => entry.thisDevice), [true, true, undefined]);
+    assert(page.entries.every((entry) => !("writer" in entry)), "the page is not told the tag");
     assertEquals(asked, [VAULT]);
   }, {
     devicesOf: (vault) => {
       asked.push(vault);
-      return Promise.resolve(new Map([[writerTagText(laptop), "Sam's laptop"]]));
+      return Promise.resolve(
+        new Map([[writerTagText(laptop), { name: "Sam's laptop", thisDevice: true }]]),
+      );
     },
+  });
+});
+
+Deno.test("replay service: a device with no name is told apart from this one and from an unknown one", async () => {
+  const laptop = "01JB8Q00000000000000000AAA";
+  const phone = "01JB8Q00000000000000000BBB";
+  await withService(async (service) => {
+    const opened = await service.open(
+      BOARD,
+      VAULT,
+      () => Promise.resolve(copy(twoDevices(laptop, phone))),
+    );
+    const page = await service.timeline(opened.session, 0, 10, null);
+    assertEquals(page.entries.map((entry) => [entry.device, entry.thisDevice]), [
+      [null, true],
+      [null, true],
+      [null, false],
+    ]);
+  }, {
+    devicesOf: () =>
+      Promise.resolve(
+        new Map([
+          [writerTagText(laptop), { name: null, thisDevice: true }],
+          [writerTagText(phone), { name: null, thisDevice: false }],
+        ]),
+      ),
   });
 });
 
@@ -669,7 +698,7 @@ Deno.test("replay service: a ledger that cannot be read names no device, and the
     const opened = await service.open(BOARD, VAULT, () => Promise.resolve(copy(history(2))));
     const page = await service.timeline(opened.session, 0, 10, null);
     assertEquals(page.entries.length, 3);
-    assert(page.entries.every((entry) => entry.device === null));
+    assert(page.entries.every((entry) => entry.device === null && !("thisDevice" in entry)));
   }, {
     devicesOf: () => Promise.reject(new IOError({ message: "the vault moved" })),
   });

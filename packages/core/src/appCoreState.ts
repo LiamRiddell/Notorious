@@ -21,7 +21,7 @@ import { PluginSettings } from "./pluginSettings.ts";
 import { UpdateCheck } from "./updateCheck.ts";
 import { BoardPool } from "./boardPool.ts";
 import { openedView } from "./openedViews.ts";
-import { deviceNamesOf } from "./vaultDeviceRows.ts";
+import { signingDevicesOf } from "./vaultDeviceRows.ts";
 import { contentViewPlugin, pointedContent, vaultFloorOf } from "./contentPointers.ts";
 import { ContentResidency, poolParts } from "./contentResidency.ts";
 import { SolvePlugin } from "./solvePlugin.ts";
@@ -430,7 +430,7 @@ export abstract class AppCoreState {
   protected readonly replay = new ReplayService({
     notify: (notice) => this.emit(notice),
     devicesOf: async (vault) =>
-      deviceNamesOf(await this.attached.get(vault)?.thread.devices() ?? []),
+      signingDevicesOf(await this.attached.get(vault)?.thread.devices() ?? []),
     missingPictures: async (vault, pictures) => {
       const thread = this.attached.get(vault)?.thread;
       if (thread === undefined) throw vaultClosed("the vault is not open");

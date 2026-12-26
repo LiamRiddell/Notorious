@@ -38,6 +38,7 @@ import { InvalidOperationError, isExpected } from "@notorious/validation/errors"
 import { loggedFallback } from "@notorious/validation/errorReports";
 import { logFailure } from "./failureLog.ts";
 import { picturesLeftOutView } from "./picturesLeftOut.ts";
+import type { SigningDevice } from "./vaultDeviceRows.ts";
 import { VAULT_WORKER_GONE } from "./vaultRefusals.ts";
 import {
   type ChangedQuestion,
@@ -264,11 +265,11 @@ export interface ReplayServiceOptions {
   readonly newSession?: () => string;
   readonly clock?: Pick<ResidencyClock, "schedule">;
   /**
-   * The name the ledger of the vault `vault` gives each device, by the tag its peers carry, so a
-   * timeline names the device that signed each change ("added on <device>", ADR-0404 §4). None
-   * when not given (the tests), and a vault that cannot say names none.
+   * The devices the ledger of the vault `vault` admits, by the tag their peers carry, so a
+   * timeline says which device signed each change ("from this device", ADR-0404 §4). None when
+   * not given (the tests), and a vault that cannot say has none.
    */
-  readonly devicesOf?: (vault: string) => Promise<ReadonlyMap<string, string>>;
+  readonly devicesOf?: (vault: string) => Promise<ReadonlyMap<string, SigningDevice>>;
   /**
    * Which of these pictures the vault `vault` has no file for (#4352), asked only when a plan puts
    * a picture back. None when not given (the tests). A vault that cannot say fails the plan: an
@@ -365,7 +366,7 @@ export class ReplayService {
   #stopLinger: () => void = () => {};
   readonly #clock: Pick<ResidencyClock, "schedule">;
   readonly #newSession: () => string;
-  readonly #devicesOf: (vault: string) => Promise<ReadonlyMap<string, string>>;
+  readonly #devicesOf: (vault: string) => Promise<ReadonlyMap<string, SigningDevice>>;
   readonly #missingPictures: NonNullable<ReplayServiceOptions["missingPictures"]>;
   readonly #replays = new Map<string, OpenReplay>();
   /**
@@ -503,17 +504,21 @@ export class ReplayService {
       worker,
       () => worker.client.timeline(session, from, limit, author, thread),
     );
-    // Each change names the device whose ledger record its peer is tagged with; a ledger that
-    // cannot be read names none, and the timeline is still shown.
-    const names = vault === undefined
-      ? new Map<string, string>()
+    // Each change says the device whose ledger record its peer is tagged with; a ledger that
+    // cannot be read vouches for none, and the timeline is still shown. Only the ledger says which
+    // device is this one, never the worker's reply.
+    const none: ReadonlyMap<string, SigningDevice> = new Map();
+    const devices = vault === undefined
+      ? none
       : await this.#devicesOf(vault).catch((error) =>
-        loggedFallback(error, new Map<string, string>(), "core", ...VAULT_WORKER_GONE)
+        loggedFallback(error, none, "core", ...VAULT_WORKER_GONE)
       );
-    const entries = page.entries.map(({ writer, ...entry }) => ({
-      ...entry,
-      device: writer === undefined || writer === null ? null : names.get(writer) ?? null,
-    }));
+    const entries = page.entries.map(({ writer, thisDevice: _claimed, ...entry }) => {
+      const signer = devices.get(writer ?? "");
+      return signer === undefined
+        ? { ...entry, device: null }
+        : { ...entry, device: signer.name, thisDevice: signer.thisDevice };
+    });
     return { session: page.session, total: page.total, entries };
   }
 

@@ -271,10 +271,16 @@ const TIMELINE_ENTRY = object({
    */
   writer: optional(nullable(text({ min: 10, max: 10, pattern: /^[0-9a-f]{10}$/ }))),
   /**
-   * The name the vault's ledger gives the device that signed the change, which the core fills in:
-   * authorship is the device's word, shown as "added on <device>" (ADR-0404 §4, review S3).
+   * The name the vault's ledger gives the device that signed the change, or null for a device
+   * that was given none. The core fills it in: authorship is the device's word, shown as "from
+   * <device>" (ADR-0404 §4, review S3).
    */
   device: optional(nullable(text({ max: 100 }))),
+  /**
+   * Whether the device that signed the change is the one this core runs on. Missing when the
+   * ledger vouches for no device, and then `device` names none either.
+   */
+  thisDevice: optional(boolean()),
 });
 
 /**

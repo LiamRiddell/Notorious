@@ -2,6 +2,12 @@
 
 All notable changes to Notorious are listed here, newest first. 0.35.3 is the first public release.
 
+## 0.35.63 (2026-12-26)
+
+### Fixed
+
+- History now says where a change came from in plain words, such as "from this device". A change made on another computer is no longer shown as made on this one.
+
 ## 0.35.62 (2026-12-25)
 
 ### Fixed

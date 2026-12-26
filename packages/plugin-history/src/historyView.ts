@@ -110,18 +110,49 @@ export function indexOfPoint(id: string): number | null {
 }
 
 /**
- * The words for a change on its row, "moved 40 blocks".
+ * The characters that draw nothing or only a gap: the spaces, the invisible ones, and the two signs
+ * whose picture is blank.
+ */
+const UNSEEN = /[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cf}\u2800\u{1d159}]/gu;
+
+/**
+ * What a reader sees of a text, to compare it with another: no case, no gaps, nothing that draws
+ * nothing, and wide or styled letters as the plain ones. Never shown, since an emoji and several
+ * scripts need some of what it takes out.
+ */
+function seen(text: string): string {
+  return text.normalize("NFKC").replace(UNSEEN, "").toLowerCase();
+}
+
+/**
+ * Whether a row that names another device reads like the row of this one. A name padded with
+ * characters that draw nothing is cut where they are, so for a cut name its start is enough.
+ */
+function readsAs(named: string, here: string): boolean {
+  const row = seen(named);
+  const own = seen(here);
+  // The "…" of a cut is three dots once `seen` has made it plain.
+  return row === own || (row.endsWith("...") && own.startsWith(row.replace(/\.+$/, "")));
+}
+
+/**
+ * The words for a change on its row, "moved 40 blocks · from this device".
+ *
+ * The author a change names is its writer's word; the device that signed it is the ledger's, so the
+ * row says where the change is from (ADR-0404 §4, the security review's S3). The change and the name
+ * are each cut to length before they meet, so a long change never pushes the device off its row.
  */
 function wordsOf(change: TimelineChange): string {
   const words = changeText({ note: change.note, counts: change.counts });
-  // The author a change names is its writer's word; the device that signed it is the ledger's,
-  // so the row says which device it was added on (ADR-0404 §4, the security review's S3).
-  const device = change.device === undefined || change.device === null
-    ? ""
-    : cleanName(change.device, "");
-  return device === ""
-    ? words
-    : plainText(translate("his.addedOn", { change: words, device }), 200);
+  const here = translate("his.fromHere", { change: words });
+  if (change.thisDevice === true) return here;
+  const device = cleanName(change.device ?? "", "");
+  if (seen(device) === "") {
+    return change.thisDevice === false ? translate("his.fromElsewhere", { change: words }) : words;
+  }
+  const named = translate("his.fromDevice", { change: words, device });
+  // Another device may be named "this device", and its row must not pass for one from here.
+  return readsAs(named, here) ? translate("his.fromElsewhere", { change: words }) : named;
 }
 
 /**

@@ -12576,6 +12576,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "thisDevice": {
+                  "type": "boolean"
                 }
               },
               "required": [

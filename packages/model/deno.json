@@ -1,6 +1,6 @@
 {
   "name": "@notorious/model",
-  "version": "0.35.62",
+  "version": "0.35.63",
   "exports": {
     ".": "./module.ts",
     "./import": "./src/import.ts",

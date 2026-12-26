@@ -74,7 +74,7 @@ const TAKEN: ReadonlyMap<string, StepBlock> = new Map([
  */
 interface Told {
   readonly name: string;
-  readonly under: readonly [rule: string | null, kind: string];
+  readonly under: readonly [rule: string | null, kind: string, opensHeld: boolean];
   readonly steps: readonly (readonly [text: string, takes: unknown])[];
 }
 
@@ -105,7 +105,7 @@ function toldOf(text: string, takenBy: TakenBy, without = 0): Told[] | null {
     scenarios = parseFeature(text, "f.feature", takenBy);
     return scenarios.filter(({ line }) => line !== without).flatMap(runsOf).map((run) => ({
       name: run.name,
-      under: [run.scenario.rule, run.kind],
+      under: [run.scenario.rule, run.kind, run.opensHeld],
       steps: without === 0
         ? run.scenario.steps.map((step) =>
           [`${step.keyword} ${step.text}`, step.table ?? step.quoted] as const

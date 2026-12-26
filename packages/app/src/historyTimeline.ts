@@ -23,10 +23,14 @@ export interface TimelineChange {
    */
   readonly counts: ChangeCounts;
   /**
-   * The name the vault's ledger gives the device that signed the change, or null when the core
-   * named none: authorship is the device's word (ADR-0404 §4).
+   * The name the vault's ledger gives the device that signed the change, or null when it has none
+   * or the ledger vouches for no device: authorship is the device's word (ADR-0404 §4).
    */
   readonly device?: string | null;
+  /**
+   * Whether that device is the one the board is open on. Missing when the ledger vouches for none.
+   */
+  readonly thisDevice?: boolean;
 }
 
 /**

@@ -10,14 +10,15 @@ import { RecordError } from "./ledgerRecords.ts";
 import type { HeldChunks } from "./heldChunks.ts";
 import { settleFloors, type VaultFloorRow } from "./floorDecisions.ts";
 import { rebaseHeldDocuments } from "./heldRebase.ts";
-import { trustOf, type VaultTrust } from "./trust.ts";
+import { trustOf, UNNAMED_DEVICE, type VaultTrust } from "./trust.ts";
 
 /**
- * A device as the vault's ledger lists it to the person (S-SETTINGS, Vault, Devices).
+ * A device as the vault's ledger lists it to the person (S-SETTINGS, Vault, Devices). `name` is
+ * null for a device that was given none, and `thisDevice` marks the one the vault is open on.
  */
 export interface DeviceRow {
   readonly replica: string;
-  readonly name: string;
+  readonly name: string | null;
   readonly role: "owner" | "member" | "waiting";
   readonly revoked: boolean;
   readonly thisDevice: boolean;
@@ -33,19 +34,27 @@ export function deviceRows(storage: VaultStorage, replica: string): DeviceRow[] 
   const ledger = trust.ledger;
   const admitted: DeviceRow[] = [...ledger.devices.values()].map((device) => ({
     replica: device.replica,
-    name: device.name ?? "A device",
+    name: givenName(device.name),
     role: device.role,
     revoked: device.revoked !== null,
     thisDevice: device.replica === replica,
   }));
   const waiting: DeviceRow[] = ledger.waiting.map((device) => ({
     replica: device.replica,
-    name: device.name,
+    name: givenName(device.name),
     role: "waiting",
     revoked: false,
     thisDevice: device.replica === replica,
   }));
   return [...admitted, ...waiting];
+}
+
+/**
+ * The name a device was given, or null when its record holds none or only the words every device
+ * without a name signs.
+ */
+function givenName(name: string | null): string | null {
+  return name === UNNAMED_DEVICE ? null : name;
 }
 
 /**

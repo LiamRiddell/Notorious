@@ -18,6 +18,6 @@ const steps = allSteps();
 registerScenarios(
   await loadSelected("core", Deno.args, steps.takenBy),
   steps,
-  { start: () => World.start("core"), close: (world) => world.close() },
+  { start: (run) => World.start(run), close: (world) => world.close() },
   (name, run) => Deno.test(name, (test) => run({ step: (step, body) => test.step(step, body) })),
 );
