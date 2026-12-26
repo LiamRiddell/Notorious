@@ -69,6 +69,9 @@
             <a href="roadmap.html" class="nui-button text-body-medium" data-slot="button" data-variant="ghost" data-size="lg" data-surface="panel"><span class="nui-button__label">Roadmap</span></a>
           </li>
           <li>
+            <a href="changelog.html" class="nui-button text-body-medium" data-slot="button" data-variant="ghost" data-size="lg" data-surface="panel"><span class="nui-button__label">Changelog</span></a>
+          </li>
+          <li>
             <a href="docs/index.html" class="nui-button text-body-medium" data-slot="button" data-variant="ghost" data-size="lg" data-surface="panel"><span class="nui-button__label">Docs</span></a>
           </li>
           <li>
@@ -124,32 +127,57 @@
 <section class="section" id="next">
   <div class="wrap">
     <header class="head">
-      <h2 class="big">Next</h2>
+      <h2 class="big">Step by step</h2>
       <p
-        class="lede text-body">What we are working on after the alpha. These are the next steps, in the order we expect to take them.</p>
+        class="lede text-body">What's out, what we're working on, and what comes after it. The bars move with every release, and the <a href="changelog.html">changelog</a> says what each one brought.</p>
     </header>
-    <div class="prose prose--rows">
-      <div class="prose-block">
-        <h3 class="text-card-title">See what changed while you were away</h3>
-        <p>When you come back to a board, you'll see what your agents and other people changed since you last looked. You can go to each change, undo just that one, or copy the old text and leave the rest as it is. People asked us for this, so it comes first.</p>
-      </div>
-      <div class="prose-block">
-        <h3 class="text-card-title">Shapes that look right</h3>
-        <p>Text in shapes sits at one size across a row and never breaks a word. Curves are true curves, hovering follows the real outline, and the default look is softer.</p>
-      </div>
-      <div class="prose-block">
-        <h3 class="text-card-title">Lines that behave</h3>
-        <p>Connectors gain a curved style, and new boards draw elbowed lines by default. The controls you reach for most move onto the toolbar, and you can copy a line's style to another.</p>
-      </div>
-      <div class="prose-block">
-        <h3 class="text-card-title">Walk a board by keyboard</h3>
-        <p>Move from block to block along the lines between them using the keyboard alone, and hear each connection read out if you use a screen reader.</p>
-      </div>
-      <div class="prose-block">
-        <h3 class="text-card-title">Stickies that read like stickies</h3>
-        <p>Brighter colors, a soft lift, and a readable author line. Then your own colors, a stack you deal new stickies from, and a way to paste a list and get one sticky for every line.</p>
-      </div>
-    </div>
+    <ol class="timeline">
+<li class="timeline__stop" data-state="done">
+<p class="text-small muted">0.35.3, released <time datetime="2026-12-22">December 22, 2026</time></p>
+<h3 class="text-card-title">The first public alpha</h3>
+<p>An infinite canvas where you and your agents work on the same board, kept as files in a folder you choose.</p>
+</li>
+<li class="timeline__stop" data-state="done">
+<p class="text-small muted">Up to 0.35.63, released <time datetime="2026-12-26">December 26, 2026</time></p>
+<h3 class="text-card-title">60 small releases since</h3>
+<p>Fixes and polish, one thing at a time. The <a href="changelog.html">changelog</a> has every one.</p>
+</li>
+<li class="timeline__stop" data-state="now">
+<p class="text-small muted">0.36.0, working on it now</p>
+<h3 class="text-card-title">See what changed while you were away</h3>
+<p>When you come back to a board, you&#39;ll see what your agents and other people changed since you last looked. You can go to each change, undo just that one, or copy the old text and leave the rest as it is. People asked us for this, so it comes first.</p>
+<div class="timeline__progress"><progress max="32" value="16" aria-label="See what changed while you were away"></progress><p class="text-small muted">16 of 32 parts done</p></div>
+</li>
+<li class="timeline__stop" data-state="planned">
+<p class="text-small muted">0.37.0, started</p>
+<h3 class="text-card-title">Shapes that look right</h3>
+<p>Text in shapes sits at one size across a row and never breaks a word. Curves are true curves, hovering follows the real outline, and the default look is softer.</p>
+<div class="timeline__progress"><progress max="17" value="5" aria-label="Shapes that look right"></progress><p class="text-small muted">5 of 17 parts done</p></div>
+</li>
+<li class="timeline__stop" data-state="planned">
+<p class="text-small muted">0.38.0, started</p>
+<h3 class="text-card-title">A shape library</h3>
+<p>Find a shape by its name or by what it&#39;s for, make one from an SVG file of your own, and save a board as SVG.</p>
+<div class="timeline__progress"><progress max="19" value="2" aria-label="A shape library"></progress><p class="text-small muted">2 of 19 parts done</p></div>
+</li>
+<li class="timeline__stop" data-state="planned">
+<p class="text-small muted">0.39.0, started</p>
+<h3 class="text-card-title">Lines that behave</h3>
+<p>Connectors gain a curved style, and new boards draw elbowed lines by default. The controls you reach for most move onto the toolbar, and you can copy a line&#39;s style to another.</p>
+<div class="timeline__progress"><progress max="12" value="2" aria-label="Lines that behave"></progress><p class="text-small muted">2 of 12 parts done</p></div>
+</li>
+<li class="timeline__stop" data-state="planned">
+<p class="text-small muted">0.40.0, planned</p>
+<h3 class="text-card-title">Walk a board by keyboard</h3>
+<p>Move from block to block along the lines between them using the keyboard alone, and hear each connection read out if you use a screen reader.</p>
+</li>
+<li class="timeline__stop" data-state="planned">
+<p class="text-small muted">0.41.0, started</p>
+<h3 class="text-card-title">Stickies that read like stickies</h3>
+<p>Brighter colors, a soft lift, and a readable author line. Then your own colors, a stack you deal new stickies from, and a way to paste a list and get one sticky for every line.</p>
+<div class="timeline__progress"><progress max="8" value="2" aria-label="Stickies that read like stickies"></progress><p class="text-small muted">2 of 8 parts done</p></div>
+</li>
+</ol>
   </div>
 </section>
 
@@ -228,6 +256,9 @@
         </li>
         <li>
           <a href="roadmap.html" class="nui-button text-body-medium" data-slot="button" data-variant="link" data-size="default" data-surface="panel"><span class="nui-button__label">Roadmap</span></a>
+        </li>
+        <li>
+          <a href="changelog.html" class="nui-button text-body-medium" data-slot="button" data-variant="link" data-size="default" data-surface="panel"><span class="nui-button__label">Changelog</span></a>
         </li>
         <li>
           <a href="docs/index.html" class="nui-button text-body-medium" data-slot="button" data-variant="link" data-size="default" data-surface="panel"><span class="nui-button__label">Docs</span></a>

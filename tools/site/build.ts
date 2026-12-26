@@ -11,6 +11,8 @@ import { ArgumentError, NotFoundError } from "@notorious/validation/errors";
 import { type Infer, nullable, number, object, read, text } from "@notorious/validation";
 import { printLine } from "../terminal.ts";
 import { escapeHtml } from "./escape.ts";
+import { type ChangelogRelease, expandChangelog, readChangelog } from "./changelog.ts";
+import { expandRoadmap, readRoadmap, type RoadmapInput } from "./roadmapSteps.ts";
 import { type PictureDetails, readPictures, renderPictures } from "./pictures.ts";
 import { renderKitTags } from "./kitMarkup.ts";
 import { expandFaq, type FaqEntry, readFaq, shownFaqEntries } from "./faq.ts";
@@ -173,6 +175,14 @@ export interface BuildInput {
    * The blog's posts, for a page with `<site-posts>`.
    */
   readonly posts?: readonly BlogPost[];
+  /**
+   * The releases since the first public alpha, for a page with `<!--changelog-->`.
+   */
+  readonly releases?: readonly ChangelogRelease[];
+  /**
+   * The steps to come and how far each is, for a page with `<!--roadmaptimeline-->`.
+   */
+  readonly roadmap?: RoadmapInput;
 }
 
 /**
@@ -488,6 +498,14 @@ export function withPublishedDate(body: string, dates: PageDates): string {
 }
 
 /**
+ * Puts the changelog and the roadmap's timeline where a page asks for them.
+ */
+function withReleases(page: string, { releases, roadmap }: BuildInput): string {
+  const listed = releases === undefined ? page : expandChangelog(page, releases);
+  return roadmap === undefined ? listed : expandRoadmap(listed, roadmap);
+}
+
+/**
  * Builds one page: its body goes into the layout at `<!--content-->`, the includes are expanded,
  * and the placeholders are filled. The page's metadata must carry a title and a description.
  */
@@ -512,7 +530,10 @@ export function buildPage(input: BuildInput): string {
     : wrapDocumentationPage(documentationSlug, body);
   const page = dates.published === null ? documented : withPublishedDate(documented, dates);
   const joined = expandIncludes(
-    layout.replace("<!--base-->", () => base).replace("<!--content-->", () => page),
+    layout.replace("<!--base-->", () => base).replace(
+      "<!--content-->",
+      () => withReleases(page, input),
+    ),
     input.partials,
   );
   const pictures = input.pictures ?? new Map<string, PictureDetails>();
@@ -634,6 +655,11 @@ export async function buildSiteFiles(siteFolder: string): Promise<Map<string, st
   const pictures = await readPictures(siteFolder);
   const videos = await readVideos(siteFolder);
   const faq = readFaq(await Deno.readTextFile(join(siteFolder, "..", "docs", "launch", "faq.md")));
+  const releases = readChangelog(await Deno.readTextFile(join(siteFolder, "..", "CHANGELOG.md")));
+  const roadmap = {
+    ...readRoadmap(await readJson("roadmap.json"), await readJson("progress.json")),
+    releases,
+  };
   const files = new Map<string, string>();
   const sources = new Map<string, string>();
   for (const path of await listHtml(pagesFolder)) {
@@ -647,7 +673,10 @@ export async function buildSiteFiles(siteFolder: string): Promise<Map<string, st
   for (const [path, source] of sources) {
     files.set(
       path,
-      buildPage({ source, path, partials, release, settings, pictures, videos, faq, posts }),
+      buildPage({
+        ...{ source, path, partials, release, settings, pictures, videos, faq, posts },
+        ...{ releases, roadmap },
+      }),
     );
     const { metadata } = readMetadata(source);
     if (metadata.get("sitemap") === "no") continue;

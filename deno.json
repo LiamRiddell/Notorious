@@ -292,6 +292,7 @@
     "releases:count": "deno run --allow-read --allow-write=docs tools/releaseCounts.ts",
     "site:build": "deno run --allow-read --allow-write=site --allow-env --allow-sys tools/site/build.ts",
     "site:check": "deno run --allow-read --allow-env --allow-sys tools/site/build.ts --check",
+    "site:progress": "deno run --allow-read --allow-write=site/progress.json --allow-env --allow-sys tools/site/roadmapProgress.ts",
     "site:release": "deno run --allow-read --allow-write=site/release.json --allow-env --allow-sys tools/site/releaseFacts.ts",
     "page-storage": "deno run --allow-read tools/pageStorageGate.ts",
     "style": "deno run --allow-read tools/style/main.ts",

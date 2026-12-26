@@ -841,6 +841,141 @@ code {
   border-bottom: 1px solid var(--border);
 }
 
+/* Changelog: the version and its day on the left, the notes on the right. */
+.release-notes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.prose--rows .prose-block > .release-head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  grid-column: 1;
+}
+
+.release-head > :is(h2, p) {
+  margin: 0;
+}
+
+.release-head a {
+  text-decoration: none;
+}
+
+.release-head a:hover {
+  text-decoration: underline;
+}
+
+.release-notes h3 {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: normal;
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+/* Roadmap: one line down the page with a stop for each step. A full dot is out, a ring is being
+   worked on, and an empty dot is planned. The words of each stop say the same. */
+.timeline {
+  display: grid;
+  max-width: calc(var(--space-unit) * 180);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__stop {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-10);
+  padding-bottom: var(--space-12);
+}
+
+.timeline__stop:last-child {
+  padding-bottom: 0;
+}
+
+.timeline__stop > :is(h3, p) {
+  margin: 0;
+}
+
+.timeline__stop::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-1) calc(var(--space-1) * -1);
+  inset-inline-start: calc(var(--space-2) - 1px);
+  border-inline-start: 1px solid var(--border-strong);
+}
+
+.timeline__stop:last-child::before {
+  display: none;
+}
+
+.timeline__stop::after {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--space-0-5);
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--space-0-5) solid var(--border-strong-more);
+  border-radius: var(--radius-full);
+  background: var(--card);
+}
+
+.timeline__stop[data-state="done"]::after {
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+
+.timeline__stop[data-state="now"]::after {
+  border-width: var(--space-1);
+  border-color: var(--primary);
+}
+
+.timeline__progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-2);
+}
+
+.timeline__progress p {
+  margin: 0;
+}
+
+.timeline__progress progress {
+  appearance: none;
+  width: min(100%, calc(var(--space-unit) * 70));
+  height: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--accent);
+}
+
+.timeline__progress progress::-webkit-progress-bar {
+  background: var(--accent);
+}
+
+.timeline__progress progress::-webkit-progress-value {
+  background: var(--foreground);
+  border-radius: var(--radius-full);
+}
+
+.timeline__progress progress::-moz-progress-bar {
+  background: var(--foreground);
+  border-radius: var(--radius-full);
+}
+
 .plain-list {
   display: grid;
   gap: var(--space-2);

@@ -98,7 +98,8 @@ generated file by hand.
 | `packages/model/tests/fixtures/` golden files | `deno task migration:golden` | The migration steps |
 | `packages/mcp-code-mode/src/isolate/generated`, `src/checker/generated` | `deno task code-mode:wasm`, `deno task code-mode:library` | Code Mode's engine and the declaration library |
 | The goal counts in the maintainers' release plan | `deno task releases:count` (`--check` to verify) | The goal tables of the same page. After a merge that clashed in a count, keep either side of the row and run it. |
-| `site/*.html` | `deno task site:build` (`deno task site:check` to verify) | `site/source/` |
+| `site/*.html` | `deno task site:build` (`deno task site:check` to verify) | `site/source/`, and `CHANGELOG.md` for the changelog page |
+| `site/progress.json` | `deno task site:progress`, written with each release | The milestones on GitHub |
 | `apps/desktop/ui/generated/` | `deno task bundle` | The page's source. Never committed. |
 
 Add a new board format step with `deno task migration:new "describe the change"`; it writes the step, its

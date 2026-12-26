@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "version": "0.36.0",
+      "name": "See what changed while you were away",
+      "text": "When you come back to a board, you'll see what your agents and other people changed since you last looked. You can go to each change, undo just that one, or copy the old text and leave the rest as it is. People asked us for this, so it comes first."
+    },
+    {
+      "version": "0.37.0",
+      "name": "Shapes that look right",
+      "text": "Text in shapes sits at one size across a row and never breaks a word. Curves are true curves, hovering follows the real outline, and the default look is softer."
+    },
+    {
+      "version": "0.38.0",
+      "name": "A shape library",
+      "text": "Find a shape by its name or by what it's for, make one from an SVG file of your own, and save a board as SVG."
+    },
+    {
+      "version": "0.39.0",
+      "name": "Lines that behave",
+      "text": "Connectors gain a curved style, and new boards draw elbowed lines by default. The controls you reach for most move onto the toolbar, and you can copy a line's style to another."
+    },
+    {
+      "version": "0.40.0",
+      "name": "Walk a board by keyboard",
+      "text": "Move from block to block along the lines between them using the keyboard alone, and hear each connection read out if you use a screen reader."
+    },
+    {
+      "version": "0.41.0",
+      "name": "Stickies that read like stickies",
+      "text": "Brighter colors, a soft lift, and a readable author line. Then your own colors, a stack you deal new stickies from, and a way to paste a list and get one sticky for every line."
+    }
+  ]
+}
